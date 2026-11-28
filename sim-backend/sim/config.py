@@ -140,6 +140,7 @@ DEFAULT_CONFIG = {
         "provider": "openrouter",
         "base_url": "https://openrouter.ai/api/v1/chat/completions",
         "model": "mistralai/mistral-nemo",    # cheapest reliable paid model found, $0.03/M tokens
+        "role_models": {"dm_": "openai/gpt-4o-mini"},  # role prefix -> model, longest prefix wins. DM roles on 4o-mini: nemo failed criterion 3 (84% vs 95%)
         "api_key": None,                      # from env OPENROUTER_API_KEY or the git-ignored file .openrouter_key
         "temperature": 0.7,
         "max_tokens": 900,

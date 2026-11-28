@@ -63,8 +63,12 @@ def all_fixtures(limit=None):
     return fx[:limit] if limit else fx
 
 
+MODEL = None
+
+
 def make_sim(mock, out_dir):
-    cfg = load_config(None, {"dm": {"enabled": True}, "llm": {"mock": mock, "budget_usd_per_run": 2.0},
+    llm = {"mock": mock, "budget_usd_per_run": 2.0} | ({"model": MODEL} if MODEL else {})
+    cfg = load_config(None, {"dm": {"enabled": True}, "llm": llm,
                              "output_dir": out_dir, "export": False})
     return Simulation(cfg, run_id="eval")
 
@@ -203,7 +207,9 @@ def live_run_criteria(run_dir):
 _W = {}
 
 
-def _init_worker(mock, out_dir):
+def _init_worker(mock, out_dir, model=None):
+    global MODEL
+    MODEL = model
     sim = make_sim(mock, out_dir)
     sim._state0 = copy.deepcopy(sim.state)
     _W["sim"] = sim
@@ -222,6 +228,8 @@ def main():
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--resume", action="store_true", help="skip jobs already in <out>/partial.jsonl")
+    ap.add_argument("--model", help="override llm.model (OpenRouter id) for every DM call")
     ap.add_argument("--workers", type=int, default=1, help="parallel processes (each has its own sim and LLM client)")
     ap.add_argument("--out", default=os.path.join(HERE, "runs", "dm_eval"))
     ap.add_argument("--report", help="re-summarise an existing eval.json")
@@ -233,17 +241,25 @@ def main():
     else:
         fx = all_fixtures(a.limit)
         jobs = [(rep, f) for rep in range(a.repeats) for f in fx]
-        runs = []
+        part = os.path.join(a.out, "partial.jsonl")      # one line per finished job, so a killed run can resume
+        runs = [json.loads(l) for l in open(part)] if a.resume and os.path.exists(part) else []
+        done = {(r["repeat"], r["fixture"]) for r in runs}
+        jobs = [j for j in jobs if (j[0], j[1][0]) not in done]
+        pf = open(part, "a" if a.resume else "w")
+
+        def keep(r):
+            runs.append(r)
+            pf.write(json.dumps(r, default=float) + "\n"); pf.flush()
         if a.workers > 1:
             from concurrent.futures import ProcessPoolExecutor
-            with ProcessPoolExecutor(a.workers, initializer=_init_worker, initargs=(a.mock, a.out)) as ex:
+            with ProcessPoolExecutor(a.workers, initializer=_init_worker, initargs=(a.mock, a.out, a.model)) as ex:
                 for r in ex.map(_job, jobs):
-                    runs.append(r)
+                    keep(r)
                     print(f"rep {r['repeat']} {r['fixture']}: {r.get('error') or 'ok'}", flush=True)
         else:
-            _init_worker(a.mock, a.out)
+            _init_worker(a.mock, a.out, a.model)
             for j in jobs:
-                runs.append(_job(j))
+                keep(_job(j))
                 print(f"rep {runs[-1]['repeat']} {runs[-1]['fixture']}: {runs[-1].get('error') or 'ok'}", flush=True)
     good = [r for r in runs if "error" not in r]
     live = live_run_criteria(a.live_run) if a.live_run else None

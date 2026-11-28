@@ -18,12 +18,18 @@ class LLMClient:
         self.cost_usd = 0.0
         self.calls = []          # log of every call: role, tokens, cost, ok, fallback
 
-    def _post(self, messages):
+    def model_for(self, role):
+        """llm.role_models maps a role prefix (e.g. "dm_narrator", "dm_", "firm:") to a model; longest prefix wins."""
+        rm = self.cfg.get("role_models") or {}
+        hits = [k for k in rm if role.startswith(k)]
+        return rm[max(hits, key=len)] if hits else self.cfg["model"]
+
+    def _post(self, messages, model=None):
         c = self.cfg
         r = requests.post(
             c["base_url"],
             headers={"Authorization": f"Bearer {c['api_key']}", "Content-Type": "application/json"},
-            json={"model": c["model"], "messages": messages, "temperature": c["temperature"],
+            json={"model": model or c["model"], "messages": messages, "temperature": c["temperature"],
                   "max_tokens": c["max_tokens"], "response_format": {"type": "json_object"},
                   "usage": {"include": True}},
             timeout=c["timeout_s"],
@@ -46,7 +52,7 @@ class LLMClient:
     def call_json(self, role, system, user, validate, fallback):
         """Return (parsed_dict, meta). `validate(d)` returns a cleaned dict or raises.
         On repeated failure returns `fallback` with meta['fallback']=True."""
-        meta = {"role": role, "model": self.cfg["model"], "ok": False, "fallback": False,
+        meta = {"role": role, "model": self.model_for(role), "ok": False, "fallback": False,
                 "attempts": 0, "cost_usd": 0.0, "prompt_tokens": 0, "completion_tokens": 0,
                 "system": system, "user": user}
         if self.mock:
@@ -65,7 +71,7 @@ class LLMClient:
             meta["attempts"] = attempt + 1
             t0 = time.time()
             try:
-                resp = self._post(messages)
+                resp = self._post(messages, meta["model"])
                 u = resp.get("usage", {}) or {}
                 cost = float(u.get("cost") or 0.0)
                 self.cost_usd += cost
