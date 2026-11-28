@@ -264,3 +264,8 @@ def test_overambitious_aim_does_not_zero_the_odds(tmp_path):
     assert a["odds"]["success"] > 0.2                       # standard DC at coverage 1, not 0%
     assert b["odds"]["success"] >= a["odds"]["success"]     # a modest, fully funded aim is never worse
     assert gm.ys.pct_for("F2", "market_access", gm.ys.price("F2", "market_access", 2)) == pytest.approx(2, abs=1e-3)
+
+
+def test_rater_rates_this_months_step_not_the_vision():
+    from sim.rater import rater_system
+    assert "not the firm's long-term vision" in rater_system()
