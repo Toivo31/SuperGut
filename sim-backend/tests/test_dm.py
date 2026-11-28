@@ -350,3 +350,14 @@ def test_mapper_fallback_is_valid_input():
     v = make_mapper_validator([{"scenario_id": "s1"}, {"scenario_id": "s2"}], ["F1"])
     out = v({"scenarios": []})
     assert set(out) == {"s1", "s2"} and all(o["lines"] == [] for o in out.values())
+
+
+def test_checkpoint_keeps_key_in_memory_not_on_disk(tmp_path):
+    import pickle
+    from sim import Simulation, load_config
+    sim = Simulation(load_config(None, {"llm": {"mock": True}, "export": False, "output_dir": str(tmp_path)}), run_id="ck")
+    sim.llm.cfg["api_key"] = "sk-test-123"
+    sim.step(); sim._checkpoint()
+    assert sim.llm.cfg["api_key"] == "sk-test-123" and sim.cfg["llm"]["api_key"] == "sk-test-123"
+    assert b"sk-test-123" not in (tmp_path / "ck" / "checkpoint.pkl").read_bytes()
+    assert len(pickle.loads((tmp_path / "ck" / "checkpoint.pkl").read_bytes()).history) == 1

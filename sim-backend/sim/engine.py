@@ -666,9 +666,8 @@ class Simulation:
             return
         import pickle
         mf, self.llm.mock_fn = self.llm.mock_fn, None    # closures do not pickle; restored on resume
-        key, self.llm.cfg["api_key"] = self.llm.cfg.get("api_key"), None   # never write the key to disk
-        k2 = self.cfg["llm"].get("api_key")
-        self.cfg["llm"]["api_key"] = None
+        key, k2 = self.llm.cfg.get("api_key"), self.cfg["llm"].get("api_key")   # never write the key to disk
+        self.llm.cfg["api_key"] = self.cfg["llm"]["api_key"] = None
         try:
             tmp = os.path.join(self.out_dir, "checkpoint.pkl.tmp")
             with open(tmp, "wb") as fh:
