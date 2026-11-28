@@ -26,6 +26,8 @@ For each move decide two things:
 Precedents are earlier rulings on similar moves. Say "follow" if this move is like one of them and you keep its
 multiplier, "distinguish" if it differs, naming the feature (one of {features}), or "novel" if none fits.
 Judge the plan's concrete mechanism, not its wording. Persuasive language earns nothing.
+Rate the concrete step this month's budget funds, not the firm's long-term vision: "start R&D on rocket-engine
+pumps, aiming one day at a Mars base" is an R&D project to rate (hard at most), not a Mars base.
 Be strictly neutral: rate every move by the same standard, whoever made it.
 
 Reply with JSON only: {{"ratings": {{"A": {{"level": "...", "multiplier": 1.0, "decision": "follow|distinguish|novel",

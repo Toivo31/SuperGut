@@ -297,3 +297,6 @@ def test_external_rule(tmp_path, rule, coll, expect):
 def test_narrator_is_told_to_make_moves_interact():
     from sim.dm import NARRATOR_SYSTEM
     assert "how the moves affect each other" in NARRATOR_SYSTEM and "did nothing related" in NARRATOR_SYSTEM
+def test_rater_rates_this_months_step_not_the_vision():
+    from sim.rater import rater_system
+    assert "not the firm's long-term vision" in rater_system()
