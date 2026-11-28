@@ -760,7 +760,7 @@ function companySummary(round){
       (effect.op==='mul'?'× ':'Add ')+exportNumber(effect.spend_after_cash_gate??effect.value)+
       (effect.note?' · '+esc(effect.note):'')+'</li>').join('')+'</ul></details>':'';
   return '<header class="performance-header"><h3>Company state after round '+round.round+'</h3></header>'+
-    '<p>'+esc(roundTakeaway(round))+'</p><p><strong>'+esc(chosen.title)+'</strong> · '+esc(chosen.impact)+'</p>'+
+    '<p>'+esc(roundTakeaway(round))+(round.round===1?' All firms start identical, and every move first changes inputs next month, so round 1 results are the same for all three.':'')+'</p><p><strong>'+esc(chosen.title)+'</strong> · '+esc(chosen.impact)+'</p>'+
     '<div class="performance-cards">'+cards+'</div>'+effects;
 }
 function roundTakeaway(round){
@@ -880,8 +880,10 @@ function renderTimeline() {
     button.onpointerleave=()=>{if(document.activeElement!==button)highlight(null);};
     button.onblur=()=>highlight(null);
   });
+  let scrubbing=false;
   function showMonth(round,market,previous){
-    showCompanies(round);
+    const panelRound=scrubbing?round:log.length;   // the replay animates the city only; panels stay on the latest round
+    showCompanies(panelRound);
     scrubber.value=String(round);
     const label=round===0?'Baseline':'Round '+round;
     monthLabel.textContent=label;
@@ -889,9 +891,9 @@ function renderTimeline() {
     const old=city.querySelector('canvas'), canvas=old.cloneNode(false);
     old.replaceWith(canvas);
     drawCity(canvas,market,previous,highlight);
-    if(dashboard.dataset.round!==String(round)){
-      renderRoundDashboard(dashboard,round);
-      dashboard.dataset.round=String(round);
+    if(dashboard.dataset.round!==String(panelRound)){
+      renderRoundDashboard(dashboard,panelRound);
+      dashboard.dataset.round=String(panelRound);
       applyHighlight();
     }
   }
@@ -903,6 +905,7 @@ function renderTimeline() {
   let timer;
   let visibleStage;
   function stage(index,playing){
+    scrubbing=false;
     clearTimeout(timer);
     detail.querySelectorAll(".beat-progress").forEach(bar=>bar.remove());
     if(!city.isConnected)return;
@@ -959,6 +962,7 @@ function renderTimeline() {
     }
   }
   scrubber.oninput=()=>{
+    scrubbing=true;
     clearTimeout(timer);
     detail.querySelectorAll('.beat-progress').forEach(bar=>bar.remove());
     const round=Number(scrubber.value);
