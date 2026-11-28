@@ -1,0 +1,5688 @@
+[
+ {
+  "round": 1,
+  "moves": {
+   "F1": "Increase production capacity by 10% in M1 to meet growing demand.",
+   "F2": "Increase production capacity by 10% in M1 to meet growing demand",
+   "F3": "Increase production capacity by 10% in M1 to meet growing demand."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5",
+   "s6"
+  ],
+  "probabilities": {
+   "s1": 7.4704684283771205e-28,
+   "s2": 0.15789036920825741,
+   "s3": 0.12882435762350372,
+   "s4": 0.2655132530254114,
+   "s5": 0.2018924718156757,
+   "s6": 0.2458795483271518
+  },
+  "chosen_scenario": "s6",
+  "chosen_title": "F1 falls short",
+  "chosen_narrative": "F1's move is scaled back after execution problems; only part of it is delivered.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 9.851003223638,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "partial: increasing their production capacity as intended",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -19.7,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 19.702006447276,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increasing their production capacity as intended",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -19.7,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 19.702006447276,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increasing their production capacity as intended",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -19.7,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.718218512083111,
+   "F2": 4.718218506198602,
+   "F3": 4.718218511262438
+  },
+  "npv_cumulative": {
+   "F1": 4.688055422338421,
+   "F2": 4.688055416491531,
+   "F3": 4.688055421522995
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0018004499999999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": [
+   "F1 falls short"
+  ]
+ },
+ {
+  "round": 2,
+  "moves": {
+   "F1": "Expanding market reach by 1% in M1 to tap into underpenetrated regions.",
+   "F2": "Expand market reach by 1 point in M1, targeting region with 5% higher growth rate.",
+   "F3": "Improve production efficiency by restructuring, targeting a 1% unit cost reduction."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.0014534373604482575,
+   "s3": 0.015756379666452786,
+   "s4": 0.31505877324250736,
+   "s5": 0.6677314097305916
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Labour issues impact production efficiency",
+  "chosen_narrative": "F3's efforts to restructure for improved production efficiency are met with unexpected labour disputes, causing only a partial success in its goals. Meanwhile, F1 and F2 both navigate their market expansions successfully, securing their positions.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.507036578804444,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: successfully expands its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.3,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.507036578804444,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: successfully expands its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.3,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 3.418956347071287,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "partial: improves production efficiency",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.1,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.98,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: faced with unexpected labour disputes",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -14.947537489101006,
+   "F2": -14.947537491565258,
+   "F3": -14.94753748314465
+  },
+  "npv_cumulative": {
+   "F1": -10.068976794451494,
+   "F2": -10.068976802731228,
+   "F3": -10.068976789386477
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.00316989,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 3,
+  "moves": {
+   "F1": "Expand market reach by 1% in M1 to tap into underpenetrated regions.",
+   "F2": "Launch targeted R&D initiative to boost product appeal by 1% in M1, focusing on energy efficiency features to differentiate from F3\u2019s restructuring. Align with F1\u2019s market reach expansion to capture synergies in underpenetrated regions.",
+   "F3": "Launch targeted marketing campaign to boost product appeal by 1% in M1, leveraging recent restructuring cost savings and customer base growth. Focus on highlighting efficiency improvements and reliability to differentiate from F1/F2."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.001284591266363545,
+   "s3": 0.01392847351081765,
+   "s4": 0.11081205498462356,
+   "s5": 0.8739748802381953
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Disconnect in Marketing for F3",
+  "chosen_narrative": "Despite a strong focus on reliability and efficiency, F3's marketing efforts do not connect with customers as expected, resulting in a failure to engage potential buyers. F1 and F2, however, successfully implement their strategies, maintaining their competitive edge in the market.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.507036578804444,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: F1 expands its market reach effectively",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.3,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 21.681186591183774,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F2's R&D initiative aligns well with the market needs",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.0,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 1.3,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "failure: F3's marketing campaign resonates with customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.0,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3's marketing campaign fails to resonate as intended",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -1.5838832054926355,
+   "F2": -1.5796991011622676,
+   "F3": 1.0506722886397748
+  },
+  "npv_cumulative": {
+   "F1": -11.622676970590962,
+   "F2": -11.618572608287984,
+   "F3": -9.038326477378943
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.005254504000000001,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 4,
+  "moves": {
+   "F1": "Increase production capacity by 10% in M1 to meet growing demand and improve utilisation.",
+   "F2": "Double down on R&D pipeline to accelerate the +2% product appeal in M1 (from +1% knowledge boost) by targeting modular design for customisation, leveraging F3\u2019s marketing focus on reliability to differentiate further. Align with F1\u2019s reach expansion for synergistic sales synergies.",
+   "F3": "Initiate a **cost-cutting restructuring** in M1 to reduce fixed costs by 1%, leveraging recent customer base growth for operational efficiency. Align with F2\u2019s R&D focus to counter F1\u2019s market reach expansion by improving profitability margins."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 7.894805934663402e-298,
+   "s2": 0.0071710711940619065,
+   "s3": 0.005848344773283396,
+   "s4": 0.14150186483598332,
+   "s5": 0.8454787191966714
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Financial Setback for F3",
+  "chosen_narrative": "F3's attempt at cost-cutting restructuring fails to deliver the anticipated savings, resulting in a setback for the firm. Meanwhile, F1 successfully boosts its production capacity and F2 effectively advances its R&D initiatives. This turn of events allows F1 and F2 to capitalize on F3's struggles.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 20.66995931929276,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: F1 enhances production capacity as planned",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -20.7,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 43.36237318236755,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F2's R&D initiative progresses smoothly, improving product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -26.0,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.25,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "fixed_cost",
+    "note": "failure: F3's restructuring leads to a more efficient operation",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.5,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "fixed_cost",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3's cost-cutting restructuring does not yield the expected financial benefits",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -1.5206113994155936,
+   "F2": -8.215449341050816,
+   "F3": -8.719568166861896
+  },
+  "npv_cumulative": {
+   "F1": -13.104775205530924,
+   "F2": -19.625945808495246,
+   "F3": -17.537050473865754
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.006792424000000002,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 5,
+  "moves": {
+   "F1": "Expand market reach by 1 point to M2, leveraging F2's R&D focus and F3's cost-cutting to capture growing demand and improve utilisation.",
+   "F2": "Expand market reach by 1 point in M1, focusing on the growing M1 region with high demand potential.",
+   "F3": "Expand market reach in M1 by 1 point, targeting the growing M2 market. This will allow us to diversify our revenue streams and mitigate the impact of potential tariffs in M1."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.9463006726189682,
+   "s3": 0.0031529301628322333,
+   "s4": 0.05054639721819955,
+   "s5": 0.0
+  },
+  "chosen_scenario": "s2",
+  "chosen_title": "Tariff impact on market expansion",
+  "chosen_narrative": "Due to unexpected tariffs imposed on imports in M1, F3 faces significant challenges in its expansion efforts, leading to a failure in capturing the growing market. Meanwhile, F2 successfully expands its reach by leveraging local manufacturing capabilities, while F1's expansion is only partially successful as it struggles with the increased costs.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 7.6718044861111805,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "partial: successfully expand their market reach as intended",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.2,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 12.67515523792282,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: successfully expand their market reach as intended",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -7.6,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.63,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "failure: successfully expand their market reach as intended",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.3,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: unexpected tariffs imposed on imports in M1",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -15.752763632872057,
+   "F2": -21.062859980464566,
+   "F3": 2.950795360131117
+  },
+  "npv_cumulative": {
+   "F1": -28.360406775460362,
+   "F2": -40.0240955655607,
+   "F3": -14.679377502852592
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.008260765000000003,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 6,
+  "moves": {
+   "F1": "Invest in R&D to increase product appeal by 1% in M1, driving demand and utilising our current capacity more efficiently.",
+   "F2": "Invest in R&D to improve product appeal by 1% in M1, enhancing competitiveness and attracting more customers.",
+   "F3": "Increase production capacity in M1 by 10% to meet growing demand and improve utilisation."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.015391594118166438,
+   "s3": 0.07107749054545721,
+   "s4": 0.6267971195771036,
+   "s5": 0.2867337957592728
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Financial Constraints for F3",
+  "chosen_narrative": "F3's plan to increase production capacity encounters financial limitations, resulting in a scaled-back expansion. Despite this, F1 and F2 effectively enhance their products, strengthening their positions in the market.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 21.681186591183774,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: successfully invests in R&D, allowing them to improve their product offerings",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.0,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 21.681186591183774,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: successfully invests in R&D, allowing them to improve their product offerings",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.0,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.80210712765183,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "partial: successfully executes their planned moves",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -21.6,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: encounters financial constraints that affect the scale of expansion",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -4.085360727764122,
+   "F2": -2.6544816171619345,
+   "F3": -1.6614832474428924
+  },
+  "npv_cumulative": {
+   "F1": -32.29154696864593,
+   "F2": -42.5783716926063,
+   "F3": -16.27814050312794
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.010220995000000002,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 7,
+  "moves": {
+   "F1": "Invest EUR 22.7M to increase production capacity by 10% in M1, utilising current R&D and sales efforts more effectively.",
+   "F2": "Expand sales reach in M2 by 1 point, opening new regions to tap into unmet demand and increase market share.",
+   "F3": "Increase production capacity in M1 by 10% to meet growing demand and improve utilisation. Also, invest in R&D to improve product appeal by 1% in M1."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.2349955459030561,
+   "s3": 0.009053979949982326,
+   "s4": 0.27574451245430803,
+   "s5": 0.48020596169265356
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Failure in F3's R&D investment",
+  "chosen_narrative": "F3's efforts to improve product appeal through R&D fell short, causing a failure in its strategic move this month. In contrast, F1 and F2 successfully implemented their plans, with F1 increasing production capacity and F2 expanding its sales reach effectively.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 22.67581230541835,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: successfully increased its production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -22.7,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 16.010722405797246,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: expansion into new regions opened up additional sales opportunities",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.6,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 3.59,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "failure: improvement in product appeal attracted more customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -35.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: investment in R&D did not yield the expected improvements in product appeal",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -7.862585656629055,
+   "F2": -8.031298920388686,
+   "F3": -16.961472736669926
+  },
+  "npv_cumulative": {
+   "F1": -39.808956306254004,
+   "F2": -50.25708759268032,
+   "F3": -32.49498558420186
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.012071575000000003,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 8,
+  "moves": {
+   "F1": "Invest EUR 10.7M to increase market reach by 1 point in M1, targeting regions with high growth potential and unmet demand.",
+   "F2": "Expand sales reach in M1 by 1 point, opening new regions to tap into unmet demand and increase market share.",
+   "F3": "Invest EUR 3.2M to boost sales and service efforts in M1, expanding customer base by 1% to increase market share and utilisation."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.11502787261524405,
+   "s3": 0.08352872074036255,
+   "s4": 0.2038758276485636,
+   "s5": 0.5975675789958298
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Rival innovation pressures market dynamics",
+  "chosen_narrative": "In response to a rival's significant product innovation, F1 invests extra resources to enhance their current offerings, achieving success but at an increased cost. F2 continues to grow its market share without major disruptions. Meanwhile, F3, overwhelmed by the need to adapt, fails to execute its expansion plans.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 17.84528434812818,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success_with_cost: successfully expands its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -12.474764359173786,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget + overrun",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 16.177500764190967,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: successfully expands its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.7,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.32000000000000006,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: successfully expands its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "wildcard",
+    "op": "add",
+    "value": -2.882,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "external: invest extra resources to enhance their current offerings",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: overwhelmed by the need to adapt",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -17.436437088666615,
+   "F2": -4.43295418541713,
+   "F3": -32.04783141839221
+  },
+  "npv_cumulative": {
+   "F1": -56.37333853812143,
+   "F2": -54.4683348314487,
+   "F3": -62.93999717786876
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.013419225000000003,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 9,
+  "moves": {
+   "F1": "Allocate EUR 13.0M to accelerate R&D pipeline for 1% product appeal boost in M1, leveraging existing knowledge to improve cost efficiency and differentiation against F2/F3.",
+   "F2": "Invest EUR 13.0M to increase product appeal by 1% via R&D, focusing on improving energy efficiency in M1 to drive demand and increase market share.",
+   "F3": "Invest EUR 22.6M to increase production capacity by 10% in M1 to meet growing demand and reduce unit cost."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.015389089703469395,
+   "s3": 0.07106592530337869,
+   "s4": 0.6267047834296198,
+   "s5": 0.2868402015635321
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Labour Shortages Impact Development",
+  "chosen_narrative": "While F1 and F3 achieve their objectives smoothly, F2 faces labor shortages that prevent it from fully realizing its R&D investment aimed at enhancing product appeal. As a result, only part of the planned improvements are completed, impacting its competitive edge.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 21.681186591183774,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F1 enhances its product appeal through successful R&D",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.0,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.840593295591887,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "partial: F2's focus on energy efficiency resonates with customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.0,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 22.616171673064223,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: F3 expands production capacity effectively",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -22.6,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -10.086240832828409,
+   "F2": -4.501661936133146,
+   "F3": -0.36167868750053866
+  },
+  "npv_cumulative": {
+   "F1": -65.89387711543208,
+   "F2": -58.7175141674678,
+   "F3": -63.28139056258079
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.014912235000000003,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 10,
+  "moves": {
+   "F1": "Increase sales and service reach by 1% in M1 to improve customer base and loyalty. This will drive future sales and profits.",
+   "F2": "Increase market reach by 1 point in M1, expanding distribution to underserved regions to capture growing demand and increase sales.",
+   "F3": "Boost sales and service in M1 to increase customer base by 1%, focusing on improving after-sales support and customer retention."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.0197997195192257,
+   "s3": 0.007635369708953781,
+   "s4": 0.16252152049230761,
+   "s5": 0.8100433902795129
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "F3 Encounters Production Issues",
+  "chosen_narrative": "F3's efforts to boost sales and service in M1 are hindered by production issues, leading to only a partial increase in customer base. In contrast, both F1 and F2 successfully execute their strategies, further strengthening their positions.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: increased service reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 29.686547794082397,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: broader distribution strategy",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -17.8,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.6684537342995416,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "partial: improving after-sales support",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -7.725763102319051,
+   "F2": -7.6264702984735955,
+   "F3": -19.755984006177528
+  },
+  "npv_cumulative": {
+   "F1": -73.13970906783796,
+   "F2": -65.87022147170379,
+   "F3": -81.81011559172538
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.016057545000000003,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 11,
+  "moves": {
+   "F1": "Launch targeted R&D initiative in M1 to enhance product appeal by 1%, focusing on cost-efficient upgrades and modular designs to differentiate from competitors while reducing unit costs. Leverage existing knowledge pipeline to accelerate development.",
+   "F2": "Increase production capacity by 10% in M1 to support growing demand and reduce unit cost.",
+   "F3": "Invest EUR 24.8M to increase production capacity by 10% to meet growing demand and improve utilisation."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 1.1686312727245038e-299,
+   "s2": 0.24491764013613132,
+   "s3": 0.27123041180424,
+   "s4": 0.10532037236602,
+   "s5": 0.3785315756936086
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Technical Challenges in R&D Initiative",
+  "chosen_narrative": "F1 encountered unexpected technical difficulties during its R&D initiative, leading to only partial success in enhancing product appeal. Despite this setback, F2 and F3 successfully increased their production capacities, positioning themselves strongly in the market.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.840593295591887,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "partial: enhance product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.0,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 21.522513387585626,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increase production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -21.5,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 24.807292353799056,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increase production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -24.8,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 2.2389926565013454,
+   "F2": -12.300208396298014,
+   "F3": -0.41108050244207917
+  },
+  "npv_cumulative": {
+   "F1": -71.05322906536634,
+   "F2": -77.33258101566594,
+   "F3": -82.19319467207022
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.01739573,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 12,
+  "moves": {
+   "F1": "Boost market reach by 1 point in M1, focusing on underpenetrated regions to capture growing demand and increase market share.",
+   "F2": "Increase sales and service efforts by 1% in M1 to capture growing market demand and improve customer retention.",
+   "F3": "Invest in marketing and sales expansion in high-growth M1 market, targeting an additional 1% of installed customer base."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.0007296783349603549,
+   "s3": 0.0037960781561447187,
+   "s4": 0.06356435205268608,
+   "s5": 0.9319098914562088
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "F3's marketing overspend leads to failure",
+  "chosen_narrative": "F3's ambitious marketing initiatives result in overspending, creating a financial strain that hampers its ability to effectively expand its installed customer base. Meanwhile, F1 and F2 both succeed with their respective strategies, leaving F3 to reassess its approach in the coming months.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 29.18621271890123,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: F1 effectively expands its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -17.5,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: F2's increased sales and service efforts resonate well with customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.32000000000000006,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: F3's marketing initiatives attract a significant number of new customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "wildcard",
+    "op": "add",
+    "value": -2.882,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3's investment in marketing overshoots expectations, leading to financial strain",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -7.352306516128541,
+   "F2": -15.996252301410543,
+   "F3": -21.939695010458053
+  },
+  "npv_cumulative": {
+   "F1": -77.86092028400388,
+   "F2": -92.14392573919423,
+   "F3": -102.50772708916102
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.01865234,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 13,
+  "moves": {
+   "F1": "Increase production capacity by 10% in M1 to meet growing demand and improve market share.",
+   "F2": "Improve efficiency through restructuring to lower unit cost by 1% in M1.",
+   "F3": "Restructure operations to reduce unit cost by -1% in M1, targeting improved efficiency and increased profitability."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.007775492245550451,
+   "s3": 0.049436575680557995,
+   "s4": 0.9427879320738916,
+   "s5": 0.0
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Financial Hurdles Limit Restructuring",
+  "chosen_narrative": "F2's attempts to improve efficiency face financial hurdles, resulting in a scaled-back restructuring that only partially lowers unit costs. F1, on the other hand, successfully increases its production capacity, and F3 continues to improve profitability through effective operational changes.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 24.69339377065156,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: F1 successfully increases its production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -24.7,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 3.418956347071287,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "partial: F2's restructuring efforts lead to improved efficiency",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.1,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3 continues to improve profitability through effective operational changes",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -11.844762918764943,
+   "F2": 2.4568452521170787,
+   "F3": -3.2810002960269697
+  },
+  "npv_cumulative": {
+   "F1": -88.75818005942281,
+   "F2": -89.88361195124075,
+   "F3": -105.52626893708518
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.020121169999999997,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 14,
+  "moves": {
+   "F1": "Increase sales and service to expand our customer base in M1, boosting our market reach.",
+   "F2": "Launch targeted marketing campaign in M1 to boost product appeal by 1% via R&D collaboration with local universities, leveraging existing customer base for case studies and testimonials. Focus on energy efficiency features to differentiate from F3\u2019s cost-cutting strategy.",
+   "F3": "Increase sales and service to improve customer base by 1% in M1, strengthening our position in the face of competitors' efficiency gains."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.6131892186177353,
+   "s3": 0.001303779047937307,
+   "s4": 0.12578756089855758,
+   "s5": 0.25971944143576975
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Operational challenges impact execution",
+  "chosen_narrative": "F3's plans to enhance customer engagement are partially derailed by unexpected labour shortages, limiting its sales efforts. In contrast, both F1 and F2 manage to successfully execute their strategies, allowing them to gain a slight edge over F3 in the market.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: successfully expands its customer base through enhanced sales and service efforts.",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 21.681186591183774,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: marketing campaign effectively boosts product appeal, utilizing R&D collaborations for added credibility.",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.0,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.6684537342995416,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "partial: successfully increasing sales and service focus.",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: faces labour shortages that hinder its ability to effectively increase sales and service.",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -19.1479687420601,
+   "F2": 1.65951034297124,
+   "F3": 4.813332684795782
+  },
+  "npv_cumulative": {
+   "F1": -106.26181828217486,
+   "F2": -88.36661194661475,
+   "F3": -101.12628087070875
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.02222584099999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": [
+   "code repair of narrator fields"
+  ]
+ },
+ {
+  "round": 15,
+  "moves": {
+   "F1": "Increase production capacity in M1 by 10% to meet growing demand and utilise existing capacity more efficiently.",
+   "F2": "Invest in production capacity expansion in M1 to capitalise on market growth and improve utilisation rates.",
+   "F3": "Increase production capacity by 10% in M1, enhancing our ability to meet growing demand and maintain market share."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5",
+   "s6"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.0,
+   "s3": 0.0012581304789126386,
+   "s4": 0.03147479077834294,
+   "s5": 0.9157606834066,
+   "s6": 0.051506395336144435
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "F3 regulatory compliance issues",
+  "chosen_narrative": "F3's expansion plans fall through due to regulatory compliance issues that were not addressed in their strategy. As a result, they fail to increase their production capacity, while F1 and F2 manage to enhance their operations successfully.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 27.054263032023165,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increase production capacities as planned",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -21.77754345667401,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 23.55598743994551,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increase production capacities as planned",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -23.6,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.6340419610768113,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "failure: increase production capacities as planned",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -26.340419610768112,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: regulatory compliance issues",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 2.4965536001316906,
+   "F2": -7.199898467164876,
+   "F3": 1.2247323210557255
+  },
+  "npv_cumulative": {
+   "F1": -103.99424568379948,
+   "F2": -94.90614407377069,
+   "F3": -100.0138795782133
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.02476259099999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": [
+   "Component deliveries slip"
+  ]
+ },
+ {
+  "round": 16,
+  "moves": {
+   "F1": "Invest in R&D to increase product appeal and reduce unit cost in M1, while maintaining sales and service efforts.",
+   "F2": "Invest in +10% production capacity in M1 to meet growing demand and maintain market share.",
+   "F3": "Increase production capacity in M1 by 10%, utilising existing capacity more efficiently to meet growing demand."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.007507171336859875,
+   "s3": 0.0008239387246415849,
+   "s4": 0.0011314388316091399,
+   "s5": 0.9905374511068894
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Production Issues at F3",
+  "chosen_narrative": "This month, F3 faces a significant setback as critical machinery breaks down, causing production delays and unmet orders. Meanwhile, F1 and F2 successfully execute their plans, further increasing their market shares at F3's expense.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 8.296434126305648,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: enhanced production capabilities and innovative product offerings",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 1.5164659196897812,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "success: enhanced production capabilities and innovative product offerings",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -5.883796998906577,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 24.508021194491803,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: enhanced production capabilities and innovative product offerings",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -14.694964880655913,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.4576324645261952,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "failure: adapt successfully",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.576324645261952,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: machinery malfunction leads to production delays",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -15.893746457767433,
+   "F2": -17.260837183940197,
+   "F3": -21.76409496550616
+  },
+  "npv_cumulative": {
+   "F1": -118.337948328605,
+   "F2": -110.48361138927852,
+   "F3": -119.65542270638903
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.026190170999999995,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 17,
+  "moves": {
+   "F1": "Expand sales and service efforts in M1 to increase customer base and maintain market share.",
+   "F2": "Increase marketing in M1 to capture share from F3's price decrease and grow customer base.",
+   "F3": "Increase production capacity in M1 by 10% to meet growing demand and maintain market share."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.008841672831851376,
+   "s3": 0.06892356268628345,
+   "s4": 0.916139004779363,
+   "s5": 0.006095759702502112
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Production Setbacks",
+  "chosen_narrative": "While F3 aimed to boost its production capacity, unexpected equipment failures hinder its ability to achieve the full intended increase. F1's sales efforts bear fruit, and F2's marketing captures interest effectively, but F3 struggles to keep up with the rising demand, delivering only a fraction of what was planned.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: F1's expansion of sales and service efforts attracts new customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: F2's increased marketing effectively captures interest from potential clients",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 3.778847845459341,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "partial: F3's boosted production capacity allows it to fulfill rising demand",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.531580574187499,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: unexpected equipment failures hinder its ability to achieve the full intended increase",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -0.042520656746189545,
+   "F2": -7.481671071465308,
+   "F3": -0.04474407107445266
+  },
+  "npv_cumulative": {
+   "F1": -118.37607682186903,
+   "F2": -117.19246461219382,
+   "F3": -119.69554494680389
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.02808875099999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": [
+   "F1 falls short"
+  ]
+ },
+ {
+  "round": 18,
+  "moves": {
+   "F1": "Improve product appeal through R&D to increase customer preference and drive sales.",
+   "F2": "Invest EUR 28.2M to increase production capacity in M1 by 10%. This will help meet growing demand and prevent a capacity bottleneck, ensuring we can maintain our market share.",
+   "F3": "Increase marketing in M1 to capture share from F3's price decrease and grow customer base."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.09068485119212377,
+   "s3": 0.8470056837445408,
+   "s4": 2.6200775679168e-05,
+   "s5": 0.062283264287656286
+  },
+  "chosen_scenario": "s2",
+  "chosen_title": "Economic downturn affects market demand",
+  "chosen_narrative": "Due to an unexpected economic downturn, overall demand in the market has decreased significantly. F1's efforts to improve product appeal resulted in only partial success, as fewer customers are willing to spend. Similarly, F3's marketing initiatives did not yield the anticipated results due to the reduced market activity. F2, however, managed to maintain its production capacity, allowing it to meet current demand better than its competitors.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 7.105251428475797,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "partial: improved its product appeal through R&D",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.520591636598441,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 18.811295812571643,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: expanded production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -11.279218715034329,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.6684537342995416,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "partial: increased marketing efforts",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "external: unexpected economic downturn",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: unexpected economic downturn",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 2.6793152944380534,
+   "F2": 4.065924905843723,
+   "F3": 0.043445921229776197
+  },
+  "npv_cumulative": {
+   "F1": -115.98888020691889,
+   "F2": -113.56983677439493,
+   "F3": -119.65683581977117
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.029755424999999988,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": [
+   "code repair of narrator fields"
+  ]
+ },
+ {
+  "round": 19,
+  "moves": {
+   "F1": "Increase production capacity by 10% in M1 to match growing demand and maintain market share.",
+   "F2": "Increase market reach by 1% in M1 to capture growing demand and expand our customer base.",
+   "F3": "Increase marketing in M1 to capture share from F3's price decrease and grow customer base."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.00012191818315602925,
+   "s3": 0.000910393998344033,
+   "s4": 0.06106920049074578,
+   "s5": 0.9378984873277542
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Marketing Challenges for F3",
+  "chosen_narrative": "F3's marketing efforts this month fell flat, failing to attract the expected customer interest and resulting in a failure to grow their customer base. Conversely, both F1 and F2 successfully executed their plans, solidifying their positions in the market.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.16514770199696,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increase production capacity effectively",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.095004052024321,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 13.147220831657622,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: expanded its market reach successfully",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -7.883049670401704,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.30000000000000004,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: marketing efforts captured more customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.0,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: marketing efforts fell flat",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -2.42558758457412,
+   "F2": -3.396169044632625,
+   "F3": 0.9714514793904714
+  },
+  "npv_cumulative": {
+   "F1": -118.13619647742948,
+   "F2": -116.57638623619242,
+   "F3": -118.79683242060594
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.031042184999999986,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 20,
+  "moves": {
+   "F1": "Increase production capacity by 10% to meet growing demand and prevent lost sales.",
+   "F2": "Increase R&D spending to improve product appeal by 1% in M1, enhancing competitiveness and increasing market share.",
+   "F3": "Launch R&D to improve product appeal by 1% in M1, enhancing our competitiveness and customer satisfaction."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 4.533472150852718e-05,
+   "s3": 0.007326015561779864,
+   "s4": 0.9926286497167116
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Technical Challenges in R&D",
+  "chosen_narrative": "F3's R&D initiative makes progress but is met with unforeseen technical challenges that limit its full potential. F1 and F2, however, successfully execute their respective strategies, with F1 increasing production capacity effectively and F2 enhancing product appeal through improved R&D.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.218526458240294,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: F1 successfully increases its production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.127009857068475,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 13.260835154128168,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F2's enhanced R&D spending results in appealing product improvements",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -7.951172611270526,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.0558559618945145,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "partial: F3's focus on R&D also pays off with increased customer satisfaction",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.062964056714029,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3 faces unexpected technical challenges during its R&D process",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.032005805044153846,
+   "F2": 0.06812294086882265,
+   "F3": 0.5164860819062822
+  },
+  "npv_cumulative": {
+   "F1": -118.1080436190038,
+   "F2": -116.51646412183925,
+   "F3": -118.34252235020828
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.03227780999999998,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 21,
+  "moves": {
+   "F1": "Invest in market reach to enter new region M2, increasing market access.",
+   "F2": "Increase sales and service efforts to boost customer base by 1% in M1, improving our market share against competitors' production capacity increases.",
+   "F3": "Launch sales and service campaign to increase customer base by 1% in M1, improving utilisation and reducing per-unit costs."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.00010030016852927338,
+   "s3": 0.003334133625633258,
+   "s4": 0.04812981796136273,
+   "s5": 0.9484357482444747
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "F3's campaign falls short",
+  "chosen_narrative": "F3's sales and service campaign has a partial effect, attracting some new customers but not meeting the overall targets. Meanwhile, F1 and F2 both successfully capitalize on their strategies, leaving F3 to reevaluate its approach in a competitive landscape.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.307085252723464,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: expanded its reach into M2",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.180109548980602,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: improved its sales efforts",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.6565434902201788,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "partial: launched an effective campaign",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.185717278675636,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: sales campaign is only partially effective due to unforeseen market conditions",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.053099691912127156,
+   "F2": 0.08574636109180922,
+   "F3": -2.8772467780383932
+  },
+  "npv_cumulative": {
+   "F1": -118.06163480936056,
+   "F2": -116.44152232074376,
+   "F3": -120.85721863582097
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.03344285999999998,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 22,
+  "moves": {
+   "F1": "Boost production capacity in M1 by 10% to meet growing demand and compete with rivals' increases.",
+   "F2": "Invest additional EUR 41.6M to expand market reach in M2, improving access to new customers.",
+   "F3": "Invest in production capacity to meet growing demand in M1, increasing utilization and profits."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.0500318438444155,
+   "s3": 0.0028751751371878225,
+   "s4": 3.4488021915305434e-302,
+   "s5": 0.9470929810183967
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Technology Integration Challenges",
+  "chosen_narrative": "F3 encounters difficulties with integrating new technology into its production capacity expansion, which results in only a partial increase being realized. Both F1 and F2 continue to execute their strategies effectively and expand their market presence without issues.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 11.10077837622538,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: F1 successfully execute their strategies",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.656006500567216,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 21.85961585764964,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: F2 expands its market reach effectively",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.10698586326449,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.3507194884917273,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "partial: F3 benefits from the situation, gaining new customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.8189742495753265,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.4758969515866136,
+   "F2": 5.0700668909021545,
+   "F3": -0.3667430291003093
+  },
+  "npv_cumulative": {
+   "F1": -117.6483627562037,
+   "F2": -112.03864277579164,
+   "F3": -121.1757007023943
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.034559664999999976,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 23,
+  "moves": {
+   "F1": "Increase product appeal via R&D in M1 to differentiate from rivals and attract more customers.",
+   "F2": "Increase production capacity in M1 by 10% to meet growing demand and improve our competitiveness.",
+   "F3": "Invest in sales and service to boost customer base in M1, increasing recurring revenue and reducing sales costs."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.0013966513385464388,
+   "s3": 0.01919794418443138,
+   "s4": 0.9459314270769325,
+   "s5": 0.03347397740008984
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Supply Chain Disruption Occurs",
+  "chosen_narrative": "Despite the supply chain disruption impacting F3, the firm manages to adapt and continue its investment in sales, albeit at a higher cost. F1 and F2 execute their strategies effectively, maintaining stability in their operations.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 11.164756167594554,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: enhances its product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.694367467772648,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.201123292001029,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increases production capacity successfully",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.514967666533678,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 4.915342487283572,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success_with_cost: expands its sales and service efforts",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.108637727039811,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget + overrun",
+    "clipped": false
+   },
+   {
+    "target": "wildcard",
+    "op": "add",
+    "value": 1.441,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: unexpected supply chain disruption",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.03836096720543214,
+   "F2": -4.592018196730813,
+   "F3": 0.12825615527114476
+  },
+  "npv_cumulative": {
+   "F1": -117.61526280522335,
+   "F2": -116.00088847201444,
+   "F3": -121.065034242144
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.03595393599999998,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 24,
+  "moves": {
+   "F1": "Improve production efficiency via restructuring in M1 to reduce unit costs and increase profit margins.",
+   "F2": "Expand market reach to M2 by opening a sales office, as M2 has higher growth potential and lower competition.",
+   "F3": "Reduce fixed costs in M1 by 1% to improve our operational efficiency and increase profit margins."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.006620306721210694,
+   "s3": 0.004209863780324976,
+   "s4": 0.0715039425216325,
+   "s5": 0.9176658869768318
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Labour Negotiations Hinder F3's Goals",
+  "chosen_narrative": "F3's initiative to reduce fixed costs encounters challenges as they face unexpected labour negotiations that slow down their restructuring efforts. Though they achieve some cost reductions, they do not reach their full target. F1 and F2 continue to thrive this month, capitalizing on their successful strategies.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 6.837912694142574,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "success: restructuring improves production efficiency",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.1,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.235020472916453,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: new sales office opens smoothly in M2",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.535292354485938,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.0847294799215166,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "fixed_cost",
+    "note": "partial: reduces fixed costs effectively",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.5,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.26426314216258984,
+   "F2": 0.02032468795225917,
+   "F3": 0.39402717582528357
+  },
+  "npv_cumulative": {
+   "F1": -117.38869975467243,
+   "F2": -115.98346332802245,
+   "F3": -120.72721944805511
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.037197255999999984,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 25,
+  "moves": {
+   "F1": "Increase production capacity in M1 by 10% to meet growing demand and reduce unit costs through economies of scale.",
+   "F2": "Launch targeted marketing campaign in M1 to boost product appeal by 1%, leveraging F2\u2019s existing customer base and differentiating from F1\u2019s restructuring and F3\u2019s cost-cutting moves.",
+   "F3": "Increase production capacity in M1 by 10% to meet growing demand and reduce unit costs."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.819450969222063,
+   "s3": 0.000476681042242536,
+   "s4": 0.07450066681037723,
+   "s5": 0.10557168292531738
+  },
+  "chosen_scenario": "s2",
+  "chosen_title": "Supplier challenges impact firms",
+  "chosen_narrative": "F1 successfully increases its production capacity, but faces higher costs than anticipated due to supplier issues. F2's marketing campaign is scaled back as budget constraints arise, leading to only partial implementation. Meanwhile, F3 struggles with increased expenses and cannot meet its production targets this month, leaving it unable to capitalize on the growing demand.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 16.44650538356948,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success_with_cost: F1's increased production capacity allows it to meet the rising demand effectively",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.861294679938904,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 7.346529315930202,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "partial: F2's marketing campaign resonates well with customers in M1",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.809931200530123,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.40779685663717224,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "failure: F3's capacity increase also pays off, contributing to operational efficiency",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.077968566371722,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "external: budget constraints arise",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: struggles with increased expenses and cannot meet its production targets",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 2.9026640700036657,
+   "F2": 0.2746388460441862,
+   "F3": 0.7367109856999674
+  },
+  "npv_cumulative": {
+   "F1": -114.91604231756519,
+   "F2": -115.74951004620543,
+   "F3": -120.09964634491358
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.03850444599999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 26,
+  "moves": {
+   "F1": "Expand sales and service in M1 to increase customer base by 1%, bolstering our market share against competitors' capacity expansions.",
+   "F2": "Expand sales reach by 1 point in M1, targeting a new region with high growth potential.",
+   "F3": "Invest in R&D to improve product appeal by 1% in M1, reducing unit cost by 1% and enhancing competitiveness."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.6130938735425543,
+   "s3": 0.0003987355248968608,
+   "s4": 0.007609745645411972,
+   "s5": 0.37889764528713676
+  },
+  "chosen_scenario": "s2",
+  "chosen_title": "Regulatory Changes Impact Market",
+  "chosen_narrative": "While F1 manages to comply with the new regulations and expands its sales and service efforts, it incurs higher costs than anticipated. F2's marketing campaign remains effective, attracting new customers. However, F3 struggles with the added regulatory burden, resulting in only a partial implementation of its R&D plans.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success_with_cost: expand its customer base significantly",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.108757979085795,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget + overrun",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 13.810006788324563,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: targeting a new region with high growth potential",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.280454923127763,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.753111129034583,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "partial: investment in R&D to improve product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.3015208394547058,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "fixed_cost",
+    "op": "mul",
+    "value": 1.05,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "external: additional compliance measures",
+    "clipped": false
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 1.05,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: new industry regulation requiring additional compliance measures",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -2.761604120462506,
+   "F2": -0.5294762774023605,
+   "F3": -0.7764477269170165
+  },
+  "npv_cumulative": {
+   "F1": -117.2534974597806,
+   "F2": -116.1976651739172,
+   "F3": -120.75684109578167
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.039730884999999994,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 27,
+  "moves": {
+   "F1": "Invest EUR 16M in R&D to improve product appeal by 1% in M1, reducing unit cost by 1%, and increase competitiveness.",
+   "F2": "Invest in sales and service expansion in M1 to increase customer base by 1%, solidifying our market share and countering F3's R&D investment.",
+   "F3": "Expand production capacity by 10% in M1 to meet growing demand and utilise our new R&D investment from last round."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 7.40897387569429e-05,
+   "s3": 0.006010264654968115,
+   "s4": 0.07845775497603708,
+   "s5": 0.9154578906302379
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Logistical Challenges for F3",
+  "chosen_narrative": "F3 encounters logistical issues that delay the full benefits of its production expansion, leading to only partial success in meeting demand. In the meantime, both F1 and F2 manage to execute their strategies successfully, maintaining their competitive positions in the market.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 15.93347931308379,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F1 enhancing product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.553685182263813,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: F2 expanding its sales reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.091359882861992,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "partial: F3 increasing production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.5079511550591267,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3's production expansion runs into logistical issues",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 2.453994622787415,
+   "F2": 0.42129724213971365,
+   "F3": -0.7935696843955791
+  },
+  "npv_cumulative": {
+   "F1": -115.18968534765911,
+   "F2": -115.84335374101613,
+   "F3": -121.42423405225348
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.041728135,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 28,
+  "moves": {
+   "F1": "Invest EUR 3.2M in sales and service expansion in M1 to increase customer base by 1%, capitalising on our new R&D improvements from last round.",
+   "F2": "Increase production capacity by 10% in M1 to meet growing demand and utilise our new R&D investment.",
+   "F3": "Expand market reach by 1 point in M1 to diversify sales and counter competition."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.00048311937260144845,
+   "s3": 0.0036511787683779664,
+   "s4": 0.05772969301131593,
+   "s5": 0.9381360088477046
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Labor Shortages Affect F2's Expansion",
+  "chosen_narrative": "F2's effort to increase production capacity is partially successful due to labor shortages. While they manage to ramp up operations to some extent, they cannot fully achieve their goals. F1, on the other hand, successfully expands its sales efforts, and F3 diversifies its market reach without issues.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: successfully expands its sales and service network",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 11.880200941780311,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "partial: manages to increase its production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -14.246693703189205,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 4.169458959843033,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: diversifies its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.5,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "external: labor shortages, limiting its production increase.",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -2.664281071820427,
+   "F2": 5.544941537921727,
+   "F3": 0.025051626951305472
+  },
+  "npv_cumulative": {
+   "F1": -117.41602425757786,
+   "F2": -111.20986396785756,
+   "F3": -121.40330029551573
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.042985555,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 29,
+  "moves": {
+   "F1": "Improve product appeal by 1% through R&D spend, focusing on M1's growing demand.",
+   "F2": "Increase product appeal by 1% in M1 through R&D, leveraging our current market share and capacity expansion from last round.",
+   "F3": "Reduce fixed cost by 1% in M1 to improve profitability, freeing up resources for future growth."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.0010433114700074905,
+   "s3": 0.0006168574458165141,
+   "s4": 0.09053032259597035,
+   "s5": 0.9078095084882056
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Financial Miscalculations Affect F3",
+  "chosen_narrative": "F3's efforts to reduce fixed costs are hampered by financial miscalculations, leading to a failure in achieving its goals. Conversely, F1 and F2 both successfully enhance their product appeal, taking advantage of F3's misstep.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 17.966286339584048,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: enhances its product appeal through its R&D efforts",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -10.77255257373994,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.883426023840613,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: increased product appeal resonates well in M1",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.924075142114438,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.25,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "fixed_cost",
+    "note": "failure: reduction in fixed costs leads to improved profitability",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.5,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 3.8831484632965543,
+   "F2": -5.322618561074767,
+   "F3": 0.07671668997500003
+  },
+  "npv_cumulative": {
+   "F1": -114.19191374727323,
+   "F2": -115.62914141946838,
+   "F3": -121.33960376451722
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.044339724999999997,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 30,
+  "moves": {
+   "F1": "Increase production capacity by 10% in M1 to meet growing demand and improve utilisation.",
+   "F2": "Secure a strategic partnership in M1 to increase market reach by 1 point, focusing on regions with high growth potential.",
+   "F3": "Expand capacity by 10% in M1 to meet growing demand and increase market share."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.003241675188452211,
+   "s3": 0.0012196765795059543,
+   "s4": 0.08003110573586034,
+   "s5": 0.9155075424961816
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Management Challenges for F3",
+  "chosen_narrative": "F3 faces internal management issues that hinder its ability to fully expand production capacity as planned. F1 and F2 both successfully implement their strategies and gain market share, while F3 only achieves part of its intended capacity increase.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 12.113731067181522,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: successfully increases its production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -7.263371089541534,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.941429068157198,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: secures a strategic partnership that expands its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.958853661866776,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 2.2710407368566674,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "partial: successfully expands its capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.723423780794529,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: internal management issues that hinder its ability to fully expand",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -3.5091814841984057,
+   "F2": 0.034778519752338255,
+   "F3": 0.11370430880909677
+  },
+  "npv_cumulative": {
+   "F1": -117.08689956479895,
+   "F2": -115.60045002180459,
+   "F3": -121.24580059050751
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.04574537499999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 31,
+  "moves": {
+   "F1": "Reduce unit cost by 1% through restructuring in M1 to improve profitability.",
+   "F2": "Invest in R&D to increase product appeal by 1% and cut unit cost by 1% to enhance competitiveness in M1.",
+   "F3": "Increase market reach in M1 by 1 point, targeting high growth regions to capture more market share."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.08272776508257018,
+   "s3": 0.0003528993655427553,
+   "s4": 0.055540799234429866,
+   "s5": 0.8613785363174572
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "F3 Market Reach Failure",
+  "chosen_narrative": "F3's strategy to enhance market reach fell short as the targeted regions did not respond to their initiatives, resulting in failure. In contrast, F1 and F2 executed their strategies without issues, maintaining their competitive positions in the market.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 6.837912694142574,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "success: F1's restructuring improved profitability",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.1,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.997770693532615,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F2's R&D investment enhanced product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.992635997847328,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.27,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "failure: F3 effectively increased market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.7,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.15860586783393416,
+   "F2": 0.03378233598055225,
+   "F3": 0.06695118074261686
+  },
+  "npv_cumulative": {
+   "F1": -116.95689022619726,
+   "F2": -115.57275861784058,
+   "F3": -121.19092066175189
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.04674866499999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 32,
+  "moves": {
+   "F1": "Increase production capacity by 10% in M1 to utilise current demand better and prepare for growth.",
+   "F2": "Increase production capacity by 10% in M1 to meet growing demand and improve utilization.",
+   "F3": "Increase production capacity by 10% in M1 to meet growing demand and utilise existing capacity."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5",
+   "s6"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.1157612652086728,
+   "s3": 0.0009178444949866227,
+   "s4": 0.031803010406883866,
+   "s5": 0.8000288183985278,
+   "s6": 0.05148906149092891
+  },
+  "chosen_scenario": "s6",
+  "chosen_title": "Component deliveries slip",
+  "chosen_narrative": "A shipping disruption delays components across the industry; projects go ahead late and over budget.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 17.983952040757995,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success_with_cost: increased production capacities in line with market demand",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -12.162062324211272,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget + overrun",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 15.06868117723847,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success_with_cost: increased production capacities in line with market demand",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.035153794753839,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 4.870989868790674,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success_with_cost: increased production capacities in line with market demand",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.9206366555614514,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 3.361167938620241,
+   "F2": 0.042517796906510696,
+   "F3": 0.13026169402430554
+  },
+  "npv_cumulative": {
+   "F1": -114.21935196612758,
+   "F2": -115.53812955499963,
+   "F3": -121.08482766737464
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.048486220999999996,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": [
+   "Component deliveries slip"
+  ]
+ },
+ {
+  "round": 33,
+  "moves": {
+   "F1": "Invest in R&D to improve product appeal by 1% and reduce unit cost by 1% to enhance competitiveness.",
+   "F2": "Delay non-critical R&D to preserve cash, prioritize restructuring for immediate cost reduction.",
+   "F3": "Increase sales and service by 1% in M1 to capture more customers and improve market share."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "probabilities": {
+   "s1": 0.06042549489695782,
+   "s2": 0.0,
+   "s3": 0.9395745051030422,
+   "s4": 0.0
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Challenges in Sales Expansion",
+  "chosen_narrative": "F3's effort to increase sales and service backfired as their approach did not align with customer expectations, resulting in a failure to attract new clients. In contrast, F1 and F2 continued to perform well, maintaining their production and operational stability.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.198371908235561,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: continued to perform well",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -6.114925225585802,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.29536497024082414,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: managed to increase their sales effectively",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.9536497024082413,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: did not resonate well with customers",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -4.668219670409908,
+   "F2": 0.24215568800100762,
+   "F3": 0.03301304684678996
+  },
+  "npv_cumulative": {
+   "F1": -117.9971258214336,
+   "F2": -115.34216417812534,
+   "F3": -121.05811173837662
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.04956927199999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 34,
+  "moves": {
+   "F1": "Increase production capacity by 10% in M1 to meet growing demand and improve utilisation rate.",
+   "F2": "Increase production capacity by 10% in M1 to meet growing demand and improve utilization.",
+   "F3": "Increase production capacity by 10% in M1 to meet growing demand and reduce utilisation."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.07746483934929321,
+   "s3": 0.005745833063164181,
+   "s4": 4.113017980680975e-257,
+   "s5": 0.9167893275875426
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Marketing Challenges for F3",
+  "chosen_narrative": "Despite increasing its production capacity, F3's aggressive marketing campaign fails to draw in new customers, resulting in a failure to capture additional market share. On the other hand, F1 and F2 successfully implement their plans, continuing to solidify their positions in the market.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 12.552836643363326,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: Each firm successfully increases its production capacity in M1.",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -7.526657993436576,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 31.042348492821535,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: Each firm successfully increases its production capacity in M1.",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -18.6129356301364,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.2213021093962417,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "failure: Each firm successfully increases its production capacity in M1.",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.213021093962417,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3's aggressive marketing fails to attract new customers.",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 1.4117327678507738,
+   "F2": 9.33562614738155,
+   "F3": -0.7406286084458245
+  },
+  "npv_cumulative": {
+   "F1": -116.86197947745875,
+   "F2": -107.83557218617943,
+   "F3": -121.65363652625867
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.05146314199999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 35,
+  "moves": {
+   "F1": "Reduce fixed costs by 1% to improve profitability and maintain competitiveness.",
+   "F2": "Invest in R&D to increase product appeal by 1% in M1, improving our competitive position.",
+   "F3": "Increase sales and service in M1 to boost customer base and drive future sales. Targeting key customers with enhanced service programmes."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 2.0780176794564127e-05,
+   "s3": 0.00033580492340984586,
+   "s4": 0.057193105462894814,
+   "s5": 0.9424503094369008
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Customer Engagement Strategy Fails",
+  "chosen_narrative": "Despite F3's ambitious plans to boost its sales and service, its enhancements fail to attract new customers. F1 and F2 continue to thrive with their successful moves, putting F3 in a difficult position as it struggles to adapt to the market's expectations.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 4.169458959843033,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "fixed_cost",
+    "note": "success: Reduce fixed costs",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.5,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 15.710084382516424,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: Invest in R&D to increase product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.419737988683703,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.22291431472946785,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: Increase sales and service to boost customer base",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.2291431472946783,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.05724241387617468,
+   "F2": -9.193197641452695,
+   "F3": 0.016122053332261466
+  },
+  "npv_cumulative": {
+   "F1": -116.81624623582049,
+   "F2": -115.18038350169046,
+   "F3": -121.64075597649106
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.052760101999999996,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 36,
+  "moves": {
+   "F1": "Boost sales and service in M1 by 1% to increase customer base and drive future sales, focusing on key customers.",
+   "F2": "Expand sales and service in M1 to capture growing market, targeting key customers.",
+   "F3": "Increase sales and service in M1 by 1% to expand customer base and drive future sales. Target key customers with enhanced service programmes."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.0005133816445223535,
+   "s3": 0.003788168068273687,
+   "s4": 0.05324597269919686,
+   "s5": 0.9424524775880071
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "F3 Service Programs Unsuccessful",
+  "chosen_narrative": "Despite their efforts, F3's targeted service programs do not resonate with the intended key customers, leading to a failure in boosting their sales. Meanwhile, F1 and F2 successfully execute their strategies, gaining a competitive edge.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: boosts their sales and service efforts",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: boosts their sales and service efforts",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.23347780570479548,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: boosts their sales and service efforts",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.334778057047955,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 5.771510941969595,
+   "F2": -0.015187357968244442,
+   "F3": 0.1056349097532765
+  },
+  "npv_cumulative": {
+   "F1": -112.23463477068432,
+   "F2": -115.19243971610156,
+   "F3": -121.55689957935165
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.05407854200000001,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 37,
+  "moves": {
+   "F1": "Invest in +10% production capacity in M1 to meet growing demand and improve market share, while maintaining a cautious approach to cash flow.",
+   "F2": "Invest EUR 3.2M to expand sales and service in M1, targeting key customers to increase customer base by 1%. This will help drive future sales and improve utilization.",
+   "F3": "Increase production capacity in M1 by 10% to meet growing market demand and reduce utilization rate."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.07712642123377596,
+   "s3": 0.006584542927312416,
+   "s4": 1.4218804904214585e-257,
+   "s5": 0.9162890358389116
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Labour Shortages Impacting F3",
+  "chosen_narrative": "F3's plans to increase production capacity were derailed by sudden labour shortages, leading to a failure to execute the intended move. Both F1 and F2, however, managed to enhance their production capabilities without any major setbacks, allowing them to capitalize on F3's struggles.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 30.838861877560767,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: successfully implemented its strategy to boost production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -18.490925426162338,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: successfully implemented its strategy to boost production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.23807494953482183,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "failure: successfully implemented its strategy to boost production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.3807494953482182,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: unexpected labour shortages that hindered its expansion efforts",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 5.135514076879994,
+   "F2": 6.250434777136815,
+   "F3": 0.0459714383002634
+  },
+  "npv_cumulative": {
+   "F1": -108.18396028385811,
+   "F2": -110.26236332953243,
+   "F3": -121.52063926938894
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.055476782,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 38,
+  "moves": {
+   "F1": "Increase product appeal in M1 by investing in R&D to improve unit cost and appeal, enhancing our competitive position.",
+   "F2": "Invest EUR 4.1M in restructuring to reduce unit cost by 1% in M1, improving our competitive position.",
+   "F3": "Increase customer base by 1% in M1 through sales and service expansion to capture more market share and improve utilization."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 4.4533767229410004e-05,
+   "s3": 0.003893004679286764,
+   "s4": 0.0528915604883597,
+   "s5": 0.9431709010651241
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Customer Response Falls Short",
+  "chosen_narrative": "Despite F3's efforts to expand its sales and service, the initiatives did not attract the anticipated customer interest, resulting in a failure to grow its customer base. On the other hand, F1 and F2 executed their strategies successfully, maintaining their competitive positions.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.257922028054168,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F1 enhanced its product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.549024085244223,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 6.837912694142574,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "success: F2 restructured effectively",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.1,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.23582806455212435,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: F3 expanded its customer base successfully",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -2.3582806455212433,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3's initiatives did not attract the anticipated customer interest",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -9.941901340918115,
+   "F2": 6.586990855841566,
+   "F3": -0.022468849826974946
+  },
+  "npv_cumulative": {
+   "F1": -115.97557657019627,
+   "F2": -105.10004040251815,
+   "F3": -121.53824844194496
+  },
+  "llm_calls": 6,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.057036867000000005,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": false,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 39,
+  "moves": {
+   "F1": "Invest in new sales office in emerging region of M1 to increase market reach by 1 point.",
+   "F2": "Expand sales and service to reach new regions in M1, increasing our customer base and market share.",
+   "F3": "Expand sales and service in M1 to increase customer base by 1% and improve market reach by 1 point."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.049911596439193774,
+   "s3": 0.004185443966534501,
+   "s4": 2.430849635501577e-289,
+   "s5": 0.9459029595942717
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Labor Shortages Hinder F3's Expansion",
+  "chosen_narrative": "F3's plans to expand its sales and service operations hit a wall due to unexpected labor shortages, leading to a failure to execute their strategy. Meanwhile, F1 and F2 effectively grow their market presence, further increasing their market shares.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.307730322651334,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: F1's new sales office attracts new clients in the emerging region",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.578889047986921,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 32.0,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: F2's expansion into new areas brings in a steady stream of customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -28.140988443116058,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.17062291574176358,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: F3's efforts to enhance services also yield positive results",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -1.7062291574176358,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3 faces significant labor shortages",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.029864962742697898,
+   "F2": 5.89901217942222,
+   "F3": -0.6520514881036075
+  },
+  "npv_cumulative": {
+   "F1": -115.9523205834124,
+   "F2": -100.50645190671318,
+   "F3": -122.04600399886239
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.058459503,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 40,
+  "moves": {
+   "F1": "Invest in R&D to improve product appeal and reduce unit cost in M1.",
+   "F2": "Invest in restructuring to reduce unit cost by 1% in M1, improving our competitive position.",
+   "F3": "Expand sales and service in M1 to increase customer base by 1% and improve market reach by 1 point."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.07881151184386725,
+   "s3": 0.0035561236531201626,
+   "s4": 0.049262945173241285,
+   "s5": 0.8683694193297713
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Logistical Hurdles for F3",
+  "chosen_narrative": "F3 faces significant logistical challenges that impede its expansion efforts, resulting in an inability to improve its market reach as planned. Meanwhile, F1 and F2 succeed in their respective moves, leaving F3 struggling to catch up.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 13.554157185151508,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F1 enhances its product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 1.3565789587703818,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "success: F1 enhances its product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.940450240385164,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 6.837912694142574,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "success: F2 successfully restructures to lower costs",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.1,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.16541182172733288,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: F3 expands its customer base effectively",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -1.6541182172733286,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.36156119239824314,
+   "F2": -18.082782666304336,
+   "F3": -0.05211094014430717
+  },
+  "npv_cumulative": {
+   "F1": -115.67257110098524,
+   "F2": -114.49758037431056,
+   "F3": -122.08632361512835
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.05974137300000001,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 41,
+  "moves": {
+   "F1": "Invest in production capacity in M1 to increase capacity by 10% and utilise our new R&D pipeline.",
+   "F2": "Increase market reach by 1 point in M1 to capitalise on competitor's recent restructuring.",
+   "F3": "Improve product appeal in M1 through R&D to increase customer base and market reach."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.007039985528048838,
+   "s2": 0.026721945900892694,
+   "s3": 0.35517603859120367,
+   "s4": 0.6110620299798548,
+   "s5": 0.0
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Internal Coordination Issues",
+  "chosen_narrative": "F3 struggled with internal coordination issues in its R&D department, resulting in a failure to enhance product appeal as intended. Meanwhile, both F1 and F2 executed their strategies successfully, with F1 increasing production capacity and F2 expanding its market reach.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.996529834928692,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: code: budget at list price",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.991891981288104,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 28.190981662225532,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "success: code: budget at list price",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -16.903261270670257,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.16982586907667196,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "failure: code: budget at list price",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -1.6982586907667194,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.051441740902939515,
+   "F2": 6.845055493858537,
+   "F3": 0.044140473493390786
+  },
+  "npv_cumulative": {
+   "F1": -115.63302371101595,
+   "F2": -109.23523749427925,
+   "F3": -122.05238929471012
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 1,
+  "llm_cost_usd_cumulative": 0.061992963000000005,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 42,
+  "moves": {
+   "F1": "Increase production capacity in M1 by 10% to meet growing demand and utilise new R&D pipeline.",
+   "F2": "Improve product appeal in M1 through R&D to increase customer base and market reach.",
+   "F3": "Improve product appeal and reduce unit cost through R&D in M1 to increase market share and profitability."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 3.454216976038489e-05,
+   "s3": 0.0061521662799932245,
+   "s4": 0.9938119182310224,
+   "s5": 1.3733192239515625e-06
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Technical Challenges Slow Progress",
+  "chosen_narrative": "F3 aims to enhance its product appeal and reduce costs through R&D but faces unexpected technical challenges that slow down its progress. Meanwhile, F1 and F2 successfully execute their strategies, leaving F3 with a partial outcome this month.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 15.575519674426255,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: F1 boosts its production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.339053234746688,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 18.67306266312611,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F2 enhances its product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -11.196334370340637,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 1.2273517341818416,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "partial: F3 manages to improve both appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.20180141147951408,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "partial: reduce costs",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -1.7138352474815566,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.34716125345858373,
+   "F2": -5.70692690032962,
+   "F3": 0.015576556714837153
+  },
+  "npv_cumulative": {
+   "F1": -115.36783923083779,
+   "F2": -113.5945616654004,
+   "F3": -122.04049090151608
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.063138502,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 43,
+  "moves": {
+   "F1": "Increase market reach in M1 by 1 point to access new regions and boost sales.",
+   "F2": "Launch targeted marketing campaign in M1 to boost product appeal by 1%, focusing on F1 and F3's recent capacity expansions to capture market share shifts.",
+   "F3": "Improve product appeal via R&D to differentiate from competitors and increase customer base."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.9809317054040937,
+   "s3": 3.887806413236584e-05,
+   "s4": 0.007061540109698636,
+   "s5": 0.011967876422075308
+  },
+  "chosen_scenario": "s2",
+  "chosen_title": "Regulatory Changes Impact Firms",
+  "chosen_narrative": "In response to new regulations on production emissions, F1 managed to adjust its production processes but incurred additional costs. F2's marketing campaign was well-received, but F3's plans to improve product appeal were put on hold, leading to a setback in their strategy.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 16.478919518955614,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success_with_cost: F1 successfully expanded its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -10.156382438949361,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget + overrun",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F2's marketing campaign resonated well with potential customers",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.1727112573752276,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "failure: F3's R&D efforts improved its product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -1.727112573752276,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 1.05,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "external: a new regulation on production emissions",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.541676901745646,
+   "F2": -0.016434849591417944,
+   "F3": 0.013277326270719314
+  },
+  "npv_cumulative": {
+   "F1": -114.95671614960824,
+   "F2": -113.60703542232412,
+   "F3": -122.03041364832453
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.064443163,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 44,
+  "moves": {
+   "F1": "Boost sales and service in M1 to increase customer base by 1%, leveraging our current high product appeal.",
+   "F2": "Improve product appeal via R&D to differentiate from competitors and increase customer base in M1.",
+   "F3": "Invest in sales and service to increase our installed customer base by 1% in M1, targeting regions where competitors have expanded capacity. This will drive immediate sales growth and enhance our market position."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 3.2052311852419623e-06,
+   "s3": 2.4644706152689118e-05,
+   "s4": 0.004510310344899482,
+   "s5": 0.9954618397177626
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Staffing Issues Impacting Strategy",
+  "chosen_narrative": "F3's plans to enhance its sales and service capabilities are hindered by unexpected staffing shortages, leading to a failure in its strategy. Meanwhile, F1 and F2 successfully boost their market presence, further widening the gap in market shares.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 5.336907468599083,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: increase customer base",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 30.658086988847028,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: Improve product appeal via R&D",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 1.8660922896997378,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: increase customer base",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -19.501438670936814,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.15899261956559177,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "failure: enhance their product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.020458127038282314,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: customer engagement",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -1.7945074660387403,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: staffing issues",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -1.5977819938224993,
+   "F2": 8.321539150187597,
+   "F3": 0.06739489228646445
+  },
+  "npv_cumulative": {
+   "F1": -116.16165151819938,
+   "F2": -107.33151292805151,
+   "F3": -121.97958913678771
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.06571543299999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 45,
+  "moves": {
+   "F1": "Increase production capacity by 10% in M1 to utilise current high appeal and meet growing demand.",
+   "F2": "Increase production capacity in M1 by 10% to meet growing demand and reduce utilisation, which should improve our profitability.",
+   "F3": "Boost sales and service in M1 to increase customer base by 1%, leveraging our current high product appeal. This will drive immediate sales growth and enhance our market position."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.04666925169359182,
+   "s3": 0.003304497902695047,
+   "s4": 8.612043764823429e-305,
+   "s5": 0.9500262504037131
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "F3 Sales Strategy Failure",
+  "chosen_narrative": "Despite F3\u2019s efforts to boost sales and service, the strategy fell flat in the targeted regions, resulting in a failure to achieve the desired customer base increase. Meanwhile, F1 and F2 successfully capitalized on their strong market positions, further widening the gap in market shares.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 22.814686686479355,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increase their production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -13.679644593107025,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 19.315882478300775,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: increase their production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -11.581767960985012,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.11518862494274336,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: boosted sales and service",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -1.1518862494274336,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: sales strategy did not resonate with the target regions",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 5.396696450437191,
+   "F2": -7.919670709951802,
+   "F3": -0.6426212166113068
+  },
+  "npv_cumulative": {
+   "F1": -112.11785859599784,
+   "F2": -113.26579303018241,
+   "F3": -122.46111096245549
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.06701506299999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 46,
+  "moves": {
+   "F1": "Increase production capacity by 10% in M1 to utilise current high appeal and meet growing demand.",
+   "F2": "Increase market reach in M1 by 1 point to enter a new region. This will diversify our customer base and reduce reliance on our current strong region.",
+   "F3": "Expand market reach by 1 point in M1 to tap into new regions and boost sales."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.05708394442841124,
+   "s3": 0.0024167643825524204,
+   "s4": 0.03424114154250394,
+   "s5": 0.9062581496465324
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Logistical issues hinder F3's expansion.",
+  "chosen_narrative": "F3's logistics for the new market expansion broke down, causing their initiative to fail entirely. In contrast, F1 and F2 both execute their strategies successfully, leaving F3 to reassess its approach in the competitive landscape.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.672320731408226,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: F1 successfully increases production capacity",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -8.797496793181406,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 19.44426275600106,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: F2 expands its market reach",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -11.658744541721711,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.05661707546014934,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "failure: F3 taps into new regions for sales",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -0.5661707546014934,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "external: F3's logistics for the new market expansion broke down",
+    "clipped": true
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -4.882147799925619,
+   "F2": 0.07697658073669977,
+   "F3": -0.5857154948259402
+  },
+  "npv_cumulative": {
+   "F1": -115.752708875737,
+   "F2": -113.20848252720492,
+   "F3": -122.89718709481839
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.06832324299999998,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 47,
+  "moves": {
+   "F1": "Reinvest in R&D to increase product appeal by 1% in M1, and boost customer base by 1% via enhanced sales and service programmes.",
+   "F2": "Launch targeted service program in M1 to increase customer retention and boost repeat sales, leveraging existing customer base. Focus on predictive maintenance and after-sales support to differentiate from competitors.",
+   "F3": "Reduce unit cost by 1% through restructuring to boost profit margins, effective in 12 months."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.054003990665896444,
+   "s3": 0.03447999161231774,
+   "s4": 0.7912187826058071,
+   "s5": 0.12029723511597867
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Service Program Misalignment for F2",
+  "chosen_narrative": "F2's ambitious service program fails to resonate with its target audience, resulting in a total failure to boost customer retention. In contrast, F1's R&D efforts succeed, enhancing its product appeal, while F3's restructuring efforts yield success, allowing it to maintain its profit margins.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 14.050203054852869,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "success: F1 successfully enhances its product appeal",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 1.04355016102611,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: boost customer base by via enhanced sales and service programmes",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.050186943468086,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.32000000000000006,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "failure: successfully implements its service program",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -3.2,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 0.9,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "external: fails to attract the expected number of customers",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.2526901502866803,
+   "F2": 0.06011425445583285,
+   "F3": -0.590812965568781
+  },
+  "npv_cumulative": {
+   "F1": -115.56577904844745,
+   "F2": -113.16401246301635,
+   "F3": -123.33424633709157
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.07043765199999998,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 48,
+  "moves": {
+   "F1": "Boost production capacity by 10% in M1 to increase output and utilisation, enabling us to meet growing demand in the expanding market.",
+   "F2": "Increase production capacity by 10% in M1 to meet growing demand and improve utilisation.",
+   "F3": "Increase production capacity in M1 by 10% to meet growing demand and maintain market share."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.0055936236391718125,
+   "s3": 0.05933040865670881,
+   "s4": 0.9350759677041194
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "F2 Operational Inefficiencies",
+  "chosen_narrative": "F2 struggles with operational inefficiencies that prevent it from fully realizing its production capacity increase, resulting in only partial success. Meanwhile, F1 and F3 successfully expand their output, capitalizing on the market demand.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 15.12786063376223,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "success: successfully increase their production capacities",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -9.070637689123426,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 16.2595096103988,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "partial: successfully increase their production capacities",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -19.498344709706558,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "capacity",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "external: hindered by operational inefficiencies",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.02045074565534044,
+   "F2": 7.779485913529014,
+   "F3": 0.008797134344010082
+  },
+  "npv_cumulative": {
+   "F1": -115.55074713987884,
+   "F2": -107.44585807716302,
+   "F3": -123.32778018072966
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.07139965599999998,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 49,
+  "moves": {
+   "F1": "Implement restructuring to reduce unit cost by 1%, improve efficiency and boost profitability.",
+   "F2": "Invest in R&D to increase product appeal by 1% in M2, enhancing our competitiveness in the growing market.",
+   "F3": "Reallocate resources to increase market reach in M2 by 1 point, focusing on untapped regions with high growth potential."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.00021742676251544532,
+   "s3": 0.005582393179473525,
+   "s4": 0.994200180058011
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Technical issues affect development",
+  "chosen_narrative": "F1's restructuring leads to improved profitability, while F2 faces setbacks in their R&D efforts, resulting in only partial improvements to product appeal. Meanwhile, F3 continues to successfully increase their market reach without any significant obstacles.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 6.837912694142574,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "marginal_cost",
+    "note": "success: F1's restructuring leads to improved efficiency",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -4.1,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 9.21555542922,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "appeal",
+    "note": "partial: F2's R&D investment generates new product features",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -11.051260508829827,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.038875499809655434,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "market_access",
+    "note": "success: F3 successfully reallocates resources to target high-growth regions",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -0.038875499809655434,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 0.06555875107803111,
+   "F2": -8.44708420087673,
+   "F3": 0.054720576432933044
+  },
+  "npv_cumulative": {
+   "F1": -115.50286755938697,
+   "F2": -113.61502453117397,
+   "F3": -123.28781605388467
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.072564249,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ },
+ {
+  "round": 50,
+  "moves": {
+   "F1": "Launch targeted marketing campaign in M1 to increase installed customer base by 2%, leveraging F2\u2019s R&D appeal boost and F3\u2019s market reach expansion. Focus on high-value industrial sectors with untapped demand.",
+   "F2": "Expand production capacity by 10% in M1 to meet growing demand and improve market share.",
+   "F3": "Reallocate resources to increase installed customer base in M1 by 1%, focusing on high-growth segments."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.0,
+   "s2": 0.007870344890748147,
+   "s3": 0.05487457112898161,
+   "s4": 0.09121454817954278,
+   "s5": 0.8460405358007275
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Logistical delays in production",
+  "chosen_narrative": "F2 encounters unexpected logistical challenges while expanding its production capacity, resulting in only a partial completion of its expansion efforts. Meanwhile, F1's marketing campaign is successfully executed but incurs higher costs than anticipated. F3 successfully reallocates its resources and sees increased market reach.",
+  "apply_mode": "sample",
+  "decision_model_id": "code-prior",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 10.673814937198166,
+    "firm_id": "F1",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success_with_cost: F1 effectively launches its targeted marketing campaign, enhancing its customer base.",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -11.20022097650373,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 move budget + overrun",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 9.662837808504936,
+    "firm_id": "F2",
+    "market_id": "all",
+    "input": "capacity",
+    "note": "partial: F2 expands production capacity seamlessly, meeting demand.",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -11.587639909122299,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 move budget",
+    "clipped": false
+   },
+   {
+    "target": "dm_funded",
+    "op": "add",
+    "value": 0.08026499555028499,
+    "firm_id": "F3",
+    "market_id": "all",
+    "input": "customer_base",
+    "note": "success: F3 reallocates resources successfully, tapping into high-growth segments.",
+    "clipped": false
+   },
+   {
+    "target": "dm_cash",
+    "op": "add",
+    "value": -0.08026499555028499,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 move budget",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 5.037939493681263,
+   "F2": 0.5363794002924713,
+   "F3": 0.041389495740629556
+  },
+  "npv_cumulative": {
+   "F1": -111.84702655703413,
+   "F2": -113.22579440904447,
+   "F3": -123.25778127165175
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.07402848899999999,
+  "dm_ledger_ok": true,
+  "dm_die_check_first_pass": true,
+  "dm_die_check_passed": true,
+  "dm_template_filled": []
+ }
+]

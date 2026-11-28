@@ -17,8 +17,10 @@ import numpy as np
 from scipy.optimize import brentq
 
 from . import agents
+from . import dm as dmmod
 from .decision import make_decision_model, validate_response
 from .effects import EXO_TARGETS, X_TARGETS, combine
+from .config import load_config
 from .llm import LLMClient
 from .market import calibrate_symmetric, solve_market
 
@@ -40,7 +42,17 @@ class Simulation:
         self.rng = np.random.default_rng(cfg["seed"])
         self.run_id = run_id or dt.datetime.now(dt.timezone.utc).strftime("run_%Y%m%dT%H%M%S")
         self.out_dir = os.path.join(cfg["output_dir"], self.run_id)
-        self.llm = LLMClient(cfg["llm"], mock_fn=agents.mock_fn_factory(np.random.default_rng(cfg["seed"]), cfg["seed"]))
+        legacy_mock = agents.mock_fn_factory(np.random.default_rng(cfg["seed"]), cfg["seed"])
+        self.dm_on = bool(cfg.get("dm", {}).get("enabled"))
+        if self.dm_on:
+            mock = lambda role, user: dmmod.mock_dm(role, user, cfg["seed"])   # noqa: E731
+            strat = cfg["strategy"]
+            for k in ("decision_model", "decision_model_fallback"):     # uniform stub -> code priors
+                if strat.get(k) == "uniform":
+                    strat[k] = cfg["dm"]["decision_model_when_uniform"]
+        else:
+            mock = legacy_mock
+        self.llm = LLMClient(cfg["llm"], mock_fn=mock)
         if decision_model is not None and cfg["strategy"].get("decision_model_enabled", True):
             self.dm, self.dm_fallback = decision_model, make_decision_model(
                 {**cfg["strategy"], "decision_model_enabled": False}, cfg["seed"])[1]
@@ -51,6 +63,7 @@ class Simulation:
         self.history = []
         self._calibrate()
         self._init_state()
+        self.gm = dmmod.DungeonMaster(self) if self.dm_on else None
 
     # ------------------------------------------------------------ calibration
     def _calibrate(self):
@@ -110,6 +123,7 @@ class Simulation:
                 },
                 "modifiers": {m: {x: {"mul": 1.0, "add": 0.0} for x in X_TARGETS} for m in self.market_ids},
                 "pending_wildcard": [],      # one-off money due next round: {"round","amount","label"}
+                "scheduled": [],             # DM: delayed input changes {"round","kind","market","value"}
                 "moves": [],                 # [{"round","move","rationale"}]
                 "npv": 0.0,
             }
@@ -147,6 +161,17 @@ class Simulation:
         oneoffs = [w for w in F["pending_wildcard"] if w["round"] == t]
         return {"service_income": service, "interest": interest,
                 "one_offs": oneoffs, "total": service + interest + sum(w["amount"] for w in oneoffs)}
+
+    def recent_growth(self, f, window=12):
+        """Annualised growth of the firm's quantity over up to the last `window` rounds (0 with < 3 rounds)."""
+        h = self.history[-window:]
+        if len(h) < 3:
+            return 0.0
+        i = self.firm_ids.index(f)
+        q0 = sum(h[0]["markets"][m]["quantities"][i] for m in self.market_ids)
+        q1 = sum(h[-1]["markets"][m]["quantities"][i] for m in self.market_ids)
+        k = len(h) - 1
+        return (q1 / q0) ** (12 / k) - 1 if q0 > 0 else 0.0
 
     def market_inputs(self, m, xs):
         e = self.state["exogenous"][m]
@@ -249,17 +274,22 @@ class Simulation:
 
         # 4: firm LLMs (parallel); moves stay private until next round
         pub = self.public_view(t)
-        sys_firm = lambda f: agents.FIRM_SYSTEM.format(firm_id=f, n=len(self.firm_ids),
-                                                       disc=self.cfg["strategy"]["discount_rate_yr"],
-                                                       words=self.cfg["strategy"]["move_max_words"])
+        words = self.cfg["strategy"]["move_max_words"]
+        if self.dm_on:
+            sys_firm, val_firm, fb_firm = self.gm.firm_system, lambda d: dmmod.validate_firm_dm(d, words), dmmod.FIRM_FALLBACK
+        else:
+            sys_firm = lambda f: agents.FIRM_SYSTEM.format(firm_id=f, n=len(self.firm_ids),   # noqa: E731
+                                                           disc=self.cfg["strategy"]["discount_rate_yr"], words=words)
+            val_firm, fb_firm = lambda d: agents.validate_firm(d, words), agents.FIRM_FALLBACK
+
         def ask(f):
             view = {"public": pub, "private": self.private_view(f)}
-            return self.llm.call_json(f"firm:{f}", sys_firm(f), agents.firm_user(view),
-                                      lambda d: agents.validate_firm(d, self.cfg["strategy"]["move_max_words"]),
-                                      agents.FIRM_FALLBACK)
+            return self.llm.call_json(f"firm:{f}", sys_firm(f), agents.firm_user(view), val_firm, fb_firm)
         with ThreadPoolExecutor(len(self.firm_ids)) as ex:
             res = list(ex.map(ask, self.firm_ids))
         moves = {f: r[0] for f, r in zip(self.firm_ids, res)}
+        if self.dm_on:
+            return self._step_dm(t, rec, moves, pub)
         rec["moves"] = moves
 
         # 5: scenarios
@@ -328,6 +358,66 @@ class Simulation:
         self._export("running")
         return rec
 
+    def _step_dm(self, t, rec, moves, pub):
+        """Steps 5-8 with the dungeon master (docs/dm-spec.md): narrator, die check, mapper, code odds and
+        priced effects, decision model on schema 0.2, then the sampled scenario is applied."""
+        S = self.cfg["strategy"]
+        full = self.full_state(t)
+        out = self.gm.run(t, moves, pub)
+        nm, scenarios, minfo = out["normalised"], out["scenarios"], out["moves"]
+        rec["moves"] = {f: {"move": nm[f]["move"], "rationale": nm[f]["rationale"],
+                            "budget_eur_m": nm[f]["budget_eur_m"], "budget_requested_eur_m": nm[f]["budget_requested_eur_m"],
+                            "budget_source": nm[f]["budget_source"], "cash_capped": nm[f]["cash_capped"],
+                            "no_roll": nm[f]["no_roll"]} for f in self.firm_ids}
+        H = S.get("preview_horizon_months", 0)
+        baseline_npv = self.project(self.state["firms"], self.state["exogenous"], t, H) if H else None
+        for s in scenarios:
+            s["impact_preview"] = self.impact_preview(t, s["effects"], baseline_npv)
+        request = {"schema_version": "0.2", "run_id": self.run_id, "round": t, "state": full,
+                   "strategic_moves": {f: {"move": m["move"], "rationale": m["rationale"]} for f, m in rec["moves"].items()},
+                   "scenarios": [{k: v for k, v in s.items() if k not in ("lines_llm",)} for s in scenarios],
+                   "apply_mode": S["apply_mode"],
+                   "dm": {"moves": {f: _dm_move_view(minfo[f]) for f in self.firm_ids},
+                          "firms": {f: {"headroom": minfo[f]["headroom"], "debt": 0.0,
+                                        "open_projects": self._open_projects(f)} for f in self.firm_ids}}}
+        try:
+            response = self.dm.evaluate(request)
+            probs, warn = validate_response(response, request)
+        except Exception as e:  # noqa: BLE001
+            response = self.dm_fallback.evaluate(request)
+            probs, _ = validate_response(response, request)
+            warn = f"decision model failed ({type(e).__name__}: {str(e)[:200]}); used fallback {self.dm_fallback.model_id}"
+            response["fallback_used"] = True
+        effects, chosen = combine(scenarios, probs, S["apply_mode"], self.rng)
+        applied = self.apply_effects(t, effects)
+        if response.get("x_override"):   # decided: ignored with the DM on, it would create effects nobody paid for
+            warn = ((warn + "; ") if warn else "") + "x_override ignored: the DM conserves money (dm.enabled)"
+        for f in self.firm_ids:
+            self.state["firms"][f]["moves"].append({"round": t, **rec["moves"][f]})
+        self._grow_exogenous()
+        n_calls = len(self.firm_ids) + 2 + out["log"]["reasks"]
+        rec.update(scenarios=scenarios, decision_request_file=f"decision_round_{t:03d}_request.json",
+                   decision_response=response, probabilities=probs, probability_warning=warn,
+                   chosen_scenario=chosen, applied=applied,
+                   dm={"moves": minfo, "log": out["log"], "ledger": out["ledger"]},
+                   x_next={f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids},
+                   exogenous_next=copy.deepcopy(self.state["exogenous"]),
+                   llm_calls=[{k: v for k, v in c.items() if k not in ("raw", "system", "user", "parsed")}
+                              | {"raw": c.get("raw", "")[:1500]} for c in self.llm.calls[-n_calls:]],
+                   llm_cost_usd_cumulative=self.llm.cost_usd)
+        self.history.append(rec)
+        self._save_round(t, rec, request)
+        with open(os.path.join(self.out_dir, f"llm_calls_round_{t:03d}.json"), "w") as fh:
+            json.dump(self.llm.calls[-n_calls:], fh, indent=1, default=float)
+        self._export("running")
+        return rec
+
+    def _open_projects(self, f):
+        st = self.state["firms"][f]
+        return ([{"kind": "capacity", "arrives_round": p["arrives_round"], "units": p["units"]} for p in st["stocks"]["capacity_pipeline"]]
+                + [{"kind": "knowledge", "arrives_round": p["arrives_round"], "eur_m": p["amount"]} for p in st["stocks"]["knowledge_pipeline"]]
+                + [{"kind": x["kind"], "arrives_round": x["round"], "value": x["value"]} for x in st.get("scheduled", [])])
+
     def _export(self, status):
         """Refresh the demo output folder (<run>/export/); never stops the simulation."""
         if not self.cfg.get("export", True):
@@ -337,6 +427,13 @@ class Simulation:
             export_run(self.out_dir, status=status)
         except Exception as e:  # noqa: BLE001
             print(f"warning: export failed: {type(e).__name__}: {e}")
+            return
+        if self.cfg.get("report", True):
+            try:
+                from .report import write_report
+                write_report(self.out_dir)
+            except Exception as e:  # noqa: BLE001
+                print(f"warning: report failed: {type(e).__name__}: {e}")
 
     def _update_stocks(self, t, mk, profit):
         st, cal = self.cfg["stocks"], self.cal
@@ -356,6 +453,9 @@ class Simulation:
                 s["knowledge"] += p["amount"] * p["success"]
                 s["knowledge_pipeline"].remove(p)
             F = self.state["firms"][f]
+            for x in [x for x in F.get("scheduled", []) if x["round"] <= t + 1]:
+                self._apply_scheduled(F, f, x)
+                F["scheduled"].remove(x)
             F["pending_wildcard"] = [w for w in F["pending_wildcard"] if w["round"] > t]
 
     def apply_effects(self, t, effects, dry=False):
@@ -378,6 +478,10 @@ class Simulation:
                         mod["add"] += v / (len(mkts) if t_ == "fixed_cost" else 1)
             elif t_ == "wildcard":
                 firms[f]["pending_wildcard"].append({"round": t + 1, "amount": v, "label": e.get("note", "")})
+            elif t_ == "dm_cash":       # DM: the move's budget (and any overrun), paid next round
+                firms[f]["pending_wildcard"].append({"round": t + 1, "amount": v, "label": e.get("note", "")})
+            elif t_ == "dm_funded":     # DM: euros of list value, turned into stock or input changes by the engine's laws
+                self._book_funded(firms[f], f, e["input"], v, t)
             elif t_ in ("invest_capacity", "invest_knowledge"):
                 cash = firms[f]["stocks"]["cash"]
                 committed = -sum(w["amount"] for w in firms[f]["pending_wildcard"] if w["round"] == t + 1 and w["amount"] < 0)
@@ -417,6 +521,48 @@ class Simulation:
         if dry:
             return firms, exo
         return {"effects": log}
+
+    def _book_funded(self, F, f, inp, eur, t):
+        """Inverse of the yardstick's list prices: `eur` of list value becomes exactly the priced change."""
+        st, dmc = self.cfg["stocks"], self.cfg["dm"]
+        lag = int(dmc["lags_rounds"][inp])
+        nm = len(self.market_ids)
+        if eur <= 0:
+            return
+        if inp == "capacity":
+            for m in self.market_ids:
+                F["stocks"]["capacity_pipeline"].append({"market": m, "units": eur / nm / self.cal["capex_per_unit"],
+                                                         "arrives_round": t + 1 + st["capacity_build_lag_rounds"]})
+        elif inp == "appeal":
+            F["stocks"]["knowledge_pipeline"].append({"amount": eur, "success": 1.0,
+                                                      "arrives_round": t + 1 + st["knowledge_lag_rounds"]})
+        elif inp in ("marginal_cost", "fixed_cost"):
+            pct = eur / dmc["list_price"][f"{inp}_eur_m_per_pct"]
+            F["scheduled"].append({"round": t + lag, "kind": inp, "market": "all", "value": max(1 - pct / 100, 0.05)})
+        elif inp == "customer_base":
+            pct = eur / dmc["list_price"]["customer_base_eur_m_per_pct"]
+            F["scheduled"].append({"round": t + lag, "kind": "customer_base_pct", "market": "all", "value": pct})
+        elif inp == "market_access":
+            k = dmc["list_price"]["market_access_k_eur_m"]
+            F["scheduled"].append({"round": t + lag, "kind": "market_access_log", "market": "all",
+                                   "value": eur / (k * nm)})
+        else:
+            raise ValueError(inp)
+
+    def _apply_scheduled(self, F, f, x):
+        """Delayed DM changes, applied when due (called from the stock update)."""
+        kind, v = x["kind"], x["value"]
+        for m in self.market_ids:
+            mods = F["modifiers"][m]
+            if kind in ("marginal_cost", "fixed_cost"):
+                mods[kind]["mul"] *= v
+                mods[kind]["add"] *= v
+            elif kind == "customer_base_pct":
+                F["stocks"]["customer_base"][m] *= 1 + v / 100
+            elif kind == "market_access_log":
+                n0 = self.compute_x(f, m, F["stocks"], mods)["market_access"]
+                n1 = 1 - (1 - n0) * math.exp(-v)
+                mods["market_access"]["add"] += n1 - n0
 
     def project(self, firms, exo, t, H):
         """Code-only projection: run months t+1..t+H with no LLM and no new moves, from the given
@@ -516,7 +662,7 @@ class Simulation:
                         done.append({"firm_id": f, "market_id": m, "x": k, "value": float(v)})
         return done
 
-    def _grow_exogenous(self):
+    def _grow_exogenous(self):  # noqa: D401
         for e in self.state["exogenous"].values():
             e["expenditure"] *= (1 + e["growth_pct_yr"] / 100) ** (1 / 12)
 
@@ -546,6 +692,33 @@ class Simulation:
                 "exogenous_log": self.state["exogenous_log"],
                 "timeseries": rows}
 
+    def _checkpoint(self):
+        """Pickle the whole simulation after each round so `run.py --resume <run_dir>` can continue a killed run."""
+        if not self.cfg.get("checkpoint", True):
+            return
+        import pickle
+        mf, self.llm.mock_fn = self.llm.mock_fn, None    # closures do not pickle; restored on resume
+        key, k2 = self.llm.cfg.get("api_key"), self.cfg["llm"].get("api_key")   # never write the key to disk
+        self.llm.cfg["api_key"] = self.cfg["llm"]["api_key"] = None
+        try:
+            tmp = os.path.join(self.out_dir, "checkpoint.pkl.tmp")
+            with open(tmp, "wb") as fh:
+                pickle.dump(self, fh)
+            os.replace(tmp, os.path.join(self.out_dir, "checkpoint.pkl"))
+        finally:
+            self.llm.mock_fn = mf
+            self.llm.cfg["api_key"], self.cfg["llm"]["api_key"] = key, k2
+
+    @classmethod
+    def resume(cls, run_dir):
+        import pickle
+        with open(os.path.join(run_dir, "checkpoint.pkl"), "rb") as fh:
+            sim = pickle.load(fh)
+        if sim.llm.mock:
+            raise RuntimeError("resume is for live runs; rerun a mock run from the start")
+        sim.llm.cfg["api_key"] = sim.cfg["llm"]["api_key"] = load_config(None)["llm"]["api_key"]
+        return sim
+
     def run(self, rounds=None):
         os.makedirs(self.out_dir, exist_ok=True)
         with open(os.path.join(self.out_dir, "config.json"), "w") as fh:
@@ -556,8 +729,9 @@ class Simulation:
         with open(os.path.join(self.out_dir, "calibration.json"), "w") as fh:
             json.dump(self.cal, fh, indent=1, default=float)   # lets the export show calibration while running
         try:
-            for _ in range(rounds or self.cfg["rounds"]):
+            while len(self.history) < (rounds or self.cfg["rounds"]):
                 self.step()
+                self._checkpoint()
         except BaseException:
             # mark the run failed (e.g. LLM budget reached, network down) so a polling demo does not wait forever
             self._export("failed")
@@ -567,3 +741,12 @@ class Simulation:
             json.dump(s, fh, indent=1, default=float)
         self._export("complete")
         return s
+
+
+def _dm_move_view(mi):
+    """Per-move fields for the decision request (schema 0.2)."""
+    keep = ("paraphrase", "level", "m", "coverage", "aim", "aim_source", "aim_list_value", "list_budget", "u",
+            "allotment", "odds", "budget_eur_m", "headroom")
+    out = {k: mi[k] for k in keep}
+    out["modifiers"] = {k: v for k, v in mi["modifiers"].items() if k not in ("headroom",)}
+    return out

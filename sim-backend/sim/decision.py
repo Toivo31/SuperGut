@@ -76,7 +76,23 @@ class PythonDecisionModel(DecisionModel):
         return self.inner.evaluate(request)
 
 
+class PriorStub(DecisionModel):
+    """Uses the DM's code priors (request.scenarios[].code_prior, schema 0.2); uniform when they are absent."""
+    model_id = "code-prior"
+
+    def evaluate(self, request):
+        sc = request["scenarios"]
+        if all("code_prior" in s for s in sc):
+            p = {s["scenario_id"]: float(s["code_prior"]) for s in sc}
+        else:
+            p = {s["scenario_id"]: 1.0 / len(sc) for s in sc}
+        return {"schema_version": request["schema_version"], "round": request["round"], "model_id": self.model_id,
+                "probabilities": p}
+
+
 def _build(kind, strategy_cfg, seed):
+    if kind == "prior":
+        return PriorStub()
     if kind == "uniform":
         return UniformStub()
     if kind == "random":

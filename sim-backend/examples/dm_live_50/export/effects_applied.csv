@@ -1,0 +1,337 @@
+round,scenario_id,target,op,value,firm_id,market_id,input,note,clipped
+1,s6,dm_funded,add,9.85100322,F1,all,capacity,partial: increasing their production capacity as intended,False
+1,s6,dm_cash,add,-19.7,F1,all,,F1 move budget,False
+1,s6,dm_funded,add,19.70200645,F2,all,capacity,success: increasing their production capacity as intended,False
+1,s6,dm_cash,add,-19.7,F2,all,,F2 move budget,False
+1,s6,dm_funded,add,19.70200645,F3,all,capacity,success: increasing their production capacity as intended,False
+1,s6,dm_cash,add,-19.7,F3,all,,F3 move budget,False
+2,s5,dm_funded,add,10.50703658,F1,all,market_access,success: successfully expands its market reach,False
+2,s5,dm_cash,add,-6.3,F1,all,,F1 move budget,False
+2,s5,dm_funded,add,10.50703658,F2,all,market_access,success: successfully expands its market reach,False
+2,s5,dm_cash,add,-6.3,F2,all,,F2 move budget,False
+2,s5,dm_funded,add,3.41895635,F3,all,marginal_cost,partial: improves production efficiency,False
+2,s5,dm_cash,add,-4.1,F3,all,,F3 move budget,False
+2,s5,marginal_cost,mul,0.98,F3,all,,external: faced with unexpected labour disputes,False
+3,s5,dm_funded,add,10.50703658,F1,all,market_access,success: F1 expands its market reach effectively,False
+3,s5,dm_cash,add,-6.3,F1,all,,F1 move budget,False
+3,s5,dm_funded,add,21.68118659,F2,all,appeal,success: F2's R&D initiative aligns well with the market needs,False
+3,s5,dm_cash,add,-13.0,F2,all,,F2 move budget,False
+3,s5,dm_funded,add,1.3,F3,all,appeal,failure: F3's marketing campaign resonates with customers,False
+3,s5,dm_cash,add,-13.0,F3,all,,F3 move budget,False
+3,s5,appeal,mul,0.9,F3,all,,external: F3's marketing campaign fails to resonate as intended,False
+4,s5,dm_funded,add,20.66995932,F1,all,capacity,success: F1 enhances production capacity as planned,False
+4,s5,dm_cash,add,-20.7,F1,all,,F1 move budget,False
+4,s5,dm_funded,add,43.36237318,F2,all,appeal,"success: F2's R&D initiative progresses smoothly, improving product appeal",False
+4,s5,dm_cash,add,-26.0,F2,all,,F2 move budget,False
+4,s5,dm_funded,add,0.25,F3,all,fixed_cost,failure: F3's restructuring leads to a more efficient operation,False
+4,s5,dm_cash,add,-2.5,F3,all,,F3 move budget,False
+4,s5,fixed_cost,mul,0.9,F3,all,,external: F3's cost-cutting restructuring does not yield the expected financial benefits,False
+5,s2,dm_funded,add,7.67180449,F1,all,market_access,partial: successfully expand their market reach as intended,False
+5,s2,dm_cash,add,-9.2,F1,all,,F1 move budget,False
+5,s2,dm_funded,add,12.67515524,F2,all,market_access,success: successfully expand their market reach as intended,False
+5,s2,dm_cash,add,-7.6,F2,all,,F2 move budget,False
+5,s2,dm_funded,add,0.63,F3,all,market_access,failure: successfully expand their market reach as intended,False
+5,s2,dm_cash,add,-6.3,F3,all,,F3 move budget,False
+5,s2,market_access,mul,0.9,F3,all,,external: unexpected tariffs imposed on imports in M1,False
+6,s5,dm_funded,add,21.68118659,F1,all,appeal,"success: successfully invests in R&D, allowing them to improve their product offerings",False
+6,s5,dm_cash,add,-13.0,F1,all,,F1 move budget,False
+6,s5,dm_funded,add,21.68118659,F2,all,appeal,"success: successfully invests in R&D, allowing them to improve their product offerings",False
+6,s5,dm_cash,add,-13.0,F2,all,,F2 move budget,False
+6,s5,dm_funded,add,10.80210713,F3,all,capacity,partial: successfully executes their planned moves,False
+6,s5,dm_cash,add,-21.6,F3,all,,F3 move budget,False
+6,s5,capacity,mul,0.95,F3,all,,external: encounters financial constraints that affect the scale of expansion,False
+7,s5,dm_funded,add,22.67581231,F1,all,capacity,success: successfully increased its production capacity,False
+7,s5,dm_cash,add,-22.7,F1,all,,F1 move budget,False
+7,s5,dm_funded,add,16.01072241,F2,all,market_access,success: expansion into new regions opened up additional sales opportunities,False
+7,s5,dm_cash,add,-9.6,F2,all,,F2 move budget,False
+7,s5,dm_funded,add,3.59,F3,all,appeal,failure: improvement in product appeal attracted more customers,False
+7,s5,dm_cash,add,-35.9,F3,all,,F3 move budget,False
+7,s5,appeal,mul,0.9,F3,all,,external: investment in R&D did not yield the expected improvements in product appeal,False
+8,s5,dm_funded,add,17.84528435,F1,all,market_access,success_with_cost: successfully expands its market reach,False
+8,s5,dm_cash,add,-12.47476436,F1,all,,F1 move budget + overrun,False
+8,s5,dm_funded,add,16.17750076,F2,all,market_access,success: successfully expands its market reach,False
+8,s5,dm_cash,add,-9.7,F2,all,,F2 move budget,False
+8,s5,dm_funded,add,0.32,F3,all,customer_base,failure: successfully expands its market reach,False
+8,s5,dm_cash,add,-3.2,F3,all,,F3 move budget,False
+8,s5,wildcard,add,-2.882,F1,all,,external: invest extra resources to enhance their current offerings,False
+8,s5,customer_base,mul,0.9,F3,all,,external: overwhelmed by the need to adapt,False
+9,s4,dm_funded,add,21.68118659,F1,all,appeal,success: F1 enhances its product appeal through successful R&D,False
+9,s4,dm_cash,add,-13.0,F1,all,,F1 move budget,False
+9,s4,dm_funded,add,10.8405933,F2,all,appeal,partial: F2's focus on energy efficiency resonates with customers,False
+9,s4,dm_cash,add,-13.0,F2,all,,F2 move budget,False
+9,s4,dm_funded,add,22.61617167,F3,all,capacity,success: F3 expands production capacity effectively,False
+9,s4,dm_cash,add,-22.6,F3,all,,F3 move budget,False
+10,s5,dm_funded,add,5.33690747,F1,all,customer_base,success: increased service reach,False
+10,s5,dm_cash,add,-3.2,F1,all,,F1 move budget,False
+10,s5,dm_funded,add,29.68654779,F2,all,market_access,success: broader distribution strategy,False
+10,s5,dm_cash,add,-17.8,F2,all,,F2 move budget,False
+10,s5,dm_funded,add,2.66845373,F3,all,customer_base,partial: improving after-sales support,False
+10,s5,dm_cash,add,-3.2,F3,all,,F3 move budget,False
+11,s3,dm_funded,add,10.8405933,F1,all,appeal,partial: enhance product appeal,False
+11,s3,dm_cash,add,-13.0,F1,all,,F1 move budget,False
+11,s3,dm_funded,add,21.52251339,F2,all,capacity,success: increase production capacity,False
+11,s3,dm_cash,add,-21.5,F2,all,,F2 move budget,False
+11,s3,dm_funded,add,24.80729235,F3,all,capacity,success: increase production capacity,False
+11,s3,dm_cash,add,-24.8,F3,all,,F3 move budget,False
+12,s5,dm_funded,add,29.18621272,F1,all,market_access,success: F1 effectively expands its market reach,False
+12,s5,dm_cash,add,-17.5,F1,all,,F1 move budget,False
+12,s5,dm_funded,add,5.33690747,F2,all,customer_base,success: F2's increased sales and service efforts resonate well with customers,False
+12,s5,dm_cash,add,-3.2,F2,all,,F2 move budget,False
+12,s5,dm_funded,add,0.32,F3,all,customer_base,failure: F3's marketing initiatives attract a significant number of new customers,False
+12,s5,dm_cash,add,-3.2,F3,all,,F3 move budget,False
+12,s5,wildcard,add,-2.882,F3,all,,"external: F3's investment in marketing overshoots expectations, leading to financial strain",False
+13,s4,dm_funded,add,24.69339377,F1,all,capacity,success: F1 successfully increases its production capacity,False
+13,s4,dm_cash,add,-24.7,F1,all,,F1 move budget,False
+13,s4,dm_funded,add,3.41895635,F2,all,marginal_cost,partial: F2's restructuring efforts lead to improved efficiency,False
+13,s4,dm_cash,add,-4.1,F2,all,,F2 move budget,False
+13,s4,marginal_cost,mul,0.9,F3,all,,external: F3 continues to improve profitability through effective operational changes,False
+14,s5,dm_funded,add,5.33690747,F1,all,customer_base,success: successfully expands its customer base through enhanced sales and service efforts.,False
+14,s5,dm_cash,add,-3.2,F1,all,,F1 move budget,False
+14,s5,dm_funded,add,21.68118659,F2,all,appeal,"success: marketing campaign effectively boosts product appeal, utilizing R&D collaborations for added credibility.",False
+14,s5,dm_cash,add,-13.0,F2,all,,F2 move budget,False
+14,s5,dm_funded,add,2.66845373,F3,all,customer_base,partial: successfully increasing sales and service focus.,False
+14,s5,dm_cash,add,-3.2,F3,all,,F3 move budget,False
+14,s5,customer_base,mul,0.95,F3,all,,external: faces labour shortages that hinder its ability to effectively increase sales and service.,False
+15,s5,dm_funded,add,27.05426303,F1,all,capacity,success: increase production capacities as planned,False
+15,s5,dm_cash,add,-21.77754346,F1,all,,F1 move budget,False
+15,s5,dm_funded,add,23.55598744,F2,all,capacity,success: increase production capacities as planned,False
+15,s5,dm_cash,add,-23.6,F2,all,,F2 move budget,False
+15,s5,dm_funded,add,2.63404196,F3,all,capacity,failure: increase production capacities as planned,False
+15,s5,dm_cash,add,-26.34041961,F3,all,,F3 move budget,False
+15,s5,capacity,mul,0.9,F3,all,,external: regulatory compliance issues,False
+16,s5,dm_funded,add,8.29643413,F1,all,appeal,success: enhanced production capabilities and innovative product offerings,False
+16,s5,dm_funded,add,1.51646592,F1,all,marginal_cost,success: enhanced production capabilities and innovative product offerings,False
+16,s5,dm_cash,add,-5.883797,F1,all,,F1 move budget,False
+16,s5,dm_funded,add,24.50802119,F2,all,capacity,success: enhanced production capabilities and innovative product offerings,False
+16,s5,dm_cash,add,-14.69496488,F2,all,,F2 move budget,False
+16,s5,dm_funded,add,0.45763246,F3,all,appeal,failure: adapt successfully,False
+16,s5,dm_cash,add,-4.57632465,F3,all,,F3 move budget,False
+16,s5,capacity,mul,0.9,F3,all,,external: machinery malfunction leads to production delays,False
+17,s4,dm_funded,add,5.33690747,F1,all,customer_base,success: F1's expansion of sales and service efforts attracts new customers,False
+17,s4,dm_cash,add,-3.2,F1,all,,F1 move budget,False
+17,s4,dm_funded,add,5.33690747,F2,all,customer_base,success: F2's increased marketing effectively captures interest from potential clients,False
+17,s4,dm_cash,add,-3.2,F2,all,,F2 move budget,False
+17,s4,dm_funded,add,3.77884785,F3,all,capacity,partial: F3's boosted production capacity allows it to fulfill rising demand,False
+17,s4,dm_cash,add,-4.53158057,F3,all,,F3 move budget,False
+17,s4,capacity,mul,0.95,F3,all,,external: unexpected equipment failures hinder its ability to achieve the full intended increase,False
+18,s2,dm_funded,add,7.10525143,F1,all,appeal,partial: improved its product appeal through R&D,False
+18,s2,dm_cash,add,-8.52059164,F1,all,,F1 move budget,False
+18,s2,dm_funded,add,18.81129581,F2,all,capacity,success: expanded production capacity,False
+18,s2,dm_cash,add,-11.27921872,F2,all,,F2 move budget,False
+18,s2,dm_funded,add,2.66845373,F3,all,customer_base,partial: increased marketing efforts,False
+18,s2,dm_cash,add,-3.2,F3,all,,F3 move budget,False
+18,s2,appeal,mul,0.95,F1,all,,external: unexpected economic downturn,False
+18,s2,customer_base,mul,0.95,F3,all,,external: unexpected economic downturn,False
+19,s5,dm_funded,add,10.1651477,F1,all,capacity,success: increase production capacity effectively,False
+19,s5,dm_cash,add,-6.09500405,F1,all,,F1 move budget,False
+19,s5,dm_funded,add,13.14722083,F2,all,market_access,success: expanded its market reach successfully,False
+19,s5,dm_cash,add,-7.88304967,F2,all,,F2 move budget,False
+19,s5,dm_funded,add,0.3,F3,all,customer_base,failure: marketing efforts captured more customers,False
+19,s5,dm_cash,add,-3.0,F3,all,,F3 move budget,False
+19,s5,customer_base,mul,0.9,F3,all,,external: marketing efforts fell flat,False
+20,s4,dm_funded,add,10.21852646,F1,all,capacity,success: F1 successfully increases its production capacity,False
+20,s4,dm_cash,add,-6.12700986,F1,all,,F1 move budget,False
+20,s4,dm_funded,add,13.26083515,F2,all,appeal,success: F2's enhanced R&D spending results in appealing product improvements,False
+20,s4,dm_cash,add,-7.95117261,F2,all,,F2 move budget,False
+20,s4,dm_funded,add,5.05585596,F3,all,appeal,partial: F3's focus on R&D also pays off with increased customer satisfaction,False
+20,s4,dm_cash,add,-6.06296406,F3,all,,F3 move budget,False
+20,s4,appeal,mul,0.95,F3,all,,external: F3 faces unexpected technical challenges during its R&D process,False
+21,s5,dm_funded,add,10.30708525,F1,all,market_access,success: expanded its reach into M2,False
+21,s5,dm_cash,add,-6.18010955,F1,all,,F1 move budget,False
+21,s5,dm_funded,add,5.33690747,F2,all,customer_base,success: improved its sales efforts,False
+21,s5,dm_cash,add,-3.2,F2,all,,F2 move budget,False
+21,s5,dm_funded,add,2.65654349,F3,all,customer_base,partial: launched an effective campaign,False
+21,s5,dm_cash,add,-3.18571728,F3,all,,F3 move budget,False
+21,s5,customer_base,mul,0.95,F3,all,,external: sales campaign is only partially effective due to unforeseen market conditions,False
+22,s5,dm_funded,add,11.10077838,F1,all,market_access,success: F1 successfully execute their strategies,False
+22,s5,dm_cash,add,-6.6560065,F1,all,,F1 move budget,False
+22,s5,dm_funded,add,21.85961586,F2,all,market_access,success: F2 expands its market reach effectively,False
+22,s5,dm_cash,add,-13.10698586,F2,all,,F2 move budget,False
+22,s5,dm_funded,add,2.35071949,F3,all,customer_base,"partial: F3 benefits from the situation, gaining new customers",False
+22,s5,dm_cash,add,-2.81897425,F3,all,,F3 move budget,False
+23,s5,dm_funded,add,11.16475617,F1,all,appeal,success: enhances its product appeal,False
+23,s5,dm_cash,add,-6.69436747,F1,all,,F1 move budget,False
+23,s5,dm_funded,add,14.20112329,F2,all,capacity,success: increases production capacity successfully,False
+23,s5,dm_cash,add,-8.51496767,F2,all,,F2 move budget,False
+23,s5,dm_funded,add,4.91534249,F3,all,customer_base,success_with_cost: expands its sales and service efforts,False
+23,s5,dm_cash,add,-4.10863773,F3,all,,F3 move budget + overrun,False
+23,s5,wildcard,add,1.441,F3,all,,external: unexpected supply chain disruption,False
+24,s5,dm_funded,add,6.83791269,F1,all,marginal_cost,success: restructuring improves production efficiency,False
+24,s5,dm_cash,add,-4.1,F1,all,,F1 move budget,False
+24,s5,dm_funded,add,14.23502047,F2,all,market_access,success: new sales office opens smoothly in M2,False
+24,s5,dm_cash,add,-8.53529235,F2,all,,F2 move budget,False
+24,s5,dm_funded,add,2.08472948,F3,all,fixed_cost,partial: reduces fixed costs effectively,False
+24,s5,dm_cash,add,-2.5,F3,all,,F3 move budget,False
+25,s2,dm_funded,add,16.44650538,F1,all,capacity,success_with_cost: F1's increased production capacity allows it to meet the rising demand effectively,False
+25,s2,dm_cash,add,-9.86129468,F1,all,,F1 move budget,False
+25,s2,dm_funded,add,7.34652932,F2,all,appeal,partial: F2's marketing campaign resonates well with customers in M1,False
+25,s2,dm_cash,add,-8.8099312,F2,all,,F2 move budget,False
+25,s2,dm_funded,add,0.40779686,F3,all,capacity,"failure: F3's capacity increase also pays off, contributing to operational efficiency",False
+25,s2,dm_cash,add,-4.07796857,F3,all,,F3 move budget,False
+25,s2,appeal,mul,0.95,F2,all,,external: budget constraints arise,False
+25,s2,capacity,mul,0.9,F3,all,,external: struggles with increased expenses and cannot meet its production targets,False
+26,s2,dm_funded,add,5.33690747,F1,all,customer_base,success_with_cost: expand its customer base significantly,False
+26,s2,dm_cash,add,-4.10875798,F1,all,,F1 move budget + overrun,False
+26,s2,dm_funded,add,13.81000679,F2,all,market_access,success: targeting a new region with high growth potential,False
+26,s2,dm_cash,add,-8.28045492,F2,all,,F2 move budget,False
+26,s2,dm_funded,add,2.75311113,F3,all,appeal,partial: investment in R&D to improve product appeal,False
+26,s2,dm_cash,add,-3.30152084,F3,all,,F3 move budget,False
+26,s2,fixed_cost,mul,1.05,F1,all,,external: additional compliance measures,False
+26,s2,marginal_cost,mul,1.05,F3,all,,external: new industry regulation requiring additional compliance measures,False
+27,s5,dm_funded,add,15.93347931,F1,all,appeal,success: F1 enhancing product appeal,False
+27,s5,dm_cash,add,-9.55368518,F1,all,,F1 move budget,False
+27,s5,dm_funded,add,5.33690747,F2,all,customer_base,success: F2 expanding its sales reach,False
+27,s5,dm_cash,add,-3.2,F2,all,,F2 move budget,False
+27,s5,dm_funded,add,2.09135988,F3,all,capacity,partial: F3 increasing production capacity,False
+27,s5,dm_cash,add,-2.50795116,F3,all,,F3 move budget,False
+27,s5,capacity,mul,0.95,F3,all,,external: F3's production expansion runs into logistical issues,False
+28,s4,dm_funded,add,5.33690747,F1,all,customer_base,success: successfully expands its sales and service network,False
+28,s4,dm_cash,add,-3.2,F1,all,,F1 move budget,False
+28,s4,dm_funded,add,11.88020094,F2,all,capacity,partial: manages to increase its production capacity,False
+28,s4,dm_cash,add,-14.2466937,F2,all,,F2 move budget,False
+28,s4,dm_funded,add,4.16945896,F3,all,market_access,success: diversifies its market reach,False
+28,s4,dm_cash,add,-2.5,F3,all,,F3 move budget,False
+28,s4,capacity,mul,0.95,F2,all,,"external: labor shortages, limiting its production increase.",False
+29,s5,dm_funded,add,17.96628634,F1,all,appeal,success: enhances its product appeal through its R&D efforts,False
+29,s5,dm_cash,add,-10.77255257,F1,all,,F1 move budget,False
+29,s5,dm_funded,add,14.88342602,F2,all,appeal,success: increased product appeal resonates well in M1,False
+29,s5,dm_cash,add,-8.92407514,F2,all,,F2 move budget,False
+29,s5,dm_funded,add,0.25,F3,all,fixed_cost,failure: reduction in fixed costs leads to improved profitability,False
+29,s5,dm_cash,add,-2.5,F3,all,,F3 move budget,False
+30,s5,dm_funded,add,12.11373107,F1,all,capacity,success: successfully increases its production capacity,False
+30,s5,dm_cash,add,-7.26337109,F1,all,,F1 move budget,False
+30,s5,dm_funded,add,14.94142907,F2,all,market_access,success: secures a strategic partnership that expands its market reach,False
+30,s5,dm_cash,add,-8.95885366,F2,all,,F2 move budget,False
+30,s5,dm_funded,add,2.27104074,F3,all,capacity,partial: successfully expands its capacity,False
+30,s5,dm_cash,add,-2.72342378,F3,all,,F3 move budget,False
+30,s5,capacity,mul,0.95,F3,all,,external: internal management issues that hinder its ability to fully expand,False
+31,s5,dm_funded,add,6.83791269,F1,all,marginal_cost,success: F1's restructuring improved profitability,False
+31,s5,dm_cash,add,-4.1,F1,all,,F1 move budget,False
+31,s5,dm_funded,add,14.99777069,F2,all,appeal,success: F2's R&D investment enhanced product appeal,False
+31,s5,dm_cash,add,-8.992636,F2,all,,F2 move budget,False
+31,s5,dm_funded,add,0.27,F3,all,market_access,failure: F3 effectively increased market reach,False
+31,s5,dm_cash,add,-2.7,F3,all,,F3 move budget,False
+32,s6,dm_funded,add,17.98395204,F1,all,capacity,success_with_cost: increased production capacities in line with market demand,False
+32,s6,dm_cash,add,-12.16206232,F1,all,,F1 move budget + overrun,False
+32,s6,dm_funded,add,15.06868118,F2,all,capacity,success_with_cost: increased production capacities in line with market demand,False
+32,s6,dm_cash,add,-9.03515379,F2,all,,F2 move budget,False
+32,s6,dm_funded,add,4.87098987,F3,all,capacity,success_with_cost: increased production capacities in line with market demand,False
+32,s6,dm_cash,add,-2.92063666,F3,all,,F3 move budget,False
+33,s3,dm_funded,add,10.19837191,F1,all,capacity,success: continued to perform well,False
+33,s3,dm_cash,add,-6.11492523,F1,all,,F1 move budget,False
+33,s3,dm_funded,add,0.29536497,F3,all,customer_base,failure: managed to increase their sales effectively,False
+33,s3,dm_cash,add,-2.9536497,F3,all,,F3 move budget,False
+33,s3,customer_base,mul,0.9,F3,all,,external: did not resonate well with customers,False
+34,s5,dm_funded,add,12.55283664,F1,all,capacity,success: Each firm successfully increases its production capacity in M1.,False
+34,s5,dm_cash,add,-7.52665799,F1,all,,F1 move budget,False
+34,s5,dm_funded,add,31.04234849,F2,all,capacity,success: Each firm successfully increases its production capacity in M1.,False
+34,s5,dm_cash,add,-18.61293563,F2,all,,F2 move budget,False
+34,s5,dm_funded,add,0.22130211,F3,all,capacity,failure: Each firm successfully increases its production capacity in M1.,False
+34,s5,dm_cash,add,-2.21302109,F3,all,,F3 move budget,False
+34,s5,capacity,mul,0.9,F3,all,,external: F3's aggressive marketing fails to attract new customers.,False
+35,s5,dm_funded,add,4.16945896,F1,all,fixed_cost,success: Reduce fixed costs,False
+35,s5,dm_cash,add,-2.5,F1,all,,F1 move budget,False
+35,s5,dm_funded,add,15.71008438,F2,all,appeal,success: Invest in R&D to increase product appeal,False
+35,s5,dm_cash,add,-9.41973799,F2,all,,F2 move budget,False
+35,s5,dm_funded,add,0.22291431,F3,all,customer_base,failure: Increase sales and service to boost customer base,False
+35,s5,dm_cash,add,-2.22914315,F3,all,,F3 move budget,False
+36,s5,dm_funded,add,5.33690747,F1,all,customer_base,success: boosts their sales and service efforts,False
+36,s5,dm_cash,add,-3.2,F1,all,,F1 move budget,False
+36,s5,dm_funded,add,5.33690747,F2,all,customer_base,success: boosts their sales and service efforts,False
+36,s5,dm_cash,add,-3.2,F2,all,,F2 move budget,False
+36,s5,dm_funded,add,0.23347781,F3,all,customer_base,failure: boosts their sales and service efforts,False
+36,s5,dm_cash,add,-2.33477806,F3,all,,F3 move budget,False
+37,s5,dm_funded,add,30.83886188,F1,all,capacity,success: successfully implemented its strategy to boost production capacity,False
+37,s5,dm_cash,add,-18.49092543,F1,all,,F1 move budget,False
+37,s5,dm_funded,add,5.33690747,F2,all,customer_base,success: successfully implemented its strategy to boost production capacity,False
+37,s5,dm_cash,add,-3.2,F2,all,,F2 move budget,False
+37,s5,dm_funded,add,0.23807495,F3,all,capacity,failure: successfully implemented its strategy to boost production capacity,False
+37,s5,dm_cash,add,-2.3807495,F3,all,,F3 move budget,False
+37,s5,capacity,mul,0.9,F3,all,,external: unexpected labour shortages that hindered its expansion efforts,False
+38,s5,dm_funded,add,14.25792203,F1,all,appeal,success: F1 enhanced its product appeal,False
+38,s5,dm_cash,add,-8.54902409,F1,all,,F1 move budget,False
+38,s5,dm_funded,add,6.83791269,F2,all,marginal_cost,success: F2 restructured effectively,False
+38,s5,dm_cash,add,-4.1,F2,all,,F2 move budget,False
+38,s5,dm_funded,add,0.23582806,F3,all,customer_base,failure: F3 expanded its customer base successfully,False
+38,s5,dm_cash,add,-2.35828065,F3,all,,F3 move budget,False
+38,s5,customer_base,mul,0.9,F3,all,,external: F3's initiatives did not attract the anticipated customer interest,False
+39,s5,dm_funded,add,14.30773032,F1,all,market_access,success: F1's new sales office attracts new clients in the emerging region,False
+39,s5,dm_cash,add,-8.57888905,F1,all,,F1 move budget,False
+39,s5,dm_funded,add,32.0,F2,all,customer_base,success: F2's expansion into new areas brings in a steady stream of customers,False
+39,s5,dm_cash,add,-28.14098844,F2,all,,F2 move budget,False
+39,s5,dm_funded,add,0.17062292,F3,all,customer_base,failure: F3's efforts to enhance services also yield positive results,False
+39,s5,dm_cash,add,-1.70622916,F3,all,,F3 move budget,False
+39,s5,capacity,mul,0.9,F3,all,,external: F3 faces significant labor shortages,False
+40,s5,dm_funded,add,13.55415719,F1,all,appeal,success: F1 enhances its product appeal,False
+40,s5,dm_funded,add,1.35657896,F1,all,marginal_cost,success: F1 enhances its product appeal,False
+40,s5,dm_cash,add,-8.94045024,F1,all,,F1 move budget,False
+40,s5,dm_funded,add,6.83791269,F2,all,marginal_cost,success: F2 successfully restructures to lower costs,False
+40,s5,dm_cash,add,-4.1,F2,all,,F2 move budget,False
+40,s5,dm_funded,add,0.16541182,F3,all,customer_base,failure: F3 expands its customer base effectively,False
+40,s5,dm_cash,add,-1.65411822,F3,all,,F3 move budget,False
+41,s4,dm_funded,add,14.99652983,F1,all,appeal,success: code: budget at list price,False
+41,s4,dm_cash,add,-8.99189198,F1,all,,F1 move budget,False
+41,s4,dm_funded,add,28.19098166,F2,all,marginal_cost,success: code: budget at list price,False
+41,s4,dm_cash,add,-16.90326127,F2,all,,F2 move budget,False
+41,s4,dm_funded,add,0.16982587,F3,all,appeal,failure: code: budget at list price,False
+41,s4,dm_cash,add,-1.69825869,F3,all,,F3 move budget,False
+42,s4,dm_funded,add,15.57551967,F1,all,capacity,success: F1 boosts its production capacity,False
+42,s4,dm_cash,add,-9.33905323,F1,all,,F1 move budget,False
+42,s4,dm_funded,add,18.67306266,F2,all,appeal,success: F2 enhances its product appeal,False
+42,s4,dm_cash,add,-11.19633437,F2,all,,F2 move budget,False
+42,s4,dm_funded,add,1.22735173,F3,all,appeal,partial: F3 manages to improve both appeal,False
+42,s4,dm_funded,add,0.20180141,F3,all,marginal_cost,partial: reduce costs,False
+42,s4,dm_cash,add,-1.71383525,F3,all,,F3 move budget,False
+43,s2,dm_funded,add,16.47891952,F1,all,market_access,success_with_cost: F1 successfully expanded its market reach,False
+43,s2,dm_cash,add,-10.15638244,F1,all,,F1 move budget + overrun,False
+43,s2,dm_funded,add,5.33690747,F2,all,appeal,success: F2's marketing campaign resonated well with potential customers,False
+43,s2,dm_cash,add,-3.2,F2,all,,F2 move budget,False
+43,s2,dm_funded,add,0.17271126,F3,all,appeal,failure: F3's R&D efforts improved its product appeal,False
+43,s2,dm_cash,add,-1.72711257,F3,all,,F3 move budget,False
+43,s2,marginal_cost,mul,1.05,F1,all,,external: a new regulation on production emissions,False
+44,s5,dm_funded,add,5.33690747,F1,all,customer_base,success: increase customer base,False
+44,s5,dm_cash,add,-3.2,F1,all,,F1 move budget,False
+44,s5,dm_funded,add,30.65808699,F2,all,appeal,success: Improve product appeal via R&D,False
+44,s5,dm_funded,add,1.86609229,F2,all,customer_base,success: increase customer base,False
+44,s5,dm_cash,add,-19.50143867,F2,all,,F2 move budget,False
+44,s5,dm_funded,add,0.15899262,F3,all,appeal,failure: enhance their product appeal,False
+44,s5,dm_funded,add,0.02045813,F3,all,customer_base,failure: customer engagement,False
+44,s5,dm_cash,add,-1.79450747,F3,all,,F3 move budget,False
+44,s5,customer_base,mul,0.9,F3,all,,external: staffing issues,False
+45,s5,dm_funded,add,22.81468669,F1,all,capacity,success: increase their production capacity,False
+45,s5,dm_cash,add,-13.67964459,F1,all,,F1 move budget,False
+45,s5,dm_funded,add,19.31588248,F2,all,capacity,success: increase their production capacity,False
+45,s5,dm_cash,add,-11.58176796,F2,all,,F2 move budget,False
+45,s5,dm_funded,add,0.11518862,F3,all,customer_base,failure: boosted sales and service,False
+45,s5,dm_cash,add,-1.15188625,F3,all,,F3 move budget,False
+45,s5,customer_base,mul,0.9,F3,all,,external: sales strategy did not resonate with the target regions,False
+46,s5,dm_funded,add,14.67232073,F1,all,capacity,success: F1 successfully increases production capacity,False
+46,s5,dm_cash,add,-8.79749679,F1,all,,F1 move budget,False
+46,s5,dm_funded,add,19.44426276,F2,all,market_access,success: F2 expands its market reach,False
+46,s5,dm_cash,add,-11.65874454,F2,all,,F2 move budget,False
+46,s5,dm_funded,add,0.05661708,F3,all,market_access,failure: F3 taps into new regions for sales,False
+46,s5,dm_cash,add,-0.56617075,F3,all,,F3 move budget,False
+46,s5,market_access,mul,0.9,F3,all,,external: F3's logistics for the new market expansion broke down,True
+47,s4,dm_funded,add,14.05020305,F1,all,appeal,success: F1 successfully enhances its product appeal,False
+47,s4,dm_funded,add,1.04355016,F1,all,customer_base,success: boost customer base by via enhanced sales and service programmes,False
+47,s4,dm_cash,add,-9.05018694,F1,all,,F1 move budget,False
+47,s4,dm_funded,add,0.32,F2,all,customer_base,failure: successfully implements its service program,False
+47,s4,dm_cash,add,-3.2,F2,all,,F2 move budget,False
+47,s4,customer_base,mul,0.9,F2,all,,external: fails to attract the expected number of customers,False
+48,s4,dm_funded,add,15.12786063,F1,all,capacity,success: successfully increase their production capacities,False
+48,s4,dm_cash,add,-9.07063769,F1,all,,F1 move budget,False
+48,s4,dm_funded,add,16.25950961,F2,all,capacity,partial: successfully increase their production capacities,False
+48,s4,dm_cash,add,-19.49834471,F2,all,,F2 move budget,False
+48,s4,capacity,mul,0.95,F2,all,,external: hindered by operational inefficiencies,False
+49,s4,dm_funded,add,6.83791269,F1,all,marginal_cost,success: F1's restructuring leads to improved efficiency,False
+49,s4,dm_cash,add,-4.1,F1,all,,F1 move budget,False
+49,s4,dm_funded,add,9.21555543,F2,all,appeal,partial: F2's R&D investment generates new product features,False
+49,s4,dm_cash,add,-11.05126051,F2,all,,F2 move budget,False
+49,s4,dm_funded,add,0.0388755,F3,all,market_access,success: F3 successfully reallocates resources to target high-growth regions,False
+49,s4,dm_cash,add,-0.0388755,F3,all,,F3 move budget,False
+50,s4,dm_funded,add,10.67381494,F1,all,customer_base,"success_with_cost: F1 effectively launches its targeted marketing campaign, enhancing its customer base.",False
+50,s4,dm_cash,add,-11.20022098,F1,all,,F1 move budget + overrun,False
+50,s4,dm_funded,add,9.66283781,F2,all,capacity,"partial: F2 expands production capacity seamlessly, meeting demand.",False
+50,s4,dm_cash,add,-11.58763991,F2,all,,F2 move budget,False
+50,s4,dm_funded,add,0.080265,F3,all,customer_base,"success: F3 reallocates resources successfully, tapping into high-growth segments.",False
+50,s4,dm_cash,add,-0.080265,F3,all,,F3 move budget,False
