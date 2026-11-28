@@ -300,3 +300,73 @@ def test_narrator_is_told_to_make_moves_interact():
 def test_rater_rates_this_months_step_not_the_vision():
     from sim.rater import rater_system
     assert "not the firm's long-term vision" in rater_system()
+
+
+# ------------------------------------------------------------------ roll first, then the story (dm.outcome_source)
+def test_d20_roll_degrees():
+    import numpy as np
+    from sim.dm import roll_d20
+    rng = np.random.default_rng(0)
+    rs = [roll_d20(rng, "standard", 4) for _ in range(4000)]
+    share = {o: sum(r["outcome"] == o for r in rs) / len(rs) for o in ("success", "success_with_cost", "partial", "failure")}
+    assert abs(share["success"] - 0.5) < 0.03 and abs(share["failure"] - 0.3) < 0.03   # matches d20_bands
+    for r in rs[:50]:
+        m = r["d20"] + 4 - 15
+        assert r["margin"] == m and (r["outcome"] == "success") == (m >= 0)
+    assert roll_d20(rng, "no_roll", 0)["outcome"] == "success"
+
+
+def _rolled_sim(tmp_path, src="d20", rounds=2):
+    cfg = load_config(None, {"llm": {"mock": True}, "output_dir": str(tmp_path), "rounds": rounds,
+                             "dm": {"enabled": True, "odds_model": "d20", "outcome_source": src,
+                                    "dynamics": {"rater": True, "events": True}}})
+    return Simulation(cfg, run_id="roll")
+
+
+def test_roll_first_every_scenario_keeps_the_rolled_outcome(tmp_path):
+    sim = _rolled_sim(tmp_path)
+    sim.run()
+    for r in sim.history:
+        rolls = r["dm"]["log"]["rolls"]
+        movers = [f for f, m in r["dm"]["moves"].items() if m["level"] != "no_roll"]
+        assert set(rolls) == set(movers)                     # every mover has an outcome row
+        for s in r["scenarios"]:
+            for f, x in rolls.items():
+                assert s["tags"][f] == x["outcome"]
+        for f in movers:
+            assert r["dm"]["moves"][f]["roll"]["outcome"] in ("success", "success_with_cost", "partial", "failure")
+        assert all(x["ok"] for x in r["dm"]["ledger"])
+    nar = [c for c in sim.llm.calls if c["role"] == "dm_narrator"][-1]
+    assert "ALREADY ROLLED" in nar["system"] and "wild" in nar["system"]
+
+
+def test_jev_without_roll_outcomes_falls_back_to_d20(tmp_path):
+    sim = _rolled_sim(tmp_path, "jev", rounds=1)
+    sim.run()
+    rolls = sim.history[0]["dm"]["log"]["rolls"]
+    assert rolls and all("used d20" in r.get("note", "") for r in rolls.values())
+
+
+def test_serendipity_is_small_and_labelled(tmp_path):
+    sim = _rolled_sim(tmp_path, rounds=1)
+    gm = sim.gm
+    gm.round_collisions = {}
+    nm = gm.normalise({f: {"move": f"{f} funds R&D for a new pump.", "budget_raw": 10, "rationale": "t"}
+                       for f in sim.firm_ids})
+    s = {"scenario_id": "s9", "driver": "moves", "cause": "t", "tags": {f: "failure" for f in sim.firm_ids},
+         "rejected": [], "lines_llm": [{"firm_id": "F1", "input": "market_access", "direction": "up", "size_pct": 10,
+                                        "kind": "external", "cause_quote": "test rig draws an aerospace customer"},
+                                       {"firm_id": "F2", "input": "capacity", "direction": "down", "size_pct": 10,
+                                        "kind": "external", "cause_quote": "unrelated hit"}]}
+    info = gm.price_moves(nm, [], {f: ([], "t") for f in sim.firm_ids}, {})
+    eff, _ = gm.build_effects(1, s, nm, info)
+    ser = [e for e in eff if e.get("effect_class") == "serendipity"]
+    assert len(ser) == 1 and ser[0]["value"] == pytest.approx(1.02)        # capped at serendipity_max_pct
+    assert not [e for e in eff if e["target"] == "capacity"]                # rival hit without a collision: dropped
+
+
+def test_roll_first_prompt_drops_the_mix_rules(tmp_path):
+    sim = _rolled_sim(tmp_path, rounds=1)
+    sim.run()
+    nar = [c for c in sim.llm.calls if c["role"] == "dm_narrator"][-1]["system"]
+    assert "already rolled by the referee" in nar and "needs at least one scenario where its move" not in nar

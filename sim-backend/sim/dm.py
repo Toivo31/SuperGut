@@ -45,6 +45,9 @@ funded move can fail):
 Your cash headroom is about EUR {headroom:.0f}M (cash minus one month of operating cost). Spending is paid
 next month. A budget under EUR {no_roll}M is treated as a small routine action.
 
+Your private view lists your recent moves and how they turned out. Learn from them: do not repeat a move that
+did not pay off, and consider which other lever (cost, product, capacity, reach, customers) now gives the best return.
+
 Reply with JSON only:
 {{"move": "<what you do, where, and why it should work>", "budget_eur_m": <number>, "rationale": "<one line>"}}"""
 
@@ -119,6 +122,12 @@ Reply with JSON only: {{"scenarios": [{{"cause": "...", "driver": "...", "event_
 "mechanism": "...", "narrative": "...", "tail": "none", "title": "..."}}]}}"""
 
 
+RULE1 = ('1. Every firm with a roll move needs at least one scenario where its move is "partial" or "failure", with a cause\n'
+         '   tied to that firm, and at least one where it is "success" or "success_with_cost".\n')
+RULE3_TAG = 'planned (tag them "success").'
+assert RULE1 in NARRATOR_SYSTEM and RULE3_TAG in NARRATOR_SYSTEM
+
+
 def events_text(ev):
     """Narrator context: this month's outside events are facts decided by the game, plus the likeliest risks."""
     fired = [e["text"] for e in ev.get("fired", [])]
@@ -175,6 +184,59 @@ def mix_check(scenarios, mix):
         if abs(got - mx["success_like"]) > 1:
             v.append(f"DC mix: {f} works in {got} scenarios, the plan says {mx['success_like']}")
     return v
+
+
+# ------------------------------------------------------------------ roll first (dm.outcome_source "d20" | "jev")
+def roll_d20(rng, level, mod_points):
+    """One D&D check: d20 + modifier against the DC. Returns the roll record; degrees as in sim/rulebook.py."""
+    if level == "no_roll":
+        return {"level": level, "dc": None, "d20": None, "modifier": 0.0, "total": None, "margin": None,
+                "outcome": "success", "source": "no_roll"}
+    dc = P("dc_table")[level]
+    d = int(rng.integers(1, 21))
+    total = d + mod_points
+    margin = total - dc
+    a, b = P("success_at_cost_margin"), P("failure_margin")
+    out = ("success" if margin >= 0 else "success_with_cost" if margin >= -a
+           else "partial" if margin > -b else "failure")
+    return {"level": level, "dc": dc, "d20": d, "modifier": round(mod_points, 2), "total": round(total, 2),
+            "margin": round(margin, 2), "outcome": out, "source": "d20"}
+
+
+def scenario_plan_rolled(roll, k, rolls, coll):
+    """Roll-first plan: every move's outcome is already decided; scenarios differ only in consequences."""
+    lines = [f"PLAN: write {k} scenarios. The referee has ALREADY ROLLED each move's outcome. Tag EVERY scenario "
+             "with exactly these tags and tell each outcome plainly:"]
+    lines += [f"- {f}: {rolls[f]['outcome']}" for f in roll]
+    lines += ["The scenarios differ in what happens NEXT because of these outcomes: how the outcomes play out, how "
+              "the moves interact, how rivals react, the outside events listed below, and side consequences.",
+              "Be inventive with side consequences, including wild but plausible ones (a failed pump project leaves a "
+              "test rig that draws an unexpected aerospace customer; a rival's success poaches your engineers). "
+              "Side consequences are small: they never undo or reverse a rolled outcome.",
+              'One scenario is quiet: driver "none", nothing happens beyond the rolled outcomes. At least one is '
+              "driven by something no firm chose (outside_event or rival_reaction)."]
+    if coll:
+        groups = "; ".join(f"{', '.join(v)} all aim at {i.replace('_', ' ')}" for i, v in coll.items())
+        lines.append(f"INTERACTIONS: {groups}. At least one scenario must show these moves colliding.")
+    return "\n".join(lines)
+
+
+def die_check_rolled(scenarios, rolls, recent_types, kmin, kmax):
+    """Die check when outcomes are rolled first: the shape rules only (tags are enforced by code afterwards)."""
+    v = [x for x in die_check(scenarios, [], [], recent_types, kmin, kmax)]
+    for s in scenarios:
+        for f, r in rolls.items():
+            if s["tags"].get(f) != r["outcome"]:
+                v.append(f"{s['scenario_id']}: {f} must be tagged {r['outcome']} (rolled), got {s['tags'].get(f)}")
+    return v
+
+
+def rolled_fill(scenarios, rolls, recent_types, kmax):
+    """Repairs for the roll-first flow: rolled tags everywhere, word fixes, a quiet and an outside scenario."""
+    sc, filled = template_fill(scenarios, [], [], recent_types, kmax)
+    for s in sc:
+        s["tags"] = {**s.get("tags", {}), **{f: r["outcome"] for f, r in rolls.items()}}
+    return sc, filled
 
 
 def scenario_plan(roll, kmax):
@@ -301,7 +363,7 @@ def die_check(scenarios, roll_firms, funded_firms, recent_types, kmin, kmax):
     return v
 
 
-def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
+def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax, moves=None):
     """Code templates for whatever the die check still misses after the re-ask. Returns (scenarios, filled)."""
     sc = [copy.deepcopy(s) for s in scenarios]
     filled = []
@@ -340,7 +402,8 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
             add({"cause": f"{f}'s team delivers the planned work.", "driver": "moves", "event_type": "none",
                  "tags": base_tags(lambda g: "success" if g == f else "success"),
                  "mechanism": f"{f}'s move is delivered as planned.",
-                 "narrative": f"{f} completes its planned move on schedule.", "title": f"{f} delivers its plan",
+                 "narrative": f"{f} completes its planned move on schedule: {_mv(moves, f)}.",
+                 "title": f"{f} delivers its plan",
                  "source": "template"})
     for f in roll_firms:
         if not any(s["tags"].get(f) in SHORTFALL_TAGS and f.lower() in
@@ -348,7 +411,9 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
             add({"cause": f"{f}'s project team runs into execution problems.", "driver": "moves",
                  "event_type": "none", "tags": base_tags(lambda g: "partial" if g == f else "success"),
                  "mechanism": f"Key people at {f} are stretched, so only part of the move is delivered.",
-                 "narrative": f"{f}'s move is scaled back after execution problems; only part of it is delivered.",
+                 "narrative": f"{f}'s move ({_mv(moves, f)}) runs into execution problems: key people are stretched, "
+                              "milestones slip and only part of it is delivered this month. The other firms carry "
+                              "out their plans.",
                  "title": f"{f} falls short", "source": "template"})
     ext = [s for s in sc if s["driver"] in ("rival_reaction", "outside_event")]
     if not ext or all(s["event_type"] in recent_types for s in ext) and recent_types:
@@ -381,6 +446,11 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
     return _renum(sc), filled
 
 
+def _mv(moves, f):
+    m = (moves or {}).get(f) or "its planned move"
+    return m if len(m) <= 90 else m[:87].rsplit(" ", 1)[0] + "..."
+
+
 def _renum(sc):
     sc = [copy.deepcopy(s) for s in sc]
     for i, s in enumerate(sc):
@@ -390,6 +460,10 @@ def _renum(sc):
 
 # ------------------------------------------------------------------ mapper
 MAPPER_SYSTEM = """You translate business scenarios into changes of a firm's inputs. Firms: {firms}.
+For a funded move, pick the input the move really works through: R&D and new products -> appeal, plants and
+lines -> capacity, sales offices and dealers -> market_access, service and sales drives -> customer_base,
+cost programmes -> marginal_cost or fixed_cost (direction down). A move far from the firm's market still
+works through the one input it plausibly touches (usually appeal via R&D); never capacity unless it builds plant.
 Be strictly neutral: apply the same standard to every firm, whoever plays it.
 Inputs: capacity, appeal (how attractive the product is), marginal_cost (cost per unit), fixed_cost,
 market_access (share of the market the firm can reach), customer_base (installed customers), and
@@ -484,6 +558,7 @@ class DungeonMaster:
         self.book = PrecedentBook(sim) if self.rater_on else None
         self.rate_rng = np.random.default_rng(sim.cfg["seed"] + 15485863)   # own stream for labels and re-checks
         self.ratings_log = []
+        self.roll_rng = np.random.default_rng(sim.cfg["seed"] + 31337)       # own stream for the d20 rolls
 
     # --- firm side
     def firm_system(self, f):
@@ -524,38 +599,61 @@ class DungeonMaster:
         sysmsg += "\n\nROLL MOVES (need tags): " + (", ".join(roll) or "none")
         guessed = {f: guessed_aim(nm[f]["move"]) for f in sim.firm_ids}
         self.round_collisions = collisions(guessed, roll)   # who chases the same input this month (external rule)
-        ratings, mix = {}, {}
-        if self.rater_on:   # the DC is set before the story: it shapes how many scenarios of each outcome exist
+        ratings, mix, rolls = {}, {}, {}
+        src = C.get("outcome_source", "scenarios")
+        rolled = src in ("d20", "jev")
+        if self.rater_on:
             ratings = self.rate(t, nm, guessed)
+        if self.rater_on or rolled:
             for f in roll:
                 lvl = ratings[f]["level"] if f in ratings else C["default_level"]
                 m = stock_modifier(sim, f, [a["input"] for a in guessed[f]], C, nm[f]["budget_eur_m"])["m"]
                 mix[f] = {"level": lvl, "dc": P("dc_table").get(lvl), "modifier_points": modifier_points(m - C["reference_m"]),
                           **scenario_mix(lvl, modifier_points(m - C["reference_m"]), kmax)}
+        if rolled:          # roll first: code (or JEV) decides each move's outcome, then the judge writes what follows
+            rolls = self.roll_outcomes(t, nm, roll, mix, src)
+            sysmsg = sysmsg.replace(RULE1, "1. Every firm's move has an outcome already rolled by the referee (see PLAN): "
+                                    "use exactly that tag for the firm in every scenario.\n").replace(
+                RULE3_TAG, "planned (keep the rolled tags).")
+            sysmsg += "\n\n" + scenario_plan_rolled(roll, kmax, rolls, self.round_collisions)
+        elif self.rater_on:   # the DC is set before the story: it shapes how many scenarios of each outcome exist
             sysmsg += "\n\n" + scenario_plan_dc(roll, kmax, mix, collisions(guessed, roll))
         else:
             sysmsg += "\n\n" + scenario_plan(roll, kmax)
         if self.events_on and events is not None:
             sysmsg += "\n\n" + events_text(events)
-        log = {"reasks": 0, "die_check": [], "template_filled": [], "dc_mix": mix}
+        log = {"reasks": 0, "die_check": [], "template_filled": [], "dc_mix": mix, "outcome_source": src,
+               "rolls": rolls}
+        if rolled:
+            chk = lambda x: die_check_rolled(x, rolls, recent, kmin, kmax)   # noqa: E731
+        else:
+            chk = lambda x: die_check(x, roll, funded, recent, kmin, kmax) + mix_check(x, mix)   # noqa: E731
         val = lambda d: validate_narrator(d, kmin, kmax, roll)   # noqa: E731
         fb = {"scenarios": [], "_fallback": True}
         gen, _ = llm.call_json("dm_narrator", sysmsg, narrator_user(public, moves_view), val, fb)
         sc = gen["scenarios"]
-        viol = die_check(sc, roll, funded, recent, kmin, kmax) + mix_check(sc, mix)
+        viol = chk(sc)
         log["die_check"].append(viol)
         if viol and C["max_reasks"] > 0:
             log["reasks"] = 1
             gen2, _ = llm.call_json("dm_narrator", sysmsg, narrator_user(public, moves_view, viol), val, fb)
             if gen2["scenarios"]:
-                v2 = die_check(gen2["scenarios"], roll, funded, recent, kmin, kmax) + mix_check(gen2["scenarios"], mix)
+                v2 = chk(gen2["scenarios"])
                 log["die_check"].append(v2)
                 if len(v2) <= len(viol):
                     sc, viol = gen2["scenarios"], v2
-        if viol:
-            sc, filled = template_fill(sc, roll, funded, recent, kmax)
+        if viol and rolled:
+            sc, filled = rolled_fill(sc, rolls, recent, kmax)
+            log["template_filled"] = filled
+            log["die_check"].append(chk(sc))
+        elif viol:
+            sc, filled = template_fill(sc, roll, funded, recent, kmax,
+                                       {f: nm[f]["move_stripped"] for f in sim.firm_ids})
             log["template_filled"] = filled
             log["die_check"].append(die_check(sc, roll, funded, recent, kmin, kmax))
+        if rolled:           # code enforces: every mover has its rolled outcome in every scenario
+            for s in sc:
+                s["tags"] = {**s["tags"], **{f: r["outcome"] for f, r in rolls.items()}}
         for f in sim.firm_ids:           # no-roll moves always succeed
             for s in sc:
                 if nm[f]["no_roll"]:
@@ -580,6 +678,8 @@ class DungeonMaster:
         # price the aims the mapper found, with the rating set before the story
         aims = {f: self.aim_for(f, sc, nm[f]) for f in sim.firm_ids}
         move_info = self.price_moves(nm, sc, aims, ratings)
+        for f, r in rolls.items():
+            move_info[f]["roll"] = r
         for s in sc:
             s["effects"], s["lines"] = self.build_effects(t, s, nm, move_info)
         odds = {f: move_info[f]["odds"] for f in roll}
@@ -588,6 +688,28 @@ class DungeonMaster:
             s["code_prior"] = priors[s["scenario_id"]]
         ledger = self.ledger_checks(sc, nm, move_info)
         return {"normalised": nm, "scenarios": sc, "moves": move_info, "log": log, "ledger": ledger}
+
+    def roll_outcomes(self, t, nm, roll, mix, src):
+        """Each move's outcome before the story. "d20": the D&D check in code. "jev": the decision model's
+        roll_outcomes(request) if it has one (returns {firm: outcome}); otherwise d20, with a note."""
+        rolls = {f: roll_d20(self.roll_rng, mix[f]["level"], mix[f]["modifier_points"]) for f in roll}
+        if src == "jev":
+            dmodel = getattr(self.sim, "dm", None)
+            fn = getattr(getattr(dmodel, "inner", dmodel), "roll_outcomes", None)
+            req = {"round": t, "moves": {f: {"move": nm[f]["move_stripped"], "level": mix[f]["level"],
+                                             "dc": mix[f]["dc"]} for f in roll}}
+            try:
+                if fn is None:
+                    raise ValueError("decision model has no roll_outcomes()")
+                got = fn(req)
+                for f in roll:
+                    if got.get(f) not in TAGS:
+                        raise ValueError(f"bad outcome for {f}: {got.get(f)!r}")
+                    rolls[f] = {**rolls[f], "outcome": got[f], "source": "jev"}
+            except Exception as e:  # noqa: BLE001 - never stop the run
+                for f in roll:
+                    rolls[f]["note"] = f"jev unavailable ({type(e).__name__}: {str(e)[:120]}); used d20"
+        return rolls
 
     def price_moves(self, nm, sc, aims=None, ratings=None):
         C, ratings = self.cfg, ratings or {}
@@ -659,7 +781,9 @@ class DungeonMaster:
                     lines.append({**ln, "kind": "funded", "tag": tag, "share": share, "eur_m": eur})
                     effects.append({"target": "dm_funded", "op": "add", "value": eur, "firm_id": f,
                                     "market_id": "all", "input": ln["input"], "note": f"{tag}: {ln['cause_quote']}"[:200],
-                                    "clipped": False, "pct_equiv": self.ys.pct_for(f, ln["input"], eur),
+                                    "clipped": False, "effect_class": "individual",
+                                    "pct_equiv": (-1 if ln["input"] in ("marginal_cost", "fixed_cost") else 1)
+                                    * self.ys.pct_for(f, ln["input"], eur),   # signed: a cost cut is negative
                                     "lag_months": self.ys.lag(ln["input"])})
                 spend = B
                 if tag == "success_with_cost":
@@ -668,7 +792,8 @@ class DungeonMaster:
                     s.setdefault("overrun", {})[f] = {"multiplier": M, "extra_eur_m": extra}
                     spend += extra
                 effects.append({"target": "dm_cash", "op": "add", "value": -spend, "firm_id": f, "market_id": "all",
-                                "note": f"{f} move budget" + (" + overrun" if spend > B else ""), "clipped": False})
+                                "note": f"{f} move budget" + (" + overrun" if spend > B else ""), "clipped": False,
+                                "effect_class": "individual"})
         # external lines from the mapper (quiet scenario: none)
         for ln in s["lines_llm"]:
             if ln["kind"] != "external":
@@ -683,29 +808,37 @@ class DungeonMaster:
                 s["rejected"].append({"line": ln, "reason": "external input not allowed"})
                 continue
             rule = C.get("external_rule", "collision")
-            if rule == "pool_only":
+            cls = "interaction"
+            serendip = (C.get("outcome_source", "scenarios") in ("d20", "jev") and ln["direction"] == "up"
+                        and not nm[ln["firm_id"]]["no_roll"] and ln["input"] != "wildcard")
+            if rule == "collision" and serendip and ln["firm_id"] not in getattr(self, "round_collisions", {}).get(
+                    ln["input"], []):
+                cls = "serendipity"      # a small lucky side consequence of the firm's own move
+            elif rule == "pool_only":
                 s["rejected"].append({"line": ln, "reason": "external_rule pool_only: only moves and pool events move numbers"})
                 continue
-            if rule == "collision":   # only firms whose moves chased the same input this month, on that input
+            if rule == "collision" and cls != "serendipity":   # only firms whose moves chased the same input
                 grp = getattr(self, "round_collisions", {}).get(ln["input"], [])
                 if ln["firm_id"] not in grp:
                     s["rejected"].append({"line": ln, "reason": "external_rule collision: no colliding move on "
                                                                f"{ln['input']} by {ln['firm_id']} this month"})
                     continue
-            cap = C.get("collision_max_pct", 5) if rule == "collision" else C["external_max_pct"]
+            cap = (C.get("serendipity_max_pct", 2) if cls == "serendipity" else
+                   C.get("collision_max_pct", 5) if rule == "collision" else C["external_max_pct"])
             pct = min(ln["size_pct"], cap)
             sign = 1 if ln["direction"] == "up" else -1
             if ln["input"] == "wildcard":
                 rev = self.sim.cfg["base_firm"]["equipment_revenue_per_month"]
                 amt = sign * min(pct / 100 * rev, self.sim.cfg["strategy"]["limits"]["wildcard_abs_max_months_revenue"] * rev)
                 effects.append({"target": "wildcard", "op": "add", "value": amt, "firm_id": ln["firm_id"],
-                                "market_id": "all", "note": f"external: {ln['cause_quote'] or s['cause']}"[:200],
-                                "clipped": pct < ln["size_pct"]})
+                                "market_id": "all", "note": f"{cls}: {ln['cause_quote'] or s['cause']}"[:200],
+                                "clipped": pct < ln["size_pct"], "effect_class": cls})
             else:
                 effects.append({"target": ln["input"], "op": "mul", "value": 1 + sign * pct / 100,
                                 "firm_id": ln["firm_id"], "market_id": "all",
-                                "note": f"external: {ln['cause_quote'] or s['cause']}"[:200], "clipped": pct < ln["size_pct"]})
-            lines.append({**ln, "size_pct": pct})
+                                "note": f"{cls}: {ln['cause_quote'] or s['cause']}"[:200], "clipped": pct < ln["size_pct"],
+                                "effect_class": cls})
+            lines.append({**ln, "size_pct": pct, "effect_class": cls})
         return effects, lines
 
     def rate(self, t, nm, aims):
