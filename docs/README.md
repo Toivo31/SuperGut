@@ -13,6 +13,7 @@ Start with the design documents; everything else supports them. Where a document
 | [dm-yardstick.md](dm-yardstick.md) | Where every list price comes from: formula, numbers, sources and the weakest link per input | repo only |
 | [control-protocol.md](control-protocol.md) | Design (not built yet): pause a run, write a firm's move by hand, inject exogenous shocks, and the HTTP API a UI uses to do this | [Simulation control protocol](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn) |
 | [demo-live-hookup.md](demo-live-hookup.md) | For the demo builder: start a live run from the UI, pause it, enter a firm's move or a shock, and draw the export | (repo only) |
+| [market-dashboard.md](market-dashboard.md) | Run the interactive browser prototype with the local simulator and Project CALM bridge | Repo only |
 | [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Slice 1 built (PR #9); tier 1 dynamics in progress, see dm-overview.md | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
 | [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 | [calibration.md](calibration.md) | Optional calibration mode (strategy off): what is fitted to the Vireon data, the frozen 2026 test, and what can and cannot be calibrated | Repo only |

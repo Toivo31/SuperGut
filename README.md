@@ -24,6 +24,10 @@ The same tests run on GitHub for every pull request and every push to main (`.gi
 
 See the [backend README](sim-backend/README.md) for configuration and the decision-model interface.
 
+## Interactive dashboard
+
+The browser prototype is in [MarketSimulation.html](MarketSimulation.html). To run it with the local simulator and Project CALM bridge, see [Market dashboard setup](docs/market-dashboard.md).
+
 ## Documentation
 
 All documentation is indexed in [docs/README.md](docs/README.md). The main entries:
