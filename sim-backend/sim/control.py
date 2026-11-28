@@ -1,9 +1,9 @@
-"""Human controls (docs/control-protocol.md): pause points and human strategic moves.
+"""Human controls (docs/control-protocol.md): pause points, human moves, exogenous shocks.
 
 Everything here is off unless `cfg["control"]["enabled"]` is true. The engine calls
 `Controller.point(sim, t, at)` at four points per round; the controller pauses if asked, reads the
 run's control inbox, and returns the intervention records due at that point. The engine applies them
-(moves go through the same DM pricing as LLM moves) and
+(moves through the same DM pricing as LLM moves, shocks to exogenous variables or firm inputs) and
 reports the outcome back with `Controller.done()`.
 
 Files under runs/<id>/control/ (the protocol a CLI, a UI server or a person editing files uses):
@@ -23,7 +23,7 @@ import os
 import time
 
 POINTS = ["round_start", "moves", "review", "round_end"]
-ACCEPTS = {"round_start": [], "moves": ["move"], "review": ["move"], "round_end": []}   # record kinds per point
+ACCEPTS = {"round_start": ["shock"], "moves": ["move", "shock"], "review": ["move", "shock"], "round_end": ["shock"]}
 PROTOCOL, PROTOCOL_VERSION = "supergut-sim-control", "1.0"
 ENGINE_FIELDS = ("status", "reason", "origin", "applied_round", "applied_at", "before", "after", "source",
                  "queued_at", "expanded_from", "result", "late")
@@ -66,8 +66,8 @@ def validate_record(rec, firm_ids, market_ids, dm_on=True, limits=None, revenue=
         return [], ["record is not a JSON object"]
     r = {k: v for k, v in rec.items() if k not in ENGINE_FIELDS}
     kind = r.get("kind")
-    if kind not in ("move",):
-        errs.append("kind must be 'move'")
+    if kind not in ("move", "shock"):
+        errs.append("kind must be 'move' or 'shock'")
         return [], errs
     if "round" in r and r["round"] not in (None, "next"):
         try:
@@ -101,6 +101,9 @@ def validate_record(rec, firm_ids, market_ids, dm_on=True, limits=None, revenue=
             errs.append("budget_eur_m must be a number (EUR million)")
         r.update(move=mv, budget_eur_m=b if not isinstance(b, str) else 0.0,
                  rationale=str(r.get("rationale", "set by a human"))[:300], skip_llm=bool(r.get("skip_llm", True)))
+    else:   # kind == "shock": validated in sim/shocks.py
+        from .shocks import validate_shock
+        fid = validate_shock(r, fid, errs, market_ids, limits, revenue)
     if errs:
         return [], errs
     r["firm_id"] = fid
@@ -163,6 +166,8 @@ class Controller:
         self.pause_every = set(ccfg.get("pause_every", []))
         self.queue = []      # validated records waiting for their point
         self.log = []        # every record handled: applied or rejected (rejected inbox files too)
+        self.temps = []      # temporary exogenous shocks to undo: {"until_round", "market", "target", "firm_id", "delta"}
+        self.news = []       # headlines: {"round", "headline"}
         self.pos = (0, -1)   # last point reached: (round, index in POINTS)
         self.n = 0
         os.makedirs(os.path.join(self.dir, "inbox"), exist_ok=True)
@@ -198,14 +203,14 @@ class Controller:
 
     @staticmethod
     def _default_at(r):
-        return "moves"
+        return "moves" if r["kind"] == "move" else "round_start"
 
     def _save_log(self):
         _write_json_atomic(os.path.join(self.dir, "interventions.json"),
                            {"queued": self.queue, "handled": self.log})
         _write_json_atomic(os.path.join(self.out_dir, "interventions_applied.json"),
                            [self.replay_record(r) for r in self.log
-                            if r.get("status") == "applied" and r.get("kind") in ("move",)])
+                            if r.get("status") == "applied" and r.get("kind") in ("move", "shock")])
 
     @staticmethod
     def replay_record(r):
@@ -337,6 +342,9 @@ class Controller:
 
     def applied_in_round(self, t):
         return [r for r in self.log if r.get("applied_round") == t]
+
+    def headlines(self, t):
+        return [n["headline"] for n in self.news if n["round"] == t]
 
     def copy_for_view(self):
         return copy.deepcopy({"queued": self.queue})

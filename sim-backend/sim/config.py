@@ -155,7 +155,7 @@ DEFAULT_CONFIG = {
         "pause_at": [],          # preset pauses, "round:point", e.g. "6:moves"; points: round_start moves review round_end
         "pause_every": [],       # pause at this point every round, e.g. ["moves"] for a hands-on game
         "pause_mode": "wait",    # decided: "wait" (process sleeps until resumed) or "exit" (checkpoint, exit code 3; round_end only)
-        "interventions": [],     # planned records (human moves), same schema as the inbox
+        "interventions": [],     # planned records (moves and shocks), same schema as the inbox
         "poll_s": 0.5,           # how often a paused run checks for resume
     },
     "output_dir": "runs",

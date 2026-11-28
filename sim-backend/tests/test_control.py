@@ -133,7 +133,7 @@ def test_replay_from_applied_log_reproduces_the_run(tmp_path):
         assert ra["moves"] == rb["moves"]
     exp = os.path.join(a.out_dir, "export")
     man = json.load(open(os.path.join(exp, "manifest.json")))
-    assert man["controls_used"] and man["interventions"] == {"moves": 4, "rejected": 0}
+    assert man["controls_used"] and man["interventions"] == {"moves": 4, "shocks": 0, "rejected": 0}
     rounds = json.load(open(os.path.join(exp, "rounds.json")))
     assert rounds[1]["move_sources"]["F2"] == "human" and any("Human set F2" in x for x in rounds[1]["interventions"])
     dec = json.load(open(os.path.join(exp, "decisions.json")))
@@ -233,7 +233,7 @@ def test_http_api_pause_move_resume(tmp_path):
             if st.get("state") == "paused":
                 break
             time.sleep(0.1)
-        assert st["state"] == "paused" and st["accepts"] == ["move"]
+        assert st["state"] == "paused" and st["accepts"] == ["move", "shock"]
         code, view = _req(U + "/runs/ui/view")
         assert code == 200 and set(view["firms"]) == {"F1", "F2", "F3"}
         code, r = _req(U + "/runs/ui/moves", "POST", {"firm_id": "F1", "move": "Sign a US distributor.", "budget_eur_m": 4})

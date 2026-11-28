@@ -19,6 +19,7 @@ from scipy.optimize import brentq
 from . import agents
 from . import dm as dmmod
 from . import control as ctlmod
+from . import shocks
 from .decision import make_decision_model, validate_response
 from .effects import EXO_TARGETS, X_TARGETS, combine
 from .config import load_config
@@ -213,7 +214,7 @@ class Simulation:
                         for m in self.market_ids},
             "previous_round_moves": {f: (self.state["firms"][f]["moves"][-1]["move"]
                                          if self.state["firms"][f]["moves"] else None) for f in self.firm_ids},
-        }
+        } | ({"news": self.ctl.headlines(t)} if self.ctl and self.ctl.headlines(t) else {})
 
     def private_view(self, f):
         F, lr = self.state["firms"][f], self.state["last_results"]
@@ -249,7 +250,8 @@ class Simulation:
         t = self.state["round"] + 1
         self.state["round"] = t
         n_calls0 = self._n_calls0 = len(self.llm.calls)   # this round's LLM calls are self.llm.calls[n_calls0:]
-        if self.ctl:   # control point 1: a pause before this round's prices
+        if self.ctl:   # control point 1: undo expired temporary shocks, then shocks that hit this round's prices
+            shocks.undo_temps(self, t)
             self._ctl_apply(t, self.ctl.point(self, t, "round_start"), "round_start")
         rec = {"round": t, "run_id": self.run_id,
                "exogenous": copy.deepcopy(self.state["exogenous"])}   # market conditions during this round
@@ -293,6 +295,7 @@ class Simulation:
         human = {}
         if self.ctl:   # control point 2: human moves replace the firm LLM (its call is skipped)
             human = self._ctl_apply(t, self.ctl.point(self, t, "moves"), "moves")
+            pub = self.public_view(t)   # a shock here may add a headline
 
         def ask(f):
             view = {"public": pub, "private": self.private_view(f)}
@@ -439,8 +442,8 @@ class Simulation:
 
     # ------------------------------------------------------------ human controls (sim/control.py)
     def _ctl_apply(self, t, recs, at):
-        """Apply the records due at a control point. Moves are returned {firm: move dict in the firm
-        LLM's shape} so they go through the same DM pricing."""
+        """Apply the records due at a control point. Shocks change state now; moves are returned
+        {firm: move dict in the firm LLM's shape} so they go through the same DM pricing."""
         moves = {}
         for r in recs:
             try:
@@ -455,6 +458,9 @@ class Simulation:
                         self.ctl.log[-1 - [x.get("firm_id") for x in reversed(self.ctl.log)].index(r["firm_id"])]["status"] = "superseded"
                     moves[r["firm_id"]] = mv
                     self.ctl.done(r, "applied", result={"move": mv["move"], "budget_raw": mv["budget_raw"]})
+                else:
+                    before, after = shocks.apply_shock(self, t, at, r)
+                    self.ctl.done(r, "applied", before=before, after=after)
             except Exception as e:  # noqa: BLE001 - bad input never stops the run
                 self.ctl.done(r, "rejected", f"{type(e).__name__}: {e}")
         return moves
@@ -463,7 +469,11 @@ class Simulation:
         """What a human needs at a pause: the public view, every firm's private view and, at review, the LLM moves."""
         v = {"round": t, "at": at, "accepts": ctlmod.ACCEPTS[at], "firm_ids": self.firm_ids,
              "market_ids": self.market_ids, "dm_enabled": self.dm_on,
-             "limits": {"move_max_words": self.cfg["strategy"]["move_max_words"]},
+             "exogenous": {m: {k: e[k] for k in shocks.EXO_SHOCK_TARGETS} for m, e in self.state["exogenous"].items()},
+             "limits": {"move_max_words": self.cfg["strategy"]["move_max_words"],
+                        "wildcard_max_eur_m": self.cfg["strategy"]["limits"]["wildcard_abs_max_months_revenue"]
+                        * self.cfg["base_firm"]["equipment_revenue_per_month"]},
+             "shock_targets": {"exogenous": shocks.EXO_SHOCK_TARGETS, "firm_inputs": shocks.FIRM_SHOCK_TARGETS},
              "queued": self.ctl.queue if self.ctl else []}
         if self.state["last_results"] is not None:
             v["public"] = self.public_view(t)
@@ -805,7 +815,7 @@ class Simulation:
             while len(self.history) < (rounds or self.cfg["rounds"]):
                 self.step()
                 self._checkpoint()
-                if self.ctl:   # control point 4: after the round is saved
+                if self.ctl:   # control point 4: after the round is saved; shocks here hit next round
                     t = self.state["round"]
                     self._ctl_apply(t, self.ctl.point(self, t, "round_end"), "round_end")
                     if self.ctl.stop_requested():

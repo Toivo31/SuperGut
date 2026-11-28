@@ -22,7 +22,7 @@ from sim import control as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
-RECORD_ROUTES = {"moves": "move"}   # POST /runs/<id>/<route> -> record kind
+RECORD_ROUTES = {"moves": "move", "shocks": "shock"}   # POST /runs/<id>/<route> -> record kind
 
 
 class Runs:
