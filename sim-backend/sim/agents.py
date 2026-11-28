@@ -35,27 +35,55 @@ FIRM_FALLBACK = {"move": "Hold course: no strategic change this month.", "ration
 
 # ---------------------------------------------------------------- scenario generator
 GEN_SYSTEM = """You are the neutral game master of a market simulation. You are not a player.
-Scenarios must work through real mechanisms (costs, demand, capacity, access, investments, market conditions),
-never through luck, windfalls or unexplained money.
-You see the full state and every firm's private strategic move for this month.
-Write between {kmin} and {kmax} distinct, plausible scenarios for what happens next month as these moves
-play out together (including rivals' reactions, execution risk, and outside events where relevant).
-Judge feasibility from each firm's cash and stocks. Include one 'mostly status quo' scenario.
+You see the full state and every firm's private strategic move for this month, including the player's firm.
+Write between {kmin} and {kmax} distinct, plausible scenarios for what happens next month as ALL these moves
+play out together.
+
+Rules:
+1. Every scenario must say what happens to EVERY firm's move, one short sentence per firm in "outcomes".
+   No firm's move may be ignored, however odd it is.
+2. Scenarios differ mainly in how the moves execute: which succeed, partly succeed, are delayed or fail,
+   and how rivals react. At most one scenario may add an outside event (demand, input costs, regulation).
+   Include one 'mostly status quo' scenario.
+3. Judge feasibility from each firm's cash, stocks and the real market (industrial dosing pumps). A move far
+   outside that market, or beyond the firm's cash, mostly spends money with little or no sales effect; say so.
+4. Work through real mechanisms (costs, demand, capacity, access, investments, market conditions), never luck,
+   windfalls or unexplained money.
+5. Do NOT write numbers for market shares, cash, profits, prices or sales. The simulation computes them from
+   the effects. Describe only direction and size in words (slight, moderate, large).
 Do not assign probabilities. Reply with JSON only:
-{{"scenarios": [{{"title": "<short>", "narrative": "<2-3 sentences>"}}]}}"""
+{{"scenarios": [{{"title": "<short>", "summary": "<one sentence>",
+  "outcomes": {{{outcome_keys}}}}}]}}"""
+
+
+def gen_system(kmin, kmax, firm_ids):
+    keys = ", ".join(f'"{f}": "<what happens to {f}\'s move>"' for f in firm_ids)
+    return GEN_SYSTEM.format(kmin=kmin, kmax=kmax, outcome_keys=keys)
 
 
 def gen_user(state_view, moves):
     return json.dumps({"state": state_view, "strategic_moves": moves}, indent=1)
 
 
-def validate_gen(d, kmin, kmax):
+def validate_gen(d, kmin, kmax, firm_ids=None):
+    """With firm_ids, each scenario needs an outcome for every firm's move; the narrative is the summary followed
+    by those outcomes, so the evaluator and the decision model read one text that covers every mover."""
     sc = d.get("scenarios")
     if not isinstance(sc, list):
         raise ValueError("scenarios must be a list")
     out = []
     for s in sc:
-        if isinstance(s, dict) and str(s.get("narrative", "")).strip():
+        if not isinstance(s, dict):
+            continue
+        if firm_ids:
+            oc = s.get("outcomes") if isinstance(s.get("outcomes"), dict) else {}
+            if any(not str(oc.get(f, "")).strip() for f in firm_ids):
+                continue   # a scenario that skips a firm's move is dropped
+            text = " ".join([str(s.get("summary") or s.get("narrative") or "").strip()]
+                            + [f"{f}: {str(oc[f]).strip()}" for f in firm_ids]).strip()
+            out.append({"title": str(s.get("title", "untitled"))[:120], "narrative": text[:1500],
+                        "outcomes": {f: str(oc[f]).strip()[:400] for f in firm_ids}})
+        elif str(s.get("narrative", "")).strip():
             out.append({"title": str(s.get("title", "untitled"))[:120],
                         "narrative": str(s["narrative"])[:1200]})
     if len(out) < kmin:
@@ -83,6 +111,9 @@ the narrative. Never use wildcard for luck, windfalls or a strategy "paying off"
 Effects are either one-off money (wildcard) or permanent (everything else). Keep magnitudes realistic and small.
 A capacity or R&D build-up that costs money must use invest_capacity / invest_knowledge (with its EUR amount),
 not a free 'capacity' or 'appeal' multiplier; those multipliers are for shocks (outage, product recall, regulation).
+Give effects for every firm whose outcome changes anything. A move that spends money costs that money even if
+the outcome says it fails (use invest_* or fixed_cost with the amount the move states, within the firm's cash);
+a failed project adds cost but no capacity or appeal gain.
 A scenario may have zero effects. Reply with JSON only:
 {{"scenarios": [{{"scenario_id": "s1", "effects": [{{"firm_id": "F1 or all", "market_id": "M1 or all", "target": "...", "op": "add|mul", "value": 0.0, "note": "<why>"}}]}}]}}"""
 
@@ -143,9 +174,11 @@ def mock_fn_factory(rng, seed=0):
             k = zlib.crc32((role + user).encode()) ^ int(seed)
             return {"move": opts[k % len(opts)], "rationale": "mock"}
         if role == "generator":
-            return {"scenarios": [{"title": "Status quo", "narrative": "Moves have little effect."},
-                                  {"title": "Moves succeed", "narrative": "Firms execute well."},
-                                  {"title": "Demand dip", "narrative": "Customers delay orders."}]}
+            ids = json.loads(user)["state"]["firm_ids"]
+            oc = lambda txt: {f: f"{f}'s move {txt}." for f in ids}   # noqa: E731
+            return {"scenarios": [{"title": "Status quo", "narrative": "Moves have little effect.", "summary": "Moves have little effect.", "outcomes": oc("has little effect")},
+                                  {"title": "Moves succeed", "narrative": "Firms execute well.", "summary": "Firms execute well.", "outcomes": oc("goes to plan")},
+                                  {"title": "Demand dip", "narrative": "Customers delay orders.", "summary": "Customers delay orders.", "outcomes": oc("is slowed by weaker demand")}]}
         if role == "evaluator":
             ids = json.loads(user)["state"]["firm_ids"]
             firms = [ids[i % len(ids)] for i in range(3)]   # works for any number of firms

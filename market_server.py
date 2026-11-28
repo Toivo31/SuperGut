@@ -156,6 +156,12 @@ def advance(payload, mock):
     return response
 
 
+def effect_view(e):
+    """One applied-or-proposed effect as the UI shows it: who, which input or stock, how, and why."""
+    return {"firm": e.get("firm_id") or "all", "market": e.get("market_id"), "target": e.get("target"),
+            "op": e.get("op"), "value": e.get("value"), "note": e.get("note", ""), "clipped": bool(e.get("clipped"))}
+
+
 def round_response(sim, completed, rec, mode):
     month = rec["round"]
     market = rec["markets"]["M1"]
@@ -164,7 +170,12 @@ def round_response(sim, completed, rec, mode):
     moves = [rec["moves"][firm]["move"] for firm in sim.firm_ids[1:]]
     scenarios = [
         {"title": scenario["title"], "impact": scenario["narrative"],
-         "probability": rec["probabilities"][scenario["scenario_id"]], "moves": moves}
+         "probability": rec["probabilities"][scenario["scenario_id"]], "moves": moves,
+         "effects": [effect_view(e) for e in scenario.get("effects", [])],
+         "rejected": len(scenario.get("rejected", [])),
+         "preview": {firm: {"profit": p.get("delta_profit_from_x", 0) + p.get("one_off_money", 0),
+                            "npv": p.get("delta_npv_horizon")}
+                     for firm, p in (scenario.get("impact_preview") or {}).items()}}
         for scenario in rec["scenarios"]
     ]
     selected = next((i for i, s in enumerate(rec["scenarios"])

@@ -322,9 +322,9 @@ class Simulation:
         S = self.cfg["strategy"]
         full = self.full_state(t)
         gen, gmeta = self.llm.call_json(
-            "generator", agents.GEN_SYSTEM.format(kmin=S["n_scenarios_min"], kmax=S["n_scenarios_max"]),
+            "generator", agents.gen_system(S["n_scenarios_min"], S["n_scenarios_max"], self.firm_ids),
             agents.gen_user(full, moves),
-            lambda d: agents.validate_gen(d, S["n_scenarios_min"], S["n_scenarios_max"]),
+            lambda d: agents.validate_gen(d, S["n_scenarios_min"], S["n_scenarios_max"], self.firm_ids),
             agents.gen_fallback(S["n_scenarios_min"]))
         scenarios = gen["scenarios"]
 

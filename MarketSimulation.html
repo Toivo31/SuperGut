@@ -361,9 +361,15 @@ function profitHistory(r){
     return '<p><strong>'+name+'</strong> · '+bars+'</p>';
   }).join('')+'</div>';
 }
+function effectsHtml(s){
+  if(!Array.isArray(s.effects))return '';
+  const fmt=e=>esc((e.firm==='all'?'Market':e.firm)+' · '+e.target+' '+(e.op==='mul'?'×'+(+e.value).toFixed(3):(e.value>=0?'+':'')+(+e.value).toFixed(3))+(e.clipped?' (capped)':''))+(e.note?' <span class="scenario-probability-note">'+esc(e.note)+'</span>':'');
+  const pv=s.preview&&Object.keys(s.preview).length?'<br><small>Code preview, next-month profit change (€M): '+Object.entries(s.preview).map(([f,v])=>esc(f)+' '+(v.profit>=0?'+':'')+(+v.profit).toFixed(2)).join(' · ')+'</small>':'';
+  return '<br><small>Effects on inputs (set by the evaluator LLM, capped by code):</small>'+(s.effects.length?'<ul style="margin:.2rem 0 .2rem 1.1rem;padding:0">'+s.effects.map(e=>'<li>'+fmt(e)+'</li>').join('')+'</ul>':' <small>none</small>')+pv;
+}
 function result(r) {
   const chosen = outcome(r);
-  return '<section class="panel notes"><h2>Round '+r.round+' outcome</h2><dl><dt>Your move</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>Impact on Vireon</dt><dd>'+esc(chosen.impact)+'</dd></dl><h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+')</summary>'+r.scenarios.map((s,i)=>'<p><strong>'+esc(s.title)+(i===r.selected?' · selected':'')+'</strong><br>'+s.moves.map((m,k)=>names[k+1]+': '+esc(m)).join('<br>')+'<br>'+esc(s.impact)+'</p>').join('')+'</details></section>';
+  return '<section class="panel notes"><h2>Round '+r.round+' outcome</h2><dl><dt>Your move</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>Impact on Vireon</dt><dd>'+esc(chosen.impact)+'</dd></dl><h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+')</summary>'+r.scenarios.map((s,i)=>'<p><strong>'+esc(s.title)+(i===r.selected?' · selected':'')+'</strong><br>'+'<small>Your move: '+esc(r.decision)+'</small><br>'+s.moves.map((m,k)=>'<small>'+names[k+1]+': '+esc(m)+'</small>').join('<br>')+'<br>'+esc(s.impact)+effectsHtml(s)+'</p>').join('')+'</details></section>';
 }
 const colors=['#ffd670','#7bc8f6','#ff987e'];
 function solveMonth(factors, expenditure, cash) {
@@ -852,7 +858,7 @@ function renderTimeline() {
     const chosen=last && outcome(last);
     const moves=last?[last.decision,...chosen.moves]:[decision||'Enter your move below.','Awaiting round.','Awaiting round.'];
     if(index===0) pane.innerHTML='<div class="firm-moves">'+names.map((n,i)=>'<article style="--firm:'+colors[i]+'"><strong>'+n+'</strong><p>'+esc(moves[i])+'</p></article>').join('')+'</div>';
-    else if(index<3) pane.innerHTML='<div class="scenario-heading"><strong>'+(index===2&&last.ev?'Probability-weighted effects applied':'Possible outcomes')+'</strong><span class="scenario-probability-note">'+(last.ev?'Effects are weighted using these probabilities.':'One scenario is sampled using these probabilities.')+'</span></div><div class="paths shared-scenarios">'+last.scenarios.map((v,i)=>'<div class="'+(index===2&&i===last.selected?'selected':'')+'"><small>Scenario '+(i+1)+(v.probability==null?'':' · '+(v.probability*100).toFixed(1)+'%')+'</small><br><strong>'+esc(v.title)+'</strong>'+ (index===2&&i===last.selected?' · Selected':'')+'<p>'+esc(v.impact)+'</p></div>').join('')+'</div>';
+    else if(index<3) pane.innerHTML='<div class="scenario-heading"><strong>'+(index===2&&last.ev?'Probability-weighted effects applied':'Possible outcomes')+'</strong><span class="scenario-probability-note">'+(last.ev?'Effects are weighted using these probabilities.':'One scenario is sampled using these probabilities.')+'</span></div><div class="paths shared-scenarios">'+last.scenarios.map((v,i)=>'<div class="'+(index===2&&i===last.selected?'selected':'')+'"><small>Scenario '+(i+1)+(v.probability==null?'':' · '+(v.probability*100).toFixed(1)+'%')+'</small><br><strong>'+esc(v.title)+'</strong>'+ (index===2&&i===last.selected?' · Selected':'')+'<p>'+esc(v.impact)+'</p>'+effectsHtml(v)+'</div>').join('')+'</div>';
     else {
       const gains=last.after.map((r,i)=>Math.round((r[2]-last.before[i][2])*100));
       const best=Math.max(...gains);
