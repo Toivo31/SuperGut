@@ -225,6 +225,17 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
              "mechanism": "Late components slow every firm's projects and raise their cost.",
              "narrative": "A shipping disruption delays components across the industry; projects go ahead late and "
                           "over budget.", "title": "Component deliveries slip", "source": "template"})
+    fillers = [("A key customer postpones a large order to next quarter.", "customer", "Order postponed"),
+               ("A new safety standard for pressure equipment is announced.", "regulation", "New safety standard"),
+               ("A supplier of seals raises its lead times.", "supplier", "Longer seal lead times")]
+    for cause, et, title in fillers:
+        if len(sc) >= 3:
+            break
+        if et in recent_types:
+            continue
+        add({"cause": cause, "driver": "outside_event", "event_type": et, "tags": base_tags(lambda g: "success"),
+             "mechanism": "An outside change no firm chose.", "narrative": cause + " Firms adjust their plans.",
+             "title": title, "source": "template"})
     # keep within kmax: drop narrator scenarios that add no required coverage, from the end
     while len(sc) > kmax:
         for i in range(len(sc) - 1, -1, -1):

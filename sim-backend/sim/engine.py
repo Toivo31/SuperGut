@@ -384,6 +384,8 @@ class Simulation:
             response["fallback_used"] = True
         effects, chosen = combine(scenarios, probs, S["apply_mode"], self.rng)
         applied = self.apply_effects(t, effects)
+        if response.get("x_override"):   # decided: ignored with the DM on, it would create effects nobody paid for
+            warn = ((warn + "; ") if warn else "") + "x_override ignored: the DM conserves money (dm.enabled)"
         for f in self.firm_ids:
             self.state["firms"][f]["moves"].append({"round": t, **rec["moves"][f]})
         self._grow_exogenous()
