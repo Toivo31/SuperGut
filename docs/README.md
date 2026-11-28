@@ -53,7 +53,6 @@ Not on main yet. Each one adds its own row to this index when it merges.
 | PR | Document | What it adds |
 | --- | --- | --- |
 | [#7](https://github.com/Toivo31/SuperGut/pull/7) | `control-protocol.md` | Design, not built: pause a run, hand-written firm moves, exogenous shocks, UI API ([online](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn)) |
-| [#8](https://github.com/Toivo31/SuperGut/pull/8) | `calibration.md` | Optional calibration mode (strategy off): fit to the Vireon data, frozen 2026 test |
 | [#9](https://github.com/Toivo31/SuperGut/pull/9) | `dm-results.md` | Dungeon master Slice 1 (the code for [dm-spec.md](dm-spec.md), behind `dm.enabled`), results against the pass criteria, 50-round live run report |
 
 ## Archive (superseded, kept for history)
