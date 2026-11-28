@@ -10,21 +10,27 @@ Monthly loop: Nash prices (code) -> profits -> stocks -> firm LLM moves -> scena
 pip install -r requirements.txt
 python run.py --rounds 3          # live, OpenRouter mistral-nemo (~$0.0003 per round)
 python run.py --mock --rounds 3   # no network, no cost
-python -m pytest tests            # 63 tests, no LLM calls (add -n auto to run in parallel)
+python -m pytest tests            # about 155 tests, no LLM calls (add -n auto to run in parallel)
+python run.py --mock --rounds 3 --config configs/dm_dynamics.json   # the live DM setup: rater, d20, event pool
 python sanity_checks.py           # print the single-shock table and tariff pass-through
 python tools/render_llm_log.py runs/<run_id>   # readable log of every LLM call
 python calibrate.py --data-dir <vireon-data>   # optional: strategy-off calibration (docs/calibration.md)
 ```
 
-- `sim/config.py`  every parameter with its source (data / lit / assumption)
+- `sim/config.py`  every parameter with its source (data / lit / assumption); full table in [docs/config-reference.md](../docs/config-reference.md)
+- `configs/`       ready-made override files (`dm_dynamics.json`: the live DM setup)
 - `sim/market.py`  CES demand, soft capacity cap, Bertrand-Nash solver, calibration
 - `sim/engine.py`  state, stocks -> x mapping, the loop, JSON output
 - `sim/agents.py`  prompts + validators for firm, scenario and effect LLMs
 - `sim/effects.py` allowed effect targets, validation, sample/EV application
 - `sim/calibration/` optional calibration mode (never imported by the sim); CLI `calibrate.py`
-- `sim/decision.py` decision-model interface + uniform/random/HTTP stubs
+- `sim/decision.py` decision-model interface + uniform/random/prior/HTTP stubs
+- `sim/dm.py`, `yardstick.py`, `rulebook.py`, `rater.py`, `precedents.py`, `events.py`  the dungeon master ([docs/dm-overview.md](../docs/dm-overview.md))
+- `sim/data/`      `dm_params.json` (DM parameter registry, each value labelled and sourced) and `reference_moves.csv` (24 anchor moves)
+- `sim/control.py`, `shocks.py`, `serve.py`, `ctl.py`  human controls and the UI API
+- `sim/report.py`  the run report `export/report.html`
 - `schemas/`       JSON Schemas for the decision request and response
-- `examples/`      one real round, request, response and summary from a live run
+- `examples/`      example runs with their exports (`dm_dynamics_live_5/` is the live DM setup)
 - `runs/<run_id>/` output of each run; `runs/<run_id>/export/` is the demo-facing part
 - `sim/export.py`  the output protocol writer
 
