@@ -2,6 +2,8 @@
 
 **Brief.** Every simulation run writes a folder `runs/<run_id>/export/` with tidy, versioned files made for visualisation: one time-series table of all variables, every firm decision (by firm, then by round), every scenario with its probability and whether it was chosen, the effects that were applied, all LLM prompts and replies, and the run config. A `manifest.json` describes the run and every file. `runs/index.json` lists all runs, newest first. The demo only needs to read these files; it never has to touch the raw `round_NNN.json` files.
 
+To steer a run from a UI (pause, human moves, shocks), see [control-protocol.md](control-protocol.md) (design, not built yet).
+
 Protocol name `supergut-sim-output`, version **1.0**. A new field may be added without a version bump; a renamed or removed field bumps the version. Check `manifest.protocol_version` when loading.
 
 ## 1. Run the sim
@@ -53,7 +55,7 @@ CSV and JSON versions of a table hold the same rows. JSON tables are arrays of f
 ## 4. Files and fields
 
 ### manifest.json
-`protocol`, `protocol_version`, `run_id`, `status` (running | complete | failed), `exported_at` (UTC), `rounds_completed`, `rounds_planned`, `round_length`, `firms`, `markets`, `market_names`, `apply_mode` (sample | ev), `decision_model`, `decision_model_enabled`, `llm_model` (null in mock mode), `llm_mock`, `llm_cost_usd`, `final_npv` (per firm), `calibration` (sigma, start price p0, quantity q0, capacity K0, market size E0), `units`, `files` (name → description), `timing_note`.
+`protocol`, `protocol_version`, `run_id`, `status` (running | complete | failed | paused), `exported_at` (UTC), `rounds_completed`, `rounds_planned`, `round_length`, `firms`, `markets`, `market_names`, `apply_mode` (sample | ev), `decision_model`, `decision_model_enabled`, `llm_model` (null in mock mode), `llm_mock`, `llm_cost_usd`, `final_npv` (per firm), `calibration` (sigma, start price p0, quantity q0, capacity K0, market size E0), `units`, `files` (name → description), `timing_note`, `controls_used` (true when a human moved or shocked anything). With human controls on, also `interventions` (`moves`, `shocks`, `rejected` counts).
 
 ### timeseries.csv / .json (main chart table), one row per round × firm × market
 
@@ -72,7 +74,7 @@ Profit identity: `profit_total = profit_gross − profit_fixed_cost + profit_wil
 `round`, `market_id`, `market_name`, `expenditure` (market size, EUR m per month), `outside_share`, `growth_pct_yr`, `input_cost_index`, `fx_usd_per_eur`, `interest_rate_pct_yr`, `avg_price` (share-weighted), `total_revenue` (all modelled firms), `solver_converged`, `tariff_pct_<firm>`.
 
 ### decisions.json / decisions.csv
-JSON: `{ "F1": [ {round, move, rationale, ...}, ... ], "F2": [...] }`, ordered by round. CSV: one row per round × firm. `move` is the firm's free-text strategic move (at most about 60 words); `rationale` is its stated reason. Newer prompt versions add `diagnosis`, `budget_eur_m` and `main_risk`; treat unknown fields as optional text.
+JSON: `{ "F1": [ {round, move, rationale, ...}, ... ], "F2": [...] }`, ordered by round. CSV: one row per round × firm. `move` is the firm's free-text strategic move (at most about 60 words); `rationale` is its stated reason. Newer prompt versions add `diagnosis`, `budget_eur_m` and `main_risk`; treat unknown fields as optional text. `move_source` is `llm`, `human` (typed by a person through the control protocol) or `fallback` (the LLM failed and the safe default move was used).
 
 ### scenarios.json / scenarios.csv
 JSON: one entry per round: `{round, chosen_scenario, scenarios: [...]}`. Each scenario has:
@@ -86,7 +88,10 @@ JSON: one entry per round: `{round, chosen_scenario, scenarios: [...]}`. Each sc
 CSV: one row per round × scenario with `title`, `driver`, `probability`, `chosen`, `n_effects`, `n_rejected`, `narrative`, `delta_npv_<firm>`.
 
 ### rounds.json (the story timeline), one entry per round
-`round`, `moves` (firm → move text), `scenario_ids`, `probabilities`, `chosen_scenario`, `chosen_title`, `chosen_narrative`, `apply_mode`, `decision_model_id`, `decision_model_fallback_used`, `probability_warning`, `applied_effects`, `x_override`, `critic_violations` (reserved: always null, no critic is built yet), `profit_total` and `npv_cumulative` per firm, `llm_calls`, `llm_fallbacks`, `llm_cost_usd_cumulative`.
+`round`, `moves` (firm → move text), `scenario_ids`, `probabilities`, `chosen_scenario`, `chosen_title`, `chosen_narrative`, `apply_mode`, `decision_model_id`, `decision_model_fallback_used`, `probability_warning`, `applied_effects`, `x_override`, `critic_violations` (reserved: always null, no critic is built yet), `profit_total` and `npv_cumulative` per firm, `llm_calls`, `llm_fallbacks`, `llm_cost_usd_cumulative`, `move_sources` (firm → llm | human | fallback). With human controls on, also `interventions`: readable lines such as "Human set F1's move: ..." or "Shock: tariff_pct for F1 0 -> 15".
+
+### interventions.json / interventions.csv (only when human controls were on)
+Every move and shock record a person entered ([control-protocol.md](control-protocol.md)): `id`, `kind` (move | shock | shock_end), `firm_id`, `market_id`, `target`, `op`, `value`, `move`, `budget_eur_m`, `headline`, `before` and `after` (per market), `origin` (plan | live | auto), `status` (applied | rejected | cancelled | superseded), `reason`, `applied_round`, `applied_at` (pause point). The CSV adds a readable `line`.
 
 ### effects_applied.csv
 Every effect that actually changed the simulation: `round`, `scenario_id`, `target`, `op`, `value`, `firm_id`, `market_id`, `note`, `clipped`, `spend_after_cash_gate` (investments: the amount a firm could afford).
