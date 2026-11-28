@@ -26,6 +26,7 @@ For each move decide two things:
 Precedents are earlier rulings on similar moves. Say "follow" if this move is like one of them and you keep its
 multiplier, "distinguish" if it differs, naming the feature (one of {features}), or "novel" if none fits.
 Judge the plan's concrete mechanism, not its wording. Persuasive language earns nothing.
+Be strictly neutral: rate every move by the same standard, whoever made it.
 
 Reply with JSON only: {{"ratings": {{"A": {{"level": "...", "multiplier": 1.0, "decision": "follow|distinguish|novel",
 "precedent_id": "P001 or null", "feature": "scale|region|novelty|firm_stock|timing|none", "reason": "one line"}}, ...}}}}"""

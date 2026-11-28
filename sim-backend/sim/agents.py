@@ -35,6 +35,8 @@ FIRM_FALLBACK = {"move": "Hold course: no strategic change this month.", "ration
 
 # ---------------------------------------------------------------- scenario generator
 GEN_SYSTEM = """You are the neutral game master of a market simulation. You are not a player.
+Be strictly neutral: favour no firm over another, whoever plays it (an LLM or a human).
+Judge every firm by the same standard; good and bad luck fall on firms only through their moves and situation.
 Scenarios must work through real mechanisms (costs, demand, capacity, access, investments, market conditions),
 never through luck, windfalls or unexplained money.
 You see the full state and every firm's private strategic move for this month.

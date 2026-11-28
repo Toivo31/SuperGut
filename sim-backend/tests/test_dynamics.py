@@ -223,3 +223,26 @@ def test_collisions_reach_the_narrator():
     assert coll == {"market_access": ["F1", "F2", "F3"]}
     mix = {f: {"level": "standard", "dc": 15, "success_like": 4, "shortfall": 2} for f in g}
     assert "INTERACTIONS" in scenario_plan_dc(["F1", "F2", "F3"], 6, mix, coll)
+
+
+# ------------------------------------------------------------------ tail events
+def test_tail_events_are_asked_for_and_labelled(tmp_path):
+    from sim.dm import NARRATOR_SYSTEM, _tail
+    assert "tail event" in NARRATOR_SYSTEM and '"tail"' in NARRATOR_SYSTEM
+    assert [_tail(x) for x in ("negative", "Positive", None, "none", True, False, "yes")] == \
+        ["negative", "positive", "none", "none", "negative", "none", "negative"]
+    sim = mk(tmp_path, rounds=2)
+    sim.run()
+    sc = [s for r in sim.history for s in r["scenarios"]]
+    assert all(s.get("tail") in ("negative", "positive", "none") for s in sc)
+    assert any(s["tail"] == "negative" for s in sc)
+    for r in sim.history:                                # tails still pass the money and payoff checks
+        assert all(x["ok"] for x in r["dm"]["ledger"])
+
+
+def test_every_judging_prompt_has_the_neutrality_rule():
+    from sim.agents import GEN_SYSTEM
+    from sim.dm import MAPPER_SYSTEM, NARRATOR_SYSTEM
+    from sim.rater import RATER_SYSTEM
+    for p in (GEN_SYSTEM, NARRATOR_SYSTEM, RATER_SYSTEM, MAPPER_SYSTEM):
+        assert "strictly neutral" in p
