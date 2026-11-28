@@ -41,6 +41,7 @@ Read `demo-live-hookup.md` first. The other two are the full reference for the e
 | [dm-yardstick.md](dm-yardstick.md) | Where every list price comes from: formula, numbers, sources and the weakest link per input | repo only |
 | [dm-spec.md](dm-spec.md) | *Historical build spec.* The dungeon-master spec: code-priced moves, die checks, odds, money conservation, pass criteria. Slice 1 and tier 1 are built; where they differ, dm-overview.md is current | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
 | [dm-results.md](dm-results.md) | *Historical.* Slice 1 results against the 12 pass criteria and the 50-round live run (historical: before the rater and the d20 rulebook) | repo only |
+| [market-dashboard.md](market-dashboard.md) | Run the interactive browser dashboard (MarketSimulation.html) on the local simulator, with the DM on | repo only |
 
 ## Reference and tools
 

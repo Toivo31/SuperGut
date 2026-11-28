@@ -1,0 +1,354 @@
+"""Serve MarketSimulation.html and advance SuperGut rounds on loopback."""
+import argparse
+import copy
+import json
+import re
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+BACKEND = ROOT / "sim-backend"
+sys.path.insert(0, str(BACKEND))
+
+from sim import Simulation, load_config
+from sim.config import apply_model_choice, deep_update
+import market_setup as ms
+
+CALM = "python:examples.decision_model.project_calm:ProjectCALM"
+HOST, PORT = "127.0.0.1", 8766
+RUNS = BACKEND / "runs"
+DM_CONFIG = BACKEND / "configs" / "dm_dynamics.json"   # the main DM: rulebook DC, pricing, payoff cap, event pool
+JUDGE_ROLES = ("generator", "evaluator", "dm_", "company_briefing")
+MODELS = [   # OpenRouter ids; cost per round is measured on this sim (~10k tokens in, ~3k out per round)
+    {"id": "anthropic/claude-haiku-5.5", "label": "Claude Haiku 5.5 (fast, default)", "usd_per_round": 0.003},
+    {"id": "google/gemini-2.5-flash-lite", "label": "Gemini 2.5 Flash Lite (fastest)", "usd_per_round": 0.002},
+    {"id": "openai/gpt-4o-mini", "label": "GPT-4o mini", "usd_per_round": 0.003},
+    {"id": "openai/gpt-4.1-nano", "label": "GPT-4.1 nano", "usd_per_round": 0.002},
+    {"id": "mistralai/mistral-nemo", "label": "Mistral Nemo (cheapest, slow)", "usd_per_round": 0.0004},
+]
+MODEL_IDS = {m["id"] for m in MODELS}
+sessions = {}
+lock = threading.Lock()
+
+
+class AgentFailure(Exception):
+    pass
+
+
+class PlayerSimulation(Simulation):
+    def step_with_move(self, move, mode, budget=None):
+        """One round. move=None is an auto round: the F1 agent decides, like the other firms."""
+        original = self.llm.call_json
+        prior = copy.deepcopy(self.state), copy.deepcopy(self.rng.bit_generator.state)
+        self.cfg["strategy"]["apply_mode"] = mode
+
+        def with_player(role, system, user, validator, fallback):
+            if role == "firm:F1" and move is not None:
+                # With the DM on, the player's move is priced like any firm's: budget from the field, else from the text
+                return validator({"move": move, "rationale": "Player decision",
+                                  "budget_eur_m": budget if budget is not None else ""}), {}
+            result, meta = original(role, system, user, validator, fallback)
+            if role in ("generator", "evaluator", "dm_narrator", "dm_mapper") and meta.get("fallback"):
+                error = meta.get("error") or ""
+                if error.startswith(("ProxyError", "ConnectionError", "ConnectTimeout")):
+                    raise AgentFailure("OpenRouter is unreachable. Start the dashboard server from your Mac Terminal and retry.")
+                raise AgentFailure(f"The OpenRouter {role} did not return a valid result. Retry this round.")
+            return result, meta
+
+        self.llm.call_json = with_player
+        count = len(self.history)
+        try:
+            with ms.patched_params(getattr(self, "ui_params", {})):
+                return self.step()
+        except Exception:
+            self.state, self.rng.bit_generator.state = prior
+            del self.history[count:]
+            raise
+        finally:
+            self.llm.call_json = original
+
+
+def set_models(sim, models):
+    """Apply the UI's model choice (firm agents, judge) for the next round."""
+    models = models or {}
+    firm, judge = models.get("firm"), models.get("judge")
+    for value in (firm, judge):
+        if value is not None and value not in MODEL_IDS:
+            raise ValueError("Unknown model.")
+    apply_model_choice(sim.llm.cfg, firm, judge)
+
+
+def get_session(session, mock, models=None, setup=None):
+    if session in sessions:
+        return sessions[session]
+    directory = RUNS / ("ui_" + session)
+    if (directory / "checkpoint.pkl").exists():   # resume after a server restart
+        sim = Simulation.resume(str(directory))
+        sim.__class__ = PlayerSimulation
+        saved_setup = directory / "ui_setup.json"
+        sim.ui_setup = ms.clean_setup(json.loads(saved_setup.read_text())) if saved_setup.exists() else ms.clean_setup({})
+        sim.ui_params = ms.param_overrides(sim.ui_setup)
+        completed = {}
+        for path in sorted(directory.glob("ui_response_*.json")):
+            saved = json.loads(path.read_text())
+            completed[saved["month"]] = (tuple(saved["key"]), saved["response"])
+        if len(completed) != len(sim.history):
+            raise ValueError("The saved run could not be resumed. Start a new run.")
+    else:
+        if any(directory.glob("round_*.json")):
+            raise ValueError("This run was made before the dungeon master was wired in. Start a new run.")
+        clean = ms.clean_setup(setup)
+        overrides = json.loads(DM_CONFIG.read_text())
+        deep_update(overrides, {"output_dir": str(RUNS), "export": False,
+                                "llm": {"mock": mock, "max_tokens": 6000}, "strategy": {"decision_model": CALM},
+                                "control": {"enabled": True}})   # no pauses: the control inbox only carries UI shocks
+        cfg = ms.apply_setup_to_config(load_config(None, overrides), clean)
+        sim = PlayerSimulation(cfg, run_id="ui_" + session)
+        sim.ui_setup, sim.ui_params = clean, ms.param_overrides(clean)
+        Path(sim.out_dir).mkdir(parents=True, exist_ok=True)
+        (Path(sim.out_dir) / "ui_setup.json").write_text(json.dumps(clean))
+        completed = {}
+    set_models(sim, models)
+    sessions[session] = sim, completed
+    return sessions[session]
+
+
+def brief_companies(sim, month, response):
+    path = Path(sim.out_dir) / f"briefing_{month:03d}.json"
+    if path.exists():
+        return json.loads(path.read_text())
+    if sim.llm.mock:
+        return {"briefing": "", "error": "Agent briefings require a live OpenRouter server."}
+
+    def validate(value):
+        text = value.get("briefing")
+        if not isinstance(text, str) or not text.strip() or len(text) > 1500:
+            raise ValueError("Expected a short briefing.")
+        return {"briefing": text.strip()}
+
+    context = {name: {**response["companies"][i], "profit": response["after"][i][2],
+                      "market_share_percent": 100 * response["shares"][i]}
+               for i, name in enumerate(("Vireon (F1)", "Firm 2 (F2)", "Firm 3 (F3)"))}
+    result, meta = sim.llm.call_json(
+        "company_briefing",
+        'Write a next-round market briefing in 3–4 short sentences, covering all firms and one trade-off for Vireon. '
+        'Use only the supplied facts. Distinguish current results from next-month inputs. '
+        'Use at most three decimal places and return JSON only with a string field called "briefing".',
+        json.dumps({"round": month, "companies": context, "applied_effects": response["effects"]}),
+        validate, {"briefing": "Briefing unavailable."})
+    if meta.get("fallback"):
+        return {"briefing": "", "error": "The agent briefing is unavailable. The company figures below are current."}
+    result["cost"] = sim.llm.cost_usd
+    path.write_text(json.dumps(result))
+    return result
+
+
+def advance(payload, mock):
+    session = payload["session"]
+    month = payload["round"]
+    auto = payload.get("auto") is True
+    move = "__auto__" if auto else payload["decision"].strip()
+    mode = payload["mode"]
+    budget = payload.get("budget")
+    if budget is not None and (type(budget) not in (int, float) or not 0 <= budget <= 1000):
+        raise ValueError("Budget must be between 0 and 1,000 EUR million.")
+    if (not re.fullmatch(r"[a-f0-9-]{36}", session) or type(month) is not int or month < 1
+            or not move or len(move.split()) > 60 or len(move) > 1000 or mode not in ("sample", "ev")):
+        raise ValueError("Enter a decision of up to 60 words and 1,000 characters.")
+    sim, completed = get_session(session, mock, payload.get("models"), payload.get("setup"))
+    set_models(sim, payload.get("models"))
+    if not auto and budget is None and month not in completed and payload.get("brief") is not True and payload.get("inspect") is not True:
+        from sim.yardstick import parse_budget
+        if parse_budget(None, move)[1] == "none":
+            raise ValueError("Add a budget in EUR million (the Budget field, or e.g. '40M' in the text) so the "
+                             "dungeon master can price the move. Use 0 to hold course.")
+    if payload.get("brief") is True:
+        if month not in completed:
+            raise ValueError("Round not found.")
+        return brief_companies(sim, month, completed[month][1])
+    if payload.get("inspect") is True:
+        if month not in completed:
+            raise ValueError("Round not found.")
+        return completed[month][1]
+    if month in completed:
+        previous, response = completed[month]
+        if previous != (move, mode):
+            raise ValueError("This month already ran with a different decision.")
+        return response
+    if month != len(completed) + 1:
+        raise ValueError("The requested month is out of sequence.")
+    rec = sim.step_with_move(None if auto else move, mode, budget)
+    response = round_response(sim, completed, rec, mode)
+    completed[month] = (move, mode), response
+    (Path(sim.out_dir) / f"ui_response_{month:03d}.json").write_text(
+        json.dumps({"month": month, "key": [move, mode], "response": response}, default=float))
+    sim._checkpoint()
+    return response
+
+
+def effect_view(e):
+    """One applied-or-proposed effect as the UI shows it: who, which input or stock, how, and why."""
+    target = e.get("target")
+    if target == "dm_funded":
+        target = f"{e.get('input')} (funded €M)"
+    elif target == "dm_cash":
+        target = "cash (move cost)"
+    return {"firm": e.get("firm_id") or "all", "market": e.get("market_id"), "target": target,
+            "op": e.get("op"), "value": e.get("value"), "note": e.get("note", ""), "clipped": bool(e.get("clipped"))}
+
+
+def round_response(sim, completed, rec, mode):
+    month = rec["round"]
+    market = rec["markets"]["M1"]
+    after = [[market["prices"][i], market["quantities"][i], rec["profit"][firm]["total"]]
+             for i, firm in enumerate(sim.firm_ids)]
+    moves = [rec["moves"][firm]["move"] for firm in sim.firm_ids[1:]]
+    scenarios = [
+        {"title": scenario["title"], "impact": scenario["narrative"],
+         "probability": rec["probabilities"][scenario["scenario_id"]], "moves": moves,
+         "effects": [effect_view(e) for e in scenario.get("effects", [])],
+         "rejected": len(scenario.get("rejected", [])),
+         "rows": ms.effect_rows(sim, rec, scenario.get("effects", [])),
+         "preview": {firm: {"profit": p.get("delta_profit_from_x", 0) + p.get("one_off_money", 0),
+                            "npv": p.get("delta_npv_horizon")}
+                     for firm, p in (scenario.get("impact_preview") or {}).items()}}
+        for scenario in rec["scenarios"]
+    ]
+    selected = next((i for i, s in enumerate(rec["scenarios"])
+                     if s["scenario_id"] == rec["chosen_scenario"]), -1)
+    response = {"after": after, "before": completed[month-1][1]["after"] if month > 1 else after,
+                "shares": market["shares"], "scenarios": scenarios, "selected": selected,
+                "ev": mode == "ev", "warning": rec.get("probability_warning"),
+                "llmFallbacks": sum(bool(call.get("fallback")) for call in rec["llm_calls"])}
+
+    response["companies"] = [
+        {"cash": sim.state["firms"][firm]["stocks"]["cash"],
+         "capacity": rec["x_next"][firm]["M1"]["capacity"],
+         "utilisation": market["utilisation"][i],
+         "appeal": rec["x_next"][firm]["M1"]["appeal"],
+         "marginalCost": rec["x_next"][firm]["M1"]["marginal_cost"],
+         "pending": sum(item["amount"] for item in sim.state["firms"][firm]["pending_wildcard"]
+                        if item["round"] == month + 1)}
+        for i, firm in enumerate(sim.firm_ids)
+    ]
+    response["effects"] = rec["applied"]["effects"]
+    dm = rec.get("dm") or {}
+    response["dm"] = {firm: {key: info.get(key) for key in ("paraphrase", "aim", "budget_eur_m", "level", "odds", "no_roll", "headroom")
+                             if key in info}
+                      for firm, info in (dm.get("moves") or {}).items()}
+    response["events"] = [event.get("text") for event in ((rec.get("events") or {}).get("fired") or [])]
+    response["dmOff"] = not sim.dm_on
+    response["models"] = {"firm": sim.llm.model_for("firm:F2"), "judge": sim.llm.model_for("dm_narrator")}
+    response["firms"], response["market"] = ms.firm_state(sim, rec)
+    response["decision"] = rec["moves"]["F1"]["move"]
+    response["moveSources"] = {f: m.get("source") for f, m in rec["moves"].items()}
+    response["shocks"] = [shock_view(r) for r in (sim.ctl.applied_in_round(month) if sim.ctl else [])
+                          if r.get("kind") in ("shock", "shock_end")]
+    response["setup"] = {"calibrated": sim.ui_setup.get("calibrate", False) if hasattr(sim, "ui_setup") else False,
+                         "eventsOff": sim.ui_setup.get("events_off", []) if hasattr(sim, "ui_setup") else []}
+    return response
+
+
+def shock_view(r):
+    return {"id": r.get("id"), "kind": r.get("kind"), "target": r.get("target"), "firm": r.get("firm_id"),
+            "op": r.get("op"), "value": r.get("value"), "duration": r.get("duration_rounds"),
+            "headline": r.get("headline") or r.get("note") or "", "status": r.get("status"),
+            "reason": r.get("reason"), "before": r.get("before"), "after": r.get("after")}
+
+
+def queue_shock(payload, mock):
+    """Queue a manual shock for the start of the next round (through the control protocol's validation)."""
+    session = payload.get("session")
+    if not isinstance(session, str) or not re.fullmatch(r"[a-f0-9-]{36}", session):
+        raise ValueError("Unknown run.")
+    sim, completed = get_session(session, mock, payload.get("models"), payload.get("setup"))
+    if not sim.ctl:
+        raise ValueError("This run was started before shocks were wired in. Start a new run.")
+    if payload.get("cancel"):
+        errors = sim.ctl._accept({"kind": "cancel", "id": str(payload["cancel"])}, origin="live")
+    else:
+        shock = payload.get("shock")
+        if not isinstance(shock, dict):
+            raise ValueError("Missing shock.")
+        allowed = {"target", "op", "value", "firm_id", "duration_rounds", "headline"}
+        record = {k: v for k, v in shock.items() if k in allowed and v not in ("", None)}
+        record.update(kind="shock", at="round_start", market_id="all")
+        if len(str(record.get("headline", ""))) > 200:
+            raise ValueError("Keep the headline under 200 characters.")
+        errors = sim.ctl._accept(record, origin="live")
+    sim.ctl._save_log()
+    sim._checkpoint()
+    if errors:
+        raise ValueError("; ".join(errors))
+    return {"queued": [shock_view(r) for r in sim.ctl.queue], "nextRound": len(completed) + 1}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, status, content, content_type):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(content)
+
+    def send_json(self, status, value):
+        self.reply(status, json.dumps(value).encode(), "application/json")
+
+    def do_GET(self):
+        if self.path == "/api/models":
+            self.send_json(200, {"models": MODELS, "default": MODELS[0]["id"]})
+            return
+        if self.path == "/api/setup":
+            self.send_json(200, ms.setup_defaults(json.loads(DM_CONFIG.read_text())))
+            return
+        if self.path in ("/", "/MarketSimulation.html"):
+            html = (ROOT / "MarketSimulation.html").read_bytes().replace(
+                b'<meta name="round-endpoint" content="">',
+                b'<meta name="round-endpoint" content="/api/round">', 1)
+            self.reply(200, html, "text/html; charset=utf-8")
+        else:
+            self.send_json(404, {"error": "Page not found."})
+
+    def do_POST(self):
+        if self.path not in ("/api/round", "/api/shock", "/api/calibrate"):
+            self.send_json(404, {"error": "Endpoint not found."})
+            return
+        if (self.headers.get("Origin") != f"http://{HOST}:{PORT}"
+                or self.headers.get_content_type() != "application/json"):
+            self.send_json(403, {"error": "Open the dashboard using its local server URL."})
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 65536:
+                raise ValueError("Invalid request size.")
+            payload = json.loads(self.rfile.read(size))
+            with lock:
+                if self.path == "/api/shock":
+                    response = queue_shock(payload, self.server.mock)
+                elif self.path == "/api/calibrate":
+                    response = ms.rerun_calibration()
+                else:
+                    response = advance(payload, self.server.mock)
+        except AgentFailure as error:
+            self.send_json(502, {"error": str(error)})
+            return
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            self.send_json(400, {"error": str(error)})
+            return
+        except Exception as error:
+            print(f"Round failed: {type(error).__name__}", flush=True)
+            self.send_json(502, {"error": "SuperGut could not finish the round. Check the local services and retry."})
+            return
+        self.send_json(200, response)
+
+
+if __name__ == "__main__":
+    args = argparse.ArgumentParser()
+    args.add_argument("--mock", action="store_true", help="Use canned agents and local CALM scoring.")
+    with ThreadingHTTPServer((HOST, PORT), Handler) as server:
+        server.mock = args.parse_args().mock
+        print(f"Market dashboard: http://{HOST}:{PORT}/", flush=True)
+        server.serve_forever()

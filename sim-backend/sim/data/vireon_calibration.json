@@ -1,0 +1,41 @@
+{
+ "_note": "Cached strategy-off calibration of the price layer to the Vireon case data (sim/calibration, python calibrate.py). Hardcoded dataset: the Vireon CSVs. The demo UI's calibration toggle applies 'overlay' to a new run's initial state. Regenerate with the UI's Re-run button (needs the Vireon CSVs, see sim/calibration/data.py DEFAULT_DIRS).",
+ "dataset": "Vireon case data (vireon-data CSVs)",
+ "fit_window": [
+  "2024-12",
+  "2025-11"
+ ],
+ "test_window": [
+  "2025-12",
+  "2026-11"
+ ],
+ "theta": {
+  "sigma": 3.7134,
+  "utilisation": 0.7754,
+  "rival_cost_ratio": 0.9647,
+  "churn_base_yr": 0.0405,
+  "churn_price_slope": 0.0
+ },
+ "se": {
+  "sigma": 0.0177,
+  "utilisation": 0.0022,
+  "rival_cost_ratio": 0.0017,
+  "churn_base_yr": 0.0229,
+  "churn_price_slope": null
+ },
+ "overlay": {
+  "demand": {
+   "sigma": 3.7134
+  },
+  "base_firm": {
+   "target_utilisation": 0.7754
+  }
+ },
+ "test_rmse_in_sd": {
+  "eu_margin": 1.594,
+  "us_margin": 2.567,
+  "surcharge": 0.589,
+  "rel_price": 1.347,
+  "renewals": 1.442
+ }
+}

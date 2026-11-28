@@ -1,0 +1,1894 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A workspace for rehearsing strategic decisions.">
+  <meta name="theme-color" content="#202124">
+  <title>Market simulation</title>
+  <meta name="round-endpoint" content="">
+  <style>:root {
+  color-scheme: light;
+  --page: #edf2f5;
+  --paper: #fff;
+  --ink: #142d3b;
+  --muted: #536571;
+  --line: #d6e1e8;
+  --secondary-ink: #414247;
+  --sidebar: #102735;
+  --selection: #d0eee7;
+  --selection-border: #318779;
+  --font: "Inter", "Aptos", "Helvetica Neue", sans-serif;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  font: 100% var(--font);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #626367; outline-offset: 3px; }
+.skip { position: fixed; z-index: 10; left: 12px; top: 12px; padding: 12px; background: var(--paper); transform: translateY(-180%); }
+.skip:focus { transform: translateY(0); }
+.shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { display: flex; flex-direction: column; min-height: 100vh; position: sticky; top: 0; align-self: start; height: 100vh; background: var(--sidebar); color: #fff; padding: 28px 18px 23px; }
+.brand { display: flex; align-items: center; gap: 11px; margin: 0 8px 35px; width: fit-content; font-size: 1.7rem; font-weight: 680; letter-spacing: -.07em; }
+.brand img { width: 34px; height: 34px; }
+.brand-dot { color: #faf9f6; }
+.workspace { display: flex; align-items: center; gap: 10px; padding: 11px; margin-bottom: 31px; border: 1px solid #45464a; background: #292a2d; }
+.workspace-icon { display: grid; place-items: center; width: 33px; height: 33px; color: #eeedeb; background: #3c3d41; }
+.workspace strong, .sidebar-foot strong { display: block; font-size: .875rem; font-weight: 600; }
+.workspace small, .sidebar-foot small { display: block; font-size: .75rem; color: #c8c7c5; margin-top: 4px; }
+.nav-label, .eyebrow, .diagram-label { font: 600 .72rem/1.4 var(--mono); letter-spacing: .085em; }
+.nav-label { color: #c8c7c5; margin: 0 10px 10px; }
+.nav-link { display: flex; align-items: center; gap: 11px; min-height: 43px; padding: 9px 11px; margin: 3px 0; border: 1px solid transparent; color: #e4e2de; font-size: .875rem; }
+.nav-link:hover { background: #333437; }
+.nav-link[aria-current="page"] { background: #37383c; color: #fff; border-color: #535459; box-shadow: inset 2px 0 var(--selection); }
+.nav-link [data-icon] { color: #d6d4d0; }
+.sidebar-foot { margin-top: auto; padding: 19px 9px 0; border-top: 1px solid #48494d; display: flex; align-items: flex-start; gap: 10px; }
+.status-light { background: #c8c7c5; width: 7px; height: 7px; margin-top: 5px; flex: none; }
+.page { min-width: 0; }
+.topbar { height: 66px; padding: 0 33px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.crumbs { display: flex; align-items: center; gap: 12px; font-size: .875rem; color: var(--muted); }
+.crumbs strong { color: var(--ink); font-weight: 600; }
+.slash { color: #76777b; }
+[data-icon] { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+[data-icon] svg { width: 17px; height: 17px; }
+.button, .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--paper); border: 1px solid var(--line); color: var(--ink); font-size: .875rem; min-height: 38px; padding: 8px 12px; font-weight: 600; }
+.button:hover, .icon-button:hover { background: #f3f2ee; }
+.icon-button { min-width: 38px; padding: 6px; }
+.menu-button { display: none; }
+.primary { background: var(--ink); color: white; border-color: var(--ink); min-height: 42px; padding: 9px 14px; }
+.primary:hover { background: #38393d; }
+main { margin: 0 auto; padding: 30px 33px 42px; max-width: 1460px; }
+main:focus { outline: none; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); position: relative; min-height: 316px; background: var(--page); border: 1px solid var(--line); overflow: hidden; }
+.hero-content { position: relative; z-index: 1; padding: 30px 0 30px 34px; }
+.eyebrow { margin: 0; color: var(--secondary-ink); }
+.hero-square { display: inline-block; width: 8px; height: 8px; background: #626367; margin-right: 4px; }
+h1, h2, h3, p { overflow-wrap: break-word; }
+h1, h2, h3 { margin: 0; }
+h1 { margin-top: 12px; font-size: clamp(2.45rem, 5.1vw, 4.25rem); font-weight: 620; line-height: .99; letter-spacing: -.073em; }
+.hero-copy { max-width: 438px; margin: 15px 0 20px; color: #58595d; font-size: 1rem; line-height: 1.5; }
+.hero-art { position: relative; align-self: stretch; overflow: hidden; }
+.grid-glow { position: absolute; inset: 0; background-image: linear-gradient(90deg, #797a7c29 1px, transparent 1px), linear-gradient(#797a7c29 1px, transparent 1px); background-size: 25px 25px; mask-image: linear-gradient(90deg, transparent, #000 38%); }
+.diagram { position: absolute; width: min(90%, 335px); height: 206px; left: 50%; top: 50%; translate: -50% -50%; }
+.diagram-node { position: absolute; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid #8b8c8f; background: #fff; color: var(--ink); }
+.diagram-node svg { width: 21px; height: 21px; }
+.node-one { left: 2%; top: 80px; background: var(--ink); border-color: var(--ink); color: #fff; }
+.node-two { left: 43%; top: 80px; background: #eae9e6; }
+.node-three { left: 79%; top: 27px; }
+.node-four { left: 79%; top: 133px; }
+.diagram-lines i { position: absolute; background: #8b8c8f; }
+.diagram-lines i:nth-child(1) { left: 4%; width: 65%; height: 1px; top: 103px; }
+.diagram-lines i:nth-child(2) { left: 68%; width: 1px; height: 106px; top: 50px; }
+.diagram-lines i:nth-child(3) { left: 68%; width: 17%; height: 1px; top: 50px; }
+.diagram-lines i:nth-child(4) { left: 68%; width: 17%; height: 1px; top: 156px; }
+.diagram-lines i:nth-child(5) { left: 68%; width: 5px; height: 5px; top: 101px; translate: -2px; }
+.diagram-label { position: absolute; color: #58595d; font-size: .65rem; }
+.diagram-start { top: 137px; left: 2%; }
+.diagram-end { top: 188px; right: 0; }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 29px 0 14px; scroll-margin-top: 18px; }
+.section-title { font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -.045em; font-weight: 650; }
+.section-head p:not(.eyebrow), .view-intro { color: var(--muted); line-height: 1.55; margin: 5px 0 0; }
+.sample { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border: 1px solid var(--line); color: #58595d; background: #f4f3ef; padding: 6px 8px; font-size: .75rem; font-weight: 600; }
+.sample::before { content: ""; background: #626367; width: 6px; height: 6px; }
+.run-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+.panel { background: var(--paper); border: 1px solid var(--line); min-width: 0; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 16px; min-height: 50px; border-bottom: 1px solid var(--line); }
+.panel-head h3 { font-size: .925rem; font-weight: 650; }
+.indicator { color: var(--muted); font: 500 .73rem var(--mono); white-space: nowrap; }
+.rounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 11px 12px 0; }
+.round { border: 1px solid var(--line); min-height: 35px; color: var(--muted); background: var(--page); font-size: .81rem; }
+.round:hover { background: #f3f2ee; }
+.round[aria-pressed="true"] { background: var(--selection); color: var(--ink); border-color: var(--selection-border); font-weight: 650; }
+.events { display: grid; gap: 7px; padding: 11px 12px 12px; }
+.event { width: 100%; display: grid; grid-template-columns: 33px minmax(0, 1fr) 15px; align-items: center; gap: 10px; text-align: left; padding: 9px 10px; border: 1px solid var(--line); min-height: 57px; background: white; color: var(--ink); }
+.event:hover { border-color: #999a9d; }
+.event[aria-pressed="true"] { background: var(--selection); border-color: var(--selection-border); box-shadow: inset 2px 0 #8b6a11; }
+.event-icon { width: 33px; height: 33px; background: #f0efec; color: #44454a; }
+.event strong { display: block; font-size: .875rem; font-weight: 640; line-height: 1.3; }
+.event small { display: block; margin-top: 3px; color: var(--muted); font-size: .75rem; }
+.event-chevron { color: #626367; }
+.detail { padding: 14px 16px 16px; }
+.detail h3 { margin: 7px 0 6px; font-size: 1.2rem; letter-spacing: -.025em; }
+.detail p:not(.eyebrow) { color: var(--muted); margin: 0; font-size: .9rem; line-height: 1.45; }
+.detail-block { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 11px; }
+.detail-block strong { display: block; margin-bottom: 4px; font-size: .84rem; }
+.detail .button { width: 100%; margin-top: 13px; }
+.page-footer { display: flex; justify-content: space-between; gap: 12px; margin: 0 33px; border-top: 1px solid var(--line); padding: 16px 0 20px; color: var(--muted); font-size: .78rem; }
+.subhead { padding: 27px 30px; background: var(--page); border: 1px solid var(--line); }
+.subhead h1 { font-size: clamp(2.2rem, 5vw, 3.7rem); }
+.subhead p { max-width: 660px; }
+.compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 17px; }
+.plan { padding: 19px; display: flex; flex-direction: column; align-items: start; }
+.plan h2, .notes h2 { font-size: 1.3rem; letter-spacing: -.03em; margin: 7px 0; }
+.plan p:not(.eyebrow), .notes p, .notes li, .dialog-inner p:not(.eyebrow) { margin: 0 0 13px; line-height: 1.55; color: var(--muted); }
+.plan dl { margin: 0 0 17px; width: 100%; }
+.plan dt { border-top: 1px solid var(--line); margin-top: 3px; padding-top: 9px; font-weight: 650; font-size: .88rem; }
+.plan dd { margin: 4px 0 9px; color: var(--muted); line-height: 1.45; font-size: .92rem; }
+.plan .button { margin-top: auto; }
+.plan .button[aria-pressed="true"] { color: var(--ink); background: var(--selection); border-color: var(--selection-border); }
+.notes { margin-top: 17px; padding: 20px; }
+.notes a { color: var(--secondary-ink); text-decoration: underline; text-underline-offset: .18em; }
+.notes li { margin-bottom: 6px; }
+.notes ul { margin: 0; padding-left: 20px; }
+dialog { width: min(500px, calc(100% - 28px)); max-height: calc(100% - 28px); border: 1px solid #b8b7b3; padding: 0; color: var(--ink); }
+dialog::backdrop { background: #2021248a; }
+.dialog-inner { padding: 23px; position: relative; }
+.dialog-inner h2 { margin: 8px 39px 9px 0; font-size: 1.55rem; letter-spacing: -.04em; }
+.dialog-close { position: absolute; top: 13px; right: 13px; }
+.dialog-inner label { display: block; margin-bottom: 5px; font-size: .875rem; font-weight: 650; }
+.dialog-inner select { margin-bottom: 13px; width: 100%; border: 1px solid #b8b7b3; min-height: 40px; padding: 7px 10px; background: white; color: var(--ink); font: inherit; }
+.dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.button:disabled { color: #646569; background: #f1f0ee; border-color: var(--line); }
+.dialog-status { color: var(--muted); font-size: .8rem; }
+@media (min-width: 1250px) { .shell { grid-template-columns: 246px minmax(0, 1fr); } main { padding-inline: 42px; } .topbar { padding-inline: 42px; } .page-footer { margin-inline: 42px; } }
+@media (max-width: 1000px) { .shell { grid-template-columns: 184px minmax(0, 1fr); } .sidebar { padding-inline: 12px; } main, .topbar { padding-inline: 23px; } .page-footer { margin-inline: 23px; } .hero-content { padding-left: 24px; } .run-grid { grid-template-columns: minmax(0, 1.35fr) minmax(220px, 1fr); gap: 10px; } .diagram-node { width: 37px; height: 37px; translate: 0 4px; } }
+@media (max-width: 760px) { .shell { display: block; } .sidebar { display: none; height: auto; min-height: 0; position: absolute; width: min(270px, 90vw); top: 57px; left: 0; z-index: 5; padding: 17px; box-shadow: 0 12px 30px #20212445; } .sidebar.open { display: flex; } .brand { margin-bottom: 15px; } .workspace { margin-bottom: 16px; } .sidebar-foot { margin-top: 16px; padding-top: 12px; } .topbar { height: 58px; } .menu-button { display: inline-flex; } }
+@media (max-width: 540px) { main, .topbar { padding-inline: 14px; } main { padding-top: 13px; } .page-footer { margin-inline: 14px; } .hero { grid-template-columns: 1fr; min-height: initial; } .hero-content { padding: 22px 18px; } .hero-art { display: none; } .run-grid, .compare-grid { grid-template-columns: 1fr; } .section-head { align-items: start; flex-wrap: wrap; gap: 8px; margin-top: 22px; } .subhead { padding: 18px; } .top-help { gap: 4px; font-size: .79rem; padding: 6px; } .crumbs { gap: 7px; } }
+
+.city-flow {background:#172a34;color:#f4f5f1;padding-bottom:18px}
+.firm-moves {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.firm-moves article {position:relative;margin:0 5px 22px;padding:10px;border-top:3px solid var(--firm);background:#233943;overflow-wrap:anywhere}
+.firm-moves small {display:block;color:var(--firm);margin:5px 0}
+.city-flow p {font-size:.88rem;line-height:1.45;margin:6px 0}
+.firm-moves article::after {content:"";position:absolute;top:100%;height:13px;left:50%;border-left:1px solid var(--firm)}
+.city-outcome {position:relative;margin:0 auto;text-align:center;width:82%;padding:10px;border:1px solid #68808a}
+.city-outcome::before {content:"";position:absolute;height:9px;bottom:100%;left:50%;border-left:1px solid #9bacb0}
+.firm-moves {position:relative}
+.firm-moves::after {content:"";position:absolute;bottom:9px;left:16.666%;right:16.666%;border-top:1px solid #9bacb0}
+
+.replay{padding:0}.replay-content{height:9.5rem;overflow:auto;padding:10px;overflow-wrap:anywhere}.replay-content table{font-size:.87rem}.replay nav{display:flex;flex-wrap:wrap;border-top:1px solid #607480}.replay nav button{flex:1;background:#22343e;color:#f4f2ec;border:0;padding:9px 5px}.replay nav button[aria-pressed=true]{background:#fff0ae;color:#202124}.replay nav button:disabled{opacity:.65}.paths{display:flex;gap:6px;min-height:75%;align-items:stretch;border-top:1px solid #91a5ae;margin-top:7px}.paths>div{position:relative;flex:1;min-width:0;background:#273f49;padding:7px;margin-top:8px}.paths>div::before{content:"";position:absolute;height:8px;border-left:1px solid #91a5ae;bottom:100%;left:50%}.paths .selected{background:#fff0ae;color:#202124}.replay-content .firm-moves article{margin-bottom:0}.replay-content .firm-moves::after,.replay-content .firm-moves article::after{display:none}#decision{resize:none;overflow:auto;box-sizing:border-box;height:5rem;background:#fff;color:var(--ink);border:1px solid var(--line)}
+#decision:disabled{opacity:1}
+
+.replay nav button{position:relative;overflow:hidden}.beat-progress{position:absolute;inset:auto 0 0;height:3px;background:#816019;transform-origin:left}
+
+.shared-scenarios{border:0}.shared-scenarios>div::before{display:none}.shared-scenarios small{font-family:var(--mono);font-size:.74rem}.scenario-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.scenario-probability-note{font-size:.78rem;font-weight:400;color:#aebcc2}.gain-title{color:#fff0ae}.gain-row{background:#fff0ae;color:#202124}
+.replay-content:has(.shared-scenarios){height:auto;min-height:9.5rem;overflow:visible}.shared-scenarios p{margin:.25rem 0}.shared-scenarios>div{padding:6px}.shared-scenarios{min-height:0}
+.export-controls,.export-cards{display:flex;flex-wrap:wrap;gap:12px}
+.export-controls label{display:grid;gap:4px}.export-controls select,.export-controls input{max-width:100%}
+.export-cards article{flex:1 1 200px;min-width:0;padding:10px;border:1px solid #ddd;background:#faf9f6}
+.export-cards article.export-chosen{border-color:#bb9c46;background:#fff5cd}
+.export-log details{margin:10px 0}.export-log pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto}
+.export-table{overflow:auto}.export-table table{border-collapse:collapse;width:100%;text-align:left}
+.export-table td,.export-table th{padding:7px;border-bottom:1px solid #e4e2de}
+.export-log [data-story] h3{margin-top:20px}
+.model-flow { margin: 14px auto 0; max-width: 620px; }
+.model-flow svg { display: block; width: 100%; height: auto; }
+.model-flow-arrows path { fill: none; stroke: #63635b; stroke-width: 1.6; marker-end: url(#pipeline-arrow); }
+.model-flow-arrows .model-flow-join { marker-end: none; }
+.model-flow-arrows .model-flow-return { stroke-dasharray: 5 4; }
+.model-flow-node rect { fill: #faf9f6; stroke: #77776d; stroke-width: 1.3; }
+.model-flow-node rect.model-flow-mode { fill: #fff2ca; stroke: #a58538; }
+.model-flow-node text { fill: var(--ink); font-size: 16px; font-weight: 700; text-anchor: middle; }
+.model-flow-node .model-flow-note { fill: var(--muted); font-size: 13px; font-weight: 500; }
+.model-flow figcaption { margin-top: 10px; }
+.model-equations { overflow-x: auto; padding: 4px 10px; }
+.model-equations math { margin: 12px 0; font-size: 1.12rem; }
+.notes pre { overflow-x: auto; }
+.demo-guide summary { cursor: pointer; font-weight: 700; }
+.demo-guide li + li { margin-top: 8px; }
+.production-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)); gap: 10px; }
+.production-grid article { padding: 10px; border: 1px solid var(--line); }
+.production-grid h4 { margin: 0 0 8px; }
+.production-grid svg { display: block; width: 100%; background: #27343c; border-radius: 4px; }
+.production-grid svg text { fill: #f4f5f1; font-size: 11px; }
+.production-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.production-legend span { border-left: 5px solid var(--series); padding-left: 6px; }
+.firm-performance { margin-bottom: 22px; }
+.performance-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 12px; margin-bottom:12px; }
+.export-log [data-story] .performance-header h3, .performance-header h3 { margin:0; }
+.performance-header span,.performance-note { color:var(--muted); font-size:.82rem; }
+.performance-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:8px; margin-bottom:12px; }
+.performance-card { padding:9px 12px; border:1px solid var(--line); border-top:3px solid var(--series); border-radius:5px; }
+.performance-card strong { font-size:.86rem; }
+.performance-card dl { margin:6px 0 0; display:flex; gap:6px 14px; flex-wrap:wrap; }
+.performance-card dt { color:var(--muted); font-size:.74rem; }
+.performance-card dd { margin:1px 0 0; font-weight:700; font-variant-numeric:tabular-nums; }
+.performance-card dd.share { color:var(--share); }
+.performance-plot { overflow-x:auto; border:1px solid var(--line); border-radius:6px; }
+.performance-plot svg { display:block; width:100%; min-width:460px; background:#fff; }
+.performance-plot svg text { fill:#495258; font:12px var(--font); }
+.performance-note { margin:8px 0 0; }
+.market-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:#153847; color:#fff; border-radius:10px; }
+.market-heading .eyebrow { color:#a9d8cf; }
+.market-heading h1 { font-size:clamp(1.65rem,4vw,2.55rem); margin:0; }
+.round-dashboard { padding:clamp(12px,2.5vw,22px); margin:14px 0; border-radius:10px; box-shadow:0 5px 18px #1436470f; }
+.round-dashboard .firm-performance { margin:0; }
+.performance-plot svg { background:#f6fafc; }
+.performance-card { background:#f4f8fa; }
+.performance-header h3 { letter-spacing:-.02em; font-size:1.16rem; }
+.market-city, .demo-guide { border-radius:10px; }
+.market-city { overflow:hidden; }
+.market-city .replay nav button[aria-pressed=true] { background:#cbece5; color:#142d3b; }
+#about { background:var(--paper); color:var(--ink); border-color:var(--line); border-radius:7px; transition:background-color .16s ease, transform .16s ease; }
+#about:hover { background:var(--selection); }
+#about:active { transform:scale(.97); }
+#dialog:has([data-open-demo-guide]) { width:min(440px,calc(100% - 28px)); background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:14px; box-shadow:0 20px 64px #061e3266; }
+#dialog:has([data-open-demo-guide])::backdrop { background:#071e30b0; }
+#dialog:has([data-open-demo-guide]) .dialog-inner { padding:clamp(20px,5vw,28px); }
+#dialog:has([data-open-demo-guide]) .eyebrow { color:#32665f; }
+#dialog:has([data-open-demo-guide]) .dialog-inner h2 { font-size:1.7rem; letter-spacing:-.025em; }
+#dialog:has([data-open-demo-guide]) .dialog-inner p:not(.eyebrow) { color:#405563; margin:0 0 20px; }
+#dialog:has([data-open-demo-guide]) .dialog-close { border-radius:7px; background:var(--page); color:var(--ink); }
+#dialog:has([data-open-demo-guide]) .dialog-close:hover { background:#dce9ed; }
+[data-open-demo-guide].button { border-radius:7px; border-color:#153847; background:#153847; color:#fff; }
+[data-open-demo-guide].button:hover { background:var(--sidebar); }
+#about:focus-visible, #dialog:has([data-open-demo-guide]) button:focus-visible { outline:2px solid #236d60; outline-offset:3px; }
+@media (prefers-reduced-motion: no-preference) {
+  #dialog[open]:has([data-open-demo-guide]) { animation:demo-dialog-in 230ms cubic-bezier(.2,.75,.25,1) both; }
+  #dialog[open]:has([data-open-demo-guide])::backdrop { animation:demo-backdrop-in 180ms ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #about { transition:none; }
+  #about:active { transform:none; }
+}
+@keyframes demo-dialog-in {
+  from { opacity:0; transform:translateY(8px) scale(.98); }
+  to { opacity:1; transform:none; }
+}
+@keyframes demo-backdrop-in { from { opacity:0; } to { opacity:1; } }
+.round-state { padding:6px 10px; border:1px solid #78a7a2; border-radius:6px; color:#d9f5ee; font-size:.85rem; }
+.tower-key { display:flex; flex-wrap:wrap; gap:6px 16px; padding:9px 14px; border-top:1px solid var(--line); font-size:.8rem; }
+.tower-key span { border-left:5px solid var(--firm); padding-left:6px; }
+.chart-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+.chart-controls select { font:inherit; padding:5px; background:var(--paper); color:var(--ink); border:1px solid var(--line); }
+.chart-event { font-size:.85rem; }
+.city-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--line); }
+.city-tools label { display:flex; flex:1 1 230px; align-items:center; gap:8px; }
+.city-tools input { flex:1; min-width:60px; accent-color:#318779; }
+.city-tools output { min-width:4.5rem; font-size:.85rem; }
+.tower-key button { font:inherit; color:var(--ink); background:transparent; border:0; border-left:5px solid var(--firm); padding:3px 6px; }
+.tower-key button:hover,.tower-key button:focus-visible { background:var(--selection); }
+.round-dashboard [data-chart-firm] { transition:opacity .15s; }
+.presentation-view > :not(.market-city):not(.round-dashboard) { display:none; }
+.presentation-view { position:fixed; inset:0; z-index:20; overflow:auto; background:var(--page); padding:clamp(12px,3vw,32px); }
+.presentation-view .market-city,.presentation-view .round-dashboard { max-width:1200px; margin-inline:auto; }
+.presentation-view .market-city canvas { height:clamp(245px,48vh,520px) !important; }
+.presentation-view .city-flow { display:none; }
+.presentation-view .performance-plot svg text { font-size:14px; }
+.company-state { border-radius:10px; }
+.company-state .performance-card dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+/* --- UI additions: firm state, auto-run, shocks, setup, readable scenarios --- */
+.tool-panel{padding:14px 16px}.tool-panel h2,.tool-panel h3{margin:0 0 8px;font-size:1rem}
+.tool-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}.tool-row label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}
+.tool-row input,.tool-row select,.setup-grid input,.setup-grid select,.param-input{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);min-height:36px;padding:6px 8px}
+.hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.firm-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.firm-tabs button{border:1px solid var(--line);background:#fff;padding:6px 12px;font:inherit;font-weight:600;border-top:3px solid var(--firm);cursor:pointer;color:var(--ink)}
+.firm-tabs button[aria-pressed=true]{background:var(--selection);border-color:var(--selection-border);border-top-color:var(--firm)}
+.state-table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}.state-table th,.state-table td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.state-table thead th{font-size:.75rem;color:var(--muted);font-weight:600}.state-table .grp th{background:var(--page);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.up{color:#17784f}.down{color:#b23b2a}.flat{color:var(--muted)}
+.scroll-x{overflow-x:auto}
+.shared-scenarios{flex-direction:column;gap:6px}.shared-scenarios>div{flex:none}
+.scn summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start}.scn summary::-webkit-details-marker{display:none}
+.scn summary .scn-title{font-weight:700}.scn summary .scn-line{grid-column:1/-1;font-size:.82rem;opacity:.85}.scn summary .scn-open{font-size:.75rem;opacity:.8}
+.scn[open] summary .scn-open{display:none}
+.badges{display:flex;gap:4px;flex-wrap:wrap;grid-column:1/-1}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:700;padding:2px 6px;border-radius:9px;background:#e5ecef;color:#142d3b;white-space:nowrap}
+.badge.success{background:#cdeedd;color:#0e5a37}.badge.success_with_cost{background:#fdecc2;color:#6b4a00}.badge.partial{background:#ffe0c7;color:#7a3a00}.badge.failure{background:#f8d3cd;color:#8a1f12}.badge.outside{background:#e4dcf7;color:#3f2a80}
+.scn-drawer{background:var(--paper);color:var(--ink);margin-top:8px;padding:10px;border-radius:4px}
+.scn-drawer>p{margin:0 0 8px;font-size:.88rem}
+.firm-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.firm-col{border:1px solid var(--line);border-top:3px solid var(--firm);padding:8px;min-width:0}
+.firm-col h4{margin:0 0 6px;font-size:.9rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.eff{border-top:1px solid var(--line);padding:6px 0;font-size:.82rem}.eff:first-of-type{border-top:0}
+.eff .eff-what{font-weight:700}.eff .eff-num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:.78rem}
+.eff .eff-why{color:var(--muted);margin-top:2px}.eff.outside{background:#f6f2ff;margin:0 -8px;padding:6px 8px}
+.preview-line{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:.8rem}
+.setup-section{padding:16px;margin-top:12px}.setup-section h2{margin:0 0 4px;font-size:1.05rem}
+.setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 16px;margin-top:10px}
+.setup-grid label{display:flex;flex-direction:column;gap:3px;font-size:.82rem}.setup-grid small{color:var(--muted)}
+.event-card{border:1px solid var(--line);padding:10px 12px;margin-top:10px}.event-card.off{opacity:.6}
+.event-card header{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.param-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr);gap:6px 10px;align-items:center;font-size:.8rem;padding:5px 0;border-top:1px solid var(--line)}
+.param-row code{font-size:.76rem;overflow-wrap:anywhere}.param-input{width:100%;min-height:32px;font-family:var(--mono);font-size:.78rem}
+.param-input.changed,.setup-grid .changed{border-color:var(--selection-border);background:var(--selection)}
+.param-row .src{color:var(--muted)}
+.setup-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.queued{margin:8px 0 0;padding-left:1.1rem;font-size:.84rem}
+@media (max-width:640px){.param-row{grid-template-columns:1fr}}
+</style>
+
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="workspace"><span class="workspace-icon" data-icon="layers"></span><span><strong>Strategy lab</strong><small>Atenos challenge</small></span></div>
+      <nav aria-label="Workspace">
+        <p class="nav-label">MARKET WORKSPACE</p>
+        <a class="nav-link" data-view="timeline" href="#timeline"><span data-icon="branch"></span>Market round</a>
+        <a class="nav-link" data-view="setup" href="#setup"><span data-icon="target"></span>Setup</a>
+        <a class="nav-link" data-view="compare" href="#compare"><span data-icon="columns"></span>Market model</a>
+        <a class="nav-link" data-view="brief" href="#brief"><span data-icon="file"></span>Round log</a>
+      </nav>
+      <div class="sidebar-foot"><span class="status-light"></span><div><strong>Prototype</strong><small>Strategy workspace</small></div></div>
+    </aside>
+    <div class="page">
+      <header class="topbar">
+        <div class="crumbs"><button class="icon-button menu-button" id="menu" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation" data-icon="menu"></button><span>Market</span><span class="slash">/</span><strong id="crumb">Market round</strong></div>
+        <button class="button top-help" id="about" aria-haspopup="dialog" aria-controls="dialog"><span data-icon="info"></span>About this demo</button>
+      </header>
+      <main id="main" tabindex="-1"></main>
+      <footer class="page-footer"><span>Atenos challenge</span><span>Illustrative market</span></footer>
+    </div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><article class="dialog-inner"><button class="icon-button dialog-close" aria-label="Close dialog" data-icon="close"></button><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><div id="dialog-body"></div></article></dialog>
+
+<script>const icons = {
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
+  branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 7v10m0-3a9 9 0 0 0 9-9h1"/>',
+  columns: '<rect x="3" y="4" width="18" height="16"/><path d="M12 4v16"/>',
+  file: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/>',
+  flag: '<path d="M5 21V4m0 1c4-4 10 4 14 0v10c-4 4-10-4-14 0"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>',
+  replay: '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13"/><path d="M8 7V4h8v3M3 12h18"/>'
+};
+
+const main = document.querySelector('main');
+const dialog = document.querySelector('#dialog');
+const sidebar = document.querySelector('#sidebar');
+const menu = document.querySelector('#menu');
+const views = { timeline: 'Market round', setup: 'Setup', compare: 'Market model', brief: 'Round log' };
+function fillIcons(root = document) {
+  for (const element of root.querySelectorAll('[data-icon]')) {
+    if (!element.firstChild && icons[element.dataset.icon]) {
+      element.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[element.dataset.icon] + '</svg>';
+    }
+  }
+}
+
+function closeMenu() {
+  sidebar.classList.remove('open');
+  menu.setAttribute('aria-expanded', 'false');
+}
+
+function showDialog(kicker, title, body) {
+  dialog.querySelector('#dialog-kicker').textContent = kicker;
+  dialog.querySelector('#dialog-title').textContent = title;
+  dialog.querySelector('#dialog-body').innerHTML = body;
+  fillIcons(dialog);
+  dialog.showModal();
+}
+
+let decision = '';
+let busy = false;
+let notice = '';
+const names = ['Firm 1 · Vireon', 'Firm 2', 'Firm 3'];
+const monthlyExpenditure=round=>576.4*Math.pow(1.03,round/12);
+const initial = solveMonth([1,1,1],monthlyExpenditure(0),[131.7,131.7,131.7]);
+const log = [];
+const endpoint = document.querySelector('meta[name="round-endpoint"]').content.trim();
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = () => log.length ? log[log.length-1].after : initial;
+function table(before, after) {
+  const num = (v,i) => v.toLocaleString('en-GB',{maximumFractionDigits:3});
+  return '<div style="overflow:auto"><table style="width:100%;text-align:left;border-spacing:0 8px"><thead><tr><th>Firm</th><th>Price (normalised)</th><th>Demand (units)</th><th>Profit (€M/month)</th></tr></thead><tbody>'+before.map((row,i)=>'<tr><th>'+names[i]+'</th>'+row.map((v,j)=>'<td>'+num(v,j)+(after?' → '+num(after[i][j],j):'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function profitHistory(r){
+  return '<div class="profit-history"><h3>Monthly profit · €M</h3>'+names.map((name,i)=>{
+    const bars=[r.before[i][2],r.after[i][2]].map((v,j)=>'<span title="'+(j?'Closing':'Opening')+' profit" style="min-width:60px"><i style="display:inline-block;vertical-align:bottom;width:12px;height:'+Math.max(0,v)*5+'px;background:'+colors[i]+';opacity:'+(j?1:.55)+'"></i> '+v.toFixed(2)+'</span>').join(' → ');
+    return '<p><strong>'+name+'</strong> · '+bars+'</p>';
+  }).join('')+'</div>';
+}
+function dmHtml(r){
+  let out='';
+  if(r.dmOff)out+='<dt>Warning</dt><dd><strong>Dungeon master is off: moves are not priced and effects come straight from the judge LLM.</strong></dd>';
+  if(r.dm&&Object.keys(r.dm).length)out+='<dt>Dungeon master</dt><dd>'+Object.entries(r.dm).map(([f,m])=>esc(f)+': '+(m.budget_eur_m!=null?'€'+(+m.budget_eur_m).toFixed(1)+'M':'no budget')+(m.no_roll?' · no roll':m.odds!=null?' · success odds '+Math.round(100*(typeof m.odds==='object'?(m.odds.success??0):m.odds))+'%':'')).join('<br>')+'</dd>';
+  if(Array.isArray(r.events)&&r.events.length)out+='<dt>Outside event (sourced pool)</dt><dd>'+r.events.map(esc).join('<br>')+'</dd>';
+  if(r.models)out+='<dt>Models</dt><dd>Firms: '+esc(r.models.firm)+' · Judge: '+esc(r.models.judge)+'</dd>';
+  return out;
+}
+function effectsHtml(s){
+  if(!Array.isArray(s.effects))return '';
+  const fmt=e=>esc((e.firm==='all'?'Market':e.firm)+' · '+e.target+' '+(e.op==='mul'?'×'+(+e.value).toFixed(3):(e.value>=0?'+':'')+(+e.value).toFixed(3))+(e.clipped?' (capped)':''))+(e.note?' <span class="scenario-probability-note">'+esc(e.note)+'</span>':'');
+  const pv=s.preview&&Object.keys(s.preview).length?'<br><small>Code preview, next-month profit change (€M): '+Object.entries(s.preview).map(([f,v])=>esc(f)+' '+(v.profit>=0?'+':'')+(+v.profit).toFixed(2)).join(' · ')+'</small>':'';
+  return '<br><small>Effects on inputs and stocks:</small>'+(s.effects.length?'<ul style="margin:.2rem 0 .2rem 1.1rem;padding:0">'+s.effects.map(e=>'<li>'+fmt(e)+'</li>').join('')+'</ul>':' <small>none</small>')+pv;
+}
+function result(r) {
+  const chosen = outcome(r);
+  const cards=Array.isArray(chosen.rows)
+    ?'<div class="scn-list">'+r.scenarios.map((s,i)=>'<div class="panel" style="padding:8px;margin-top:6px'+(i===r.selected?';border-color:var(--selection-border);background:var(--selection)':'')+'">'+scenarioCard(s,i,r,true)+'</div>').join('')+'</div>'
+    :r.scenarios.map((s,i)=>'<p><strong>'+esc(s.title)+(i===r.selected?' · selected':'')+'</strong><br>'+esc(s.impact)+effectsHtml(s)+'</p>').join('');
+  return outcomeHeadline(r)+'<section class="panel notes"><h2>Round '+r.round+' outcome</h2><dl><dt>'+(r.auto?'Vireon (agent)':'Your move')+'</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>What happened</dt><dd>'+esc(chosen.impact)+'</dd>'+dmHtml(r)+shocksAppliedHtml(r)+'</dl><h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+') · click one to see its effects by firm</summary>'+cards+'</details></section>';
+}
+const colors=['#ffd670','#7bc8f6','#ff987e'];
+function solveMonth(factors, expenditure, cash) {
+  const sigma=4.16, capacity=24.4;
+  const prices=[1.476,1.476,1.476];
+  function metrics(i,p) {
+    const weights=prices.map((v,j)=>.9*factors[j]*Math.pow(j===i?p:v,1-sigma));
+    const share=weights[i]/(4.47+weights.reduce((a,b)=>a+b,0));
+    const q=share*expenditure/p, u=q/capacity;
+    const cost=q*(1+Math.pow(u,10)/11);
+    return {q,share,margin:p*q-cost,mc:1+Math.pow(u,10)};
+  }
+  for(let n=0;n<150;n++){
+    const next=prices.map((p,i)=>{
+      let low=.25, high=8;
+      for(let k=0;k<44;k++){
+        const mid=(low+high)/2, m=metrics(i,mid);
+        const elasticity=sigma-(sigma-1)*m.share;
+        if(mid<m.mc*elasticity/(elasticity-1))low=mid;else high=mid;
+      }
+      return .4*p+.6*(low+high)/2;
+    });
+    const diff=Math.max(...next.map((v,i)=>Math.abs(v-prices[i])));
+    prices.splice(0,3,...next);
+    if(diff<1e-9)break;
+  }
+  return prices.map((p,i)=>{const m=metrics(i,p);return [p,m.q,m.margin-11.87+7.15+cash[i]*.03/12];});
+}
+function actionProfile(move){
+  const rules=[
+    [/maintain|hold steady|no change/i,'existing terms','holds its position',0],
+    [/(raise|increase|lift).{0,20}price|surcharge/i,'higher quotes','loses price-sensitive orders',-.025],
+    [/discount|cheaper|(lower|reduce|cut).{0,20}price/i,'lower quotes','attracts price-sensitive orders',.025],
+    [/delivery|logistics|lead time|ship faster/i,'delivery','wins time-sensitive orders',.03],
+    [/quality|reliab|maintenance|repair|service/i,'service','wins repeat business',.025],
+    [/factory|capacity|production|plant|warehouse/i,'capacity','wins advance bookings',.018],
+    [/research|r&d|develop|design/i,'development','attracts pilot orders',.015],
+    [/marketing|advertis|sales team|distribut/i,'sales outreach','adds first-time buyers',.02]
+  ];
+  const rule=rules.find(([pattern])=>pattern.test(move));
+  return rule?rule.slice(1):['new strategy','awaits buyer feedback',0];
+}
+function localScenarios(request){
+  const rivals=[
+    ['Shorten delivery times.','Expand repair coverage.'],
+    ['Offer a volume discount.','Add production capacity.'],
+    ['Improve product reliability.','Expand distributor outreach.']
+  ][(request.round-1)%3];
+  const profiles=[request.decision,...rivals].map(actionProfile);
+  const branch=(title,impact,multipliers)=>({title,impact,multipliers,moves:rivals});
+  const focus=1+(request.round%2);
+  const own=profiles[0], rival=profiles[focus];
+  return [
+    branch('Slow uptake','Existing orders run their course.',[1,1,1]),
+    branch('Buyer response',own[2]?'Firm 1 '+own[1]+'.':'Buyers wait for evidence.',profiles.map((p,i)=>1+p[2]*(i===0?1:.25))),
+    branch('Rival response','Firm '+(focus+1)+' '+rival[1]+'.',profiles.map((p,i)=>1+p[2]*(i===focus?1:.15)))
+  ];
+}
+function cityRound(request) {
+  const prev=log.at(-1);
+  const capital=(prev?.cash||[131.7,131.7,131.7]).map((v,i)=>v+request.before[i][2]);
+  const effects=localScenarios(request);
+  const probabilities=effects.map(()=>1/effects.length);
+  const ev=document.querySelector('#mode')?.value==='ev';
+  const selected=ev?-1:Math.floor(Math.random()*effects.length);
+  const factors=(prev?.factors||[1,1,1]).map((v,i)=>v*(ev?effects.reduce((sum,e,j)=>sum+probabilities[j]*e.multipliers[i],0):effects[selected].multipliers[i]));
+  const scenarios=effects.map((e,i)=>({...e,probability:probabilities[i]}));
+  const after=solveMonth(factors,monthlyExpenditure(request.round),capital);
+  return {selected,scenarios,after,factors,cash:capital,ev};
+}
+function outcome(r){
+  return r.ev?{title:'Probability-weighted effects',impact:'Applied each scenario’s effects at its probability weight.',moves:r.scenarios[0].moves}:r.scenarios[r.selected];
+}
+const initialCityAngle=.7;
+let cityAngle=initialCityAngle;
+let animateNextCity=false;
+let reviewing=false;
+function payoffEdges(market) {
+  const scale=Math.max(1,...market.map(row=>Math.abs(row[2])));
+  const scores=market.map(row=>row[2]/scale);
+  return scores.map((score,i)=>score-(scores[(i+1)%3]+scores[(i+2)%3])/2);
+}
+function stackHeights(market) {
+  const startingProfit = initial[0][2];
+  return market.map(row=>{
+    if(row[2]<=0)return 0;
+    const change=row[2]/startingProfit-1;
+    return 2.3 + Math.sign(change)*2.25*Math.tanh(3*Math.sqrt(Math.abs(change)));
+  });
+}
+function drawCity(canvas,market,previous,onFirmHover) {
+  let towerLabels=[];
+  let drag=null;
+  const from=stackHeights(previous || market), to=stackHeights(market);
+  const motion=matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  const animate=Boolean(previous) && motion;
+  const started=performance.now();
+  let lastFrame=started;
+  let blend=animate?0:1;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  function draw() {
+    const width=canvas.clientWidth,height=canvas.clientHeight;
+    if(!width||!height)return;
+    const ratio=Math.min(devicePixelRatio||1,2);
+    if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);}ctx.setTransform(ratio,0,0,ratio,0,0);
+    const scale=Math.min(width/22,height/13);
+    const c=Math.cos(cityAngle),s=Math.sin(cityAngle);
+    const depth=(x,y)=>x*s+y*c;
+    function point(x,y,z){
+      return [width/2+(x*c-y*s)*scale,height*.61+(depth(x,y)*.46-z)*scale];
+    }
+    function polygon(coords,color){
+      ctx.beginPath();coords.forEach(([x,y,z],i)=>ctx[i?'lineTo':'moveTo'](...point(x,y,z)));ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    }
+    function line(a,b,color,lw=1){
+      ctx.beginPath();ctx.moveTo(...point(...a));ctx.lineTo(...point(...b));ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();
+    }
+    const left=-7,right=7,back=-7,front=7;
+    // Street spacing varies by block, with wider avenues framing downtown.
+    const streetX=x=>x+.22*Math.sin(x*.83);
+    const streetY=y=>y+.24*Math.sin(y*.67);
+    const avenueX=x=>x===-1 || (x-4)%9===0;
+    const avenueY=y=>y===0 || (y-4)%8===0;
+    const setback=wide=>wide?.16:.065;
+    const zoneColors={river:'#666666',industrial:'#565656',residential:'#5c5c5c',downtown:'#676767'};
+    const riverWest=streetX(3),riverEast=streetX(5);
+    const bankOffset=y=>.14+.12*Math.sin(y*.64);
+    // Match the bend on both sides of each street segment so the banks join.
+    function riverBlock(north,south){
+      groundRect(riverWest,north,riverEast,south,'#7b7b7b');
+      polygon([
+        [riverWest+bankOffset(north),north,0],[riverEast-.28+bankOffset(north),north,0],
+        [riverEast-.28+bankOffset(south),south,0],[riverWest+bankOffset(south),south,0]
+      ],zoneColors.river);
+    }
+    const groundRect=(x0,y0,x1,y1,color)=>polygon([[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0]],color);
+    ctx.fillStyle='#181818';ctx.fillRect(0,0,width,height);
+    const westEdge=streetX(left),eastEdge=streetX(right);
+    const northEdge=streetY(back),southEdge=streetY(front);
+    const rim=.26;
+    polygon([[westEdge,southEdge,0],[eastEdge,southEdge,0],[eastEdge,southEdge,-rim],[westEdge,southEdge,-rim]],'#282828');
+    polygon([[eastEdge,northEdge,0],[eastEdge,southEdge,0],[eastEdge,southEdge,-rim],[eastEdge,northEdge,-rim]],'#323232');
+    if(c<0)polygon([[westEdge,northEdge,0],[eastEdge,northEdge,0],[eastEdge,northEdge,-rim],[westEdge,northEdge,-rim]],'#282828');
+    if(s<0)polygon([[westEdge,northEdge,0],[westEdge,southEdge,0],[westEdge,southEdge,-rim],[westEdge,northEdge,-rim]],'#323232');
+    groundRect(westEdge,northEdge,eastEdge,southEdge,'#3f3f3f');
+    for(let y=back;y<front;y++)riverBlock(streetY(y),streetY(y+1));
+    for(let y=back;y<front;y++){
+      if(!avenueY(y))continue;
+      const crossing=streetY(y);
+      groundRect(riverWest,crossing-.16,riverEast,crossing+.16,'#4a4a4a');
+      for(const edge of [-.16,.16]){
+        line([riverWest,crossing+edge,0],[riverEast,crossing+edge,0],'#9f9f9f',1);
+      }
+      for(let x=riverWest+.22;x<riverEast-.23;x+=.43){
+        line([x,crossing,0],[x+.20,crossing,0],'#a9a9a9',1);
+      }
+    }
+    const towerStyles=[
+      {walls:['#515151','#717171'],roof:'#b8b8b8'},
+      {walls:['#434343','#626262'],roof:'#9f9f9f'},
+      {walls:['#606060','#838383'],roof:'#cecece'}
+    ];
+    const firmWalls=[['#8c6824','#bd933f'],['#346f90','#529dc6'],['#8f4e3f','#bd6956']];
+    const lots=[];
+    const firms=[[-2,1],[2,1],[0,-3]];
+    for(let x=left;x<right;x++)for(let y=back;y<front;y++){
+      if(x===3||x===4)continue;
+      const west=streetX(x),east=streetX(x+1),north=streetY(y),south=streetY(y+1);
+      const midX=(west+east)/2,midY=(north+south)/2;
+      const i=firms.findIndex(([a,b])=>a===x&&b===y);
+      const hash=(Math.imul(x,73856093)^Math.imul(y,19349663))>>>0;
+      const placement=Math.imul((hash^0x9e3779b9)^(hash>>>16),0x45d9f3b)>>>0;
+      const center=x>=-2 && x<=2 && y>=-4 && y<=3;
+      const industrial=x>=5 && (y>=-3 && y<=4 || y>=8 && y<=13);
+      const residential=!center && !industrial;
+      const zone=industrial?'industrial':residential?'residential':'downtown';
+      const x0=west+setback(avenueX(x)),x1=east-setback(avenueX(x+1));
+      const y0=north+setback(avenueY(y)),y1=south-setback(avenueY(y+1));
+      groundRect(x0,y0,x1,y1,zoneColors[zone]);
+      if(avenueX(x)){
+        line([west,north+.28,0],[west,north+.48,0],'#a7a7a7',1);
+        line([west,south-.48,0],[west,south-.28,0],'#a7a7a7',1);
+      }
+      if(avenueY(y)){
+        line([west+.30,north,0],[east-.30,north,0],'#a7a7a7',1);
+      }
+      if(i>=0){
+        lots.push({x:midX,y:midY,i,h:from[i]+(to[i]-from[i])*blend,rx:.34,ry:.34});
+      }else if(placement%100<(center?83:57)){
+        const variant=(placement>>>10)%3;
+        const h=(center?1.13:.83)+(hash%7)*.11;
+        lots.push({x:(x0+x1)/2,y:(y0+y1)/2,i:-1,h,variant,hash,
+          rx:Math.min((x1-x0)*.42,variant===1?.22:.32),
+          ry:Math.min((y1-y0)*.42,variant===1?.34:.26)});
+      }
+    }
+    const elapsed=motion?(lastFrame-started)/1000:0;
+    for(const [index,street] of [0,4].entries()){
+      const y=streetY(street);
+      const span=eastEdge-westEdge-.38;
+      for(let lane=0;lane<2;lane++){
+        const direction=lane===0?1:-1;
+        const offset=y+direction*.075;
+        for(let car=0;car<3;car++){
+          const progress=(elapsed*(.60+index*.16)+span*(car+.28+lane*.37)/3)%span;
+          const x=lane===0?westEdge+.19+progress:eastEdge-.19-progress;
+          groundRect(x-.12,offset-.039,x+.12,offset+.039,'#a7a7a7');
+          line([x+direction*.12,offset-.032,.01],[x+direction*.12,offset+.032,.01],'#ffffff',1.5);
+        }
+      }
+    }
+    lots.sort((a,b)=>depth(a.x,a.y)-depth(b.x,b.y));
+    const labels=[];
+    for(const {x,y,h,i,rx,ry,variant,hash} of lots){
+      const [screenX,screenY]=point(x,y,0);
+      if(screenX<-scale||screenX>width+scale||screenY<-scale||screenY>height+(h+1)*scale)continue;
+      const firm=i>=0;
+      const style=firm?{walls:firmWalls[i],roof:colors[i]}:towerStyles[variant];
+      const footprint=(inset=1)=>[[-rx,-ry],[rx,-ry],[rx,ry],[-rx,ry]].map(([a,b])=>[x+a*inset,y+b*inset]);
+      function block(corners,base,top,windows){
+        const sides=corners.map((a,k)=>[a,corners[(k+1)%4]]).sort(([a,b],[d,e])=>
+          depth((a[0]+b[0])/2,(a[1]+b[1])/2)-depth((d[0]+e[0])/2,(d[1]+e[1])/2));
+        for(const [face,[a,b]] of sides.entries()){
+          polygon([[...a,base],[...b,base],[...b,top],[...a,top]],style.walls[a[0]===b[0]?0:1]);
+          if(!windows)continue;
+          for(let z=base+.19,floor=0;z<top-.08;z+=.22,floor++){
+            for(let bay=0;bay<2;bay++){
+              const t=.18+bay*.40;
+              const p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+              const q=[a[0]+(b[0]-a[0])*(t+.22),a[1]+(b[1]-a[1])*(t+.22)];
+              const lit=firm||((hash+face*7+floor*13+bay*3)%11<3);
+              line([...p,z],[...q,z],lit?'#d7d7d7':'#424242',lit?1.3:.8);
+            }
+          }
+        }
+        polygon(corners.map(p=>[...p,top]),style.roof);
+      }
+      const corners=footprint();
+      if(!firm&&variant===2){
+        block(corners,0,h*.68,true);
+        block(footprint(.67),h*.68,h,true);
+      }else{
+        block(corners,0,h,true);
+        if(!firm&&variant===1)block(footprint(.38),h,h+.13,false);
+      }
+      if(i>=0){
+        if(previous && Math.abs(from[i]-to[i])>.015){
+          ctx.save();ctx.setLineDash([3,3]);
+          corners.forEach((a,k)=>line([...a,from[i]],[...corners[(k+1)%4],from[i]],colors[i],1.5));
+          ctx.restore();
+        }
+        labels.push([i,...point(x,y,h)]);
+      }
+    }
+    towerLabels=labels;
+    for(const [i,x,y] of labels){ctx.fillStyle='#272727';ctx.fillRect(x-13,y-22,26,18);ctx.fillStyle=colors[i];ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillText(['1','2','3'][i],x,y-9);}
+  }
+  function rotate(delta){cityAngle+=delta*.01;draw();}
+  function home(){cityAngle=initialCityAngle;draw();}
+  canvas.parentElement.querySelector('.center-city').onclick=home;
+  canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);};
+  canvas.onpointermove=e=>{
+    if(drag===null){
+      if(onFirmHover){
+        const bounds=canvas.getBoundingClientRect();
+        const x=e.clientX-bounds.left,y=e.clientY-bounds.top;
+        const hit=towerLabels.find(([,tx,ty])=>Math.abs(tx-x)<=13&&y>=ty-22&&y<=ty-4);
+        onFirmHover(hit?.[0]??null);
+      }
+      return;
+    }
+    const delta=e.clientX-drag;
+    drag=e.clientX;
+    if(delta)rotate(delta);
+  };
+  canvas.onpointerleave=()=>onFirmHover?.(null);
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null;};
+  canvas.onkeydown=e=>{
+    if(e.key==='Home'){e.preventDefault();home();}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();
+      rotate(e.key==='ArrowLeft'?-35:35);
+    }
+  };
+  const observer=new ResizeObserver(()=>{if(canvas.isConnected)draw();else observer.disconnect();});observer.observe(canvas);draw();
+  if(motion){
+    function frame(now){
+      if(!canvas.isConnected)return;
+      if(now-lastFrame>=40){
+        lastFrame=now;
+        if(animate){
+          const t=Math.min(1,(now-started)/1950);
+          blend=t*t*(3-2*t);
+        }
+        draw();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+}
+const demoGuide = `
+  <details class="panel notes demo-guide" id="how-the-demo-works">
+    <summary>How the demo works</summary>
+    <ol>
+      <li><strong>Choose Vireon’s move.</strong> Enter a strategy such as “Shorten delivery times” or “Offer a volume discount.” The other two firms make their own moves.</li>
+      <li><strong>Run the month.</strong> Sample one scenario to see a single outcome, or apply probability-weighted effects to blend the scenario changes.</li>
+      <li><strong>Review the outcome.</strong> Step through Moves, Scenarios, Selection, and Market update. Compare price, demand, and profit in the results. Taller towers show higher monthly profit, and dashed outlines show the previous heights when they change.</li>
+      <li><strong>Try another move.</strong> Continue to the next round with the updated market. Use the <a href="#brief">Round log</a> to revisit completed rounds.</li>
+    </ol>
+    <p>Drag the city to rotate it. For the pricing equations and pipeline, open the <a href="#compare">Market model</a>.</p>
+  </details>`;
+function openDemoGuide(){
+  const guide=document.querySelector('#how-the-demo-works');
+  if(!guide){location.hash='how-the-demo-works';return;}
+  guide.open=true;
+  guide.querySelector('summary').focus({preventScroll:true});
+  guide.scrollIntoView({block:'start'});
+}
+function companySummary(round){
+  const percent=value=>Number.isFinite(value)?exportNumber(value*100)+'%':'—';
+  const cards=names.map((name,i)=>{
+    const [price,quantity,profit]=round.after[i];
+    const company=round.companies?.[i];
+    const metrics=[['Profit (€M)',exportNumber(profit)],['Market share',percent(round.shares?.[i]??(!endpoint?price*quantity/monthlyExpenditure(round.round):null))],
+      ['Price',exportNumber(price)],['Units sold',exportNumber(quantity)]];
+    if(company)metrics.push(['Cash (€M)',exportNumber(company.cash)],['Capacity next month',exportNumber(company.capacity)],
+      ['Utilisation this month',percent(company.utilisation)],['Appeal next month',exportNumber(company.appeal)],
+      ['Marginal cost next month',exportNumber(company.marginalCost)],['One-offs due next month (€M)',exportNumber(company.pending)]);
+    return '<article class="performance-card" style="--series:'+colors[i]+'"><strong>'+esc(name)+'</strong><dl>'+
+      metrics.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></article>';
+  }).join('');
+  const chosen=outcome(round);
+  const effects=Array.isArray(outcome(round)?.rows)?readableEffects(round):round.effects?.length?'<details><summary>Effects applied for next month</summary><ul>'+
+    round.effects.map(effect=>'<li>'+esc(effect.firm_id)+' · '+esc(effect.target.replaceAll('_',' '))+' · '+
+      (effect.op==='mul'?'× ':'Add ')+exportNumber(effect.spend_after_cash_gate??effect.value)+
+      (effect.note?' · '+esc(effect.note):'')+'</li>').join('')+'</ul></details>':'';
+  return '<header class="performance-header"><h3>Company state after round '+round.round+'</h3></header>'+
+    '<p>'+esc(roundTakeaway(round))+'</p><p><strong>'+esc(chosen.title)+'</strong> · '+esc(chosen.impact)+'</p>'+
+    '<div class="performance-cards">'+cards+'</div>'+effects;
+}
+function roundTakeaway(round){
+  const delta=round.after[0][2]-round.before[0][2];
+  const describe=(change,label,unit)=>{
+    const value=Math.abs(change).toFixed(3);
+    return Number(value)===0?label+' was steady':label+(change>0?' rose ':' fell ')+value+' '+unit;
+  };
+  const profit=describe(delta,'profit','€M');
+  if(endpoint){
+    if(round.round===1)return 'Vireon earned €'+exportNumber(round.after[0][2])+'M in the opening month. This round’s effects enter the next month.';
+    const prior=log[round.round-2]?.shares?.[0];
+    const current=round.shares?.[0];
+    const changes=Number.isFinite(prior)&&Number.isFinite(current)?
+      ', and '+describe(100*(current-prior),'market share','percentage points'):'';
+    return 'Vireon’s '+profit+changes+'. These results precede this round’s newly applied effects.';
+  }
+  const share=(rows,month)=>rows[0][0]*rows[0][1]/monthlyExpenditure(month);
+  const shareDelta=100*(share(round.after,round.round)-share(round.before,round.round-1));
+  return 'Vireon’s '+profit+', and '+describe(shareDelta,'market share','percentage points')+'.';
+}
+function renderRoundDashboard(dashboard,through){
+  const rows=demoPerformanceRows(through);
+  const events=new Map(log.filter(r=>r.round<=through).map(r=>[r.round,outcome(r).title]));
+  dashboard.innerHTML='<div class="chart-controls"><label>Chart round <select aria-label="Chart round">'+
+    [...new Set(rows.map(row=>row.round))].map(round=>'<option value="'+round+'">'+(round===0?'Baseline':'Round '+round)+'</option>').join('')+
+    '</select></label><span class="chart-event"></span></div><div data-performance></div>';
+  const select=dashboard.querySelector('select');
+  const draw=()=>{
+    const round=Number(select.value);
+    dashboard.querySelector('[data-performance]').innerHTML=firmPerformanceChart(rows,names,round,events);
+    dashboard.querySelector('.chart-event').textContent=events.has(round)?'Applied scenario · '+events.get(round):'Starting market';
+  };
+  select.value=String(through);
+  select.onchange=draw;
+  draw();
+}
+const runStorageKey='market-simulation-run-v1';
+let liveSession='';
+function saveRun(){
+  try{localStorage.setItem(runStorageKey,JSON.stringify({decision,log,reviewing,endpoint,liveSession}));}
+  catch{ /* The run remains usable when browser storage is unavailable. */ }
+}
+function restoreRun(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(runStorageKey));
+    if(saved?.endpoint!==endpoint||!Array.isArray(saved.log)||typeof saved.decision!=='string')return;
+    if(!saved.log.every((r,i)=>r?.round===i+1&&Array.isArray(r.before)&&Array.isArray(r.after)&&Array.isArray(r.scenarios)))return;
+    log.push(...saved.log);
+    decision=saved.decision;
+    liveSession=typeof saved.liveSession==='string'?saved.liveSession:'';
+    reviewing=Boolean(saved.reviewing&&log.length);
+  }catch{ /* Ignore an unavailable or unreadable save. */ }
+}
+restoreRun();
+
+function renderTimeline() {
+  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><textarea id="decision" rows="3" style="width:100%;padding:12px;font:inherit"></textarea><label>Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label> <label>Budget €M <input id="budget" type="number" min="0" max="1000" step="1" placeholder="from text" style="width:7em"></label>'+(endpoint?' <label>Firm model <select id="firmModel"></select></label> <label>Judge model <select id="judgeModel"></select></label>':'')+' <button class="button primary" id="run">Run month</button><p role="status" id="status"></p></section>';
+  const city=document.createElement('section');
+  city.className='panel market-city';
+  const dashboard=document.createElement('section');
+  dashboard.className='panel round-dashboard';
+  const companyPanel=document.createElement('section');
+  companyPanel.className='panel notes company-state';
+  companyPanel.hidden=true;
+  let companyRound=0;
+  const pendingSummaries=new Set();
+  function showCompanies(round){
+    companyRound=round;
+    const record=log[round-1];
+    companyPanel.hidden=!record;
+    if(!record)return;
+    companyPanel.innerHTML=companySummary(record);
+    if(!endpoint||!liveSession||record.companies||pendingSummaries.has(round))return;
+    pendingSummaries.add(round);
+    fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      session:liveSession,round,decision:record.decision,mode:record.ev?'ev':'sample',inspect:true
+    })}).then(response=>response.ok?response.json():null).then(state=>{
+      if(!state?.companies||log[round-1]!==record)return;
+      Object.assign(record,{companies:state.companies,effects:state.effects});
+      saveRun();
+      if(companyPanel.isConnected&&companyRound===round)companyPanel.innerHTML=companySummary(record);
+    }).catch(()=>{}).finally(()=>pendingSummaries.delete(round));
+  }
+  city.innerHTML='<header class="panel-head"><h3>Tower height represents monthly profit</h3><span class="indicator">Drag to rotate</span><button class="button center-city" type="button">Reset view</button></header><canvas tabindex="0" aria-label="Square 3D city. Drag horizontally or use the left and right arrow keys to rotate. Press Home to reset the view. Tower heights amplify monthly profit changes around the starting level. A dashed outline marks the previous roof." style="width:100%;height:clamp(230px,37vw,390px);display:block;touch-action:none;cursor:grab"></canvas><div class="tower-key" aria-label="Tower colors">'+names.map((name,i)=>'<button type="button" style="--firm:'+colors[i]+'">'+esc(name)+'</button>').join('')+'</div><div class="detail"><strong>Demand by firm</strong><p></p></div>';
+  const last=log.at(-1);
+  city.insertAdjacentHTML('afterbegin','<div class="city-tools"><label>Replay month <input type="range" min="0" max="'+log.length+
+    '" step="1" value="'+log.length+'" aria-label="Replay month"'+(!last?' disabled':'')+'><output></output></label>'+
+    '<button class="button" type="button" data-present aria-pressed="false">Presentation mode</button>'+
+    '<button class="button" type="button" data-new-run'+(busy?' disabled':'')+'>New run</button></div>');
+  const scrubber=city.querySelector('input[type="range"]');
+  const monthLabel=city.querySelector('output');
+  const present=city.querySelector('[data-present]');
+  const setPresentation=enabled=>{
+    main.classList.toggle('presentation-view',enabled);
+    present.setAttribute('aria-pressed',String(enabled));
+    present.textContent=enabled?'Exit presentation':'Presentation mode';
+  };
+  setPresentation(main.classList.contains('presentation-view'));
+  present.onclick=()=>setPresentation(!main.classList.contains('presentation-view'));
+  city.querySelector('[data-new-run]').onclick=()=>{
+    if((log.length||decision.trim())&&!confirm('Start a new run and clear the current rounds and draft?'))return;
+    clearTimeout(timer);
+    log.length=0;liveSession='';decision='';notice='';reviewing=false;animateNextCity=false;cityAngle=initialCityAngle;
+    saveRun();
+    setPresentation(false);
+    renderTimeline();
+    main.querySelector('#decision').focus();
+  };
+  let highlightedFirm=null;
+  const applyHighlight=()=>dashboard.querySelectorAll('[data-chart-firm]').forEach(group=>{
+    group.style.opacity=highlightedFirm===null||Number(group.dataset.chartFirm)===highlightedFirm?'1':'.22';
+  });
+  const highlight=i=>{highlightedFirm=i;applyHighlight();};
+  city.querySelectorAll('.tower-key button').forEach((button,i)=>{
+    button.onpointerenter=button.onfocus=()=>highlight(i);
+    button.onpointerleave=()=>{if(document.activeElement!==button)highlight(null);};
+    button.onblur=()=>highlight(null);
+  });
+  function showMonth(round,market,previous){
+    showCompanies(round);
+    scrubber.value=String(round);
+    const label=round===0?'Baseline':'Round '+round;
+    monthLabel.textContent=label;
+    scrubber.setAttribute('aria-valuetext',label);
+    const old=city.querySelector('canvas'), canvas=old.cloneNode(false);
+    old.replaceWith(canvas);
+    drawCity(canvas,market,previous,highlight);
+    if(dashboard.dataset.round!==String(round)){
+      renderRoundDashboard(dashboard,round);
+      dashboard.dataset.round=String(round);
+      applyHighlight();
+    }
+  }
+  const detail=city.querySelector('.detail');
+  detail.className='city-flow replay';
+  const stages=['Moves','Scenarios','Selection','Market update'];
+  detail.innerHTML='<div class="replay-content" aria-live="polite"></div><nav aria-label="Round replay">'+stages.map((name,i)=>'<button data-stage="'+i+'" '+(!last?'disabled':'')+'>'+name+'</button>').join('')+'<button data-play '+(!last?'disabled':'')+'>Replay</button></nav>';
+  const pane=detail.firstElementChild;
+  let timer;
+  let visibleStage;
+  function stage(index,playing){
+    clearTimeout(timer);
+    detail.querySelectorAll(".beat-progress").forEach(bar=>bar.remove());
+    if(!city.isConnected)return;
+    const chosen=last && outcome(last);
+    const moves=last?[last.decision,...chosen.moves]:[decision||'Enter your move below.','Awaiting round.','Awaiting round.'];
+    if(index===0) pane.innerHTML='<div class="firm-moves">'+names.map((n,i)=>'<article style="--firm:'+colors[i]+'"><strong>'+n+'</strong><p>'+esc(moves[i])+'</p></article>').join('')+'</div>';
+    else if(index<3) pane.innerHTML='<div class="scenario-heading"><strong>'+(index===2&&last.ev?'Probability-weighted effects applied':'Possible outcomes')+'</strong><span class="scenario-probability-note">'+(last.ev?'Effects are weighted using these probabilities.':'One scenario is sampled using these probabilities.')+'</span></div><div class="paths shared-scenarios">'+last.scenarios.map((v,i)=>'<div class="'+(index===2&&i===last.selected?'selected':'')+'">'+scenarioCard(v,i,last,index===2)+'</div>').join('')+'</div>';
+    else {
+      const gains=last.after.map((r,i)=>Math.round((r[2]-last.before[i][2])*100));
+      const best=Math.max(...gains);
+      const winners=gains.map((v,i)=>v===best?i:-1).filter(i=>i>=0);
+      pane.innerHTML='<strong class="gain-title">'+esc(roundTakeaway(last))+'</strong>'+(last.warning?'<p>'+esc(last.warning)+'</p>':'')+(last.llmFallbacks?'<p>Agent fallbacks: '+last.llmFallbacks+'</p>':'')+table(last.before,last.after);
+      if(best>0)winners.forEach(i=>pane.querySelectorAll('tbody tr')[i].classList.add('gain-row'));
+    }
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(last && !reduced && index!==visibleStage){
+      const timing={duration:500,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'};
+      if(index===0 || index===1){
+        const cards=pane.querySelectorAll(index===0?'article':'.paths>div');
+        cards.forEach((card,i)=>{
+          const shift=index===1?(1-i)*30:0;
+          card.animate([{opacity:0,transform:`translate(${shift}px,14px) scale(.96)`},{opacity:1,transform:'none'}],{...timing,delay:90*i});
+        });
+      }else if(index===2){
+        pane.querySelectorAll('.paths>div').forEach(card=>{
+          if(card.classList.contains('selected'))card.animate([{backgroundColor:'#273f49',color:'#fff',transform:'scale(.96)'},{backgroundColor:'#fff0ae',color:'#202124',transform:'scale(1.025)'},{transform:'none'}],{...timing,duration:740});
+          else card.animate([{opacity:1},{opacity:.65}],{...timing,fill:'forwards'});
+        });
+      }else{
+        pane.querySelectorAll('strong,tr').forEach((row,i)=>row.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{...timing,delay:90*i}));
+      }
+    }
+    visibleStage=index;
+    pane.scrollTop=0;
+    detail.querySelectorAll('[data-stage]').forEach((button,i)=>{
+      button.setAttribute('aria-pressed',String(index===i));
+      button.onclick=()=>stage(i,false);
+    });
+    const play=detail.querySelector('[data-play]');
+    play.textContent=playing && index<3?'Pause':'Replay';
+    play.onclick=()=>playing && index<3?stage(index,false):stage(0,true);
+    const activeRound=last?(index===3?last.round:last.round-1):0;
+    showMonth(activeRound,index===3?last.after:(last?.before||initial),index===3?last.before:null);
+    if(playing&&index<3){
+      const duration=[6000,8000,6000][index];
+      const tab=detail.querySelector('[aria-pressed="true"]');
+      if(!reduced){
+        const progress=document.createElement('span');
+        progress.className='beat-progress';
+        tab.append(progress);
+        progress.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration,fill:'forwards'});
+      }
+      timer=setTimeout(()=>stage(index+1,true),duration);
+    }
+  }
+  scrubber.oninput=()=>{
+    clearTimeout(timer);
+    detail.querySelectorAll('.beat-progress').forEach(bar=>bar.remove());
+    const round=Number(scrubber.value);
+    if(round===log.length&&last){stage(3,false);return;}
+    const record=log[round-1];
+    detail.querySelectorAll('[data-stage]').forEach(button=>button.setAttribute('aria-pressed','false'));
+    pane.textContent=round===0?'Viewing the starting market.':'Viewing completed round '+round+'.';
+    const play=detail.querySelector('[data-play]');
+    play.textContent='Replay';
+    play.onclick=()=>stage(0,true);
+    showMonth(round,record?.after??initial,null);
+  };
+  main.querySelector('.subhead').insertAdjacentHTML('afterend',demoGuide);
+  const decisionPanel=main.querySelector('#decision').closest('section');
+  decisionPanel.before(city,companyPanel);
+  decisionPanel.after(dashboard);
+  if(endpoint){
+    const firmPanel=document.createElement('section');
+    firmPanel.className='panel tool-panel firm-state';
+    mountFirmPanel(firmPanel);
+    companyPanel.after(firmPanel);
+    const tools=document.createElement('section');
+    tools.className='panel tool-panel';
+    tools.innerHTML=autoPanelHtml()+'<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">'+shockPanelHtml()+'<p class="hint">Run settings: '+esc(setupSummary())+' · <a href="#setup">Setup</a></p>';
+    decisionPanel.after(tools);
+    wireShockPanel(tools);
+    tools.querySelector('#autoRun').onclick=()=>{const n=Math.round(Number(tools.querySelector('#autoN').value));if(!(n>=1&&n<=100)){tools.querySelector('#autoStatus').textContent='Choose 1 to 100 rounds.';return;}autoRun(n);};
+    tools.querySelector('#autoStop').onclick=()=>{autoStop=true;tools.querySelector('#autoStatus').textContent='Stopping after this round…';};
+  }
+  main.insertAdjacentHTML('beforeend', (log.length?result(log[log.length-1]):'<section class="panel notes"><h2>Starting market</h2><p>Month 1 calibration · three identical firms, 5% share each and 80% utilisation. Prices and quantities are normalised.</p>'+table(initial)+'</section>'));
+  if(animateNextCity || busy) city.scrollIntoView({block:'start',behavior:'instant'});
+  const autoplay=animateNextCity && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  stage(last&&!autoplay?3:0,autoplay);
+  animateNextCity=false;
+  const input = main.querySelector('#decision'), run = main.querySelector('#run');
+  if(reviewing){
+    const controls=input.closest('section');
+    controls.innerHTML='<button class="button primary" id="advance">Go to round '+(log.length+1)+'</button>';
+    const advance=controls.querySelector('#advance');
+    advance.onclick=async()=>{
+      advance.disabled=true;
+      if(endpoint&&liveSession&&!last.briefing){
+        advance.textContent='Preparing company briefing…';
+        try{
+          const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+            session:liveSession,round:last.round,decision:last.decision,mode:last.ev?'ev':'sample',brief:true
+          })});
+          const data=await response.json();
+          if(response.ok&&data.briefing)last.briefing=data.briefing;
+          else last.briefingError=data.error||'The agent briefing is unavailable.';
+        }catch{last.briefingError='The agent briefing is unavailable. Check that the local dashboard server is running.';}
+      }
+      if(log.at(-1)!==last||!advance.isConnected)return;
+      reviewing=false;
+      saveRun();
+      renderTimeline();
+      main.querySelector('#decision').focus({preventScroll:true});
+    };
+    return;
+  }
+  if(last?.briefing||last?.briefingError){
+    input.closest('section').insertAdjacentHTML('beforebegin','<section class="panel notes company-state"><h3>Round '+
+      (last.round+1)+' briefing</h3><p>'+esc(last.briefing||last.briefingError)+'</p></section>');
+  }
+  input.value = decision;
+  input.disabled = busy;
+  const sync = () => { run.disabled = busy || !decision.trim(); };
+  input.oninput = () => { decision = input.value; saveRun(); const draftNode=city.querySelector('[data-draft-move]'); if(draftNode)draftNode.textContent=decision || 'Awaiting your decision.'; if (!last) detail.querySelector("article p").textContent=decision || "Enter your move below."; sync(); };
+  main.querySelector('#status').textContent = busy?'Running round…':notice || (endpoint?'Local SuperGut · CALM':'Preview mode');
+  run.onclick = executeRound;
+  setupModelPickers();
+  sync();
+}
+let modelList=null, chosenModels={firm:null,judge:null};
+async function setupModelPickers(){
+  const pickers={firm:main.querySelector('#firmModel'),judge:main.querySelector('#judgeModel')};
+  if(!pickers.firm||!pickers.judge)return;
+  if(!modelList){try{const r=await fetch('/api/models');modelList=await r.json();}catch(e){return;}}
+  for(const [role,el] of Object.entries(pickers)){
+    el.innerHTML=modelList.models.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.label)+' · ~$'+m.usd_per_round+'/round</option>').join('');
+    el.value=chosenModels[role]||modelList.default;
+    el.onchange=()=>{chosenModels[role]=el.value;};
+  }
+}
+async function executeRound() {
+  if (busy || !decision.trim()) return;
+  busy = true;
+  const request = {round:log.length+1, firms:names, before:state(), decision:decision.trim(), history:log.slice()};
+  const mode=main.querySelector('#mode').value;
+  const budgetText=(main.querySelector('#budget')?.value||'').trim(), budget=budgetText===''?null:Number(budgetText);
+  for(const role of ['firm','judge']){const el=main.querySelector(role==='firm'?'#firmModel':'#judgeModel');if(el&&el.value)chosenModels[role]=el.value;}
+  renderTimeline();
+  main.querySelector('#mode').value=mode;
+  try {
+    let roundData;
+    if (endpoint) {
+      liveSession ||= crypto.randomUUID();
+      saveRun();
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({session:liveSession,round:request.round,decision:request.decision,mode,budget,models:chosenModels,setup})});
+      roundData=await response.json();
+      if(!response.ok)throw Error(roundData.error||'The round could not finish.');
+    } else roundData=cityRound(request);
+    const {scenarios,selected,after}=roundData;
+    const nonempty = s => typeof s === 'string' && s.trim().length;
+    if (!Array.isArray(scenarios) || !Number.isInteger(selected) || (!scenarios[selected] && !(roundData.ev && selected===-1 && scenarios.length)) ||
+        !scenarios.every(s => s && nonempty(s.title) && nonempty(s.impact) && Array.isArray(s.moves) && s.moves.length===2 && s.moves.every(nonempty)) ||
+        !Array.isArray(after) || after.length!==3 || !after.every(row=>Array.isArray(row) && row.length===3 && row.every(Number.isFinite) && row[0]>=0 && row[1]>=0)) throw Error();
+    reviewing=true;
+    animateNextCity=true;
+    log.push({...roundData,round:request.round,before:roundData.before??request.before,decision:request.decision,scenarios,selected,after});
+    queuedShocks=[];
+    decision = ''; notice = '';
+    saveRun();
+  } catch(error) { notice = (endpoint?error.message+' ':'')+'Your decision is still available to retry.'; }
+  finally { busy = false; renderView(); }
+}
+function renderCompare(){
+  main.innerHTML=`
+    <section class="subhead"><h1>Monthly market model</h1></section>
+    <article class="panel notes">
+      <h2>Monthly simulation pipeline</h2>
+      <figure class="model-flow">
+        <svg viewBox="0 0 500 632" role="img" aria-labelledby="pipeline-title pipeline-description">
+          <title id="pipeline-title">Monthly simulation pipeline from the whiteboard</title>
+          <desc id="pipeline-description">Market results inform three firms, each with its own LLM agent that chooses a strategic move. Those moves go to the scenario LLM. Candidate scenarios and their evaluated effects go to the decision model alongside the current simulation state. The model assigns probabilities. A sampled scenario or probability-weighted effects update the inputs for the next month.</desc>
+          <defs>
+            <marker id="pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#63635b"/>
+            </marker>
+          </defs>
+          <g class="model-flow-arrows">
+            <path d="M250 68 V86 M250 86 H130 Q120 86 120 96 V111"/>
+            <path d="M250 86 V111"/>
+            <path d="M250 86 H370 Q380 86 380 96 V111"/>
+            <path class="model-flow-join" d="M120 164 V176 Q120 186 130 186 H250"/>
+            <path d="M250 164 V208"/>
+            <path class="model-flow-join" d="M380 164 V176 Q380 186 370 186 H250"/>
+            <path d="M250 250 V274"/>
+            <path d="M250 345 H130 Q120 345 120 355 V370"/>
+            <path d="M250 328 V370"/>
+            <path d="M250 345 H370 Q380 345 380 355 V370"/>
+            <path d="M120 416 V429 Q120 439 130 439 H200 V461"/>
+            <path d="M250 416 V461"/>
+            <path d="M380 416 V429 Q380 439 370 439 H300 V461"/>
+            <path d="M357 42 H454 Q468 42 468 56 V472 Q468 488 452 488 H369"/>
+            <path d="M250 517 V563"/>
+            <path class="model-flow-return" d="M143 591 H43 Q30 591 30 578 V55 Q30 42 43 42 H142"/>
+          </g>
+          <g class="model-flow-node">
+            <rect x="143" y="16" width="214" height="52" rx="26"/>
+            <text x="250" y="38">Market</text><text class="model-flow-note" x="250" y="55">Nash prices · demand · profit</text>
+            <rect x="69" y="112" width="102" height="52" rx="26"/>
+            <text x="120" y="143">Firm 1</text>
+            <rect x="199" y="112" width="102" height="52" rx="26"/>
+            <text x="250" y="143">Firm 2</text>
+            <rect x="329" y="112" width="102" height="52" rx="26"/>
+            <text x="380" y="143">Firm 3</text>
+            <rect x="126" y="209" width="248" height="41" rx="20"/>
+            <text x="250" y="226">Strategic moves s₁, s₂, s₃</text>
+            <text class="model-flow-note" x="250" y="243">Each firm’s LLM chooses one move</text>
+            <rect x="143" y="275" width="214" height="53" rx="26"/>
+            <text x="250" y="297">Scenario LLM</text><text class="model-flow-note" x="250" y="315">Generate outcomes from moves</text>
+            <rect x="69" y="371" width="102" height="45" rx="22"/>
+            <text x="120" y="399">Scenario 1</text>
+            <rect x="199" y="371" width="102" height="45" rx="22"/>
+            <text x="250" y="399">Scenario 2</text>
+            <rect x="329" y="371" width="102" height="45" rx="22"/>
+            <text x="380" y="399">Scenario 3</text>
+            <rect class="model-flow-mode" x="132" y="462" width="236" height="55" rx="27"/>
+            <text x="250" y="485">Decision model</text><text class="model-flow-note" x="250" y="504">Assign scenario probabilities</text>
+            <rect x="143" y="564" width="214" height="54" rx="27"/>
+            <text x="250" y="587">Update market inputs</text><text class="model-flow-note" x="250" y="605">Sample or weight effects</text>
+            <text class="model-flow-note" transform="translate(454 285) rotate(-90)">Current simulation state</text>
+            <text class="model-flow-note" transform="translate(18 285) rotate(-90)">Next month</text>
+          </g>
+        </svg>
+        <figcaption>Three scenarios are shown for illustration. Their effects are evaluated and validated before the decision model assigns probabilities. The engine samples one scenario or combines effects by probability, then carries the updated inputs into the next month.</figcaption>
+      </figure>
+    </article>
+    <article class="panel notes">
+      <h2>How prices and profits are calculated</h2>
+      <p>Each firm chooses a price to maximise its own profit given rival prices. The solver iterates those best responses to find a Bertrand–Nash equilibrium. Buyers can choose an outside option, so firm shares need not add to 100%.</p>
+      <div class="model-equations">
+        <math display="block" aria-label="Each equilibrium price maximises firm profit with rival prices fixed">
+          <msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo>∈</mo>
+          <munder><mi mathvariant="normal">arg max</mi><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></munder>
+          <msub><mi>π</mi><mi>i</mi></msub><mo>(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo>
+          <msubsup><mi>p</mi><mrow><mo>−</mo><mi>i</mi></mrow><mo>*</mo></msubsup><mo>)</mo>
+        </math>
+        <math display="block" aria-label="At an interior solution, price equals marginal cost times epsilon over epsilon minus one">
+          <msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo>
+          <msub><mi mathvariant="normal">MC</mi><mi>i</mi></msub><mo>(</mo><msubsup><mi>q</mi><mi>i</mi><mo>*</mo></msubsup><mo>)</mo>
+          <mfrac><msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mrow><msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mo>−</mo><mn>1</mn></mrow></mfrac>
+          <mo>,</mo><mspace width="1em"/>
+          <msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><mi>σ</mi><mo>−</mo><mo>(</mo><mi>σ</mi><mo>−</mo><mn>1</mn><mo>)</mo><msubsup><mi>s</mi><mi>i</mi><mo>*</mo></msubsup>
+        </math>
+      </div>
+      <p>The first equation says every firm’s price is a best response to its rivals’ equilibrium prices. The second gives the markup condition at an interior solution. Here <var>ε</var> is the firm’s own-price demand elasticity in absolute value, and <var>s</var> is its share of total spending, including the outside option in the denominator.</p>
+      <details><summary>Copy the LaTeX equations</summary>
+        <pre><code>&#92;begin{aligned}
+p_i^* &amp;&#92;in &#92;operatorname*{arg&#92;,max}_{p_i&gt;0} &#92;pi_i(p_i,p_{-i}^*), &#92;quad i=1,2,3, &#92;&#92;
+p_i^* &amp;= &#92;mathrm{MC}_i(q_i^*) &#92;frac{&#92;varepsilon_i^*}{&#92;varepsilon_i^*-1},
+&#92;quad &#92;varepsilon_i^*=&#92;sigma-(&#92;sigma-1)s_i^*.
+&#92;end{aligned}</code></pre>
+      </details>
+      <details>
+        <summary>Demand, capacity and profit formulas</summary>
+        <dl>
+          <dt>Demand</dt><dd>Firm <var>i</var> gets share <code>sᵢ = wᵢ pᵢ^(1−σ) / (A₀ + Σⱼ wⱼ pⱼ^(1−σ))</code>, with <code>wᵢ = appealᵢ × accessᵢ</code>. Demand is <code>qᵢ = sᵢ E / pᵢ</code>, where <var>E</var> is monthly market expenditure and <var>A₀</var> is the outside-option weight.</dd>
+          <dt>Capacity pressure</dt><dd>Utilisation is <code>u = q / K</code>. The backend’s soft capacity cost uses <code>MC = c(1 + κu^ρ)</code>. The documented defaults are κ = 1 and ρ = 10, so marginal cost rises sharply near capacity.</dd>
+          <dt>Profit and cash</dt><dd>Total profit equals gross profit minus fixed cost plus wildcard income or expenses. Wildcard includes service income, interest on positive cash, and one-offs such as investment outlays. The cash balance carries profit forward; available cash limits new investment commitments.</dd>
+          <dt>Probability-weighted effects</dt><dd>A scenario with probability <var>p</var> contributes <code>p × v</code> for an additive change of <var>v</var>, and <code>1 + p(v − 1)</code> for a multiplier of <var>v</var>.</dd>
+        </dl>
+      </details>
+    </article>
+    <article class="panel notes">
+      <h2>Reading the demo</h2>
+      <p>The interactive preview uses three firms, rule-based responses and uniform scenario probabilities. Its solver starts with €576.4M in monthly expenditure and a substitution elasticity of 4.16. The backend specification documents a separate calibration. For a particular backend run, use the calibration in its manifest.</p>
+      <p>In the <a href="#brief">Round log</a>, reported prices are indexed to the starting unit cost. Profit is in €M per month and cash is a stock in €M. When a run has multiple markets, firm-level profit, NPV and cash repeat across market rows. Use one row per firm and round for firm totals.</p>
+      <p><a href="https://github.com/Toivo31/SuperGut/blob/demo-output/docs/technical-spec.md">Backend technical specification</a> · <a href="https://github.com/Toivo31/SuperGut/blob/demo-output/docs/output-protocol.md">Output protocol</a></p>
+    </article>`;
+}
+const exportLog={entries:[],source:null,selected:'',data:null,round:null,market:null,timer:null,request:0,message:''};
+async function exportFile(source,name){
+  if(source instanceof Map){
+    const file=source.get(name);
+    if(!file)throw Error('Missing '+name);
+    return file.text();
+  }
+  const response=await fetch(new URL(name,source),{cache:'no-store'});
+  if(!response.ok)throw Error('Could not read '+name+' (HTTP '+response.status+')');
+  return response.text();
+}
+async function exportJson(source,name){return JSON.parse(await exportFile(source,name));}
+function readRunIndex(index){
+  const entries=Array.isArray(index)?index:index?.runs;
+  if(!Array.isArray(entries))throw Error('Invalid runs index.');
+  return entries.filter(row=>row&&typeof row.run_id==='string').map(row=>{
+    const path=row.manifest_path??row.manifest??row.path_to_manifest??row.path;
+    const folder=typeof row.folder==='string'?row.folder.replace(/^\.?\/?runs\//,'').replace(/\/$/,''):row.run_id;
+    const fallback=folder.split('/').map(encodeURIComponent).join('/')+'/export/manifest.json';
+    const relative=typeof path==='string'&&/(^|\/)manifest\.json$/.test(path)?path.replace(/^\.?\/?runs\//,''):fallback;
+    const url=new URL(relative,new URL('runs/index.json',location.href));
+    return {id:row.run_id,source:new URL('./',url)};
+  });
+}
+function localRunSources(files){
+  const groups=new Map();
+  for(const file of files){
+    const path=file.webkitRelativePath||file.name;
+    const folder=path.slice(0,path.lastIndexOf('/')+1);
+    if(!groups.has(folder))groups.set(folder,new Map());
+    groups.get(folder).set(file.name,file);
+  }
+  return [...groups].filter(([,files])=>files.has('manifest.json')).map(([folder,source])=>({id:folder.replace(/\/$/,'')||'Local export',source}));
+}
+function checkExportManifest(manifest){
+  if(manifest?.protocol!=='supergut-sim-output'||String(manifest.protocol_version)!=='1.0'){
+    throw Error('Expected supergut-sim-output protocol 1.0.');
+  }
+  if(!Array.isArray(manifest.firms)||!Array.isArray(manifest.markets)||!Number.isInteger(manifest.rounds_completed)){
+    throw Error('Invalid export manifest.');
+  }
+}
+function parseExportCsv(text){
+  const records=[];
+  let record=[],field='',quoted=false;
+  for(let i=0;i<text.length;i++){
+    const char=text[i];
+    if(char==='"'){
+      if(quoted&&text[i+1]==='"'){field+='"';i++;}
+      else if(quoted||!field)quoted=!quoted;
+      else field+=char;
+    }else if(!quoted&&(char===','||char==='\n'||char==='\r')){
+      record.push(field);field='';
+      if(char===',')continue;
+      if(char==='\r'&&text[i+1]==='\n')i++;
+      records.push(record);record=[];
+    }else field+=char;
+  }
+  if(quoted)throw Error('Unclosed quoted field in effects_applied.csv.');
+  if(record.length||field)records.push([...record,field]);
+  const headers=records.shift();
+  if(!headers)return [];
+  headers[0]=headers[0].replace(/^﻿/,'');
+  return records.filter(row=>row.some(Boolean)).map(row=>Object.fromEntries(headers.map((key,i)=>[key,row[i]??''])));
+}
+async function loadExport(source,previous=null){
+  const manifest=await exportJson(source,'manifest.json');
+  checkExportManifest(manifest);
+  if(previous && manifest.exported_at && manifest.exported_at===previous.manifest.exported_at &&
+      manifest.rounds_completed===previous.manifest.rounds_completed && manifest.status===previous.manifest.status)return previous;
+  const names=['rounds','timeseries','markets','scenarios','decisions','llm_calls','config'];
+  const [entries,effects]=await Promise.all([
+    Promise.all(names.map(async name=>[name,await exportJson(source,name+'.json')])),
+    exportFile(source,'effects_applied.csv').then(parseExportCsv)
+  ]);
+  const result={...Object.fromEntries(entries),effects};
+  for(const key of ['rounds','timeseries','markets','scenarios','llm_calls']){
+    if(!Array.isArray(result[key]))throw Error('Invalid '+key+'.json.');
+    result[key]=result[key].filter(row=>row.round<=manifest.rounds_completed);
+  }
+  if(!(source instanceof Map)){
+    const latest=await exportJson(source,'manifest.json');
+    if(latest.exported_at!==manifest.exported_at||latest.rounds_completed!==manifest.rounds_completed||latest.status!==manifest.status){
+      throw Error('The export changed while loading. Retrying on the next refresh.');
+    }
+  }
+  result.rounds.sort((a,b)=>b.round-a.round);
+  return {...result,manifest};
+}
+function exportText(value){return value==null?'—':esc(value);}
+function exportNumber(value){
+  return typeof value==='number'&&Number.isFinite(value)
+    ?new Intl.NumberFormat('en-GB',{maximumFractionDigits:3}).format(value):'—';
+}
+function exportTable(headers,rows){
+  return '<div class="export-table"><table><thead><tr>'+headers.map(v=>'<th>'+esc(v)+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function exportDetails(label,value){
+  return '<details><summary>'+esc(label)+'</summary><pre>'+esc(typeof value==='string'?value:JSON.stringify(value,null,2)??'')+'</pre></details>';
+}
+function performanceScale(values){
+  const min=Math.min(...values),max=Math.max(...values);
+  const padding=max===min?Math.max(Math.abs(min)*.015,.005):(max-min)*.10;
+  const rough=(max-min+padding*2)/3;
+  const magnitude=10**Math.floor(Math.log10(rough));
+  const step=[1,2,2.5,5,10].find(n=>n*magnitude>=rough)*magnitude;
+  const low=Math.floor((min-padding)/step)*step;
+  return {low,high:low+4*step,step};
+}
+function firmPerformanceChart(rows,firms,selectedRound,events=new Map()){
+  const rounds=[...new Set(rows.map(row=>row.round).filter(Number.isFinite))].sort((a,b)=>a-b);
+  const profit=rows.map(row=>row.profit_total).filter(Number.isFinite);
+  const share=rows.map(row=>row.share).filter(Number.isFinite);
+  if(!rounds.length||(!profit.length&&!share.length))return '';
+  const first=rounds[0],last=rounds.at(-1);
+  const x=round=>first===last?320:68+(round-first)/(last-first)*504;
+  const metrics=[
+    {key:'profit_total',label:'Profit',...performanceScale(profit.length?profit:[0]),suffix:'M'},
+    {key:'share',label:'Market share',...performanceScale(share.length?share.map(value=>value*100):[0]),suffix:'%'}
+  ];
+  const formatTick=(v,m)=>new Intl.NumberFormat('en-GB',{
+    maximumFractionDigits:3
+  }).format(Number(v.toPrecision(12)))+m.suffix;
+  const valueOf=(row,m)=>row[m.key]*(m.key==='share'?100:1);
+  const y=(v,m)=>190-(v-m.low)/(m.high-m.low)*144;
+  const solid=['#805400','#005d8a','#a23926'];
+  const lighter=['#ad771d','#3387b0','#cb6754'];
+  const swatch=(i,j)=>(j===0?solid:lighter)[i%solid.length];
+  let series='';
+  for(const [i,firm] of firms.entries()){
+    const own=rows.filter(row=>row.firm_id===firm);
+    series+='<g data-chart-firm="'+i+'">';
+    for(const [j,metric] of metrics.entries()){
+      const points=new Map(own.filter(row=>Number.isFinite(row[metric.key])).map(row=>[row.round,valueOf(row,metric)]));
+      let penDown=false;
+      const path=rounds.map(round=>{
+        if(!points.has(round)){penDown=false;return '';}
+        const command=penDown?'L':'M';
+        penDown=true;
+        return command+x(round)+' '+y(points.get(round),metric);
+      }).join(' ');
+      const color=swatch(i,j);
+      series+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.4"'+(j?' stroke-dasharray="6 4"':'')+'/>';
+      series+=[...points].map(([round,value])=>'<circle cx="'+x(round)+'" cy="'+y(value,metric)+'" r="3" fill="'+color+
+        '"><title>'+esc(firm)+' · Round '+round+' · '+metric.label+' '+formatTick(value,metric)+'</title></circle>').join('');
+    }
+    series+='</g>';
+  }
+  const ticks=[0,.25,.5,.75,1].map(t=>{
+    const sy=190-t*144;
+    return '<path d="M68 '+sy+'H572" stroke="#e5e9eb"/>'+metrics.map((metric,j)=>
+      '<text x="'+(j?580:60)+'" y="'+(sy+4)+'" text-anchor="'+(j?'start':'end')+'">'+
+      formatTick(metric.low+t*(metric.high-metric.low),metric)+'</text>').join('');
+  }).join('');
+  const shownRound=rounds.includes(selectedRound)?selectedRound:last;
+  const cards=firms.map((firm,i)=>{
+    const row=rows.find(row=>row.firm_id===firm&&row.round===shownRound);
+    const value=m=>Number.isFinite(row?.[m.key])?formatTick(valueOf(row,m),m):'—';
+    return '<article class="performance-card" style="--series:'+swatch(i,0)+';--share:'+swatch(i,1)+'"><strong>'+esc(firm)+
+      '</strong><dl><div><dt>Profit (€M)</dt><dd>'+value(metrics[0])+'</dd></div><div><dt>Market share</dt><dd class="share">'+
+      value(metrics[1])+'</dd></div></dl></article>';
+  }).join('');
+  return '<section class="firm-performance"><header class="performance-header"><h3>Firm performance</h3><span>'+
+    (shownRound===0?'Baseline':'Round '+shownRound)+'</span></header>'+
+    '<div class="performance-cards">'+cards+'</div><div class="performance-plot">'+
+    '<svg viewBox="0 0 640 230" role="img" aria-label="Monthly profit and market share by firm and round">'+
+    '<text x="68" y="24">Profit (€M)</text><text x="572" y="24" text-anchor="end">Market share (%)</text>'+ticks+
+    rounds.map(round=>'<path d="M'+x(round)+' 46V190" stroke="'+(round===shownRound?'#66717a':'#adb5bd')+
+      '" stroke-dasharray="1 4" stroke-linecap="round"><title>'+(round===0?'Baseline':'Round '+round)+
+      (events.has(round)?' · '+esc(events.get(round)):'')+'</title></path>').join('')+
+    series+rounds.filter((round,i)=>i===0||i===rounds.length-1||i%Math.ceil(rounds.length/7)===0)
+      .map(round=>'<text x="'+x(round)+'" y="213" text-anchor="middle">'+(round===0?'Baseline':'R'+round)+'</text>').join('')+
+    '</svg></div><p class="performance-note">Solid lines show profit. Dashed lines show market share. Each axis is scaled to its observed range. Dotted gray guides mark each round.</p></section>';
+}
+const productionInputs=[
+  ['x_marginal_cost','Marginal cost'],
+  ['x_appeal','Product appeal'],
+  ['x_capacity','Capacity'],
+  ['x_market_access','Market access'],
+  ['x_fixed_cost','Fixed cost'],
+  ['x_wildcard','Wildcard income or expense']
+];
+function productionCharts(data,market,selectedRound){
+  const rows=data.timeseries.filter(row=>row.market_id===market);
+  const rounds=[...new Set(rows.map(row=>row.round).filter(Number.isFinite))].sort((a,b)=>a-b);
+  if(!rounds.length)return '';
+  const first=rounds[0],last=rounds.at(-1);
+  const x=round=>first===last?180:50+(round-first)/(last-first)*260;
+  const legend=data.manifest.firms.map((id,i)=>
+    '<span style="--series:'+colors[i%colors.length]+'">'+esc(id)+'</span>').join('');
+  const charts=productionInputs.map(([field,label])=>{
+    const samples=rows.filter(row=>Number.isFinite(row.round)&&Number.isFinite(row[field]));
+    if(!samples.length)return '<article><h4>'+label+'</h4><p>Unavailable in this export.</p></article>';
+    const values=samples.map(row=>row[field]);
+    const low=Math.min(...values),high=Math.max(...values);
+    const y=value=>low===high?58:98-(value-low)/(high-low)*80;
+    const series=data.manifest.firms.map((id,i)=>{
+      const points=new Map(samples.filter(row=>row.firm_id===id).map(row=>[row.round,row[field]]));
+      const color=colors[i%colors.length];
+      let started=false;
+      const path=rounds.map(round=>{
+        if(!points.has(round)){started=false;return '';}
+        const command=started?'L':'M';
+        started=true;
+        return command+x(round)+' '+y(points.get(round));
+      }).join(' ');
+      return '<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2"/>'+
+        [...points].map(([round,value])=>'<circle cx="'+x(round)+'" cy="'+y(value)+'" r="3" fill="'+color+
+          '"><title>'+esc(id)+' · Round '+round+' · '+exportNumber(value)+'</title></circle>').join('');
+    }).join('');
+    const ticks=low===high?[low]:[high,low];
+    return '<article><h4>'+label+'</h4><svg viewBox="0 0 330 125" role="img" aria-label="'+label+' by firm and round">'+
+      '<path d="M50 18V98H310" fill="none" stroke="#65747c"/>'+
+      (rounds.includes(selectedRound)?'<path d="M'+x(selectedRound)+' 18V98" stroke="#7e8d94" stroke-dasharray="3 3"/>':'')+
+      ticks.map(value=>'<text x="44" y="'+(y(value)+4)+'" text-anchor="end">'+exportNumber(value)+'</text>').join('')+
+      '<text x="'+x(first)+'" y="116" text-anchor="middle">R'+first+'</text>'+
+      (last===first?'':'<text x="310" y="116" text-anchor="middle">R'+last+'</text>')+
+      series+'</svg></article>';
+  }).join('');
+  return '<section class="production-charts"><h3>Production and market inputs</h3>'+
+    '<p>Each chart shows one model input at the start of each round. Dashed lines mark the selected round.</p>'+
+    '<div class="production-legend" aria-label="Firms">'+legend+'</div><div class="production-grid">'+charts+'</div></section>';
+}
+function renderExportRound(panel){
+  const data=exportLog.data;
+  const select=panel.querySelector('[data-round]');
+  const market=panel.querySelector('[data-market]');
+  const content=panel.querySelector('[data-story]');
+  if(!data){
+    select.disabled=market.disabled=true;
+    content.innerHTML='';
+    return;
+  }
+  const m=data.manifest;
+  market.disabled=!m.markets.length;
+  select.innerHTML=data.rounds.map(r=>'<option value="'+esc(r.round)+'">Round '+esc(r.round)+'</option>').join('');
+  select.disabled=!data.rounds.length;
+  market.innerHTML=m.markets.map(id=>'<option value="'+esc(id)+'">'+exportText(m.market_names?.[id]??id)+'</option>').join('');
+  market.value=exportLog.market;
+  const round=data.rounds.find(r=>r.round===exportLog.round)??data.rounds[0];
+  if(!round){content.innerHTML='<p>Waiting for the first completed round.</p>';return;}
+  select.value=round.round;
+  const rows=data.timeseries.filter(row=>row.round===round.round&&row.market_id===exportLog.market);
+  const story=data.scenarios.find(row=>row.round===round.round);
+  const scenarios=story?.scenarios??[];
+  const chosen=round.chosen_scenario??story?.chosen_scenario;
+  const ev=(round.apply_mode??m.apply_mode)==='ev';
+  const recordedEffects=data.effects.filter(row=>Number(row.round)===round.round);
+  const effects=recordedEffects.length?recordedEffects:Array.isArray(round.applied_effects)?round.applied_effects:[];
+  const history=Object.create(null);
+  for(const row of data.timeseries){
+    if(row.market_id===exportLog.market)(history[row.round]??=[]).push(row);
+  }
+  content.innerHTML=firmPerformanceChart(data.timeseries.filter(row=>row.market_id===exportLog.market),m.firms,round.round)+productionCharts(data,exportLog.market,round.round)+'<h3>Round '+round.round+' decisions</h3><div class="export-cards">'+m.firms.map(id=>{
+    const decision=data.decisions?.[id]?.find(item=>item.round===round.round);
+    return '<article><strong>'+esc(id)+'</strong><p>'+exportText(decision?.move??round.moves?.[id])+'</p>'+
+      (decision?.rationale?'<p>'+esc(decision.rationale)+'</p>':'')+(decision?exportDetails('Decision record',decision):'')+'</article>';
+  }).join('')+'</div><h3>Scenarios</h3><p>'+ (ev?'Probability-weighted effects':chosen?'Applied scenario '+esc(chosen):'No chosen scenario recorded')+
+  '</p>'+(round.probability_warning?'<p>'+esc(round.probability_warning)+'</p>':'')+
+  '<div class="export-cards">'+scenarios.map(s=>{
+    const probability=Number.isFinite(s.probability)?Math.max(0,Math.min(1,s.probability)):null;
+    const selected=!ev&&(s.chosen===true||s.scenario_id===chosen);
+    return '<article'+(selected?' class="export-chosen"':'')+'><strong>'+exportText(s.title??s.scenario_id)+'</strong>'+
+      (selected?' <span>· Chosen</span>':'')+(probability==null?'':'<div><meter min="0" max="1" value="'+probability+'"></meter> '+exportNumber(probability*100)+'%</div>')+
+      '<p>'+exportText(s.narrative)+'</p>'+exportDetails('Effects, rejected effects and impact',s)+'</article>';
+  }).join('')+'</div><h3>Applied effects</h3>'+
+  (effects.length?exportTable(['Target','Firm','Market','Operation','Value','Clipped','Affordable spend (€M)','Note'],effects.map(e=>[
+    exportText(e.target),exportText(e.firm_id||'All'),exportText(e.market_id),exportText(e.op),exportText(e.value),exportText(e.clipped),exportText(e.spend_after_cash_gate),exportText(e.note)
+  ])): '<p>No applied effects listed for this round.</p>')+
+  '<h3>Market results</h3>'+exportTable(['Firm','Price','Demand','Share','Profit (€M)','NPV (€M)','Cash (€M)','Capacity','Utilisation','Knowledge','Customer base'],
+    rows.map(r=>[esc(r.firm_id),exportNumber(r.price),exportNumber(r.quantity),Number.isFinite(r.share)?exportNumber(r.share*100)+'%':'—',
+      ...['profit_total','npv_cumulative','stock_cash','stock_capacity','utilisation','stock_knowledge','stock_customer_base'].map(key=>exportNumber(r[key]))]))+
+  exportDetails('Market variables for this round',data.markets.find(row=>row.round===round.round&&row.market_id===exportLog.market))+
+  '<details><summary>Price, share and NPV history</summary>'+exportTable(['Round','Firm','Price','Share (%)','NPV (€M)'],
+    Object.keys(history).sort((a,b)=>Number(a)-Number(b)).flatMap(key=>history[key].map(r=>[esc(key),esc(r.firm_id),exportNumber(r.price),exportNumber(Number.isFinite(r.share)?r.share*100:null),exportNumber(r.npv_cumulative)])))+'</details>'+
+  '<details><summary>LLM calls for this round</summary>'+data.llm_calls.filter(call=>call.round===round.round).map(call=>exportDetails(call.role??'Call',call)).join('')+'</details>'+
+  exportDetails('Round record',round)+exportDetails('Run configuration',data.config)+exportDetails('Run manifest',m)+exportDetails('Full firm metrics for this market and round',rows);
+}
+function paintExportLog(panel){
+  const run=panel.querySelector('[data-run]');
+  run.innerHTML='<option value="">Choose a run</option>'+exportLog.entries.map((entry,i)=>'<option value="'+i+'">'+esc(entry.id)+'</option>').join('');
+  run.value=exportLog.selected;
+  const m=exportLog.data?.manifest;
+  const meta=m?m.run_id+' · '+m.status+' · '+m.rounds_completed+'/'+m.rounds_planned+' rounds · '+(m.llm_mock?'Mock':m.llm_model??'Model unlisted'):'';
+  panel.querySelector('[role="status"]').textContent=[meta,exportLog.message].filter(Boolean).join(' · ');
+  renderExportRound(panel);
+}
+function refreshExportStatus(panel){
+  const meta=exportLog.data?.manifest;
+  panel.querySelector('[role="status"]').textContent=[meta?meta.run_id+' · '+meta.status+' · '+meta.rounds_completed+'/'+meta.rounds_planned+' rounds':'',exportLog.message].filter(Boolean).join(' · ');
+}
+async function refreshExportRun(panel){
+  clearTimeout(exportLog.timer);
+  if(!panel.isConnected||!exportLog.source)return;
+  const request=++exportLog.request;
+  const previous=exportLog.data;
+  try{
+    const data=await loadExport(exportLog.source,previous);
+    if(request!==exportLog.request||!panel.isConnected)return;
+    exportLog.data=data;
+    if(!data.manifest.markets.includes(exportLog.market))exportLog.market=data.manifest.markets[0];
+    if(!previous||exportLog.round===previous.rounds[0]?.round)exportLog.round=data.rounds[0]?.round??null;
+    const hadMessage=Boolean(exportLog.message);
+    exportLog.message='';
+    if(data!==previous)paintExportLog(panel);
+    else if(hadMessage)refreshExportStatus(panel);
+  }catch(error){
+    if(request!==exportLog.request||!panel.isConnected)return;
+    exportLog.message=error.message;
+    refreshExportStatus(panel);
+  }
+  if(!(exportLog.source instanceof Map)&&exportLog.data?.manifest.status!=='complete'){
+    exportLog.timer=setTimeout(()=>refreshExportRun(panel),4000);
+  }
+}
+function chooseExportRun(panel,index){
+  exportLog.request++;
+  clearTimeout(exportLog.timer);
+  exportLog.selected=index;
+  exportLog.source=index===''?null:exportLog.entries[Number(index)]?.source;
+  exportLog.data=null;exportLog.round=null;exportLog.market=null;
+  exportLog.message=exportLog.source?'Loading export…':'';
+  paintExportLog(panel);
+  if(exportLog.source)void refreshExportRun(panel);
+}
+async function discoverExportRuns(panel){
+  const request=++exportLog.request;
+  try{
+    const index=await exportJson(new URL('runs/',location.href),'index.json');
+    if(!panel.isConnected||request!==exportLog.request)return;
+    exportLog.entries=readRunIndex(index);
+    chooseExportRun(panel,exportLog.entries.length?'0':'');
+  }catch{
+    if(!panel.isConnected||request!==exportLog.request)return;
+    exportLog.message='Open an export folder, or serve this page beside runs/index.json.';
+    paintExportLog(panel);
+  }
+}
+function demoPerformanceRows(through=Infinity){
+  return [{round:0,after:endpoint?(log[0]?.before??initial):initial},...log].filter(({round})=>round<=through).flatMap(({round,after,shares})=>
+    after.map(([price,quantity,profit],i)=>({round,firm_id:names[i],profit_total:profit,
+      share:endpoint?(shares?.[i]??null):price*quantity/monthlyExpenditure(round)})));
+}
+function renderBrief(){
+  const demoRows=demoPerformanceRows();
+  main.innerHTML='<section class="subhead"><h1>Round log</h1></section>'+
+    '<section class="panel notes export-log"><h2>Simulation exports</h2><div class="export-controls">'+
+    '<label>Run <select data-run></select></label><label>Open export or runs folder <input type="file" webkitdirectory multiple data-folder></label>'+
+    '<label>Round <select data-round aria-label="Round"></select></label><label>Market <select data-market aria-label="Market"></select></label>'+
+    '</div><p role="status"></p><div data-story></div></section>'+
+    (log.length?'<section class="subhead"><h2>Interactive demo rounds</h2></section>'+(demoRows.length?'<article class="panel notes">'+firmPerformanceChart(demoRows,names,log.at(-1).round)+'</article>':'')+log.map(result).join(''):'');
+  const panel=main.querySelector('.export-log');
+  panel.querySelector('[data-run]').onchange=e=>chooseExportRun(panel,e.target.value);
+  panel.querySelector('[data-round]').onchange=e=>{exportLog.round=Number(e.target.value);renderExportRound(panel);};
+  panel.querySelector('[data-market]').onchange=e=>{exportLog.market=e.target.value;renderExportRound(panel);};
+  panel.querySelector('[data-folder]').onchange=e=>{
+    if(!e.target.files.length)return;
+    const entries=localRunSources(e.target.files);
+    if(!entries.length){
+      exportLog.message='No manifest.json found in the selected folder.';
+      refreshExportStatus(panel);
+      return;
+    }
+    exportLog.entries=entries;
+    chooseExportRun(panel,'0');
+  };
+  paintExportLog(panel);
+  if(exportLog.source)void refreshExportRun(panel);
+  else if(!exportLog.entries.length)void discoverExportRuns(panel);
+}
+/* ---------- UI additions: setup, firm state, auto-run, shocks, readable scenarios ---------- */
+const firmIds=['F1','F2','F3'];
+const firmIndex=f=>firmIds.indexOf(f);
+const setupKey='market-simulation-setup-v1';
+let setup={run:{},params:{},events_off:[],calibrate:false};
+try{const saved=JSON.parse(localStorage.getItem(setupKey));if(saved&&typeof saved==='object')setup={...setup,...saved};}catch{}
+function saveSetup(){try{localStorage.setItem(setupKey,JSON.stringify(setup));}catch{}}
+let setupDefaults=null, selectedFirm='F1', autoStop=false, autoRunning=false, queuedShocks=[];
+const fmt=(v,d=3)=>typeof v==='number'&&Number.isFinite(v)?new Intl.NumberFormat('en-GB',{maximumFractionDigits:d}).format(v):'—';
+const tierLabel={success:'✓ success',success_with_cost:'✓ with cost',partial:'◐ partial',failure:'✗ failure'};
+function deltaHtml(now,prev,pct=true){
+  if(typeof now!=='number'||typeof prev!=='number')return '<span class="flat">—</span>';
+  const d=now-prev; if(Math.abs(d)<1e-6*Math.max(1,Math.abs(prev)))return '<span class="flat">0</span>';
+  const rel=pct&&Math.abs(prev)>1e-9?' ('+(d/Math.abs(prev)*100>=0?'+':'')+(d/Math.abs(prev)*100).toFixed(1)+'%)':'';
+  return '<span class="'+(d>0?'up':'down')+'">'+(d>0?'+':'')+fmt(d)+rel+'</span>';
+}
+
+/* Firm state panel: stocks and x inputs of the selected firm, this month, next month, change */
+function firmPanelHtml(){
+  const rounds=log.filter(r=>r.firms);
+  if(!rounds.length)return '<h2>Firm state</h2><p class="hint">Run a round to see each firm’s stocks and inputs.</p>';
+  const r=rounds.at(-1), prevR=rounds.length>1?rounds.at(-2):null;
+  const F=r.firms[selectedFirm], P=prevR?.firms?.[selectedFirm];
+  const tabs='<div class="firm-tabs" role="group" aria-label="Firm">'+firmIds.map((f,i)=>'<button type="button" data-firm="'+f+'" style="--firm:'+colors[i]+'" aria-pressed="'+(f===selectedFirm)+'">'+esc(names[i])+'</button>').join('')+'</div>';
+  const row=(label,now,next,prev,unit='')=>'<tr><th>'+label+(unit?' <small class="flat">'+unit+'</small>':'')+'</th><td>'+fmt(now)+'</td><td>'+fmt(next)+'</td><td>'+deltaHtml(next,now)+'</td><td>'+deltaHtml(now,prev)+'</td></tr>';
+  const x=F.x, xn=F.xNext, px=P?.x;
+  const body=
+    '<tr class="grp"><th colspan="5">Inputs x (what the price game uses)</th></tr>'+
+    row('Unit cost (marginal cost)',x.marginal_cost,xn.marginal_cost,px?.marginal_cost,'index, base 1')+
+    row('Product appeal',x.appeal,xn.appeal,px?.appeal,'index, base 1')+
+    row('Capacity',x.capacity,xn.capacity,px?.capacity,'units/month')+
+    row('Market access',x.market_access,xn.market_access,px?.market_access,'share of buyers')+
+    row('Fixed cost',x.fixed_cost,xn.fixed_cost,px?.fixed_cost,'€M/month')+
+    row('Wildcard money',x.wildcard,null,px?.wildcard,'€M this month')+
+    row('Tariff',F.tariff,F.tariffNext,P?.tariff,'%')+
+    '<tr class="grp"><th colspan="5">Stocks (carry the past forward)</th></tr>'+
+    row('Capacity stock',F.stocks.capacity,null,P?.stocks.capacity,'units/month')+
+    row('Knowledge (R&D)',F.stocks.knowledge,null,P?.stocks.knowledge,'€M')+
+    row('Customer base',F.stocks.customer_base,null,P?.stocks.customer_base,'customers')+
+    row('Cash',F.stocks.cash,null,P?.stocks.cash,'€M')+
+    '<tr class="grp"><th colspan="5">This month’s result</th></tr>'+
+    row('Price',F.price,null,P?.price)+row('Units sold',F.quantity,null,P?.quantity)+
+    row('Market share',F.share*100,null,P?P.share*100:null,'%')+row('Utilisation',F.utilisation*100,null,P?P.utilisation*100:null,'%')+
+    row('Profit',F.profit.total,null,P?.profit.total,'€M');
+  const pipe='In the pipeline: '+fmt(F.pipeline.capacity_units)+' capacity units, €'+fmt(F.pipeline.knowledge_eur_m,1)+'M of R&D, '+F.pipeline.scheduled+' scheduled DM changes.';
+  const m=r.market||{};
+  const mk=[['Market size (€M/month)','expenditure'],['Growth (%/yr)','growth_pct_yr'],['Input-cost index','input_cost_index'],['USD per EUR','fx_usd_per_eur'],['Interest (%/yr)','interest_rate_pct_yr']]
+    .map(([l,k])=>m[k]?'<tr><th>'+l+'</th><td>'+fmt(m[k].now)+'</td><td>'+fmt(m[k].next)+'</td><td>'+deltaHtml(m[k].next,m[k].now)+'</td></tr>':'').join('');
+  const hist=rounds.map(rr=>{const g=rr.firms[selectedFirm];return '<tr><th>'+rr.round+'</th><td>'+fmt(g.price)+'</td><td>'+fmt(g.share*100,2)+'%</td><td>'+fmt(g.profit.total,2)+'</td><td>'+fmt(g.stocks.cash,1)+'</td><td>'+fmt(g.x.capacity,2)+'</td><td>'+fmt(g.stocks.knowledge,1)+'</td><td>'+fmt(g.stocks.customer_base,0)+'</td><td>'+fmt(g.x.appeal)+'</td><td>'+fmt(g.x.marginal_cost)+'</td><td>'+fmt(g.x.market_access)+'</td><td>'+fmt(g.tariff,1)+'</td><td>'+esc(g.moveSource||'')+'</td></tr>';}).join('');
+  return '<header class="performance-header"><h2>Firm state · after round '+r.round+'</h2></header>'+tabs+
+    '<div class="scroll-x"><table class="state-table"><thead><tr><th></th><th>This month</th><th>Next month</th><th>Change into next month</th><th>Change since last round</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
+    '<p class="hint">'+pipe+' Move this round: '+esc(F.move||'—')+(F.moveSource?' ('+esc(F.moveSource)+')':'')+'</p>'+
+    (mk?'<details><summary>Market-wide variables</summary><div class="scroll-x"><table class="state-table"><thead><tr><th></th><th>This month</th><th>Next month</th><th>Change</th></tr></thead><tbody>'+mk+'</tbody></table></div></details>':'')+
+    '<details><summary>History for '+esc(names[firmIndex(selectedFirm)])+' ('+rounds.length+' rounds)</summary><div class="scroll-x"><table class="state-table"><thead><tr><th>Round</th><th>Price</th><th>Share</th><th>Profit €M</th><th>Cash €M</th><th>Capacity</th><th>Knowledge €M</th><th>Customers</th><th>Appeal</th><th>Unit cost</th><th>Access</th><th>Tariff %</th><th>Move by</th></tr></thead><tbody>'+hist+'</tbody></table></div></details>';
+}
+function mountFirmPanel(panel){
+  panel.innerHTML=firmPanelHtml();
+  panel.querySelectorAll('[data-firm]').forEach(b=>b.onclick=()=>{selectedFirm=b.dataset.firm;mountFirmPanel(panel);});
+}
+
+/* Readable scenarios: collapsed cards, full-width drawer split by firm */
+function scenarioTiers(s){
+  const out={};
+  (s.rows||[]).forEach(r=>{if(r.kind==='funded'&&r.tier)out[r.firm]=r.tier;});
+  return out;
+}
+function badgesHtml(s){
+  const t=scenarioTiers(s), outside=new Set((s.rows||[]).filter(r=>r.kind==='outside').map(r=>r.firm));
+  return '<span class="badges">'+firmIds.map(f=>(t[f]?'<span class="badge '+t[f]+'">'+f+' '+tierLabel[t[f]]+'</span>':'<span class="badge">'+f+' no roll</span>')+(outside.has(f)?'<span class="badge outside">'+f+' outside hit</span>':'')).join('')+'</span>';
+}
+function effRowHtml(r){
+  const nums=(r.now!=null&&r.after!=null?fmt(r.now)+' → '+fmt(r.after)+(r.unit?' '+esc(r.unit):'')+' · ':'')+esc(r.change);
+  const why=r.kind==='outside'?'<strong>Outside effect, caused by '+esc(r.causedBy||'an outside event')+':</strong> '+esc(r.reason)
+    :r.kind==='funded'?esc(r.reason)+(r.funding?' Funded with '+esc(r.funding)+'.':'')+(r.dmSize?' DM size: '+esc(r.dmSize)+'.':''):esc(r.reason);
+  return '<div class="eff '+r.kind+'"><div class="eff-what">'+esc(r.what)+(r.tier&&tierLabel[r.tier]?' <span class="badge '+r.tier+'">'+tierLabel[r.tier]+'</span>':'')+(r.clipped?' <span class="badge">capped</span>':'')+'</div>'+
+    '<div class="eff-num">'+nums+' · '+esc(r.when)+'</div><div class="eff-why">'+why+(r.aim&&r.aim!=='mock'?'<br>Aim: '+esc(r.aim):'')+'</div></div>';
+}
+function scenarioDrawer(s){
+  if(!Array.isArray(s.rows))return '<p>'+esc(s.impact)+'</p>'+effectsHtml(s);
+  const cols=firmIds.map((f,i)=>{
+    const rows=s.rows.filter(r=>r.firm===f), pv=s.preview?.[f];
+    const order={funded:0,outside:1,other:2,cost:3};
+    rows.sort((a,b)=>(order[a.kind]??2)-(order[b.kind]??2));
+    return '<section class="firm-col" style="--firm:'+colors[i]+'"><h4>'+esc(names[i])+'</h4>'+(rows.length?rows.map(effRowHtml).join(''):'<p class="eff">No changes.</p>')+
+      (pv?'<div class="preview-line"><strong>Next-month profit change from this scenario:</strong> '+(pv.profit>=0?'+':'')+fmt(pv.profit,2)+' €M'+(typeof pv.npv==='number'?' · long-run value (NPV) '+(pv.npv>=0?'+':'')+fmt(pv.npv,1)+' €M':'')+'<br><small>Includes the move cost paid next month; investment benefits arrive later.</small></div>':'')+'</section>';
+  }).join('');
+  const market=s.rows.filter(r=>!firmIds.includes(r.firm));
+  return '<div class="scn-drawer"><p>'+esc(s.impact)+'</p><div class="firm-cols">'+cols+'</div>'+(market.length?'<h4>Market-wide</h4>'+market.map(effRowHtml).join(''):'')+'</div>';
+}
+function scenarioCard(s,i,r,highlight){
+  const first=String(s.impact).split(/(?<=\.)\s/)[0];
+  return '<details class="scn"><summary><span><small>Scenario '+(i+1)+(s.probability==null?'':' · '+(s.probability*100).toFixed(1)+'%')+'</small><br><span class="scn-title">'+esc(s.title)+'</span>'+(highlight&&i===r.selected?' · Selected':'')+'</span><span class="scn-open">Show effects ▾</span><span class="scn-line">'+esc(first)+'</span>'+badgesHtml(s)+'</summary>'+scenarioDrawer(s)+'</details>';
+}
+function readableEffects(r){
+  const s=outcome(r);
+  if(!s||!Array.isArray(s.rows))return '';
+  return '<details><summary>Effects applied for next month, by firm</summary>'+scenarioDrawer(s)+'</details>';
+}
+
+/* Requests that carry the setup, so a new run starts with it */
+async function api(path,body){
+  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,setup})});
+  const data=await response.json().catch(()=>({error:'The local server did not answer.'}));
+  if(!response.ok)throw Error(data.error||'Request failed.');
+  return data;
+}
+
+/* Auto-run: agents decide for every firm, Vireon included */
+function autoPanelHtml(){
+  const cost=modelList?.models?.find(m=>m.id===(chosenModels.judge||modelList.default))?.usd_per_round;
+  return '<h2>Auto-run</h2><div class="tool-row"><label>Rounds (1–100)<input id="autoN" type="number" min="1" max="100" step="1" value="5" style="width:6em"></label>'+
+    '<button class="button primary" id="autoRun"'+(busy||autoRunning?' disabled':'')+'>Run with agents for all firms</button><button class="button" id="autoStop"'+(autoRunning?'':' disabled')+'>Stop after this round</button></div>'+
+    '<p class="hint" id="autoStatus">The firm agents choose every move, F1 included. Mock mode costs nothing; live runs cost about $'+(cost??0.003)+' per round and take about a minute each with the DM on.</p>';
+}
+async function autoRun(n){
+  if(busy||autoRunning)return;
+  autoRunning=true;autoStop=false;busy=true;reviewing=false;
+  liveSession ||= crypto.randomUUID(); saveRun();
+  const mode=main.querySelector('#mode')?.value||'sample';
+  let done=0, error='';
+  renderTimeline();
+  for(let k=0;k<n&&!autoStop;k++){
+    const status=main.querySelector('#autoStatus'); if(status)status.textContent='Auto-run: round '+(log.length+1)+' ('+(k+1)+' of '+n+')…';
+    try{
+      const data=await api(endpoint,{session:liveSession,round:log.length+1,decision:'',auto:true,mode,models:chosenModels});
+      log.push({...data,round:log.length+1,decision:data.decision,auto:true});
+      queuedShocks=[];
+      saveRun(); done++;
+      animateNextCity=false; busy=true; renderTimeline();
+    }catch(e){error=e.message;break;}
+  }
+  autoRunning=false;busy=false;
+  notice='Auto-run finished '+done+' of '+n+' rounds.'+(error?' Stopped: '+error:'');
+  renderView();
+}
+
+/* Shocks: queued for the start of the next round */
+const shockTargets=[['tariff_pct','Tariff (% on unit cost)','firm-or-all'],['input_cost_index','Input-cost index (all firms)','market'],['expenditure','Market size, €M/month','market'],['growth_pct_yr','Market growth, %/yr','market'],['fx_usd_per_eur','USD per EUR','market'],['interest_rate_pct_yr','Interest rate, %/yr','market'],
+  ['marginal_cost','Unit cost of a firm (permanent)','firm'],['appeal','Product appeal of a firm (permanent)','firm'],['capacity','Capacity of a firm (permanent)','firm'],['market_access','Market access of a firm (permanent)','firm'],['fixed_cost','Fixed cost of a firm (permanent)','firm'],['wildcard','One-off money for a firm (€M, capped)','firm']];
+const randomShocks=[
+  {target:'tariff_pct',op:'add',value:10,firm_id:'*',duration_rounds:6,headline:'US raises its tariff on EU equipment by 10 points for six months'},
+  {target:'tariff_pct',op:'add',value:25,firm_id:'F1',headline:'Anti-dumping duty of 25 points hits Vireon'},
+  {target:'input_cost_index',op:'mul',value:1.1,duration_rounds:3,headline:'Steel and electronics prices jump 10% for a quarter'},
+  {target:'expenditure',op:'mul',value:0.85,duration_rounds:4,headline:'Municipal water budgets freeze: demand drops 15%'},
+  {target:'growth_pct_yr',op:'add',value:4,headline:'New EU water directive speeds up market growth'},
+  {target:'interest_rate_pct_yr',op:'add',value:2,headline:'Central bank raises rates by 2 points'},
+  {target:'capacity',op:'mul',value:0.7,firm_id:'F2',headline:'Fire at Firm 2’s main plant cuts capacity by 30%'},
+  {target:'appeal',op:'mul',value:1.08,firm_id:'F3',headline:'Firm 3 wins a design award and buyers take notice'},
+  {target:'marginal_cost',op:'mul',value:1.06,firm_id:'F1',headline:'Key supplier to Vireon raises component prices 6%'},
+  {target:'wildcard',op:'add',value:-5,firm_id:'F2',headline:'Firm 2 pays a warranty settlement to a utility customer'}];
+function shockPanelHtml(){
+  return '<details id="shockPanel"'+(queuedShocks.length?' open':'')+'><summary><strong>Inject a shock</strong> · applies at the start of round '+(log.length+1)+'</summary>'+
+    '<div class="tool-row" style="margin-top:8px"><label>What changes<select id="shTarget">'+shockTargets.map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join('')+'</select></label>'+
+    '<label id="shFirmWrap">Firm<select id="shFirm"><option value="*">All firms</option>'+firmIds.map((f,i)=>'<option value="'+f+'">'+esc(names[i])+'</option>').join('')+'</select></label>'+
+    '<label>How<select id="shOp"><option value="add">Add</option><option value="mul">Multiply by</option><option value="set">Set to</option></select></label>'+
+    '<label>Value<input id="shValue" type="number" step="any" value="10" style="width:7em"></label>'+
+    '<label id="shDurWrap">For rounds (blank = permanent)<input id="shDur" type="number" min="1" step="1" style="width:6em"></label>'+
+    '<label style="flex:1;min-width:14em">Headline (shown to the agents)<input id="shHead" maxlength="200" placeholder="e.g. US raises tariffs by 10 points"></label></div>'+
+    '<div class="tool-row" style="margin-top:8px"><button class="button" id="shRandom" type="button">Random shock</button><button class="button primary" id="shQueue" type="button">Queue shock</button></div>'+
+    '<p class="hint" id="shStatus">Firm-input shocks are permanent; market shocks can last a set number of rounds. One-off money needs a headline and is capped at a quarter of monthly revenue.</p>'+
+    (queuedShocks.length?'<ul class="queued">'+queuedShocks.map(q=>'<li>'+esc(q.headline||q.target)+' · '+esc(q.target)+' '+esc(q.op)+' '+fmt(q.value)+(q.firm?' · '+esc(q.firm):'')+(q.duration?' · '+q.duration+' rounds':'')+' <button class="button" data-cancel="'+esc(q.id)+'" type="button">Cancel</button></li>').join('')+'</ul>':'')+'</details>';
+}
+function wireShockPanel(root){
+  const t=root.querySelector('#shTarget'); if(!t)return;
+  const sync=()=>{const kind=shockTargets.find(x=>x[0]===t.value)[2];
+    root.querySelector('#shFirmWrap').hidden=kind==='market';
+    const allOpt=root.querySelector('#shFirm option[value="*"]'); allOpt.disabled=kind==='firm';
+    if(kind==='firm'&&root.querySelector('#shFirm').value==='*')root.querySelector('#shFirm').value='F1';
+    root.querySelector('#shDurWrap').hidden=kind==='firm';
+    if(t.value==='wildcard')root.querySelector('#shOp').value='add';};
+  t.onchange=sync; sync();
+  const status=root.querySelector('#shStatus');
+  root.querySelector('#shRandom').onclick=()=>{
+    const r=randomShocks[Math.floor(Math.random()*randomShocks.length)];
+    t.value=r.target; sync();
+    if(r.firm_id)root.querySelector('#shFirm').value=r.firm_id;
+    root.querySelector('#shOp').value=r.op; root.querySelector('#shValue').value=r.value;
+    root.querySelector('#shDur').value=r.duration_rounds||''; root.querySelector('#shHead').value=r.headline;
+    status.textContent='A random shock is filled in. Edit it or press Queue shock.';
+  };
+  root.querySelector('#shQueue').onclick=async()=>{
+    const kind=shockTargets.find(x=>x[0]===t.value)[2];
+    const shock={target:t.value,op:root.querySelector('#shOp').value,value:Number(root.querySelector('#shValue').value),
+      headline:root.querySelector('#shHead').value.trim()};
+    if(kind!=='market')shock.firm_id=root.querySelector('#shFirm').value;
+    const dur=root.querySelector('#shDur').value; if(dur&&kind!=='firm')shock.duration_rounds=Number(dur);
+    try{liveSession ||= crypto.randomUUID(); saveRun();
+      const data=await api('/api/shock',{session:liveSession,shock,models:chosenModels});
+      queuedShocks=data.queued; renderTimeline(); main.querySelector('#shStatus').textContent='Queued for round '+data.nextRound+'.';}
+    catch(e){status.textContent=e.message;}
+  };
+  root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{
+    try{const data=await api('/api/shock',{session:liveSession,cancel:b.dataset.cancel});queuedShocks=data.queued;renderTimeline();}
+    catch(e){status.textContent=e.message;}
+  });
+}
+function shocksAppliedHtml(r){
+  if(!Array.isArray(r.shocks)||!r.shocks.length)return '';
+  return '<dt>Manual shocks</dt><dd>'+r.shocks.map(s=>esc((s.kind==='shock_end'?'Ended: ':'')+(s.headline||s.target))+' · '+esc(s.target)+(s.firm?' '+esc(s.firm):'')+(s.status!=='applied'?' ('+esc(s.status)+': '+esc(s.reason||'')+')':'')).join('<br>')+'</dd>';
+}
+
+/* Setup page */
+function setupChanged(){return Object.keys(setup.run).length||Object.keys(setup.params).length||setup.events_off.length||setup.calibrate;}
+async function renderSetup(){
+  main.innerHTML='<section class="subhead"><p class="eyebrow">NEW RUN</p><h1>Setup</h1></section><section class="panel setup-section"><p>Loading parameters…</p></section>';
+  if(!endpoint){main.querySelector('.setup-section').innerHTML='<p>The setup page needs the local server: run <code>python3 market_server.py --mock</code> and open http://127.0.0.1:8766/.</p>';return;}
+  if(!setupDefaults){try{setupDefaults=await (await fetch('/api/setup')).json();}catch{main.querySelector('.setup-section').innerHTML='<p>Could not load the parameters from the local server.</p>';return;}}
+  const d=setupDefaults, cal=d.calibration;
+  const val=(name,def)=>Object.hasOwn(setup.params,name)?setup.params[name]:def;
+  const paramRow=p=>{const v=val(p.name,p.value);const changed=Object.hasOwn(setup.params,p.name);
+    return '<div class="param-row"><div><code>'+esc(p.name)+'</code> <span class="badge" title="'+esc(d.labels[p.label]||'')+'">'+esc(p.label)+'</span></div><input class="param-input'+(changed?' changed':'')+'" data-param="'+esc(p.name)+'" value="'+esc(JSON.stringify(v))+'" aria-label="'+esc(p.name)+'"><div class="src">'+esc(p.source)+'</div></div>';};
+  const runField=p=>{const v=Object.hasOwn(setup.run,p.path)?setup.run[p.path]:p.value;const ch=Object.hasOwn(setup.run,p.path)?' changed':'';
+    const input=p.kind==='bool'?'<select data-run="'+p.path+'" class="'+ch+'"><option value="true"'+(v?' selected':'')+'>On</option><option value="false"'+(!v?' selected':'')+'>Off</option></select>'
+      :'<input data-run="'+p.path+'" class="'+ch+'" type="number" step="any"'+(p.min!=null?' min="'+p.min+'"':'')+(p.max!=null?' max="'+p.max+'"':'')+' value="'+(v==null?'':v)+'"'+(p.kind==='float_or_null'?' placeholder="calibrated"':'')+'>';
+    return '<label>'+esc(p.label)+input+(p.help?'<small>'+esc(p.help)+'</small>':'')+'</label>';};
+  const theta=Object.entries(cal.theta).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+fmt(v,4)+'</td><td>'+(cal.se?.[k]!=null?'± '+fmt(cal.se[k],4):'')+'</td></tr>').join('');
+  const overlay=Object.entries(cal.overlay).flatMap(([g,o])=>Object.entries(o).map(([k,v])=>esc(g+'.'+k)+' = '+fmt(v,4))).join(', ');
+  main.innerHTML='<section class="subhead"><p class="eyebrow">NEW RUN</p><h1>Setup</h1><p>These settings apply when a new run starts. The current run keeps the settings it started with.</p>'+
+    '<div class="setup-actions"><button class="button primary" id="applySetup">Apply and start a new run</button><button class="button" id="resetSetup">Reset to defaults</button><span id="setupStatus" role="status" class="hint">'+(setupChanged()?'You have changed settings (highlighted).':'All settings are at their defaults.')+'</span></div></section>'+
+    '<section class="panel setup-section"><h2>Calibration</h2><label><input type="checkbox" id="calToggle"'+(setup.calibrate?' checked':'')+'> Calibrate the initial state to the Vireon data</label>'+
+    '<p class="hint">Dataset (hardcoded): '+esc(cal.dataset)+'. Fit '+esc(cal.fit_window.join(' to '))+', checked on '+esc(cal.test_window.join(' to '))+'. The fit runs with the strategy layer off, so only the price layer is matched to the data. When on, a new run starts with '+overlay+'. Edited run parameters below still win.</p>'+
+    '<div class="scroll-x"><table class="state-table"><thead><tr><th>Fitted parameter</th><th>Value</th><th>Std. error</th></tr></thead><tbody>'+theta+'</tbody></table></div>'+
+    (cal.data_available?'<button class="button" id="calRerun" style="margin-top:8px">Re-run calibration (about 20 s)</button>':'<p class="hint">The Vireon CSVs are not on this computer, so the cached fit is used.</p>')+'</section>'+
+    '<section class="panel setup-section"><h2>Run parameters</h2><div class="setup-grid">'+d.run.map(runField).join('')+'</div></section>'+
+    '<section class="panel setup-section"><h2>Outside-event pool</h2><p class="hint">Code draws these events every month; the LLM only narrates what fired. Edit a probability or switch an event off. Labels: S sourced, S-dir sourced direction, U unverified lead, D design value.</p>'+
+    d.events.map(e=>{const off=setup.events_off.includes(e.event_id);return '<article class="event-card'+(off?' off':'')+'"><header><div><strong>'+esc(e.event_id.replaceAll('_',' '))+'</strong> · '+esc(e.cause)+'<br><small class="flat">Affects '+esc(e.affects)+'</small></div><label><input type="checkbox" data-event="'+e.event_id+'"'+(off?'':' checked')+'> Enabled</label></header>'+e.params.map(paramRow).join('')+'</article>';}).join('')+'</section>'+
+    '<section class="panel setup-section"><details><summary><strong>DM rulebook parameters</strong> ('+d.rulebook.length+')</summary>'+d.rulebook.map(paramRow).join('')+'</details></section>'+
+    '<section class="panel setup-section"><details><summary><strong>Full default config</strong> (read only)</summary><pre style="overflow:auto;font-size:.75rem">'+esc(JSON.stringify(d.config,null,1))+'</pre></details></section>';
+  const status=main.querySelector('#setupStatus');
+  const mark=()=>{status.textContent=setupChanged()?'You have changed settings (highlighted). Press Apply to use them.':'All settings are at their defaults.';saveSetup();};
+  main.querySelector('#calToggle').onchange=e=>{setup.calibrate=e.target.checked;mark();};
+  main.querySelectorAll('[data-run]').forEach(el=>el.onchange=()=>{
+    const p=d.run.find(x=>x.path===el.dataset.run);
+    let v=p.kind==='bool'?el.value==='true':el.value===''?(p.kind==='float_or_null'?null:p.value):Number(el.value);
+    if(JSON.stringify(v)===JSON.stringify(p.value))delete setup.run[p.path];else setup.run[p.path]=v;
+    el.classList.toggle('changed',Object.hasOwn(setup.run,p.path));mark();});
+  const allParams=[...d.events.flatMap(e=>e.params),...d.rulebook];
+  main.querySelectorAll('[data-param]').forEach(el=>el.onchange=()=>{
+    const p=allParams.find(x=>x.name===el.dataset.param);
+    try{const v=JSON.parse(el.value);if(JSON.stringify(v)===JSON.stringify(p.value))delete setup.params[p.name];else setup.params[p.name]=v;el.classList.toggle('changed',Object.hasOwn(setup.params,p.name));mark();}
+    catch{status.textContent='Not valid: '+p.name+' needs a number or a list like [0, 10, 25].';}});
+  main.querySelectorAll('[data-event]').forEach(el=>el.onchange=()=>{
+    const id=el.dataset.event;setup.events_off=setup.events_off.filter(x=>x!==id);if(!el.checked)setup.events_off.push(id);
+    el.closest('.event-card').classList.toggle('off',!el.checked);mark();});
+  main.querySelector('#resetSetup').onclick=()=>{setup={run:{},params:{},events_off:[],calibrate:false};saveSetup();renderSetup();};
+  const rerun=main.querySelector('#calRerun');
+  if(rerun)rerun.onclick=async()=>{rerun.disabled=true;rerun.textContent='Calibrating…';
+    try{const c=await api('/api/calibrate',{});setupDefaults.calibration=c;renderSetup();}catch(e){status.textContent=e.message;rerun.disabled=false;}};
+  main.querySelector('#applySetup').onclick=async()=>{
+    // the server validates the setup when the first round of the new run starts; check it now with a dry shock-free call
+    if((log.length||decision.trim())&&!confirm('Start a new run with these settings? The current rounds are cleared.'))return;
+    log.length=0;liveSession='';decision='';notice=setupChanged()?'New run: your setup applies from round 1.':'New run with default settings.';reviewing=false;queuedShocks=[];
+    saveRun();saveSetup();location.hash='timeline';
+  };
+}
+function setupSummary(){
+  const parts=[];
+  if(setup.calibrate)parts.push('calibrated to Vireon data');
+  if(Object.keys(setup.run).length)parts.push(Object.keys(setup.run).length+' run parameter(s) changed');
+  if(Object.keys(setup.params).length)parts.push(Object.keys(setup.params).length+' DM parameter(s) changed');
+  if(setup.events_off.length)parts.push('events off: '+setup.events_off.join(', '));
+  return parts.length?parts.join(' · '):'default settings';
+}
+/* Outcome headline: did each firm's move work, what did it cost, what really changes */
+function outcomeHeadline(r){
+  const s=outcome(r); if(!s||!Array.isArray(s.rows))return '';
+  const word={success:'WORKED',success_with_cost:'WORKED, AT A COST',partial:'PARTLY WORKED',failure:'FAILED'};
+  const items=firmIds.map((f,i)=>{
+    const rows=s.rows.filter(x=>x.firm===f), funded=rows.filter(x=>x.kind==='funded'), cost=rows.filter(x=>x.kind==='cost'), outside=rows.filter(x=>x.kind==='outside');
+    const dm=r.dm?.[f]||{}, tier=funded[0]?.tier;
+    const spent=cost.reduce((a,x)=>a+(x.after-x.now||0),0);
+    const odds=dm.odds&&typeof dm.odds==='object'?dm.odds.success:dm.odds;
+    const verdict=tier?'<span class="badge '+tier+'">'+word[tier]+'</span>':(dm.no_roll?'<span class="badge">No roll (hold or tiny budget)</span>':'<span class="badge">No priced move</span>');
+    const changes=funded.map(x=>esc(x.what)+' '+esc(x.change)+' '+esc(x.when)).join('; ');
+    const hits=outside.map(x=>esc(x.what)+' '+esc(x.change)+' (caused by '+esc(x.causedBy)+')').join('; ');
+    return '<li style="border-left:4px solid '+colors[i]+';padding-left:8px;margin:6px 0"><strong>'+esc(names[i])+'</strong> '+verdict+
+      (dm.paraphrase?' · '+esc(dm.paraphrase):'')+'<br><small>'+(spent?'€'+fmt(-spent,1)+'M spent':'nothing spent')+(odds!=null&&tier&&!dm.no_roll?' · odds of full success were '+Math.round(100*odds)+'%':'')+
+      (changes?' · real change: '+changes:'')+(hits?' · hit from outside: '+hits:'')+'</small></li>';
+  }).join('');
+  return '<section class="panel tool-panel"><h2>What happened to each firm’s move · round '+r.round+'</h2><ul style="list-style:none;padding:0;margin:0">'+items+'</ul></section>';
+}
+
+function renderView() {
+  const destination = location.hash.slice(1);
+  const view = Object.hasOwn(views, destination) ? destination : 'timeline';
+  document.querySelector('#crumb').textContent = views[view];
+  for (const link of document.querySelectorAll('[data-view]')) {
+    if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if(view!=='timeline')main.classList.remove('presentation-view');
+  if (view === 'timeline') renderTimeline();
+  if (view === 'setup') renderSetup();
+  if (view === 'compare') renderCompare();
+  if (view === 'brief') renderBrief();
+  closeMenu();
+  fillIcons();
+}
+
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&main.classList.contains('presentation-view')&&!dialog.open){
+    const button=main.querySelector('[data-present]');
+    button.click();
+    button.focus();
+  }
+});
+document.querySelector('#about').addEventListener('click', () => showDialog(
+  'PROTOTYPE',
+  'About this demo',
+  '<p>Play as Vireon and see how your strategy changes a three-firm market.</p><p>In preview mode, demo rules match moves to buyer responses. Scenarios are equally likely, and effects first enter the next month.</p><button type="button" class="button" data-open-demo-guide>How the demo works</button>'
+));
+dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => {
+  if(event.target.closest('[data-open-demo-guide]')){
+    dialog.close();
+    openDemoGuide();
+  }else if(event.target===dialog)dialog.close();
+});
+menu.addEventListener('click', () => {
+  menu.setAttribute('aria-expanded', String(sidebar.classList.toggle('open')));
+});
+sidebar.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && sidebar.classList.contains('open')) {
+    closeMenu();
+    menu.focus();
+  }
+});
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#main') return;
+  renderView();
+  if(location.hash==='#how-the-demo-works'){openDemoGuide();return;}
+  window.scrollTo(0, 0);
+  main.focus({ preventScroll: true });
+});
+renderView();
+if(location.hash==='#how-the-demo-works')openDemoGuide();
+</script></body>
+</html>

@@ -139,3 +139,21 @@ def test_decision_model_toggle_and_fallback(tmp_path):
                      decision_model=Broken())
     rec = sim.step()
     assert rec["decision_response"].get("fallback_used") and "failed" in rec["probability_warning"]
+
+
+@pytest.mark.shipped_defaults
+def test_default_config_runs_the_dm():
+    """Decided 2026-11-28: the DM is on by default, with d20 odds, the rater and the sourced event pool."""
+    from sim import load_config
+    dm = load_config()["dm"]
+    assert dm["enabled"] and dm["odds_model"] == "d20" and dm["dynamics"] == {"rater": True, "events": True}
+
+
+def test_model_choice_maps_firm_and_judge_roles():
+    from sim.config import apply_model_choice
+    from sim.llm import LLMClient as LLM
+    cfg = apply_model_choice({"model": "base", "role_models": {"dm_": "old"}}, "fast-firm", "fast-judge")
+    llm = LLM(cfg)
+    assert llm.model_for("firm:F2") == "fast-firm"
+    for role in ("generator", "evaluator", "dm_narrator", "dm_rater", "company_briefing"):
+        assert llm.model_for(role) == "fast-judge"

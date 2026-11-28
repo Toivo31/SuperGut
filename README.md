@@ -37,6 +37,10 @@ The same tests run on GitHub for every pull request and every push to main (`.gi
 
 **How-tos:** [run calibration and read its outputs](docs/howto.md#1-run-calibration-mode), and [attach a decision model](docs/howto.md#2-attach-a-decision-model) (a Python class, an HTTP service, or Project CALM, checked with `tools/verify_calm.py`).
 
+## Interactive dashboard
+
+The browser prototype is in [MarketSimulation.html](MarketSimulation.html). To run it with the local simulator and Project CALM bridge, see [Market dashboard setup](docs/market-dashboard.md).
+
 ## Where to find documentation
 
 Everything is indexed in [docs/README.md](docs/README.md). Pick by what you need:
