@@ -96,12 +96,38 @@ Reply with JSON only: {{"scenarios": [{{"cause": "...", "driver": "...", "event_
 "mechanism": "...", "narrative": "...", "title": "..."}}]}}"""
 
 
+def scenario_plan(roll, kmax):
+    """A slot plan that satisfies the die check by construction (spec step 4); the narrator fills in the story."""
+    lines = ["PLAN (follow it; one scenario per line):",
+             '- Quiet: driver "none", event_type "none", every roll move tagged "success".',
+             '- Outside: driver "outside_event" or "rival_reaction", a concrete cause no firm chose; tag each roll move as that cause would affect it.']
+    own = roll[:max(0, kmax - 2)]
+    for f in own:
+        lines.append(f'- {f} stumbles: driver "moves", the cause is a problem inside {f}\'s own move (write "{f}" in the cause), '
+                     f'{f} tagged "partial" or "failure"; other firms may have any tag.')
+    rest = roll[len(own):]
+    if rest:
+        lines.append("- Firms " + ", ".join(rest) + ": put each one's own problem into the Outside scenario, naming the firm in its cause or mechanism.")
+    if len(lines) - 1 < kmax:
+        lines.append("- You may add one more scenario of any kind.")
+    return "\n".join(lines)
+
+
+def narrator_view(public):
+    """What the narrator sees of the market: shares and last month's moves, no prices, growth or market size
+    (rule 5: those are the market's job, and showing them invites the narrator to write about them)."""
+    mk = {m: {"shares": {f: round(v, 3) for f, v in d.get("shares", {}).items()}} for m, d in public.get("markets", {}).items()}
+    return {"markets": mk, "previous_round_moves": public.get("previous_round_moves", {})}
+
+
 def narrator_user(public, moves_view, recent_reask=None):
-    txt = {"market_last_month": public, "moves": moves_view}
+    txt = {"market_last_month": narrator_view(public), "moves": moves_view}
     u = "Current situation and this month's moves:\n" + json.dumps(txt, indent=1)
     if recent_reask:
         u += "\n\nYour previous scenario set broke these rules; fix them and reply with the full set:\n- " + \
              "\n- ".join(recent_reask)
+        if any("prices or market growth" in v for v in recent_reask):
+            u += "\n(Do not use the words price, pricing, discount, price war, margin or market growth anywhere.)"
     return u
 
 
@@ -151,8 +177,9 @@ def die_check(scenarios, roll_firms, funded_firms, recent_types, kmin, kmax):
         if SUCCESS_WORDS.search(s["title"]):
             v.append(f"{s['scenario_id']}: title uses a success/failure word")
         text = " ".join([s["cause"], s["mechanism"], s["narrative"], s["title"]])
-        if PRICE_WORDS.search(text):
-            v.append(f"{s['scenario_id']}: talks about prices or market growth")
+        pw = PRICE_WORDS.search(text)
+        if pw:
+            v.append(f"{s['scenario_id']}: talks about prices or market growth (\"{pw.group(0)}\")")
         if MONEY_WORDS.search(text):
             v.append(f"{s['scenario_id']}: contains a money amount or percentage")
     for f in roll_firms:
@@ -178,6 +205,7 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
     """Code templates for whatever the die check still misses after the re-ask. Returns (scenarios, filled)."""
     sc = [copy.deepcopy(s) for s in scenarios]
     filled = []
+    before = json.dumps(sc, sort_keys=True)
     for s in sc:   # repair fields code can fix without inventing content
         for f in roll_firms:
             if s["tags"].get(f) not in TAGS:
@@ -192,6 +220,8 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
     quiet = [s for s in sc if s["driver"] == "none"]
     for s in quiet[1:]:
         s["driver"] = "moves"
+    if json.dumps(sc, sort_keys=True) != before:
+        filled.append("code repair of narrator fields")
     base_tags = lambda tag_for: {f: tag_for(f) for f in roll_firms}   # noqa: E731
 
     def add(s):
@@ -385,6 +415,7 @@ class DungeonMaster:
         sysmsg = NARRATOR_SYSTEM.format(n=len(sim.firm_ids), kmin=kmin, kmax=kmax,
                                         recent=", ".join(sorted(recent)) or "none")
         sysmsg += "\n\nROLL MOVES (need tags): " + (", ".join(roll) or "none")
+        sysmsg += "\n\n" + scenario_plan(roll, kmax)
         log = {"reasks": 0, "die_check": [], "template_filled": []}
         val = lambda d: validate_narrator(d, kmin, kmax, roll)   # noqa: E731
         fb = {"scenarios": [], "_fallback": True}
@@ -417,7 +448,7 @@ class DungeonMaster:
         mv_map = {f: {"move": nm[f]["move_stripped"], "has_budget": nm[f]["budget_eur_m"] > 0} for f in sim.firm_ids}
         mp, mmeta = llm.call_json("dm_mapper", MAPPER_SYSTEM.format(firms=", ".join(sim.firm_ids)),
                                   mapper_user(mv_map, sc), make_mapper_validator(sc, sim.firm_ids),
-                                  {s["scenario_id"]: {"lines": [], "rejected": []} for s in sc})
+                                  {"scenarios": []})   # fallback goes through the validator: every scenario gets no lines
         for s in sc:
             got = mp.get(s["scenario_id"], {"lines": [], "rejected": []})
             s["lines_llm"], s["rejected"] = got["lines"], list(got["rejected"])

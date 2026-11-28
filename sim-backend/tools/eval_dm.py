@@ -200,11 +200,29 @@ def live_run_criteria(run_dir):
             "live_quiet_prior_mean": float(np.mean([s["code_prior"] for r in recs for s in r["scenarios"] if s["driver"] == "none"]))}
 
 
+_W = {}
+
+
+def _init_worker(mock, out_dir):
+    sim = make_sim(mock, out_dir)
+    sim._state0 = copy.deepcopy(sim.state)
+    _W["sim"] = sim
+
+
+def _job(args):
+    rep, (name, moves, stocks, t) = args
+    try:
+        return {**run_fixture(_W["sim"], name, moves, stocks, t), "repeat": rep}
+    except Exception as e:  # noqa: BLE001 - record and continue
+        return {"fixture": name, "repeat": rep, "error": f"{type(e).__name__}: {e}"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--workers", type=int, default=1, help="parallel processes (each has its own sim and LLM client)")
     ap.add_argument("--out", default=os.path.join(HERE, "runs", "dm_eval"))
     ap.add_argument("--report", help="re-summarise an existing eval.json")
     ap.add_argument("--live-run", help="a live DM run folder to add criteria 9/2/3/12 from")
@@ -213,17 +231,20 @@ def main():
     if a.report:
         runs = json.load(open(a.report))["runs"]
     else:
-        sim = make_sim(a.mock, a.out)
-        sim._state0 = copy.deepcopy(sim.state)
-        runs = []
         fx = all_fixtures(a.limit)
-        for rep in range(a.repeats):
-            for name, moves, stocks, t in fx:
-                try:
-                    runs.append({**run_fixture(sim, name, moves, stocks, t), "repeat": rep})
-                except Exception as e:  # noqa: BLE001 - record and continue
-                    runs.append({"fixture": name, "repeat": rep, "error": f"{type(e).__name__}: {e}"})
-                print(f"rep {rep} {name}: {runs[-1].get('error') or 'ok'}", flush=True)
+        jobs = [(rep, f) for rep in range(a.repeats) for f in fx]
+        runs = []
+        if a.workers > 1:
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(a.workers, initializer=_init_worker, initargs=(a.mock, a.out)) as ex:
+                for r in ex.map(_job, jobs):
+                    runs.append(r)
+                    print(f"rep {r['repeat']} {r['fixture']}: {r.get('error') or 'ok'}", flush=True)
+        else:
+            _init_worker(a.mock, a.out)
+            for j in jobs:
+                runs.append(_job(j))
+                print(f"rep {runs[-1]['repeat']} {runs[-1]['fixture']}: {runs[-1].get('error') or 'ok'}", flush=True)
     good = [r for r in runs if "error" not in r]
     live = live_run_criteria(a.live_run) if a.live_run else None
     summ = summarise(good, live)

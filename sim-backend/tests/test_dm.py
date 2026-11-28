@@ -331,3 +331,22 @@ def test_legacy_flow_unchanged_when_dm_off(tmp_path):
     assert sim.gm is None and "dm" not in sim.history[-1]
     req = json.load(open(tmp_path / "legacy" / "decision_round_002_request.json"))
     assert req["schema_version"] == "0.1"
+
+
+def test_weighted_kappa_tooling():
+    import importlib.util, os
+    p = os.path.join(os.path.dirname(__file__), "..", "tools", "dm_label_tools.py")
+    spec = importlib.util.spec_from_file_location("dm_label_tools", p)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    a = [0, 1, 2, 3, 4, 5, 2, 3]
+    assert abs(m.weighted_kappa(a, a) - 1.0) < 1e-9
+    assert m.weighted_kappa(a, [5 - x for x in a]) < 0
+    near = [min(5, x + 1) if i % 3 == 0 else x for i, x in enumerate(a)]
+    assert 0.6 < m.weighted_kappa(a, near) < 1.0
+
+
+def test_mapper_fallback_is_valid_input():
+    from sim.dm import make_mapper_validator
+    v = make_mapper_validator([{"scenario_id": "s1"}, {"scenario_id": "s2"}], ["F1"])
+    out = v({"scenarios": []})
+    assert set(out) == {"s1", "s2"} and all(o["lines"] == [] for o in out.values())

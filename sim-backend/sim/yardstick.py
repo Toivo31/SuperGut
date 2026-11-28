@@ -56,7 +56,7 @@ def is_no_roll(move_text, budget, cfg_dm):
     return bool(_HOLD.match(move_text.strip())) and budget <= 0
 
 
-_STRIP = re.compile(r"(?:eur|€|usd|\$)?\s*\d+(?:[.,]\d+)?\s*(?:bn|billion|m\b|mn|million|k\b|%|percent)?", re.I)
+_STRIP = re.compile(r"(?<![A-Za-z])(?:eur|€|usd|\$)?\s*\d+(?:[.,]\d+)?\s*(?:bn|billion|m\b|mn|million|k\b|%|percent)?", re.I)
 _EASE = re.compile(r"\b(easily|easy|simple|simply|guaranteed|proven|low[- ]risk|risk[- ]free|certainly|"
                    r"obviously|clearly|surely|quick win|no[- ]brainer|bold|aggressive|massive|huge|ambitious)\b", re.I)
 
