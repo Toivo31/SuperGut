@@ -1,0 +1,163 @@
+{
+ "run_id": "live_3rounds",
+ "calibration": {
+  "sigma": 3.3185545280025077,
+  "sigma_source": "calibrated to data margin",
+  "E0": 576.4,
+  "A0": 6.334384671101838,
+  "p0": 1.462795176578813,
+  "q0": 19.702006447275995,
+  "K0": 32.83667741212666,
+  "c0": 1.0,
+  "appeal0": 1.0,
+  "access0": 0.9,
+  "R0": 97.88174149349905,
+  "rd_spend0": 1.3167,
+  "B0": 1278.7253807615184,
+  "F0_per_market": 11.868120000000001,
+  "service_rate": 0.005591505500377232,
+  "capex_per_unit": 6.0,
+  "base_gross_margin": 0.31600150962407625,
+  "base_equipment_revenue_per_market": 28.82,
+  "nash_check": {
+   "nash_price": 1.4627951751850694,
+   "nash_share": 0.050000000131142724,
+   "rel_error_price": 9.52794750296645e-10,
+   "solver": {
+    "converged": true,
+    "iterations": 35,
+    "max_rel_change": 6.355940010177926e-10
+   }
+  }
+ },
+ "rounds": 3,
+ "npv": {
+  "F1": 14.896213044980385,
+  "F2": 14.896213016734055,
+  "F3": 14.896213033288069
+ },
+ "llm_cost_usd": 0.000825812,
+ "llm_calls": 15,
+ "llm_fallbacks": 0,
+ "exogenous_log": [
+  {
+   "round": 1,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 1.03,
+   "note": "M1's market grows at 3% annually"
+  },
+  {
+   "round": 2,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 1.03,
+   "note": "Market for M1 grows at 3% per year."
+  }
+ ],
+ "timeseries": [
+  {
+   "round": 1,
+   "firm_id": "F1",
+   "price_M1": 1.4627951751850694,
+   "share_M1": 0.050000000131142724,
+   "profit": 4.718218512083111,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.3882185120831,
+   "move": "Reduce marginal cost in M1 through process improvement.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 1,
+   "firm_id": "F2",
+   "price_M1": 1.4627951834362947,
+   "share_M1": 0.04999999947722631,
+   "profit": 4.718218506198602,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821850619863,
+   "move": "Invest 20M in R&D for M1 to improve appeal",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 1,
+   "firm_id": "F3",
+   "price_M1": 1.4627951763358151,
+   "share_M1": 0.05000000003994518,
+   "profit": 4.718218511262438,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821851126247,
+   "move": "Hire skilled workforce to increase M1 capacity by 10% (\u20ac50k investment).",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 2,
+   "firm_id": "F1",
+   "price_M1": 1.4654044182839598,
+   "share_M1": 0.04982464366674903,
+   "profit": 5.026091076691201,
+   "wildcard": 7.490970546674116,
+   "cash_after": 141.4143095887743,
+   "move": "Allocate \u20ac20m to R&D for M1 to enhance appeal and differentiate our products.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 2,
+   "firm_id": "F2",
+   "price_M1": 1.4654044334479956,
+   "share_M1": 0.04982464246702267,
+   "profit": 5.02609106274622,
+   "wildcard": 7.490970544597241,
+   "cash_after": 141.41430956894484,
+   "move": "Invest 10M in M1 marketing push to boost customer base and market access.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 2,
+   "firm_id": "F3",
+   "price_M1": 1.465404433036204,
+   "share_M1": 0.04982464250319497,
+   "profit": 5.026091065523306,
+   "wildcard": 7.4909705463844665,
+   "cash_after": 141.41430957678577,
+   "move": "Reinvest in R&D to improve 'appeal' in M1 (\u20ac50k, increases profit via higher price)",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 3,
+   "firm_id": "F1",
+   "price_M1": 1.4686468975893083,
+   "share_M1": 0.04961315472175906,
+   "profit": 5.348037777531018,
+   "wildcard": 7.506519778406473,
+   "cash_after": 146.7623473663053,
+   "move": "Invest \u20ac50k in M1's customer base expansion, improving market access.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 3,
+   "firm_id": "F2",
+   "price_M1": 1.4686468982054652,
+   "share_M1": 0.049613154661168696,
+   "profit": 5.348037768731134,
+   "wildcard": 7.506519772431167,
+   "cash_after": 146.76234733767598,
+   "move": "Invest 10M in M1 customer acquisition to increase market access and challenge F3's dominance.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 3,
+   "firm_id": "F3",
+   "price_M1": 1.468646889716624,
+   "share_M1": 0.04961315532992433,
+   "profit": 5.348037777682576,
+   "wildcard": 7.5065197743119345,
+   "cash_after": 146.76234735446835,
+   "move": "Invest 10M in M1 marketing push to boost customer base and market access.",
+   "chosen_scenario": "s5"
+  }
+ ]
+}

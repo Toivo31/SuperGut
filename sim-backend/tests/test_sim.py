@@ -103,3 +103,14 @@ def test_long_run_preview(tmp_path):
     eff = [{"target": "marginal_cost", "op": "mul", "value": 0.98, "firm_id": "F1", "market_id": "all"}]
     p1 = sim.impact_preview(1, eff, base)
     assert p1["F1"]["delta_npv_horizon"] > 0 > p1["F2"]["delta_npv_horizon"]
+
+
+def test_api_key_never_written_to_outputs(tmp_path):
+    from sim import Simulation, load_config
+    secret = "sk-or-test-secret-do-not-write"
+    sim = Simulation(load_config(None, {"llm": {"mock": True, "api_key": secret}, "output_dir": str(tmp_path)}),
+                     run_id="k")
+    sim.run(1)
+    for p in tmp_path.rglob("*.json"):
+        assert secret not in p.read_text(), p.name
+    assert list(tmp_path.rglob("llm_calls_round_001.json"))

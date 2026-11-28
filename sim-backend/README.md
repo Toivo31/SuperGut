@@ -10,7 +10,9 @@ Monthly loop: Nash prices (code) -> profits -> stocks -> firm LLM moves -> scena
 pip install numpy scipy requests jsonschema pytest
 python run.py --rounds 3          # live, OpenRouter mistral-nemo (~$0.0003 per round)
 python run.py --mock --rounds 3   # no network, no cost
-python -m pytest tests
+python -m pytest tests            # 29 tests, no LLM calls
+python sanity_checks.py           # print the single-shock table and tariff pass-through
+python tools/render_llm_log.py runs/<run_id>   # readable log of every LLM call
 ```
 
 - `sim/config.py`  every parameter with its source (data / lit / assumption)
@@ -26,3 +28,8 @@ python -m pytest tests
 Plug in the trained decision model: subclass `DecisionModel` with `evaluate(request) -> response`,
 or serve it over HTTP and set `strategy.decision_model = "http"` and `decision_model_url`.
 LLM key: set `OPENROUTER_API_KEY`, or put the key in a file `.openrouter_key` here (git-ignored). Without a key, use `--mock`.
+
+
+## Outputs
+
+No UI: each run writes `runs/<run_id>/` with config.json (key redacted), round_NNN.json, decision_round_NNN_request.json, llm_calls_round_NNN.json (full prompts and replies) and summary.json. A real 3-round example is in `examples/live_3rounds/`.

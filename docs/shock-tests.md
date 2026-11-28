@@ -31,6 +31,27 @@ Market expenditure is 3.0% higher after 12 months; volumes rise about 3% (shares
 **H. Loss of 20% of F1's customer base.**
 Market access falls immediately by about 6.5% (0.8^0.3), so F1's share falls by roughly 6% relative, and service income falls by 20%. The customer base then recovers gradually toward its steady state through new sales and churn (17%/yr): after 24 months roughly a third of the gap has closed, not all of it.
 
-## Results
+## Results (added after the run)
 
-(Added after the run, see below.)
+Run on 2026-11-28 with `python -m pytest sim-backend/tests/test_shocks.py` (8 tests, about 9 seconds, no LLM). Six of eight predictions held as written, one held but slightly off in size, and one was wrong in size because of an arithmetic slip in the prediction. In every case the direction, timing and persistence were as predicted.
+
+| Shock | Prediction | Result | Verdict |
+|---|---|---|---|
+| A. One-off money -2 | Prices unchanged; cash -2 in month 4, gap grows only by interest | Max price difference 0.0; cash gap 2.000 in month 4 and 2.134 in month 30 (exactly 2 x 1.0025^26) | Held |
+| B. Capacity investment 10 | Cash -10 in month 4; capacity +1.67 from month 5, decaying; price down less than 0.1% | Cash -10.0; capacity +0.00 in month 4, +1.667 in month 5, +1.34 in month 30; price **-0.20%**, share +0.45%; monthly profit -0.02 | Timing held, **price size missed** (see note) |
+| C. R&D investment 10 | Nothing for 12 months; from month 16 mc -0.77%, appeal +0.78%, price -0.6 to -0.7%, share to about 0.051 | Months 4 to 15 identical to baseline; month 16 mc -0.78%, appeal +0.78%, price -0.57%, share 0.0510, rival share 0.04995; fades to -0.47% by month 30 | Held (price change a touch smaller) |
+| D. Cost -5% permanent | mc exactly 0.95 x baseline every month; price about -3.8%; share about 0.054 | Ratio 0.95 in every month; price -3.6% (month 4) and -3.4% (month 30); share 0.0542 to 0.0547 | Held |
+| E. Tariff 10% on F1 | Price about +9% and stays; share to about 0.041; rivals gain | Price +9.07% (month 4) and +9.02% (month 30); share 0.0413; rival 0.0504 | Held |
+| F. Demand growth 3%/yr | Expenditure +3.0%; volume about +3%; price up less than 0.5% | Expenditure +3.00%; volume +2.54%; price +0.17% | Held (volume a bit below 3%, because higher utilisation nudges cost and price up) |
+| G. Same tariff on all firms | Prices stay identical | Largest price gap between firms 1e-8 | Held |
+| H. Lose 20% of customers | Access -6.5%, share about -6%, service income -20%; about a third of the gap closed after 24 months | Access -6.5%, share -5.5%, service income exactly -20%; **24%** of the gap closed after 24 months | Held, recovery slower than predicted |
+
+**Note on B.** The prediction said the price would fall by less than 0.1%. Redoing the arithmetic: at 60% utilisation the capacity curve adds 0.6^10 = 0.60% to marginal cost; 5.1% more capacity lowers utilisation to about 57%, where the curve adds about 0.36%, so marginal cost falls about 0.24% and, with pass-through of about 0.9, price falls about 0.2%. That is what the simulation produced, so the code was right and the prediction was not. The test now checks for a fall of 0.1 to 0.3%. The economic message stands: with capacity slack at 60% utilisation, a capacity investment costs 10 and changes monthly profit by about -0.02 (the cost saving of about +0.005 a month is smaller than the 0.025 a month of interest lost on the 10 spent), so it only pays off when demand is growing into it.
+
+**Note on H.** The predicted third assumed new sales stay at the baseline level while the base rebuilds. But a smaller base also lowers market access and therefore sales, which slows the rebuild to about a quarter of the gap in 24 months. This is the intended feedback (customer base drives access, access drives sales), just stronger than the back-of-envelope estimate.
+
+**Note on C.** 10 EUR M of R&D raises monthly profit by about 0.20 from month 16, a gross return of about 24%/yr before the knowledge depreciates. That matches the 20%/yr private return the elasticity was calibrated to.
+
+## What these tests do and don't prove
+
+They prove the code does what the design says: money moves only cash, permanent effects persist, investments arrive on their lag and then decay, symmetric shocks keep symmetry, and the sizes match hand calculations from the formulas. They do not prove the model matches reality; that is the job of the calibration checks (tariff pass-through 0.92 against Vireon's roughly 0.9) and, later, a backtest against Vireon's history.

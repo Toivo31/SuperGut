@@ -7,6 +7,8 @@ scenarios; an LLM evaluator maps them onto each firm's inputs; a trained decisio
 - `sim-backend/` - Python backend: run it, test it, plug in the decision model (see its README)
 - `docs/technical-spec.md` - interface for the decision model, loop, equations, parameters, open issues
 - `docs/economic-model-design.md` - every modelling choice, why, and the literature behind it
+- `docs/shock-tests.md` - shock predictions (committed before running) and their results
+- `docs/llm-run-review.md` - first live LLM run: what went into and came out of each call, problems found, prompt tuning plan
 - `docs/research/` - the literature reviews the design rests on
 
 Quick start:
