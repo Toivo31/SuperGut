@@ -361,15 +361,23 @@ function profitHistory(r){
     return '<p><strong>'+name+'</strong> · '+bars+'</p>';
   }).join('')+'</div>';
 }
+function dmHtml(r){
+  let out='';
+  if(r.dmOff)out+='<dt>Warning</dt><dd><strong>Dungeon master is off: moves are not priced and effects come straight from the judge LLM.</strong></dd>';
+  if(r.dm&&Object.keys(r.dm).length)out+='<dt>Dungeon master</dt><dd>'+Object.entries(r.dm).map(([f,m])=>esc(f)+': '+(m.budget_eur_m!=null?'€'+(+m.budget_eur_m).toFixed(1)+'M':'no budget')+(m.no_roll?' · no roll':m.odds!=null?' · success odds '+Math.round(100*(typeof m.odds==='object'?(m.odds.success??0):m.odds))+'%':'')).join('<br>')+'</dd>';
+  if(Array.isArray(r.events)&&r.events.length)out+='<dt>Outside event (sourced pool)</dt><dd>'+r.events.map(esc).join('<br>')+'</dd>';
+  if(r.models)out+='<dt>Models</dt><dd>Firms: '+esc(r.models.firm)+' · Judge: '+esc(r.models.judge)+'</dd>';
+  return out;
+}
 function effectsHtml(s){
   if(!Array.isArray(s.effects))return '';
   const fmt=e=>esc((e.firm==='all'?'Market':e.firm)+' · '+e.target+' '+(e.op==='mul'?'×'+(+e.value).toFixed(3):(e.value>=0?'+':'')+(+e.value).toFixed(3))+(e.clipped?' (capped)':''))+(e.note?' <span class="scenario-probability-note">'+esc(e.note)+'</span>':'');
   const pv=s.preview&&Object.keys(s.preview).length?'<br><small>Code preview, next-month profit change (€M): '+Object.entries(s.preview).map(([f,v])=>esc(f)+' '+(v.profit>=0?'+':'')+(+v.profit).toFixed(2)).join(' · ')+'</small>':'';
-  return '<br><small>Effects on inputs (set by the evaluator LLM, capped by code):</small>'+(s.effects.length?'<ul style="margin:.2rem 0 .2rem 1.1rem;padding:0">'+s.effects.map(e=>'<li>'+fmt(e)+'</li>').join('')+'</ul>':' <small>none</small>')+pv;
+  return '<br><small>Effects on inputs and stocks:</small>'+(s.effects.length?'<ul style="margin:.2rem 0 .2rem 1.1rem;padding:0">'+s.effects.map(e=>'<li>'+fmt(e)+'</li>').join('')+'</ul>':' <small>none</small>')+pv;
 }
 function result(r) {
   const chosen = outcome(r);
-  return '<section class="panel notes"><h2>Round '+r.round+' outcome</h2><dl><dt>Your move</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>Impact on Vireon</dt><dd>'+esc(chosen.impact)+'</dd></dl><h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+')</summary>'+r.scenarios.map((s,i)=>'<p><strong>'+esc(s.title)+(i===r.selected?' · selected':'')+'</strong><br>'+'<small>Your move: '+esc(r.decision)+'</small><br>'+s.moves.map((m,k)=>'<small>'+names[k+1]+': '+esc(m)+'</small>').join('<br>')+'<br>'+esc(s.impact)+effectsHtml(s)+'</p>').join('')+'</details></section>';
+  return '<section class="panel notes"><h2>Round '+r.round+' outcome</h2><dl><dt>Your move</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>Impact on Vireon</dt><dd>'+esc(chosen.impact)+'</dd>'+dmHtml(r)+'</dl><h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+')</summary>'+r.scenarios.map((s,i)=>'<p><strong>'+esc(s.title)+(i===r.selected?' · selected':'')+'</strong><br>'+'<small>Your move: '+esc(r.decision)+'</small><br>'+s.moves.map((m,k)=>'<small>'+names[k+1]+': '+esc(m)+'</small>').join('<br>')+'<br>'+esc(s.impact)+effectsHtml(s)+'</p>').join('')+'</details></section>';
 }
 const colors=['#ffd670','#7bc8f6','#ff987e'];
 function solveMonth(factors, expenditure, cash) {
@@ -767,7 +775,7 @@ function restoreRun(){
 restoreRun();
 
 function renderTimeline() {
-  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><textarea id="decision" rows="3" style="width:100%;padding:12px;font:inherit"></textarea><label>Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label> <button class="button primary" id="run">Run month</button><p role="status" id="status"></p></section>';
+  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><textarea id="decision" rows="3" style="width:100%;padding:12px;font:inherit"></textarea><label>Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label> <label>Budget €M <input id="budget" type="number" min="0" max="1000" step="1" placeholder="from text" style="width:7em"></label>'+(endpoint?' <label>Firm model <select id="firmModel"></select></label> <label>Judge model <select id="judgeModel"></select></label>':'')+' <button class="button primary" id="run">Run month</button><p role="status" id="status"></p></section>';
   const city=document.createElement('section');
   city.className='panel market-city';
   const dashboard=document.createElement('section');
@@ -965,13 +973,27 @@ function renderTimeline() {
   input.oninput = () => { decision = input.value; saveRun(); const draftNode=city.querySelector('[data-draft-move]'); if(draftNode)draftNode.textContent=decision || 'Awaiting your decision.'; if (!last) detail.querySelector("article p").textContent=decision || "Enter your move below."; sync(); };
   main.querySelector('#status').textContent = busy?'Running round…':notice || (endpoint?'Local SuperGut · CALM':'Preview mode');
   run.onclick = executeRound;
+  setupModelPickers();
   sync();
+}
+let modelList=null, chosenModels={firm:null,judge:null};
+async function setupModelPickers(){
+  const pickers={firm:main.querySelector('#firmModel'),judge:main.querySelector('#judgeModel')};
+  if(!pickers.firm||!pickers.judge)return;
+  if(!modelList){try{const r=await fetch('/api/models');modelList=await r.json();}catch(e){return;}}
+  for(const [role,el] of Object.entries(pickers)){
+    el.innerHTML=modelList.models.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.label)+' · ~$'+m.usd_per_round+'/round</option>').join('');
+    el.value=chosenModels[role]||modelList.default;
+    el.onchange=()=>{chosenModels[role]=el.value;};
+  }
 }
 async function executeRound() {
   if (busy || !decision.trim()) return;
   busy = true;
   const request = {round:log.length+1, firms:names, before:state(), decision:decision.trim(), history:log.slice()};
   const mode=main.querySelector('#mode').value;
+  const budgetText=(main.querySelector('#budget')?.value||'').trim(), budget=budgetText===''?null:Number(budgetText);
+  for(const role of ['firm','judge']){const el=main.querySelector(role==='firm'?'#firmModel':'#judgeModel');if(el&&el.value)chosenModels[role]=el.value;}
   renderTimeline();
   main.querySelector('#mode').value=mode;
   try {
@@ -980,7 +1002,7 @@ async function executeRound() {
       liveSession ||= crypto.randomUUID();
       saveRun();
       const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({session:liveSession,round:request.round,decision:request.decision,mode})});
+        body:JSON.stringify({session:liveSession,round:request.round,decision:request.decision,mode,budget,models:chosenModels})});
       roundData=await response.json();
       if(!response.ok)throw Error(roundData.error||'The round could not finish.');
     } else roundData=cityRound(request);

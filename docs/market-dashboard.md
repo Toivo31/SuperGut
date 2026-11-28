@@ -22,4 +22,11 @@ Open <http://127.0.0.1:8766/> and leave the server running while using the UI. T
 
 `PROJECT_CALM_URL` can point the CALM bridge at another prediction endpoint. The UI server listens on `8766`, separate from CALM's default `8765`.
 
-This is an interactive prototype wrapper around `Simulation.step()`. It is separate from the run-control API described in [demo-live-hookup.md](demo-live-hookup.md), and it does not enable the dungeon master configuration. For DM-priced human interventions, use the control workflow documented there.
+## How it connects to the simulator
+
+`market_server.py` wraps `Simulation.step()` directly (it does not go through `serve.py`). Each browser session is one run in `sim-backend/runs/ui_<session>/`, with the main dungeon master on (`configs/dm_dynamics.json`: d20 rulebook, rater, code-priced moves, payoff caps, build delays through stocks and the sourced outside-event pool). The player's move replaces F1's firm agent and is priced by the DM like any other move.
+
+- **Budget.** Give the move a budget in EUR million (the Budget field, or an amount such as `40M` in the text). Without one the server asks for it, because the DM prices moves by their budget. Use `0` to hold course.
+- **Models.** Pick the firm-agent model and the judge model (scenario writer, mapper, rater, briefing) in the decision panel. `GET /api/models` lists the options with a rough cost per round. The default is Claude Haiku 5.5.
+- **Restarts.** The run is checkpointed after every month, so a restarted server continues the same session.
+- **Warning.** If a run ever has the DM off, the round outcome shows a warning.

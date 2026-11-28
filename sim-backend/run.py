@@ -16,8 +16,11 @@ ap.add_argument("--apply-mode", choices=["sample", "ev"])
 ap.add_argument("--decision", help="uniform | random | http | python:module:ClassName")
 ap.add_argument("--no-decision-model", action="store_true", help="switch the decision model off; use the fallback")
 ap.add_argument("--run-id")
+ap.add_argument("--firm-model", help="OpenRouter model for the firm agents, e.g. anthropic/claude-haiku-5.5")
+ap.add_argument("--judge-model", help="OpenRouter model for the judge: scenario writer, evaluator, DM roles")
 ap.add_argument("--resume", help="continue a killed live run from runs/<id>/checkpoint.pkl (give the run folder)")
-ap.add_argument("--dm", action="store_true", help="switch the dungeon master on (dm.enabled); human moves need it")
+ap.add_argument("--dm", action="store_true", help="dungeon master on (the default since 2026-11-28; kept for old scripts)")
+ap.add_argument("--no-dm", action="store_true", help="legacy flow: dungeon master off, effects straight from the evaluator LLM")
 ap.add_argument("--control", action="store_true", help="enable human controls: the control inbox and pause file")
 ap.add_argument("--interventions", help="JSON file: a list of planned move/shock records (implies --control)")
 ap.add_argument("--pause-at", action="append", default=[], help="round:point, e.g. 6:moves (implies --control)")
@@ -27,10 +30,13 @@ a = ap.parse_args()
 ov = {}
 if a.rounds: ov["rounds"] = a.rounds
 if a.mock: ov.setdefault("llm", {})["mock"] = True
+if a.firm_model: ov.setdefault("llm", {})["firm_model"] = a.firm_model
+if a.judge_model: ov.setdefault("llm", {})["judge_model"] = a.judge_model
 if a.apply_mode: ov.setdefault("strategy", {})["apply_mode"] = a.apply_mode
 if a.decision: ov.setdefault("strategy", {})["decision_model"] = a.decision
 if a.no_decision_model: ov.setdefault("strategy", {})["decision_model_enabled"] = False
 if a.dm: ov.setdefault("dm", {})["enabled"] = True
+if a.no_dm: ov.setdefault("dm", {})["enabled"] = False
 if a.control or a.interventions or a.pause_at or a.pause_every or a.pause_mode:
     c = ov.setdefault("control", {})
     c["enabled"] = True

@@ -13,11 +13,21 @@ BACKEND = ROOT / "sim-backend"
 sys.path.insert(0, str(BACKEND))
 
 from sim import Simulation, load_config
-from sim.effects import combine
+from sim.config import apply_model_choice, deep_update
 
 CALM = "python:examples.decision_model.project_calm:ProjectCALM"
 HOST, PORT = "127.0.0.1", 8766
 RUNS = BACKEND / "runs"
+DM_CONFIG = BACKEND / "configs" / "dm_dynamics.json"   # the main DM: rulebook DC, pricing, payoff cap, event pool
+JUDGE_ROLES = ("generator", "evaluator", "dm_", "company_briefing")
+MODELS = [   # OpenRouter ids; cost per round is measured on this sim (~10k tokens in, ~3k out per round)
+    {"id": "anthropic/claude-haiku-5.5", "label": "Claude Haiku 5.5 (fast, default)", "usd_per_round": 0.003},
+    {"id": "google/gemini-2.5-flash-lite", "label": "Gemini 2.5 Flash Lite (fastest)", "usd_per_round": 0.002},
+    {"id": "openai/gpt-4o-mini", "label": "GPT-4o mini", "usd_per_round": 0.003},
+    {"id": "openai/gpt-4.1-nano", "label": "GPT-4.1 nano", "usd_per_round": 0.002},
+    {"id": "mistralai/mistral-nemo", "label": "Mistral Nemo (cheapest, slow)", "usd_per_round": 0.0004},
+]
+MODEL_IDS = {m["id"] for m in MODELS}
 sessions = {}
 lock = threading.Lock()
 
@@ -27,16 +37,18 @@ class AgentFailure(Exception):
 
 
 class PlayerSimulation(Simulation):
-    def step_with_move(self, move, mode):
+    def step_with_move(self, move, mode, budget=None):
         original = self.llm.call_json
         prior = copy.deepcopy(self.state), copy.deepcopy(self.rng.bit_generator.state)
         self.cfg["strategy"]["apply_mode"] = mode
 
         def with_player(role, system, user, validator, fallback):
             if role == "firm:F1":
-                return validator({"move": move, "rationale": "Player decision"}), {}
+                # With the DM on, the player's move is priced like any firm's: budget from the field, else from the text
+                return validator({"move": move, "rationale": "Player decision",
+                                  "budget_eur_m": budget if budget is not None else ""}), {}
             result, meta = original(role, system, user, validator, fallback)
-            if role in ("generator", "evaluator") and meta.get("fallback"):
+            if role in ("generator", "evaluator", "dm_narrator", "dm_mapper") and meta.get("fallback"):
                 error = meta.get("error") or ""
                 if error.startswith(("ProxyError", "ConnectionError", "ConnectTimeout")):
                     raise AgentFailure("OpenRouter is unreachable. Start the dashboard server from your Mac Terminal and retry.")
@@ -55,43 +67,39 @@ class PlayerSimulation(Simulation):
             self.llm.call_json = original
 
 
-def get_session(session, mock):
+def set_models(sim, models):
+    """Apply the UI's model choice (firm agents, judge) for the next round."""
+    models = models or {}
+    firm, judge = models.get("firm"), models.get("judge")
+    for value in (firm, judge):
+        if value is not None and value not in MODEL_IDS:
+            raise ValueError("Unknown model.")
+    apply_model_choice(sim.llm.cfg, firm, judge)
+
+
+def get_session(session, mock, models=None):
     if session in sessions:
         return sessions[session]
-    cfg = load_config(None, {"output_dir": str(RUNS), "export": False,
-                            "llm": {"mock": mock, "max_tokens": 2400}, "strategy": {"decision_model": CALM}})
-    sim = PlayerSimulation(cfg, run_id="ui_" + session)
-    directory = Path(sim.out_dir)
-    directory.mkdir(parents=True, exist_ok=True)
-    completed = {}
-    for path in sorted(directory.glob("round_*.json")):
-        rec = json.loads(path.read_text())
-        month = rec["round"]
-        request = json.loads((directory / rec["decision_request_file"]).read_text())
-        mode = request["apply_mode"]
-        if month != len(completed) + 1:
-            raise ValueError("The saved run is out of sequence.")
-        sim.state["round"] = month
-        sim.state["exogenous"] = rec["exogenous"]
-        sim.state["last_results"] = {key: rec[key] for key in ("x", "markets", "profit")}
-        sim._update_stocks(month, rec["markets"], rec["profit"])
-        effects, chosen = combine(rec["scenarios"], rec["probabilities"], mode, sim.rng)
-        if chosen != rec["chosen_scenario"]:
-            raise ValueError("The saved run could not be resumed with this simulator configuration.")
-        sim.apply_effects(month, effects)
-        if rec["decision_response"].get("x_override"):
-            sim._apply_x_override(rec["decision_response"]["x_override"])
-        for firm in sim.firm_ids:
-            sim.state["firms"][firm]["npv"] += rec["profit"][firm]["discounted"]
-            sim.state["firms"][firm]["moves"].append({"round": month, **rec["moves"][firm]})
-        sim._grow_exogenous()
-        sim.history.append(rec)
-        sim.llm.cost_usd = rec["llm_cost_usd_cumulative"]
-        briefing = directory / f"briefing_{month:03d}.json"
-        if briefing.exists():
-            sim.llm.cost_usd = max(sim.llm.cost_usd, json.loads(briefing.read_text()).get("cost", 0))
-        move = rec["moves"][sim.firm_ids[0]]["move"]
-        completed[month] = (move, mode), round_response(sim, completed, rec, mode)
+    directory = RUNS / ("ui_" + session)
+    if (directory / "checkpoint.pkl").exists():   # resume after a server restart
+        sim = Simulation.resume(str(directory))
+        sim.__class__ = PlayerSimulation
+        completed = {}
+        for path in sorted(directory.glob("ui_response_*.json")):
+            saved = json.loads(path.read_text())
+            completed[saved["month"]] = (tuple(saved["key"]), saved["response"])
+        if len(completed) != len(sim.history):
+            raise ValueError("The saved run could not be resumed. Start a new run.")
+    else:
+        if any(directory.glob("round_*.json")):
+            raise ValueError("This run was made before the dungeon master was wired in. Start a new run.")
+        overrides = json.loads(DM_CONFIG.read_text())
+        deep_update(overrides, {"output_dir": str(RUNS), "export": False,
+                                "llm": {"mock": mock, "max_tokens": 6000}, "strategy": {"decision_model": CALM}})
+        sim = PlayerSimulation(load_config(None, overrides), run_id="ui_" + session)
+        Path(sim.out_dir).mkdir(parents=True, exist_ok=True)
+        completed = {}
+    set_models(sim, models)
     sessions[session] = sim, completed
     return sessions[session]
 
@@ -131,10 +139,19 @@ def advance(payload, mock):
     month = payload["round"]
     move = payload["decision"].strip()
     mode = payload["mode"]
+    budget = payload.get("budget")
+    if budget is not None and (type(budget) not in (int, float) or not 0 <= budget <= 1000):
+        raise ValueError("Budget must be between 0 and 1,000 EUR million.")
     if (not re.fullmatch(r"[a-f0-9-]{36}", session) or type(month) is not int or month < 1
             or not move or len(move.split()) > 60 or len(move) > 1000 or mode not in ("sample", "ev")):
         raise ValueError("Enter a decision of up to 60 words and 1,000 characters.")
-    sim, completed = get_session(session, mock)
+    sim, completed = get_session(session, mock, payload.get("models"))
+    set_models(sim, payload.get("models"))
+    if budget is None and month not in completed and payload.get("brief") is not True and payload.get("inspect") is not True:
+        from sim.yardstick import parse_budget
+        if parse_budget(None, move)[1] == "none":
+            raise ValueError("Add a budget in EUR million (the Budget field, or e.g. '40M' in the text) so the "
+                             "dungeon master can price the move. Use 0 to hold course.")
     if payload.get("brief") is True:
         if month not in completed:
             raise ValueError("Round not found.")
@@ -150,15 +167,23 @@ def advance(payload, mock):
         return response
     if month != len(completed) + 1:
         raise ValueError("The requested month is out of sequence.")
-    rec = sim.step_with_move(move, mode)
+    rec = sim.step_with_move(move, mode, budget)
     response = round_response(sim, completed, rec, mode)
     completed[month] = (move, mode), response
+    (Path(sim.out_dir) / f"ui_response_{month:03d}.json").write_text(
+        json.dumps({"month": month, "key": [move, mode], "response": response}, default=float))
+    sim._checkpoint()
     return response
 
 
 def effect_view(e):
     """One applied-or-proposed effect as the UI shows it: who, which input or stock, how, and why."""
-    return {"firm": e.get("firm_id") or "all", "market": e.get("market_id"), "target": e.get("target"),
+    target = e.get("target")
+    if target == "dm_funded":
+        target = f"{e.get('input')} (funded €M)"
+    elif target == "dm_cash":
+        target = "cash (move cost)"
+    return {"firm": e.get("firm_id") or "all", "market": e.get("market_id"), "target": target,
             "op": e.get("op"), "value": e.get("value"), "note": e.get("note", ""), "clipped": bool(e.get("clipped"))}
 
 
@@ -196,6 +221,13 @@ def round_response(sim, completed, rec, mode):
         for i, firm in enumerate(sim.firm_ids)
     ]
     response["effects"] = rec["applied"]["effects"]
+    dm = rec.get("dm") or {}
+    response["dm"] = {firm: {key: info.get(key) for key in ("paraphrase", "aim", "budget_eur_m", "level", "odds", "no_roll", "headroom")
+                             if key in info}
+                      for firm, info in (dm.get("moves") or {}).items()}
+    response["events"] = [event.get("text") for event in ((rec.get("events") or {}).get("fired") or [])]
+    response["dmOff"] = not sim.dm_on
+    response["models"] = {"firm": sim.llm.model_for("firm:F2"), "judge": sim.llm.model_for("dm_narrator")}
     return response
 
 
@@ -212,6 +244,9 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(status, json.dumps(value).encode(), "application/json")
 
     def do_GET(self):
+        if self.path == "/api/models":
+            self.send_json(200, {"models": MODELS, "default": MODELS[0]["id"]})
+            return
         if self.path in ("/", "/MarketSimulation.html"):
             html = (ROOT / "MarketSimulation.html").read_bytes().replace(
                 b'<meta name="round-endpoint" content="">',

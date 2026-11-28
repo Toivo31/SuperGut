@@ -7,6 +7,7 @@ Loop per round t:
  4 firm LLMs -> private strategic moves             8 apply sampled scenario (or EV) -> effects land in t+1
 """
 import copy
+import warnings
 import datetime as dt
 import json
 import math
@@ -47,6 +48,9 @@ class Simulation:
         self.out_dir = os.path.join(cfg["output_dir"], self.run_id)
         legacy_mock = agents.mock_fn_factory(np.random.default_rng(cfg["seed"]), cfg["seed"])
         self.dm_on = bool(cfg.get("dm", {}).get("enabled"))
+        if not self.dm_on and not cfg.get("llm", {}).get("mock"):
+            warnings.warn("dungeon master is OFF (dm.enabled false): moves are not priced, effects come straight "
+                          "from the evaluator LLM. Use configs/dm_dynamics.json or --dm.", stacklevel=2)
         if self.dm_on:
             mock = lambda role, user: dmmod.mock_dm(role, user, cfg["seed"])   # noqa: E731
             strat = cfg["strategy"]
