@@ -99,6 +99,10 @@ def make_decision_model(strategy_cfg, seed):
 
 def validate_response(resp, request):
     """Check and normalise probabilities. Raises ValueError on a broken response."""
+    if not isinstance(resp, dict):
+        raise ValueError("response must be a JSON object")
+    if "round" in resp and resp["round"] != request["round"]:
+        raise ValueError(f"response is for round {resp['round']!r}, request was round {request['round']}")
     ids = [s["scenario_id"] for s in request["scenarios"]]
     probs = resp.get("probabilities")
     if not isinstance(probs, dict):

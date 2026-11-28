@@ -82,6 +82,9 @@ BAD_RESPONSES = {
                                                   "x_override": ["F1", 2.0]},
     "x_override nan": lambda req, ids: {"probabilities": {i: 1 / len(ids) for i in ids},
                                         "x_override": {"F1": {"M1": {"marginal_cost": float("nan")}}}},
+    "reply for another round": lambda req, ids: {"round": req["round"] + 1,
+                                                 "probabilities": {i: 1 / len(ids) for i in ids}},
+    "reply not an object": lambda req, ids: [0.5, 0.5],
 }
 
 
@@ -340,3 +343,47 @@ def test_export_timeseries_reconciles_with_round_records(tmp_path):
         spent = r["invest_capacity_applied"] + r["invest_knowledge_applied"]
         if nxt and spent:
             assert nxt["wildcard_one_offs"] <= -spent + 1e-9
+
+
+# ---------------------------------------------------------------- phase 3 (robustness of the run loop)
+def test_round_log_holds_exactly_this_rounds_calls_in_a_fixed_order(tmp_path):
+    """Each round's llm_calls file lists the N firm calls (in id order), then generator and evaluator."""
+    sim = make(tmp_path, n_firms=4)
+    for t in (1, 2):
+        rec = sim.step()
+        roles = [c["role"] for c in rec["llm_calls"]]
+        assert roles == [f"firm:{f}" for f in sim.firm_ids] + ["generator", "evaluator"]
+        saved = json.loads((tmp_path / "it" / f"llm_calls_round_{t:03d}.json").read_text())
+        assert [c["role"] for c in saved] == roles
+
+
+def test_disabled_decision_model_wins_over_one_passed_in(tmp_path):
+    sim = make(tmp_path, decision_model=pick("s2"), strategy={"decision_model_enabled": False})
+    assert sim.dm is sim.dm_fallback
+
+
+def test_failed_run_is_marked_failed_in_the_export(tmp_path):
+    """A run that stops on an error (here a fake budget stop in round 2) must not stay 'running' for a demo."""
+    sim = make(tmp_path)
+    inner = sim.llm.mock_fn
+
+    def fn(role, user):
+        if role == "generator" and sim.state["round"] == 2:
+            raise RuntimeError("budget reached")
+        return inner(role, user)
+    sim.llm.mock_fn = fn
+    with pytest.raises(RuntimeError):
+        sim.run(3)
+    man = json.loads((tmp_path / "it" / "export" / "manifest.json").read_text())
+    assert man["status"] == "failed"
+    assert man["rounds_completed"] == 1
+
+
+def test_manifest_has_calibration_while_running(tmp_path):
+    sim = make(tmp_path)
+    sim.run(1)
+    (tmp_path / "it" / "summary.json").unlink()          # as during a run, before the summary exists
+    from sim.export import export_run
+    export_run(str(tmp_path / "it"), status="running")
+    man = json.loads((tmp_path / "it" / "export" / "manifest.json").read_text())
+    assert man["calibration"]["p0"] == pytest.approx(sim.cal["p0"])
