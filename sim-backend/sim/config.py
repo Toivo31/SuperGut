@@ -97,11 +97,50 @@ DEFAULT_CONFIG = {
                                                # enough for R&D, whose payoff turns positive after ~5-10 yrs
     },
 
+    # --- dungeon master (docs/dm-spec.md). Off by default: the legacy flow runs unchanged. ---
+    # Every value below is a SET PARAMETER (spec section 10 default unless marked "decided").
+    "dm": {
+        "enabled": False,                     # True = DM flow (tags, die check, code odds, priced effects)
+        "no_roll_threshold_eur_m": 0.5,
+        "band_cuts": [-1.0, 0.0, 1.0],
+        "ladder_step_logit": 1.0,
+        "coverage_cap": 4.0,
+        "proficiency_bonus": 0.4,
+        "reference_m": 0.4,                   # reference firm for the uplift table: average stocks, in-domain
+        "default_in_domain": True,            # decided: Slice 1 has no rater, so every move counts as in-domain
+        "default_level": "standard",          # decided: Slice 1 has no rater; every roll move is rated standard
+        "modifier_weights": {"knowledge": 0.5, "customer_base": 0.5,   # spec: 0.3-0.7, midpoint
+                             "growth": 1.0, "financing": 1.0},         # decided: one logit per unit of excess
+        "modifier_clip": 1.0,
+        "growth_threshold_yr": 0.20,          # spec: 15-25%/yr, midpoint
+        "partial_share": 0.5,
+        "fail_forward_share": 0.10,
+        "uplift_cap": 3.0,
+        "uplift_overrun_class": "novel",      # the research's u table uses the heavy-tailed class
+        "overrun": {"plant": {"dist": "lognormal", "sigma": 0.2},
+                    "novel": {"dist": "pareto", "alpha": 2.3}},
+        "cash_buffer_months": 1.0,
+        "list_price": {
+            "marginal_cost_eur_m_per_pct": 4.1,    # spec: 3.5-4.7 per -1%, midpoint
+            "fixed_cost_eur_m_per_pct": 2.45,      # spec: 2.1-2.8 per -1%, midpoint
+            "customer_base_eur_m_per_pct": 3.2,    # spec: ~3.2 per +1%
+            "market_access_k_eur_m": 60.0,         # decided: k in k*ln((1-n0)/(1-n1)); 0.90->0.91 costs ~6.3M,
+        },                                         # about the spec's EUR 6M a year for one new region
+        "lags_rounds": {"capacity": 1, "appeal": 12, "marginal_cost": 12, "fixed_cost": 12,   # capacity, appeal: engine lags used
+                        "market_access": 3, "customer_base": 1},   # spec ranges, lower ends; capacity/appeal = engine
+        "max_reasks": 1,
+        "external_targets": ["marginal_cost", "appeal", "capacity", "market_access", "fixed_cost", "wildcard"],
+        "external_max_pct": 10,               # decided: an outside event moves one input by at most 10%
+        "recent_external_rounds": 2,
+        "decision_model_when_uniform": "prior",   # decided: with the DM on, the uniform stub is replaced by code priors
+    },
+
     # --- LLM ---
     "llm": {
         "provider": "openrouter",
         "base_url": "https://openrouter.ai/api/v1/chat/completions",
         "model": "mistralai/mistral-nemo",    # cheapest reliable paid model found, $0.03/M tokens
+        "role_models": {"dm_": "openai/gpt-4o-mini"},  # role prefix -> model, longest prefix wins. DM roles on 4o-mini: nemo failed criterion 3 (84% vs 95%)
         "api_key": None,                      # from env OPENROUTER_API_KEY or the git-ignored file .openrouter_key
         "temperature": 0.7,
         "max_tokens": 900,
@@ -111,6 +150,7 @@ DEFAULT_CONFIG = {
         "mock": False,                        # True = canned outputs, no network, no cost
     },
     "output_dir": "runs",
+    "report": True,          # write <run>/export/report.html after each export (sim/report.py)
     "export": True,          # write the demo output folder <run>/export/ (docs/output-protocol.md)
 }
 

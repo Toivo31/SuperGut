@@ -53,3 +53,12 @@ def test_export_ev_mode_has_no_single_chosen(tmp_path):
     sim, out = run(tmp_path, rounds=2, apply_mode="ev")
     rounds = json.load(open(out / "rounds.json"))
     assert all(x["apply_mode"] == "ev" for x in rounds)
+
+
+def test_report_is_written_and_self_contained(tmp_path):
+    from sim import Simulation, load_config
+    sim = Simulation(load_config(None, {"llm": {"mock": True}, "output_dir": str(tmp_path), "rounds": 3}), run_id="rep")
+    sim.run()
+    page = (tmp_path / "rep" / "export" / "report.html").read_text()
+    assert "<svg" in page and "Month by month" in page and "Can we trust this run?" in page
+    assert "http://" not in page and "https://" not in page      # no external assets

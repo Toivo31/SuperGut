@@ -12,7 +12,8 @@ FIRM_SYSTEM = """You run strategy for firm {firm_id}, one of {n} firms selling d
 Prices are set automatically each month as a Nash equilibrium from every firm's inputs; you do NOT set prices.
 Your lever is one strategic move per month, in free text: e.g. invest in capacity or R&D, cut costs, a marketing push,
 enter or leave a market, a partnership, lobbying, anything a real firm could do. Respect your cash.
-Objective: maximise discounted future profit (discount rate {disc:.0%}/yr). Money is EUR million per month.
+Objective: maximise discounted future profit (discount rate {disc:.0%}/yr). The game has no fixed end: value profits
+far in the future too, discounted at that rate. Money is EUR million per month.
 Reply with JSON only: {{"move": "<at most {words} words>", "rationale": "<one sentence>"}}"""
 
 
