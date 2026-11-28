@@ -12,6 +12,7 @@ ap.add_argument("--apply-mode", choices=["sample", "ev"])
 ap.add_argument("--decision", help="uniform | random | http | python:module:ClassName")
 ap.add_argument("--no-decision-model", action="store_true", help="switch the decision model off; use the fallback")
 ap.add_argument("--run-id")
+ap.add_argument("--resume", help="continue a killed live run from runs/<id>/checkpoint.pkl (give the run folder)")
 a = ap.parse_args()
 ov = {}
 if a.rounds: ov["rounds"] = a.rounds
@@ -19,8 +20,12 @@ if a.mock: ov.setdefault("llm", {})["mock"] = True
 if a.apply_mode: ov.setdefault("strategy", {})["apply_mode"] = a.apply_mode
 if a.decision: ov.setdefault("strategy", {})["decision_model"] = a.decision
 if a.no_decision_model: ov.setdefault("strategy", {})["decision_model_enabled"] = False
-cfg = load_config(a.config, ov)
-sim = Simulation(cfg, run_id=a.run_id)
+if a.resume:
+    sim = Simulation.resume(a.resume)
+    print(f"resuming {sim.run_id} after round {len(sim.history)}")
+else:
+    cfg = load_config(a.config, ov)
+    sim = Simulation(cfg, run_id=a.run_id)
 s = sim.run()
 print(json.dumps({k: s[k] for k in ("run_id", "rounds", "npv", "llm_cost_usd", "llm_calls", "llm_fallbacks")}, indent=1))
 print("calibration:", json.dumps({k: round(v, 4) if isinstance(v, float) else v for k, v in s["calibration"].items()}))

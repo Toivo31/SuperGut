@@ -20,6 +20,7 @@ from . import agents
 from . import dm as dmmod
 from .decision import make_decision_model, validate_response
 from .effects import EXO_TARGETS, X_TARGETS, combine
+from .config import load_config
 from .llm import LLMClient
 from .market import calibrate_symmetric, solve_market
 
@@ -659,6 +660,34 @@ class Simulation:
                 "exogenous_log": self.state["exogenous_log"],
                 "timeseries": rows}
 
+    def _checkpoint(self):
+        """Pickle the whole simulation after each round so `run.py --resume <run_dir>` can continue a killed run."""
+        if not self.cfg.get("checkpoint", True):
+            return
+        import pickle
+        mf, self.llm.mock_fn = self.llm.mock_fn, None    # closures do not pickle; restored on resume
+        key, self.llm.cfg["api_key"] = self.llm.cfg.get("api_key"), None   # never write the key to disk
+        k2 = self.cfg["llm"].get("api_key")
+        self.cfg["llm"]["api_key"] = None
+        try:
+            tmp = os.path.join(self.out_dir, "checkpoint.pkl.tmp")
+            with open(tmp, "wb") as fh:
+                pickle.dump(self, fh)
+            os.replace(tmp, os.path.join(self.out_dir, "checkpoint.pkl"))
+        finally:
+            self.llm.mock_fn = mf
+            self.llm.cfg["api_key"], self.cfg["llm"]["api_key"] = key, k2
+
+    @classmethod
+    def resume(cls, run_dir):
+        import pickle
+        with open(os.path.join(run_dir, "checkpoint.pkl"), "rb") as fh:
+            sim = pickle.load(fh)
+        if sim.llm.mock:
+            raise RuntimeError("resume is for live runs; rerun a mock run from the start")
+        sim.llm.cfg["api_key"] = sim.cfg["llm"]["api_key"] = load_config(None)["llm"]["api_key"]
+        return sim
+
     def run(self, rounds=None):
         os.makedirs(self.out_dir, exist_ok=True)
         with open(os.path.join(self.out_dir, "config.json"), "w") as fh:
@@ -666,8 +695,9 @@ class Simulation:
             if cfg.get("llm", {}).get("api_key"):
                 cfg["llm"]["api_key"] = "<redacted>"     # never write the key to output files
             json.dump(cfg, fh, indent=1)
-        for _ in range(rounds or self.cfg["rounds"]):
+        while len(self.history) < (rounds or self.cfg["rounds"]):
             self.step()
+            self._checkpoint()
         s = self.summary()
         with open(os.path.join(self.out_dir, "summary.json"), "w") as fh:
             json.dump(s, fh, indent=1, default=float)
