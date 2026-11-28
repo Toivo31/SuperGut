@@ -25,6 +25,7 @@ Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-bac
 | --- | --- | --- |
 | [research/Firm stock variables for price sim.md](research/Firm%20stock%20variables%20for%20price%20sim.md) | The four stocks (capacity, knowledge, customer base, cash), their decay and lags | [notes](research/notes/Firm%20stock%20variables%20for%20price%20sim/) |
 | [research/Prompt engineering for simulation LLMs.md](research/Prompt%20engineering%20for%20simulation%20LLMs.md) | Prompt design, coverage rules for the scenario generator, evaluation harness | [notes](research/notes/Prompt%20engineering%20for%20simulation%20LLMs/) |
+| [research/Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md) | "Price the effects, not the moves": code-priced effects and the game-master design. Design only, not implemented | [notes](research/notes/Pricing%20strategic%20moves%20and%20stocks/) |
 | Pricing strategic moves and stocks | Pricing moves and the game-master design | Being finished; added here when final |
 
 ## Archive (superseded, kept for history)
