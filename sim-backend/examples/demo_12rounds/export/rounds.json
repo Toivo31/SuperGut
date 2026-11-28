@@ -1,0 +1,820 @@
+[
+ {
+  "round": 1,
+  "moves": {
+   "F1": "Invest in R&D to improve product appeal in M1.",
+   "F2": "Invest EUR 10M in R&D to increase knowledge in M1. Targeting higher appeal to boost sales.",
+   "F3": "Invest 20 EUR million in R&D for market M1 to increase knowledge and appeal."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Market Growth and Status Quo",
+  "chosen_narrative": "M1's growth rate picks up, increasing demand and prices. F1, F2, and F3 maintain their market shares and profitability, but their R&D investments have mixed results. F2's and F3's substantial investments impact their cash flow, while F1's more conservative approach allows it to maintain its cash reserves.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "growth_pct_yr",
+    "op": "add",
+    "value": 1.5,
+    "firm_id": null,
+    "market_id": "M1",
+    "note": "Market growth rate increases.",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.02,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "Market growth maintains market share.",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.03,
+    "firm_id": "F2",
+    "market_id": "M1",
+    "note": "Market growth maintains market share.",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.05,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "Market growth maintains market share.",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.718218512083111,
+   "F2": 4.718218506198602,
+   "F3": 4.718218511262438
+  },
+  "npv_cumulative": {
+   "F1": 4.688055422338421,
+   "F2": 4.688055416491531,
+   "F3": 4.688055421522995
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.000297133
+ },
+ {
+  "round": 2,
+  "moves": {
+   "F1": "Launch targeted marketing campaign in M1 to boost customer base.",
+   "F2": "Invest EUR 15M in R&D to increase knowledge in M1, focusing on maintaining our competitive appeal.",
+   "F3": "Increase marketing spend by EUR 5M in M1 to boost customer base and market access."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Market Saturation",
+  "chosen_narrative": "The combined marketing efforts of F1 and F3 lead to market saturation in M1. While F1's customer base grows by 200, and F3's by 100, the market's outside share increases to 90%. F2's R&D investment yields no noticeable benefits as customers are already saturated.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 1.2,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "Increase in customer base due to market saturation",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 1.1,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "Increase in customer base due to market saturation",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.903438035807162,
+   "F2": 4.992373310943927,
+   "F3": 5.169762515186831
+  },
+  "npv_cumulative": {
+   "F1": 9.52899949892634,
+   "F2": 9.616801294637684,
+   "F3": 9.791929691474953
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.000582726
+ },
+ {
+  "round": 3,
+  "moves": {
+   "F1": "Increase marketing spend by EUR 5M in M1 to further boost customer base and market access.",
+   "F2": "Invest EUR 10M in R&D, focusing on increasing knowledge to maintain competitive appeal in M1.",
+   "F3": "Invest EUR 10M in R&D for M1, focusing on increasing appeal."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5",
+   "s6"
+  ],
+  "probabilities": {
+   "s1": 0.16666666666666666,
+   "s2": 0.16666666666666666,
+   "s3": 0.16666666666666666,
+   "s4": 0.16666666666666666,
+   "s5": 0.16666666666666666,
+   "s6": 0.16666666666666666
+  },
+  "chosen_scenario": "s6",
+  "chosen_title": "Market Contraction and Strategic Pivot",
+  "chosen_narrative": "M1 experiences a sudden contraction due to external economic factors. All firms are forced to reduce their prices to maintain market share. F1, with its larger customer base, is able to maintain its share better than F2 and F3. F2 and F3 are forced to pivot their strategies, with F2 increasing its marketing spend and F3 investing in increasing its capacity.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "M1 experiences a sudden contraction due to external economic factors",
+    "clipped": false
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "All firms are forced to reduce their prices to maintain market share",
+    "clipped": false
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "All firms are forced to reduce their prices to maintain market share",
+    "clipped": false
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "All firms are forced to reduce their prices to maintain market share",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.03,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F1 maintains its share better than F2 and F3 due to its larger customer base",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.03,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F1 maintains its share better than F2 and F3 due to its larger customer base",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.03,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F1 maintains its share better than F2 and F3 due to its larger customer base",
+    "clipped": false
+   },
+   {
+    "target": "invest_capacity",
+    "op": "add",
+    "value": 5.0,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F2 increases its marketing spend",
+    "clipped": false,
+    "spend_after_cash_gate": 5.0
+   },
+   {
+    "target": "invest_capacity",
+    "op": "add",
+    "value": 5.0,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F2 increases its marketing spend",
+    "clipped": false,
+    "spend_after_cash_gate": 5.0
+   },
+   {
+    "target": "invest_capacity",
+    "op": "add",
+    "value": 5.0,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F2 increases its marketing spend",
+    "clipped": false,
+    "spend_after_cash_gate": 5.0
+   },
+   {
+    "target": "invest_capacity",
+    "op": "add",
+    "value": 8.0,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "F3 invests in increasing its capacity",
+    "clipped": false,
+    "spend_after_cash_gate": 8.0
+   },
+   {
+    "target": "invest_capacity",
+    "op": "add",
+    "value": 8.0,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "F3 invests in increasing its capacity",
+    "clipped": false,
+    "spend_after_cash_gate": 8.0
+   },
+   {
+    "target": "invest_capacity",
+    "op": "add",
+    "value": 8.0,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "F3 invests in increasing its capacity",
+    "clipped": false,
+    "spend_after_cash_gate": 8.0
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 6.857284258480453,
+   "F2": 5.009466710986165,
+   "F3": 6.173889942899855
+  },
+  "npv_cumulative": {
+   "F1": 16.255608963117055,
+   "F2": 14.530805865323941,
+   "F3": 15.848167839896815
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0008916660000000002
+ },
+ {
+  "round": 4,
+  "moves": {
+   "F1": "Invest EUR 7M in R&D for M1 to improve appeal and match competitors' efforts.",
+   "F2": "Invest EUR 5M in M1's customer base to increase market access and boost sales.",
+   "F3": "Invest EUR 7M in R&D for M1, focusing on increasing appeal."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "New Entrant",
+  "chosen_narrative": "A new, well-funded firm enters M1, increasing capacity by 20 units. This new competitor drives down prices and increases demand, benefiting larger firms F1 and F3, but harming F2's market share.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -5.374466789993223,
+   "F2": -7.221651252463059,
+   "F3": -6.059093382162484
+  },
+  "npv_cumulative": {
+   "F1": 11.017263553991672,
+   "F2": 7.492060411527559,
+   "F3": 9.94253566425305
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 1,
+  "llm_cost_usd_cumulative": 0.0023024330000000004
+ },
+ {
+  "round": 5,
+  "moves": {
+   "F1": "Launch targeted marketing campaign (EUR 10M) in M1 to leverage F1\u2019s high customer base and improve market access, differentiating from F2/F3\u2019s R&D focus.",
+   "F2": "Invest EUR 5M in M1's customer base to increase market access and boost sales, improving our production utilization.",
+   "F3": "Invest EUR 3M in M1's customer base to increase market access by 10% and boost sales."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s1",
+  "chosen_title": "Marketing Campaign Success",
+  "chosen_narrative": "F1's targeted marketing campaign significantly improves customer engagement and appeal, increasing its market share in M1. F2 and F3 respond by increasing their customer base investments, leading to a bidding war for customers, driving up marketing costs across the board.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 7.648954689314255,
+   "F2": 5.814244097077492,
+   "F3": 6.975850066288391
+  },
+  "npv_cumulative": {
+   "F1": 18.424829448763333,
+   "F2": 13.122816250303476,
+   "F3": 16.698239042947165
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 1,
+  "llm_cost_usd_cumulative": 0.0037296219999999997
+ },
+ {
+  "round": 6,
+  "moves": {
+   "F1": "Launch targeted marketing campaign in M1 (EUR 10M) to differentiate from F2/F3 and improve market access.",
+   "F2": "Invest EUR 3M in M1's customer base to increase market access by 8% and boost sales.",
+   "F3": "Invest EUR 5M in M1's customer base to increase market access and boost sales, following F2's strategy this round."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Mostly Status Quo",
+  "chosen_narrative": "F1's marketing campaign yields no significant results, and F2 and F3's investments in their customer bases have minimal impact. Market shares remain mostly unchanged, with F1 at 5.9%, F2 at 5.7%, and F3 at 5.8%. Prices in M1 remain stable at 1.40.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 7.7036181295153074,
+   "F2": 5.888257412610463,
+   "F3": 7.040430077377444
+  },
+  "npv_cumulative": {
+   "F1": 25.837639450112906,
+   "F2": 18.78879458735091,
+   "F3": 23.47289604358817
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.004013775
+ },
+ {
+  "round": 7,
+  "moves": {
+   "F1": "Invest EUR 15M in R&D to increase knowledge by 10% and develop a unique product feature targeting F2/F3's appeal gap in M1.",
+   "F2": "Invest EUR 2M in M1's customer base to improve market access and boost sales, different from F3's strategy.",
+   "F3": "Invest EUR 5M in M1's customer base, following F2's strategy from last round, to boost sales and market share."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5",
+   "s6"
+  ],
+  "probabilities": {
+   "s1": 0.16666666666666666,
+   "s2": 0.16666666666666666,
+   "s3": 0.16666666666666666,
+   "s4": 0.16666666666666666,
+   "s5": 0.16666666666666666,
+   "s6": 0.16666666666666666
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "F1's Knowledge Advantage",
+  "chosen_narrative": "F1's R&D investment pays off, granting it a significant knowledge advantage. It uses this to expand its customer base and increase market share, while F2 and F3 struggle to keep up, leading to a widening gap in profits.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 7.758978123602498,
+   "F2": 5.962798324821208,
+   "F3": 7.10545678740416
+  },
+  "npv_cumulative": {
+   "F1": 33.255989741468966,
+   "F2": 24.489819385407298,
+   "F3": 30.266415317564928
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.004574403999999999
+ },
+ {
+  "round": 8,
+  "moves": {
+   "F1": "Launch targeted marketing campaign in M1, emphasizing new product feature and spending EUR 5M to increase customer base by 10% and boost sales.",
+   "F2": "Invest EUR 3M in M1's customer base to differentiate from F3 and improve market access, while maintaining R&D for competitive advantage.",
+   "F3": "Invest EUR 5M in R&D to increase knowledge by 10% and develop a unique product feature targeting F2/F3's appeal gap in M1."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Market Slowdown",
+  "chosen_narrative": "Exogenous factors cause a temporary slowdown in M1's growth rate. F1's marketing campaign struggles to gain traction in the stagnant market, while F2 and F3 focus on consolidating their customer bases and cutting costs to weather the downturn. All firms see reduced profits, but maintain their market shares.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "growth_pct_yr",
+    "op": "add",
+    "value": -2.0,
+    "firm_id": null,
+    "market_id": "M1",
+    "note": "Exogenous factors cause temporary slowdown in market growth",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 0.95,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "Marketing campaign struggles to gain traction in stagnant market",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 7.815028550726884,
+   "F2": 6.037861348781853,
+   "F3": 7.170926357899161
+  },
+  "npv_cumulative": {
+   "F1": 40.68016243276598,
+   "F2": 30.225706983066125,
+   "F3": 37.07869953278576
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0048694279999999986
+ },
+ {
+  "round": 9,
+  "moves": {
+   "F1": "Invest EUR 3M in M1's R&D to enhance product appeal and maintain competitive edge.",
+   "F2": "Invest EUR 2M in targeted R&D for M1, focusing on enhancing appeal to differentiate from F3 and maintain competitive advantage.",
+   "F3": "Invest EUR 3M in M1's customer base to boost appeal and market access by 10%, complementing our R&D efforts."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s1",
+  "chosen_title": "R&D Payoff",
+  "chosen_narrative": "F1 and F2's R&D investments start to pay off, increasing their product appeal. F1's appeal increases by 3% while F2's increases by 2%. F3's customer base expansion slightly improves their market access by 1%. Despite the investments, all firms maintain profitability due to efficient execution, but cash levels decrease.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.03,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "R&D payoff increases product appeal",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.02,
+    "firm_id": "F2",
+    "market_id": "M1",
+    "note": "R&D payoff increases product appeal",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.01,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "Customer base expansion improves market access",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 7.36342931077818,
+   "F2": 6.119500921419536,
+   "F3": 7.24308019827877
+  },
+  "npv_cumulative": {
+   "F1": 47.63060253988614,
+   "F2": 36.00198632855197,
+   "F3": 43.91554049159227
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.005168393999999998
+ },
+ {
+  "round": 10,
+  "moves": {
+   "F1": "Invest EUR 2M in M1's customer base to diversify and boost reach by 5%, as F2 and F3 focus on R&D, to maintain sales and profits.",
+   "F2": "Increase marketing spend by EUR 1M in M1 to boost appeal and customer base, differentiating from F3.",
+   "F3": "Invest EUR 2M in M1's customer base to boost appeal by 15%, differentiate from competitors and increase market share."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "F3's Appeal Boost and Market Share Increase",
+  "chosen_narrative": "F3's investment in appeal significantly increases its customer base and market share. F1's and F2's R&D investments have little immediate impact on sales, but may lead to long-term advantages.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.15,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "F3's investment in appeal increases its appeal by 15%.",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 7.668467133038442,
+   "F2": 6.354941750715323,
+   "F3": 7.269584762438166
+  },
+  "npv_cumulative": {
+   "F1": 54.82269779865293,
+   "F2": 41.96215354869225,
+   "F3": 50.733532300917375
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.006042746999999999
+ },
+ {
+  "round": 11,
+  "moves": {
+   "F1": "Invest EUR 1.5M in M1's customer base to further boost reach by 10%, consolidating our market position while competitors focus on R&D.",
+   "F2": "Increase R&D spend by EUR 2M to improve product appeal and differentiate from F1 and F3.",
+   "F3": "Invest EUR 1M in M1's customer base to boost appeal by 10%, maintaining competitive advantage as F1 and F2 focus on customer base."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s2",
+  "chosen_title": "F2's R&D Success Surprises",
+  "chosen_narrative": "F2's aggressive R&D spend pays off as its appeal rises to 1.10, increasing its share to 10%. F1 and F3 are caught off guard and struggle to match F2's appeal. Prices rise to 1.45 as demand grows at 2.8%. F1 and F3 scramble to increase their appeal, but their R&D is not as effective as F2's recent investment.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.1,
+    "firm_id": "F2",
+    "market_id": "M1",
+    "note": "F2's aggressive R&D spend pays off as its appeal rises",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.0,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "F1 and F3 are caught off guard",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.0,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "F3 struggles to match F2's appeal",
+    "clipped": false
+   },
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 1.08,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "Demand grows at 2.8%",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 7.64607778387278,
+   "F2": 6.357631975062485,
+   "F3": 8.749233288177562
+  },
+  "npv_cumulative": {
+   "F1": 61.947950463984085,
+   "F2": 47.88672500296851,
+   "F3": 58.886797225540654
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.006346063999999999
+ },
+ {
+  "round": 12,
+  "moves": {
+   "F1": "Launch a targeted marketing campaign in M1, invest EUR 0.5M to increase appeal by 5% and attract more price-sensitive customers.",
+   "F2": "Invest EUR 1M in M1's customer base, boost appeal by 5%, improving market share while competitors focus on capacity.",
+   "F3": "Invest EUR 1M in M1's customer base, boosting appeal by 15% to maintain competitive advantage as F1 and F2 focus on customer base and R&D."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Mostly Status Quo",
+  "chosen_narrative": "Firms execute their strategic moves without any major disruptions. Competition remains stable, and market conditions stay largely the same, with minor fluctuations in prices and quantities.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 8.4876071943665,
+   "F2": 8.265776803452653,
+   "F3": 9.701163214553468
+  },
+  "npv_cumulative": {
+   "F1": 69.80684601432344,
+   "F2": 55.54022204320245,
+   "F3": 67.8693557575346
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.007208304
+ }
+]

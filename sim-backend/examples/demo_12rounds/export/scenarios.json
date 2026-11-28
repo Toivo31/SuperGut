@@ -1,0 +1,3555 @@
+[
+ {
+  "round": 1,
+  "chosen_scenario": "s4",
+  "scenarios": [
+   {
+    "title": "Increased Appeal and Competition",
+    "narrative": "F1, F2, and F3 all successfully increase their appeal in M1, leading to a more competitive market. Prices rise, but firms' market shares remain largely unchanged. F2 and F3's significant investments in R&D deplete their cash, forcing them to seek external financing.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Successful R&D increases appeal.",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.2,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Substantial R&D investment pays off.",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Some success in R&D.",
+      "clipped": false
+     },
+     {
+      "target": "fixed_cost",
+      "op": "mul",
+      "value": 1.2,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Increased competition requires higher fixed costs.",
+      "clipped": false
+     },
+     {
+      "target": "fixed_cost",
+      "op": "mul",
+      "value": 1.5,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Cash depletion forces external financing and higher fixed costs.",
+      "clipped": false
+     },
+     {
+      "target": "fixed_cost",
+      "op": "mul",
+      "value": 1.3,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "External financing and higher fixed costs due to increased competition.",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -118.7664622145092,
+      "delta_profit_from_x": -1.624526290215897,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -343.43171310766587,
+      "delta_profit_from_x": -4.328126202480938,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -292.79266124265524,
+      "delta_profit_from_x": -3.2470424988438307,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "R&D Success for F2, Stagnation for Others",
+    "narrative": "F2's substantial R&D investment pays off, significantly increasing its appeal and market share in M1. F1's and F3's R&D efforts yield lesser results, causing them to lose market share to F2. F1 and F3 struggle to maintain cash flow due to increased competition.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Minimal R&D impact on appeal.",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.25,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Significant R&D success increases appeal.",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Limited R&D success in appeal.",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Loss in market share due to increased competition.",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Loss in market share due to increased competition.",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -5.0,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "One-off contract fee due to successful R&D.",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -36.34672948677576,
+      "delta_profit_from_x": -0.25519329121516776,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 279.06649997378634,
+      "delta_profit_from_x": 2.0995284433435053,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -48.91727417899199,
+      "delta_profit_from_x": -0.3398619829960019,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "R&D Failure and Cash Strains",
+    "narrative": "F1's, F2's, and F3's R&D investments fail to deliver expected results, leading to a drop in their appeal and market share. The firms struggle to maintain profitability, and their cash reserves dwindle. They must consider cost-cutting measures or alternative funding sources.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "R&D failure slightly reduces appeal.",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "R&D failure significantly reduces appeal.",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "R&D failure slightly reduces appeal.",
+      "clipped": false
+     },
+     {
+      "target": "fixed_cost",
+      "op": "mul",
+      "value": 1.15,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Cost-cutting measures required due to profitability drop.",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": 2.5,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Subsidy received to mitigate R&D failure impact.",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -190.39632276756447,
+      "delta_profit_from_x": -1.9200224341907433,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -57.70519869211785,
+      "delta_profit_from_x": -0.4102115194359648,
+      "one_off_money": 2.5,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -33.95948202044235,
+      "delta_profit_from_x": -0.2298196700475792,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Growth and Status Quo",
+    "narrative": "M1's growth rate picks up, increasing demand and prices. F1, F2, and F3 maintain their market shares and profitability, but their R&D investments have mixed results. F2's and F3's substantial investments impact their cash flow, while F1's more conservative approach allows it to maintain its cash reserves.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "growth_pct_yr",
+      "op": "add",
+      "value": 1.5,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "Market growth rate increases.",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Market growth maintains market share.",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Market growth maintains market share.",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Market growth maintains market share.",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 102.58518658468233,
+      "delta_profit_from_x": 0.1394035456610041,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 115.44622596155284,
+      "delta_profit_from_x": 0.2280643159823157,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 140.84799874610894,
+      "delta_profit_from_x": 0.4049157185292458,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": " Outside Event: Trade Tariffs",
+    "narrative": "A sudden increase in trade tariffs for F2 and F3 due to geopolitical tensions raises their marginal costs in M1. Prices increase, but F2's and F3's profitability drops. F1, with no tariffs, gains market share. All firms review and adjust their strategic plans in response to this external shock.",
+    "scenario_id": "s5",
+    "effects": [
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Trade tariffs increase marginal cost.",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Trade tariffs increase marginal cost.",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Gains market share due to increased competition.",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -3.0,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Fine due to non-compliance with new trade regulations.",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 86.20636922621884,
+      "delta_profit_from_x": 0.5989445409147081,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -297.684148880872,
+      "delta_profit_from_x": -1.668209460307633,
+      "one_off_money": -3.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -293.99759841782634,
+      "delta_profit_from_x": -1.6682094603095265,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 2,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "Marketing Campaign Success",
+    "narrative": "F1's targeted marketing campaign proves successful, attracting 100 new customers in M1. F2's R&D investment increases its knowledge by 5%, while F3's increased marketing spend boosts its customer base by 50. Market demand grows by 5% due to overall economic improvement.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "New customers due to marketing campaign",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.5,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Increase in customer base due to marketing spend",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Market demand growth due to economic improvement",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Market demand growth due to economic improvement",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Market demand growth due to economic improvement",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "F2",
+       "market_id": "M1",
+       "target": "knowledge",
+       "op": "add",
+       "value": 4.89,
+       "note": "Increase in knowledge due to R&D investment"
+      },
+      "reason": "unknown target 'knowledge'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 83.20842408130284,
+      "delta_profit_from_x": 0.5009441324617363,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 55.491301664802904,
+      "delta_profit_from_x": 0.36583269022918685,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 274.2938431556181,
+      "delta_profit_from_x": 0.9233581997344444,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "R&D Payoff for F2",
+    "narrative": "F2's increased knowledge allows it to improve its appeal by 2% in M1, driving more customers to its products. F1 and F3 struggle to keep up, as their R&D investments lag behind. Market growth remains steady at 4.5%.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Increase in appeal due to R&D investment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -0.9624102270096273,
+      "delta_profit_from_x": -0.007851103395040582,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 25.203628341860167,
+      "delta_profit_from_x": 0.17467196080387026,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -0.9656649121255896,
+      "delta_profit_from_x": -0.008038778627959431,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Saturation",
+    "narrative": "The combined marketing efforts of F1 and F3 lead to market saturation in M1. While F1's customer base grows by 200, and F3's by 100, the market's outside share increases to 90%. F2's R&D investment yields no noticeable benefits as customers are already saturated.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.2,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Increase in customer base due to market saturation",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Increase in customer base due to market saturation",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "market_id": "M1",
+       "target": "outside_share",
+       "op": "mul",
+       "value": 1.09,
+       "note": "Increase in market's outside share due to market saturation"
+      },
+      "reason": "unknown target 'outside_share'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 107.12364313164812,
+      "delta_profit_from_x": 0.47334427124862444,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -2.3223349422680712,
+      "delta_profit_from_x": -0.033207904649632525,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 52.877200584433126,
+      "delta_profit_from_x": 0.23433663714755681,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Economic Downturn",
+    "narrative": "An unexpected economic downturn reduces demand in M1 by 3%. F1's marketing campaign attracts only 50 new customers, while F2's and F3's marketing efforts are largely ineffective. F2's R&D investment yields a modest 3% increase in knowledge.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.0125,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Fewer new customers due to economic downturn",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Reduction in demand due to economic downturn",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Reduction in demand due to economic downturn",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Reduction in demand due to economic downturn",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "F2",
+       "market_id": "M1",
+       "target": "knowledge",
+       "op": "add",
+       "value": 2.934,
+       "note": "Modest increase in knowledge due to R&D investment"
+      },
+      "reason": "unknown target 'knowledge'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -28.69247524407558,
+      "delta_profit_from_x": -0.20599260634074668,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -35.747088291892055,
+      "delta_profit_from_x": -0.24109631444321167,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -35.84330709898461,
+      "delta_profit_from_x": -0.24494191321717906,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Mostly Status Quo",
+    "narrative": "F1's marketing campaign attracts 50 new customers, while F2's R&D investment increases its knowledge by 3%. F3's marketing spend has little impact. Market growth remains steady at 4.5%.",
+    "scenario_id": "s5",
+    "effects": [
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Some new customers due to marketing campaign",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "F2",
+       "market_id": "M1",
+       "target": "knowledge",
+       "op": "add",
+       "value": 2.445,
+       "note": "Small increase in knowledge due to R&D investment"
+      },
+      "reason": "unknown target 'knowledge'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 5.514414485242696,
+      "delta_profit_from_x": 0.025947863808887917,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -0.08316233641812687,
+      "delta_profit_from_x": -0.0011959023461294294,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -0.0832913197165226,
+      "delta_profit_from_x": -0.0012146746431866973,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 3,
+  "chosen_scenario": "s6",
+  "scenarios": [
+   {
+    "title": "Marketing Boost and R&D Race",
+    "narrative": "F1's increased marketing spend in M1 boosts their customer base and market access, leading to a slight price increase. Both F2 and F3 respond by increasing their R&D spend, focusing on increasing knowledge and appeal respectively. F2's R&D investment yields better results, maintaining their competitive appeal. F3's investment takes longer to show results, leading to a temporary decline in market share.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Increased marketing spend",
+      "clipped": false
+     },
+     {
+      "target": "invest_knowledge",
+      "op": "add",
+      "value": 10.0,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "R&D investment to maintain competitive appeal",
+      "clipped": false
+     },
+     {
+      "target": "invest_knowledge",
+      "op": "add",
+      "value": 10.0,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "R&D investment to increase appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1's increased marketing spend boosts customer base and market access, leading to a slight price increase",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F1's increased marketing spend boosts customer base and market access, leading to a slight price increase",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F1's increased marketing spend boosts customer base and market access, leading to a slight price increase",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1's increased marketing spend boosts customer base and market access",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F1's increased marketing spend boosts customer base and market access",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F1's increased marketing spend boosts customer base and market access",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "add",
+      "value": 0.02,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F2's R&D investment yields better results, maintaining their competitive appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "add",
+      "value": 0.02,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2's R&D investment yields better results, maintaining their competitive appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "add",
+      "value": 0.02,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F2's R&D investment yields better results, maintaining their competitive appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F3's investment takes longer to show results, leading to a temporary decline in market share",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F3's investment takes longer to show results, leading to a temporary decline in market share",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3's investment takes longer to show results, leading to a temporary decline in market share",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 78.24699863266437,
+      "delta_profit_from_x": 0.5673834247200311,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 83.86866071485599,
+      "delta_profit_from_x": 0.5485453325663237,
+      "one_off_money": -10.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 74.32205323590142,
+      "delta_profit_from_x": 0.5687958436198564,
+      "one_off_money": -10.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "R&D Payoff and Marketing Stagnation",
+    "narrative": "F2's and F3's R&D investments start to pay off, increasing their knowledge and appeal. F1's marketing spend, however, fails to translate into significant customer base growth due to market saturation. As a result, F1's market share and price remain stagnant, while F2 and F3 gain ground.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F2's and F3's R&D investments start to pay off, increasing their appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2's and F3's R&D investments start to pay off, increasing their appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F2's and F3's R&D investments start to pay off, increasing their appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1's marketing spend fails to translate into significant customer base growth due to market saturation",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F1's marketing spend fails to translate into significant customer base growth due to market saturation",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F1's marketing spend fails to translate into significant customer base growth due to market saturation",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "target": "knowledge",
+       "op": "mul",
+       "value": 1.03,
+       "note": "F2's and F3's R&D investments start to pay off, increasing their knowledge"
+      },
+      "reason": "unknown target 'knowledge'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -25.384813015960844,
+      "delta_profit_from_x": -0.1778987501739806,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -25.50888540579558,
+      "delta_profit_from_x": -0.1716873209980001,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -25.436067220693303,
+      "delta_profit_from_x": -0.17836581247040328,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Growth and New Entrant",
+    "narrative": "M1 experiences unexpected market growth due to external factors. A new entrant, F4, enters the market, attracting some customers from F1 and F2 due to its initial low pricing strategy. F3, with its higher appeal, is able to maintain its market share. F1 and F2 are forced to re-evaluate their strategies.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "M1 experiences unexpected market growth due to external factors",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 0.9,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 and F2 lose some customers to new entrant F4 due to its initial low pricing strategy",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 0.9,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F1 and F2 lose some customers to new entrant F4 due to its initial low pricing strategy",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 0.9,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F1 and F2 lose some customers to new entrant F4 due to its initial low pricing strategy",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F3 maintains its market share due to its higher appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F3 maintains its market share due to its higher appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 maintains its market share due to its higher appeal",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 1.291844877083463,
+      "delta_profit_from_x": 0.007123988055674602,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 1.331681619674555,
+      "delta_profit_from_x": 0.0068754795412431235,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 1.4051819427148757,
+      "delta_profit_from_x": 0.007142247744450714,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Mostly Status Quo",
+    "narrative": "F1's increased marketing spend yields modest results, maintaining their market share. F2 and F3's R&D investments begin to show results but are not yet significant enough to change the market dynamics. All firms maintain their current market shares and prices.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1's increased marketing spend yields modest results, maintaining their market share",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F1's increased marketing spend yields modest results, maintaining their market share",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F1's increased marketing spend yields modest results, maintaining their market share",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 12.30191908116501,
+      "delta_profit_from_x": 0.04908842422427995,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 10.68462749387038,
+      "delta_profit_from_x": 0.04740015984612356,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 11.406986174605208,
+      "delta_profit_from_x": 0.04921523415304918,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "R&D Misstep and Marketing Windfall",
+    "narrative": "F2's R&D investment does not yield the expected results, leading to a temporary decline in their appeal. F3's investment, however, pays off earlier than expected, increasing their appeal significantly. F1's marketing spend turns out to be more effective than anticipated, leading to a significant increase in their customer base and market access.",
+    "scenario_id": "s5",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F2's R&D investment does not yield the expected results, leading to a temporary decline in their appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2's R&D investment does not yield the expected results, leading to a temporary decline in their appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F2's R&D investment does not yield the expected results, leading to a temporary decline in their appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.07,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F3's investment pays off earlier than expected, increasing their appeal significantly",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.07,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F3's investment pays off earlier than expected, increasing their appeal significantly",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.07,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3's investment pays off earlier than expected, increasing their appeal significantly",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.07,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1's marketing spend turns out to be more effective than anticipated",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.07,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F1's marketing spend turns out to be more effective than anticipated",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.07,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F1's marketing spend turns out to be more effective than anticipated",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 62.003580696901054,
+      "delta_profit_from_x": 0.306119068991201,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 56.45422233703334,
+      "delta_profit_from_x": 0.2957725603263839,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 58.59099143598121,
+      "delta_profit_from_x": 0.30689543255487095,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Contraction and Strategic Pivot",
+    "narrative": "M1 experiences a sudden contraction due to external economic factors. All firms are forced to reduce their prices to maintain market share. F1, with its larger customer base, is able to maintain its share better than F2 and F3. F2 and F3 are forced to pivot their strategies, with F2 increasing its marketing spend and F3 investing in increasing its capacity.",
+    "scenario_id": "s6",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "M1 experiences a sudden contraction due to external economic factors",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "All firms are forced to reduce their prices to maintain market share",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "All firms are forced to reduce their prices to maintain market share",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "All firms are forced to reduce their prices to maintain market share",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 maintains its share better than F2 and F3 due to its larger customer base",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F1 maintains its share better than F2 and F3 due to its larger customer base",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F1 maintains its share better than F2 and F3 due to its larger customer base",
+      "clipped": false
+     },
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F2 increases its marketing spend",
+      "clipped": false
+     },
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 increases its marketing spend",
+      "clipped": false
+     },
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F2 increases its marketing spend",
+      "clipped": false
+     },
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 8.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F3 invests in increasing its capacity",
+      "clipped": false
+     },
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 8.0,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F3 invests in increasing its capacity",
+      "clipped": false
+     },
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 8.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 invests in increasing its capacity",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.16666666666666666,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 105.5481280462244,
+      "delta_profit_from_x": 0.7335906143315185,
+      "one_off_money": -13.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 109.392292148308,
+      "delta_profit_from_x": 0.7155290028680845,
+      "one_off_money": -13.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 86.29422693131892,
+      "delta_profit_from_x": 0.7192130976931885,
+      "one_off_money": -13.0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 4,
+  "chosen_scenario": "s4",
+  "scenarios": [
+   {
+    "title": "Increased Appeal and Market Access",
+    "narrative": "All firms successfully execute their R&D and customer base investments. F1's appeal increases to 1.1, F2's market access to 0.98, and F3's appeal to 1.05. F2's customer base also grows by 100 units. Prices in M1 rise due to increased demand, benefiting all firms.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "R&D Investment Payoff Delayed",
+    "narrative": "R&D investments take an extra month to bear fruit. In the meantime, increased input costs and exchange rate fluctuations lead to lower profits for all firms. Market conditions remain stable, with no significant price changes.",
+    "scenario_id": "s2",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Access Investment Failure",
+    "narrative": "F2's customer base investment fails to yield expected results, with only a 50 unit increase. Market access remains at 0.955. F2's profits take a hit, while F1 and F3 see slight increases due to F2's reduced competition.",
+    "scenario_id": "s3",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "New Entrant",
+    "narrative": "A new, well-funded firm enters M1, increasing capacity by 20 units. This new competitor drives down prices and increases demand, benefiting larger firms F1 and F3, but harming F2's market share.",
+    "scenario_id": "s4",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Mostly Status Quo",
+    "narrative": "All firms' investments take effect as planned. Market conditions remain stable, with slight increases in demand due to growing market. Prices remain largely unchanged, with profits reflecting firms' increased capacity and market access.",
+    "scenario_id": "s5",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 5,
+  "chosen_scenario": "s1",
+  "scenarios": [
+   {
+    "title": "Marketing Campaign Success",
+    "narrative": "F1's targeted marketing campaign significantly improves customer engagement and appeal, increasing its market share in M1. F2 and F3 respond by increasing their customer base investments, leading to a bidding war for customers, driving up marketing costs across the board.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Campaign Falters, R&D Takes Lead",
+    "narrative": "F1's marketing campaign fails to resonate with customers, while F2 and F3's R&D investments start to pay off, increasing their marginal costs but also their product appeal and customer base. F1 struggles to keep up and considers diversifying its investments to R&D.",
+    "scenario_id": "s2",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Access Stagnation",
+    "narrative": "All firms' customer base investments yield marginal improvements in market access due to increasing competition. Prices in M1 remain stable, and firms focus on optimizing their production utilization to maximize profits.",
+    "scenario_id": "s3",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Economic Downturn",
+    "narrative": "A global economic downturn reduces demand for equipment in M1. All firms struggle to maintain sales and utilization, leading to reduced profits and a shift in strategy towards cost-cutting and preserving cash.",
+    "scenario_id": "s4",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "mostly Status Quo",
+    "narrative": "F1's marketing campaign has a modest impact, while F2 and F3's customer base investments show slow but steady progress. Prices and market shares remain relatively stable, with firms mainly focusing on optimizing their existing operations.",
+    "scenario_id": "s5",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 6,
+  "chosen_scenario": "s5",
+  "scenarios": [
+   {
+    "title": "Increased Competition",
+    "narrative": "F1's targeted marketing campaign successfully differentiates its products in M1, increasing its market share to 6.5%. F2 and F3 counter by investing in their customer bases, increasing their market access. F2's market share grows to 6.2%, while F3 maintains its share at 6.1%. Prices in M1 remain stable due to increased competition.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Successful targeted marketing campaign differentiates products",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.08,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Increased investment in customer base",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.08,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Following F2's strategy, increased investment in customer base",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 58.86524866984416,
+      "delta_profit_from_x": 0.45893083316378025,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 17.107975746276225,
+      "delta_profit_from_x": 0.3987976150441952,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -2.892314674798513,
+      "delta_profit_from_x": -0.042351882458447676,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Pricing Pressure",
+    "narrative": "F1's success in M1 puts pricing pressure on F2 and F3. Both firms decide to match F1's prices, leading to a slight decrease in overall prices in M1 to 1.395. Market shares remain relatively unchanged, with F1 at 6.4%, F2 at 6.1%, and F3 at 6.2%.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.995,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Pricing pressure from F1",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.995,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Pricing pressure from F1",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -0.7353456973645507,
+      "delta_profit_from_x": -0.009187286717548204,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 14.828509952868558,
+      "delta_profit_from_x": 0.10374586727880697,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 13.98990378161875,
+      "delta_profit_from_x": 0.10644830673388839,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "New Entrant",
+    "narrative": "A new entrant with superior technology enters M1, capturing 5% of the market share. F1, F2, and F3 maintain their shares but face increased competition. Prices in M1 decrease to 1.38 due to the new entrant's aggressive pricing strategy.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "New entrant with superior technology",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "New entrant with superior technology",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "New entrant with superior technology",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -58.02429891978056,
+      "delta_profit_from_x": -0.44189202400021443,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -59.54974604362951,
+      "delta_profit_from_x": -0.42838049703383163,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -57.11113635284187,
+      "delta_profit_from_x": -0.442559641365051,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Growth Slows Down",
+    "narrative": "The growth rate in M1 slows down to 3% due to external economic factors. F1, F2, and F3 maintain their market shares, but their growth stagnates. Prices remain relatively stable at 1.40 due to the slowdown.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "growth_pct_yr",
+      "op": "add",
+      "value": -1.5,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "Market growth slows down",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -81.54087942680462,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -82.87963029736784,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -81.28878026175482,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Mostly Status Quo",
+    "narrative": "F1's marketing campaign yields no significant results, and F2 and F3's investments in their customer bases have minimal impact. Market shares remain mostly unchanged, with F1 at 5.9%, F2 at 5.7%, and F3 at 5.8%. Prices in M1 remain stable at 1.40.",
+    "scenario_id": "s5",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 7,
+  "chosen_scenario": "s5",
+  "scenarios": [
+   {
+    "title": "Status Quo with Mild Impact",
+    "narrative": "F1's R&D investment increases knowledge but has little immediate impact. F2 and F3's customer base investments start to bear fruit, slightly increasing their market shares, while F3's increased competition with F2 causes minor market turbulence.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "Mild market growth",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 13.579863455325494,
+      "delta_profit_from_x": 0.1060283189417639,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 13.976826617019356,
+      "delta_profit_from_x": 0.10298224370080078,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 13.458845784633581,
+      "delta_profit_from_x": 0.10618507158315182,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "F1's Product Differentiation",
+    "narrative": "F1's new product feature significantly improves appeal, attracting more customers and increasing its market share. F2 and F3 struggle to respond, focusing on customer base expansion instead.",
+    "scenario_id": "s2",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": true,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "F2 and F3's Customer Base Growth",
+    "narrative": "F2 and F3's customer base investments yield substantial results, significantly increasing their market shares. F1, initially slow to react, eventually decides to follow suit to remain competitive.",
+    "scenario_id": "s3",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": true,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Saturation and Price Competition",
+    "narrative": "With all firms investing in customer base expansion, the market becomes saturated. Firms shift focus to price competition, driving down margins and causing a temporary dip in profits for all firms.",
+    "scenario_id": "s4",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": true,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "F1's Knowledge Advantage",
+    "narrative": "F1's R&D investment pays off, granting it a significant knowledge advantage. It uses this to expand its customer base and increase market share, while F2 and F3 struggle to keep up, leading to a widening gap in profits.",
+    "scenario_id": "s5",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": true,
+    "probability": 0.16666666666666666,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "External Market Fluctuation",
+    "narrative": "An unexpected external event, such as a change in tariffs or exchange rates, affects all firms. F1, with its diversified product appeal, weathers the storm better than F2 and F3, which focus solely on customer base expansion.",
+    "scenario_id": "s6",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": true,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 8,
+  "chosen_scenario": "s4",
+  "scenarios": [
+   {
+    "title": "Marketing Campaign Success",
+    "narrative": "F1's marketing campaign significantly increases demand in M1. F2 responds by increasing its customer base investment to EUR 5M to keep up. F3 focuses on R&D, revealing a new product feature that captures a portion of F1 and F2's customers. Market growth and increased competition lead to higher prices and revenues for all firms.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Increased demand due to successful marketing campaign",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "add",
+      "value": 0.05,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Increased investment in customer base to keep up with F1",
+      "clipped": false
+     },
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "Market growth leads to increased market size",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "F3",
+       "market_id": "M1",
+       "target": "knowledge",
+       "op": "add",
+       "value": 10.0,
+       "note": "R&D success increases knowledge, leading to a new product feature"
+      },
+      "reason": "unknown target 'knowledge'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 184.82769210136757,
+      "delta_profit_from_x": 1.5014361824449907,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 80.96873602116045,
+      "delta_profit_from_x": 0.9019857185892235,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 62.08154945421529,
+      "delta_profit_from_x": 0.47177495839777706,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Marketing Campaign Flops",
+    "narrative": "F1's marketing campaign fails to resonate with consumers, leading to a decrease in market share. F2 and F3 maintain their strategies, focusing on improving their customer bases and developing new product features. F1 struggles to maintain profitability, while F2 and F3 see steady growth.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.9,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Marketing campaign fails to resonate, decreasing appeal",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "add",
+      "value": 0.05,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Focus on improving customer base",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "F3",
+       "market_id": "M1",
+       "target": "knowledge",
+       "op": "add",
+       "value": 5.0,
+       "note": "Steady R&D progress increases knowledge and appeal"
+      },
+      "reason": "unknown target 'knowledge'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -129.5880476068379,
+      "delta_profit_from_x": -1.0059987639099717,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 22.807597551394224,
+      "delta_profit_from_x": 0.45944307688134245,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 3.920391756690151,
+      "delta_profit_from_x": 0.029232316618941212,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "R&D Breakthrough",
+    "narrative": "F3's R&D efforts result in a groundbreaking product feature that significantly improves its appeal in M1. F1 and F2 scramble to match F3's innovation, leading to increased investment in R&D and a technological arms race among the firms. Market growth is driven by technological advancements, benefiting all firms.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.2,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "R&D breakthrough significantly improves appeal",
+      "clipped": false
+     },
+     {
+      "target": "invest_knowledge",
+      "op": "add",
+      "value": 3.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Increased R&D investment to match F3's innovation",
+      "clipped": false
+     },
+     {
+      "target": "invest_knowledge",
+      "op": "add",
+      "value": 3.0,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Increased R&D investment to match F3's innovation",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -6.420966186648116,
+      "delta_profit_from_x": -0.07855743674464932,
+      "one_off_money": -3.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -6.4373771253028735,
+      "delta_profit_from_x": -0.07632298400073978,
+      "one_off_money": -3.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 225.5436107869092,
+      "delta_profit_from_x": 1.88256309827376,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Slowdown",
+    "narrative": "Exogenous factors cause a temporary slowdown in M1's growth rate. F1's marketing campaign struggles to gain traction in the stagnant market, while F2 and F3 focus on consolidating their customer bases and cutting costs to weather the downturn. All firms see reduced profits, but maintain their market shares.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "growth_pct_yr",
+      "op": "add",
+      "value": -2.0,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "Exogenous factors cause temporary slowdown in market growth",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Marketing campaign struggles to gain traction in stagnant market",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -170.47820800249804,
+      "delta_profit_from_x": -0.49034017372700234,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -107.77608597976541,
+      "delta_profit_from_x": 0.02278688497411352,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -105.8193476877733,
+      "delta_profit_from_x": 0.02348459148181803,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Mostly Status Quo",
+    "narrative": "F1's marketing campaign has a modest impact on demand, while F2 and F3 maintain their strategies. The market grows at a steady rate, and all firms see slight increases in profits. However, the increased competition leads to a small decrease in market prices.",
+    "scenario_id": "s5",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Modest impact of marketing campaign on demand",
+      "clipped": false
+     },
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "Steady market growth leads to increased market size",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "all",
+       "market_id": "M1",
+       "target": "prices",
+       "op": "mul",
+       "value": 0.98,
+       "note": "Increased competition leads to slight decrease in market prices"
+      },
+      "reason": "unknown target 'prices'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 63.3228015079485,
+      "delta_profit_from_x": 0.5074901373150702,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 26.56305974878137,
+      "delta_profit_from_x": 0.1939873037022899,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 25.635231002593173,
+      "delta_profit_from_x": 0.1998467540428308,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 9,
+  "chosen_scenario": "s1",
+  "scenarios": [
+   {
+    "title": "R&D Payoff",
+    "narrative": "F1 and F2's R&D investments start to pay off, increasing their product appeal. F1's appeal increases by 3% while F2's increases by 2%. F3's customer base expansion slightly improves their market access by 1%. Despite the investments, all firms maintain profitability due to efficient execution, but cash levels decrease.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "R&D payoff increases product appeal",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "R&D payoff increases product appeal",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Customer base expansion improves market access",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "F3",
+       "market_id": "M1",
+       "target": "cash",
+       "op": "add",
+       "value": -3.0,
+       "note": "Cash levels decrease due to R&D investments"
+      },
+      "reason": "unknown target 'cash'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 34.79285037746047,
+      "delta_profit_from_x": 0.27190406517190624,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 22.915394435279836,
+      "delta_profit_from_x": 0.17572102029931713,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -2.368615978182106,
+      "delta_profit_from_x": -0.022644532405870166,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Access Gains",
+    "narrative": "F3's customer base expansion leads to increased market access, allowing them to capture more sales. Their market share in M1 increases by 2%. F2, with its focus on market access, also improves its market access by 1%. F1's market share remains stable due to its strong appeal and R&D efforts.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Improved market access due to customer base expansion",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Market access gains due to focus on market access",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Market share remains stable due to strong appeal and R&D efforts",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -0.3640819532281512,
+      "delta_profit_from_x": -0.004393085802011143,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 8.240459297698749,
+      "delta_profit_from_x": 0.09468904761232011,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -0.342859541453322,
+      "delta_profit_from_x": -0.004562766746008862,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Investment Risk",
+    "narrative": "Execution risks arise due to increased competition for resources. F1 and F2 underestimate the costs of their R&D projects, leading to cash shortfalls. F3's customer base expansion faces unexpected regulatory hurdles, delaying its impact. Profitability is maintained, but cash levels are lower than expected.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 0.9,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Regulatory hurdles delay customer base expansion impact",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "F2",
+       "market_id": "M1",
+       "target": "cash",
+       "op": "add",
+       "value": -1.5,
+       "note": "Cash shortfalls due to underestimated R&D costs"
+      },
+      "reason": "unknown target 'cash'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.3639774561665945,
+      "delta_profit_from_x": 0.012252887650010535,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.36815677915194556,
+      "delta_profit_from_x": 0.012355868078827825,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -47.13052799009574,
+      "delta_profit_from_x": -0.27214705305953046,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Slowdown",
+    "narrative": "An unexpected global economic slowdown reduces demand in M1 by 2%. All firms face decreased sales and lower profitability. F1's and F2's R&D investments start to pay off, but the market slowdown mitigates their positive effects. F3's customer base expansion provides some insulation, but not enough to offset the market slowdown.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "Global economic slowdown reduces demand in M1",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "R&D payoff partially offsets market slowdown",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "R&D payoff partially offsets market slowdown",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 7.518343738744761,
+      "delta_profit_from_x": 0.06174136810757602,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -4.901546595915761,
+      "delta_profit_from_x": -0.03470679030119683,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -28.75643077558925,
+      "delta_profit_from_x": -0.2364003449844958,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Mostly Status Quo",
+    "narrative": "The market and firms maintain a stable status quo. F1, F2, and F3's R&D investments have no immediate impact, but set the stage for future gains. Market conditions remain unchanged, with all firms maintaining similar market shares and profitability. Cash levels are reduced due to regular operational expenses.",
+    "scenario_id": "s5",
+    "effects": [],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "F3",
+       "market_id": "M1",
+       "target": "cash",
+       "op": "add",
+       "value": -0.5,
+       "note": "Cash levels reduced due to regular operational expenses"
+      },
+      "reason": "unknown target 'cash'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 10,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "F1's Customer Base Diversification",
+    "narrative": "F1's investment in M1's customer base increases its customer base by 5%, leading to a slight increase in sales and profits. F2's marketing efforts attract new customers but F3's significant investment in appeal leads to a larger customer base increase and higher market share.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1's investment in M1's customer base increases its customer base by 5%.",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2's marketing efforts boost its appeal by 10%.",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.15,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3's significant investment in appeal increases its appeal by 15%.",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 12.316097250393568,
+      "delta_profit_from_x": -0.07810656263054483,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 111.02698999986262,
+      "delta_profit_from_x": 0.8817816848983568,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 162.7004218079112,
+      "delta_profit_from_x": 1.380674584406684,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Marketing's Impact on F2's Customer Base",
+    "narrative": "F2's marketing campaign successfully boosts its appeal and customer base, attracting more customers than F1 and increasing its market share. F1 and F3's R&D investments show no immediate impact on sales.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.15,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2's marketing campaign boosts its appeal by 15%.",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -6.535488816930638,
+      "delta_profit_from_x": -0.060381525494445754,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 172.86425986319352,
+      "delta_profit_from_x": 1.4083419819681176,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -6.348793084847898,
+      "delta_profit_from_x": -0.061403728989553485,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "F3's Appeal Boost and Market Share Increase",
+    "narrative": "F3's investment in appeal significantly increases its customer base and market share. F1's and F2's R&D investments have little immediate impact on sales, but may lead to long-term advantages.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.15,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3's investment in appeal increases its appeal by 15%.",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -6.324402452345225,
+      "delta_profit_from_x": -0.05964426932326816,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -6.467958742625456,
+      "delta_profit_from_x": -0.05975291871456179,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 167.342722786683,
+      "delta_profit_from_x": 1.4284954056023835,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Growth Outpaces Investments",
+    "narrative": "Market growth outpaces all firms' investments, leading to a mostly status quo situation. F1 and F2 maintain their market shares, while F3's slight increase in appeal leads to a marginal market share gain.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "growth_pct_yr",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "Market growth outpaces firms' investments.",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 275.34376542105304,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 280.9903414834274,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 276.1700630297224,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Tariff Fluctuations Impact Profits",
+    "narrative": "Unexpected tariff fluctuations impact all firms' profits, leading to a decrease in overall profits despite increased investments in customer base and appeal. F1, with its diversified customer base, is the least affected.",
+    "scenario_id": "s5",
+    "effects": [
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -5.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1's diversified customer base mitigates the impact of tariff fluctuations.",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "all",
+       "market_id": "M1",
+       "target": "tariff_pct",
+       "op": "add",
+       "value": 3.5,
+       "note": "Unexpected tariff fluctuations impact firms' profits."
+      },
+      "reason": "target tariff_pct needs a valid firm_id, got 'all'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -6.144163895825386,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 11,
+  "chosen_scenario": "s2",
+  "scenarios": [
+   {
+    "title": "F1's Customer Base Investment Pays Off",
+    "narrative": "F1's investment in M1's customer base increases its share to 16%. Although F2 and F3 also see slight increases in their customer base due to their own investments, they can't keep up with F1's pace. F1's higher utilisation allows it to decrease marginal cost to 0.92, driving prices down to 1.38. F2 and F3 struggle to match this and lose market share. Despite increased prices, demand growth slows to 1.5% due to global economic uncertainty.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1's customer base investment pays off, increasing its share to 16%",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.92,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1's higher utilisation allows it to decrease marginal cost",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2 sees slight increases in its customer base due to its own investments",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3 also sees slight increases in its customer base",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.0,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2 and F3 struggle to match F1's pace",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 1.0,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3 struggles to match F1's pace",
+      "clipped": false
+     },
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "Demand growth slows to 1.5% due to global economic uncertainty",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 338.53338140955407,
+      "delta_profit_from_x": 2.484750385226665,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 73.02840026799356,
+      "delta_profit_from_x": 0.5330136149173299,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 73.85113797589088,
+      "delta_profit_from_x": 0.520062151530599,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "F2's R&D Success Surprises",
+    "narrative": "F2's aggressive R&D spend pays off as its appeal rises to 1.10, increasing its share to 10%. F1 and F3 are caught off guard and struggle to match F2's appeal. Prices rise to 1.45 as demand grows at 2.8%. F1 and F3 scramble to increase their appeal, but their R&D is not as effective as F2's recent investment.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2's aggressive R&D spend pays off as its appeal rises",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1 and F3 are caught off guard",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.0,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3 struggles to match F2's appeal",
+      "clipped": false
+     },
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 1.08,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "Demand grows at 2.8%",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 99.86483473962846,
+      "delta_profit_from_x": 0.803052779494017,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 225.7914542346856,
+      "delta_profit_from_x": 1.8434447752920278,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 102.17431101237548,
+      "delta_profit_from_x": 0.8865282396740746,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "F3's Appeal Boost Maintains Dominance",
+    "narrative": "F3's customer base investment boosts its appeal to 1.18, solidifying its market leadership with a 12% share. F1 and F2 struggle to match F3's appeal and utilisation. Prices rise to 1.43 due to increased demand growth at 2.2%. F1 and F2 focus on increasing their appeal through R&D, but F3's head start allows it to maintain a significant lead.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3's appeal boosts its market leadership with a 12% share",
+      "clipped": false
+     },
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 1.06,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "Prices rise to 1.43 due to increased demand growth at 2.2%",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 74.78789543782807,
+      "delta_profit_from_x": 0.5957576450021449,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 76.99014319142896,
+      "delta_profit_from_x": 0.5971223730569619,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 199.98768536993202,
+      "delta_profit_from_x": 1.7812692134734434,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Stagnation: Prices and Shares Remain Largely Unchanged",
+    "narrative": "F1's, F2's, and F3's moves have little impact on prices, which hover around 1.41. Shares shift slightly but remain relatively stable: F1 at 6%, F2 at 5.5%, and F3 at 6.5%. Growth slows to 2% due to increased competition in the market. Firms focus on improving their appeal and utilising their capacities more efficiently.",
+    "scenario_id": "s4",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "External Shock: Tariffs Disrupt Market Dynamics",
+    "narrative": "Unexpected tariffs of 5% on all imports disrupt the market. F2, with the highest foreign exposure, is most affected. Its share drops to 4% as prices spike to 1.50. F1 and F3 increase their shares to 7% and 7.5% respectively, taking advantage of F2's misfortune. Growth slows to 1.8% due to reduced consumer purchasing power.",
+    "scenario_id": "s5",
+    "effects": [],
+    "rejected": [
+     {
+      "effect": {
+       "target": "tariff_pct",
+       "op": "add",
+       "value": 5.0,
+       "note": "Unexpected tariffs of 5% on all imports disrupt the market"
+      },
+      "reason": "target tariff_pct needs a valid firm_id, got None"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 12,
+  "chosen_scenario": "s5",
+  "scenarios": [
+   {
+    "title": "Marketing Campaign Success",
+    "narrative": "F1's targeted marketing campaign is well-received, attracting more price-sensitive customers. F2 and F3 see their customer bases grow, leading to increased competition. Prices remain stable, but quantities sold increase.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Successful marketing campaign",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Increased competition",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Increased competition",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 58.574380924319826,
+      "delta_profit_from_x": 0.49667853694999664,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 22.00980296800344,
+      "delta_profit_from_x": 0.13672305162480924,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 17.538969914241306,
+      "delta_profit_from_x": -0.028978419636821684,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Marketing Campaign Flops",
+    "narrative": "F1's marketing campaign fails to resonate with customers. F2 and F3 capitalize on F1's stagnation, further growing their customer bases. Prices increase slightly due to higher demand.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Marketing campaign has no effect",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2 capitalizes on F1's stagnation",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.05,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3 capitalizes on F1's stagnation",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "all",
+       "market_id": "M1",
+       "target": "prices",
+       "op": "add",
+       "value": 0.01,
+       "note": "Slightly increased demand leads to higher prices"
+      },
+      "reason": "unknown target 'prices'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -0.21542930091163726,
+      "delta_profit_from_x": -0.005867333692574306,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 24.122029420190756,
+      "delta_profit_from_x": 0.15865801941981061,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 19.643886353067955,
+      "delta_profit_from_x": -0.006447681238867631,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Capacity Constraints",
+    "narrative": "Due to increased demand from marketing campaigns and customer base growth, all firms face capacity constraints. Prices rise significantly, and firms struggle to meet demand, leading to customer dissatisfaction.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "capacity",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Capacity constraint",
+      "clipped": false
+     },
+     {
+      "target": "capacity",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Capacity constraint",
+      "clipped": false
+     },
+     {
+      "target": "capacity",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Capacity constraint",
+      "clipped": false
+     }
+    ],
+    "rejected": [
+     {
+      "effect": {
+       "firm_id": "all",
+       "market_id": "M1",
+       "target": "prices",
+       "op": "add",
+       "value": 0.05,
+       "note": "Significant price rise due to high demand"
+      },
+      "reason": "unknown target 'prices'"
+     }
+    ],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -14.517398384084231,
+      "delta_profit_from_x": -0.001469375682606966,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -21.907136135078417,
+      "delta_profit_from_x": -0.02247707521846465,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -21.55986336203796,
+      "delta_profit_from_x": -0.0384409844362672,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market Expansion",
+    "narrative": "The single equipment market expands unexpectedly, attracting new customers. Firms scramble to increase capacity and customer base to meet the new demand. Prices remain competitive.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 1.1,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "Market expansion",
+      "clipped": false
+     },
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 1.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "Invest in capacity to meet new demand",
+      "clipped": false
+     },
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 1.0,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "Invest in capacity to meet new demand",
+      "clipped": false
+     },
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 1.0,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "Invest in capacity to meet new demand",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 130.8107057862452,
+      "delta_profit_from_x": 1.1225538174482956,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 137.3379735951803,
+      "delta_profit_from_x": 1.1872578147461077,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 136.67438862170798,
+      "delta_profit_from_x": 1.2274696967985825,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Mostly Status Quo",
+    "narrative": "Firms execute their strategic moves without any major disruptions. Competition remains stable, and market conditions stay largely the same, with minor fluctuations in prices and quantities.",
+    "scenario_id": "s5",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ }
+]

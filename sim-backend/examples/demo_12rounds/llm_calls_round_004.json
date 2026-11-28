@@ -1,0 +1,286 @@
+[
+ {
+  "role": "firm:F1",
+  "model": "mistralai/mistral-nemo",
+  "ok": true,
+  "fallback": false,
+  "attempts": 1,
+  "cost_usd": 2.1046e-05,
+  "prompt_tokens": 674,
+  "completion_tokens": 50,
+  "system": "You run strategy for firm F1, one of 3 firms selling differentiated industrial equipment.\nPrices are set automatically each month as a Nash equilibrium from every firm's inputs; you do NOT set prices.\nYour lever is one strategic move per month, in free text: e.g. invest in capacity or R&D, cut costs, a marketing push,\nenter or leave a market, a partnership, lobbying, anything a real firm could do. Respect your cash.\nObjective: maximise discounted future profit (discount rate 8%/yr). Money is EUR million per month.\nReply with JSON only: {\"move\": \"<at most 60 words>\", \"rationale\": \"<one sentence>\"}",
+  "user": "Your information this month (public + your private data):\n{\n \"public\": {\n  \"round\": 4,\n  \"markets\": {\n   \"M1\": {\n    \"expenditure_per_month\": 553.64,\n    \"growth_pct_yr\": 4.5,\n    \"prices\": {\n     \"F1\": 1.4185,\n     \"F2\": 1.4103,\n     \"F3\": 1.4189\n    },\n    \"shares\": {\n     \"F1\": 0.058,\n     \"F2\": 0.0562,\n     \"F3\": 0.0581\n    },\n    \"tariff_pct\": {\n     \"F1\": 0.0,\n     \"F2\": 0.0,\n     \"F3\": 0.0\n    }\n   }\n  },\n  \"previous_round_moves\": {\n   \"F1\": \"Increase marketing spend by EUR 5M in M1 to further boost customer base and market access.\",\n   \"F2\": \"Invest EUR 10M in R&D, focusing on increasing knowledge to maintain competitive appeal in M1.\",\n   \"F3\": \"Invest EUR 10M in R&D for M1, focusing on increasing appeal.\"\n  }\n },\n \"private\": {\n  \"firm_id\": \"F1\",\n  \"cash\": 142.77,\n  \"stocks\": {\n   \"capacity\": {\n    \"M1\": 35.003\n   },\n   \"knowledge\": 97.88,\n   \"customer_base\": {\n    \"M1\": 1531.1\n   },\n   \"capacity_in_pipeline\": 0,\n   \"knowledge_in_pipeline\": 0\n  },\n  \"x\": {\n   \"M1\": {\n    \"marginal_cost\": 0.95,\n    \"appeal\": 1.0,\n    \"capacity\": 32.8367,\n    \"market_access\": 0.9982,\n    \"fixed_cost\": 11.8681,\n    \"wildcard\": -4.0633\n   }\n  },\n  \"last_profit\": -5.374,\n  \"utilisation\": {\n   \"M1\": 0.689\n  }\n }\n}",
+  "latency_s": 1.47,
+  "raw": "{\"move\": \"Invest EUR 7M in R&D for M1 to improve appeal and match competitors' efforts.\", \"rationale\": \"Boost our product's attractiveness to increase market share and profits in the growing M1 market.\"}",
+  "parsed": {
+   "move": "Invest EUR 7M in R&D for M1 to improve appeal and match competitors' efforts.",
+   "rationale": "Boost our product's attractiveness to increase market share and profits in the growing M1 market."
+  }
+ },
+ {
+  "role": "firm:F2",
+  "model": "mistralai/mistral-nemo",
+  "ok": true,
+  "fallback": false,
+  "attempts": 1,
+  "cost_usd": 2.151e-05,
+  "prompt_tokens": 672,
+  "completion_tokens": 45,
+  "system": "You run strategy for firm F2, one of 3 firms selling differentiated industrial equipment.\nPrices are set automatically each month as a Nash equilibrium from every firm's inputs; you do NOT set prices.\nYour lever is one strategic move per month, in free text: e.g. invest in capacity or R&D, cut costs, a marketing push,\nenter or leave a market, a partnership, lobbying, anything a real firm could do. Respect your cash.\nObjective: maximise discounted future profit (discount rate 8%/yr). Money is EUR million per month.\nReply with JSON only: {\"move\": \"<at most 60 words>\", \"rationale\": \"<one sentence>\"}",
+  "user": "Your information this month (public + your private data):\n{\n \"public\": {\n  \"round\": 4,\n  \"markets\": {\n   \"M1\": {\n    \"expenditure_per_month\": 553.64,\n    \"growth_pct_yr\": 4.5,\n    \"prices\": {\n     \"F1\": 1.4185,\n     \"F2\": 1.4103,\n     \"F3\": 1.4189\n    },\n    \"shares\": {\n     \"F1\": 0.058,\n     \"F2\": 0.0562,\n     \"F3\": 0.0581\n    },\n    \"tariff_pct\": {\n     \"F1\": 0.0,\n     \"F2\": 0.0,\n     \"F3\": 0.0\n    }\n   }\n  },\n  \"previous_round_moves\": {\n   \"F1\": \"Increase marketing spend by EUR 5M in M1 to further boost customer base and market access.\",\n   \"F2\": \"Invest EUR 10M in R&D, focusing on increasing knowledge to maintain competitive appeal in M1.\",\n   \"F3\": \"Invest EUR 10M in R&D for M1, focusing on increasing appeal.\"\n  }\n },\n \"private\": {\n  \"firm_id\": \"F2\",\n  \"cash\": 139.17,\n  \"stocks\": {\n   \"capacity\": {\n    \"M1\": 35.003\n   },\n   \"knowledge\": 97.88,\n   \"customer_base\": {\n    \"M1\": 1282.0\n   },\n   \"capacity_in_pipeline\": 0,\n   \"knowledge_in_pipeline\": 0\n  },\n  \"x\": {\n   \"M1\": {\n    \"marginal_cost\": 0.95,\n    \"appeal\": 1.0,\n    \"capacity\": 32.8367,\n    \"market_access\": 0.955,\n    \"fixed_cost\": 11.8681,\n    \"wildcard\": -5.479\n   }\n  },\n  \"last_profit\": -7.222,\n  \"utilisation\": {\n   \"M1\": 0.672\n  }\n }\n}",
+  "latency_s": 2.11,
+  "raw": "{\"move\": \"Invest EUR 5M in M1's customer base to increase market access and boost sales.\", \"rationale\": \"Targeting increased market share by expanding customer base in our most profitable market.\"}",
+  "parsed": {
+   "move": "Invest EUR 5M in M1's customer base to increase market access and boost sales.",
+   "rationale": "Targeting increased market share by expanding customer base in our most profitable market."
+  }
+ },
+ {
+  "role": "firm:F3",
+  "model": "mistralai/mistral-nemo",
+  "ok": true,
+  "fallback": false,
+  "attempts": 1,
+  "cost_usd": 2.139e-05,
+  "prompt_tokens": 670,
+  "completion_tokens": 43,
+  "system": "You run strategy for firm F3, one of 3 firms selling differentiated industrial equipment.\nPrices are set automatically each month as a Nash equilibrium from every firm's inputs; you do NOT set prices.\nYour lever is one strategic move per month, in free text: e.g. invest in capacity or R&D, cut costs, a marketing push,\nenter or leave a market, a partnership, lobbying, anything a real firm could do. Respect your cash.\nObjective: maximise discounted future profit (discount rate 8%/yr). Money is EUR million per month.\nReply with JSON only: {\"move\": \"<at most 60 words>\", \"rationale\": \"<one sentence>\"}",
+  "user": "Your information this month (public + your private data):\n{\n \"public\": {\n  \"round\": 4,\n  \"markets\": {\n   \"M1\": {\n    \"expenditure_per_month\": 553.64,\n    \"growth_pct_yr\": 4.5,\n    \"prices\": {\n     \"F1\": 1.4185,\n     \"F2\": 1.4103,\n     \"F3\": 1.4189\n    },\n    \"shares\": {\n     \"F1\": 0.058,\n     \"F2\": 0.0562,\n     \"F3\": 0.0581\n    },\n    \"tariff_pct\": {\n     \"F1\": 0.0,\n     \"F2\": 0.0,\n     \"F3\": 0.0\n    }\n   }\n  },\n  \"previous_round_moves\": {\n   \"F1\": \"Increase marketing spend by EUR 5M in M1 to further boost customer base and market access.\",\n   \"F2\": \"Invest EUR 10M in R&D, focusing on increasing knowledge to maintain competitive appeal in M1.\",\n   \"F3\": \"Invest EUR 10M in R&D for M1, focusing on increasing appeal.\"\n  }\n },\n \"private\": {\n  \"firm_id\": \"F3\",\n  \"cash\": 141.67,\n  \"stocks\": {\n   \"capacity\": {\n    \"M1\": 35.003\n   },\n   \"knowledge\": 97.88,\n   \"customer_base\": {\n    \"M1\": 1407.6\n   },\n   \"capacity_in_pipeline\": 0,\n   \"knowledge_in_pipeline\": 0\n  },\n  \"x\": {\n   \"M1\": {\n    \"marginal_cost\": 0.95,\n    \"appeal\": 1.0,\n    \"capacity\": 32.8367,\n    \"market_access\": 1.0,\n    \"fixed_cost\": 11.8681,\n    \"wildcard\": -4.7656\n   }\n  },\n  \"last_profit\": -6.059,\n  \"utilisation\": {\n   \"M1\": 0.69\n  }\n }\n}",
+  "latency_s": 2.22,
+  "raw": "{\"move\": \"Invest EUR 7M in R&D for M1, focusing on increasing appeal.\", \"rationale\": \"Boost appeal to increase market share and future profit in growing M1 market.\"}",
+  "parsed": {
+   "move": "Invest EUR 7M in R&D for M1, focusing on increasing appeal.",
+   "rationale": "Boost appeal to increase market share and future profit in growing M1 market."
+  }
+ },
+ {
+  "role": "generator",
+  "model": "mistralai/mistral-nemo",
+  "ok": true,
+  "fallback": false,
+  "attempts": 1,
+  "cost_usd": 9.258e-05,
+  "prompt_tokens": 2700,
+  "completion_tokens": 386,
+  "system": "You are the neutral game master of a market simulation. You are not a player.\nScenarios must work through real mechanisms (costs, demand, capacity, access, investments, market conditions),\nnever through luck, windfalls or unexplained money.\nYou see the full state and every firm's private strategic move for this month.\nWrite between 3 and 6 distinct, plausible scenarios for what happens next month as these moves\nplay out together (including rivals' reactions, execution risk, and outside events where relevant).\nJudge feasibility from each firm's cash and stocks. Include one 'mostly status quo' scenario.\nDo not assign probabilities. Reply with JSON only:\n{\"scenarios\": [{\"title\": \"<short>\", \"narrative\": \"<2-3 sentences>\"}]}",
+  "user": "{\n \"state\": {\n  \"round\": 4,\n  \"firm_ids\": [\n   \"F1\",\n   \"F2\",\n   \"F3\"\n  ],\n  \"market_ids\": [\n   \"M1\"\n  ],\n  \"exogenous\": {\n   \"M1\": {\n    \"growth_pct_yr\": 4.5,\n    \"input_cost_index\": 1.0,\n    \"fx_usd_per_eur\": 1.16,\n    \"interest_rate_pct_yr\": 3.0,\n    \"tariff_pct\": {\n     \"F1\": 0.0,\n     \"F2\": 0.0,\n     \"F3\": 0.0\n    },\n    \"fx_exposure\": {\n     \"F1\": 0.0,\n     \"F2\": 0.0,\n     \"F3\": 0.0\n    },\n    \"outside_option_weight\": 6.334384671101838,\n    \"name\": \"Single equipment market\",\n    \"expenditure\": 553.6389674975239\n   }\n  },\n  \"markets\": {\n   \"M1\": {\n    \"prices\": [\n     1.4185017751701088,\n     1.4102731121696528,\n     1.4188558690242168\n    ],\n    \"quantities\": [\n     22.634477126782816,\n     22.076902006135214,\n     22.656053536808056\n    ],\n    \"shares\": [\n     0.05799274955213886,\n     0.05623603670815675,\n     0.058062521637389515\n    ],\n    \"revenue\": [\n     32.10704598438865,\n     31.13446129925676,\n     32.14567452962697\n    ],\n    \"gross_profit\": [\n     10.556954269139776,\n     10.125424631562172,\n     10.574586470911328\n    ],\n    \"utilisation\": [\n     0.6893047321049556,\n     0.6723244781758023,\n     0.6899618147249308\n    ],\n    \"outside_share\": 0.8277086921023149\n   }\n  },\n  \"firms\": {\n   \"F1\": {\n    \"firm_id\": \"F1\",\n    \"cash\": 142.77,\n    \"stocks\": {\n     \"capacity\": {\n      \"M1\": 35.003\n     },\n     \"knowledge\": 97.88,\n     \"customer_base\": {\n      \"M1\": 1531.1\n     },\n     \"capacity_in_pipeline\": 0,\n     \"knowledge_in_pipeline\": 0\n    },\n    \"x\": {\n     \"M1\": {\n      \"marginal_cost\": 0.95,\n      \"appeal\": 1.0,\n      \"capacity\": 32.8367,\n      \"market_access\": 0.9982,\n      \"fixed_cost\": 11.8681,\n      \"wildcard\": -4.0633\n     }\n    },\n    \"last_profit\": -5.374,\n    \"utilisation\": {\n     \"M1\": 0.689\n    },\n    \"profit_breakdown\": {\n     \"gross_profit\": 10.556954269139776,\n     \"fixed_cost\": 11.868120000000001,\n     \"wildcard\": -4.063301059132998,\n     \"wildcard_parts\": {\n      \"service_income\": 8.566326588851075,\n      \"interest\": 0.3703723520159269,\n      \"one_offs\": [\n       {\n        \"round\": 4,\n        \"amount\": -5.0,\n        \"label\": \"invest_capacity\"\n       },\n       {\n        \"round\": 4,\n        \"amount\": -8.0,\n        \"label\": \"invest_capacity\"\n       }\n      ]\n     },\n     \"total\": -5.374466789993223,\n     \"discounted\": -5.238345409125382\n    },\n    \"npv_to_date\": 11.017263553991672\n   },\n   \"F2\": {\n    \"firm_id\": \"F2\",\n    \"cash\": 139.17,\n    \"stocks\": {\n     \"capacity\": {\n      \"M1\": 35.003\n     },\n     \"knowledge\": 97.88,\n     \"customer_base\": {\n      \"M1\": 1282.0\n     },\n     \"capacity_in_pipeline\": 0,\n     \"knowledge_in_pipeline\": 0\n    },\n    \"x\": {\n     \"M1\": {\n      \"marginal_cost\": 0.95,\n      \"appeal\": 1.0,\n      \"capacity\": 32.8367,\n      \"market_access\": 0.955,\n      \"fixed_cost\": 11.8681,\n      \"wildcard\": -5.479\n     }\n    },\n    \"last_profit\": -7.222,\n    \"utilisation\": {\n     \"M1\": 0.672\n    },\n    \"profit_breakdown\": {\n     \"gross_profit\": 10.125424631562172,\n     \"fixed_cost\": 11.868120000000001,\n     \"wildcard\": -5.47895588402523,\n     \"wildcard_parts\": {\n      \"service_income\": 7.155068969654448,\n      \"interest\": 0.3659751463203218,\n      \"one_offs\": [\n       {\n        \"round\": 4,\n        \"amount\": -5.0,\n        \"label\": \"invest_capacity\"\n       },\n       {\n        \"round\": 4,\n        \"amount\": -8.0,\n        \"label\": \"invest_capacity\"\n       }\n      ]\n     },\n     \"total\": -7.221651252463059,\n     \"discounted\": -7.038745453796382\n    },\n    \"npv_to_date\": 7.492060411527559\n   },\n   \"F3\": {\n    \"firm_id\": \"F3\",\n    \"cash\": 141.67,\n    \"stocks\": {\n     \"capacity\": {\n      \"M1\": 35.003\n     },\n     \"knowledge\": 97.88,\n     \"customer_base\": {\n      \"M1\": 1407.6\n     },\n     \"capacity_in_pipeline\": 0,\n     \"knowledge_in_pipeline\": 0\n    },\n    \"x\": {\n     \"M1\": {\n      \"marginal_cost\": 0.95,\n      \"appeal\": 1.0,\n      \"capacity\": 32.8367,\n      \"market_access\": 1.0,\n      \"fixed_cost\": 11.8681,\n      \"wildcard\": -4.7656\n     }\n    },\n    \"last_profit\": -6.059,\n    \"utilisation\": {\n     \"M1\": 0.69\n    },\n    \"profit_breakdown\": {\n     \"gross_profit\": 10.574586470911328,\n     \"fixed_cost\": 11.868120000000001,\n     \"wildcard\": -4.76555985307381,\n     \"wildcard_parts\": {\n      \"service_income\": 7.865110469502817,\n      \"interest\": 0.36932967742337286,\n      \"one_offs\": [\n       {\n        \"round\": 4,\n        \"amount\": -5.0,\n        \"label\": \"invest_capacity\"\n       },\n       {\n        \"round\": 4,\n        \"amount\": -8.0,\n        \"label\": \"invest_capacity\"\n       }\n      ]\n     },\n     \"total\": -6.059093382162484,\n     \"discounted\": -5.905632175643764\n    },\n    \"npv_to_date\": 9.94253566425305\n   }\n  },\n  \"parameters\": {\n   \"sigma\": 3.3185545280025077,\n   \"discount_rate_yr\": 0.08,\n   \"round_length\": \"month\"\n  }\n },\n \"strategic_moves\": {\n  \"F1\": {\n   \"move\": \"Invest EUR 7M in R&D for M1 to improve appeal and match competitors' efforts.\",\n   \"rationale\": \"Boost our product's attractiveness to increase market share and profits in the growing M1 market.\"\n  },\n  \"F2\": {\n   \"move\": \"Invest EUR 5M in M1's customer base to increase market access and boost sales.\",\n   \"rationale\": \"Targeting increased market share by expanding customer base in our most profitable market.\"\n  },\n  \"F3\": {\n   \"move\": \"Invest EUR 7M in R&D for M1, focusing on increasing appeal.\",\n   \"rationale\": \"Boost appeal to increase market share and future profit in growing M1 market.\"\n  }\n }\n}",
+  "latency_s": 10.9,
+  "raw": "{\n  \"scenarios\": [\n    {\n      \"title\": \"Increased Appeal and Market Access\",\n      \"narrative\": \"All firms successfully execute their R&D and customer base investments. F1's appeal increases to 1.1, F2's market access to 0.98, and F3's appeal to 1.05. F2's customer base also grows by 100 units. Prices in M1 rise due to increased demand, benefiting all firms.\"\n    },\n    {\n      \"title\": \"R&D Investment Payoff Delayed\",\n      \"narrative\": \"R&D investments take an extra month to bear fruit. In the meantime, increased input costs and exchange rate fluctuations lead to lower profits for all firms. Market conditions remain stable, with no significant price changes.\"\n    },\n    {\n      \"title\": \"Market Access Investment Failure\",\n      \"narrative\": \"F2's customer base investment fails to yield expected results, with only a 50 unit increase. Market access remains at 0.955. F2's profits take a hit, while F1 and F3 see slight increases due to F2's reduced competition.\"\n    },\n    {\n      \"title\": \"New Entrant\",\n      \"narrative\": \"A new, well-funded firm enters M1, increasing capacity by 20 units. This new competitor drives down prices and increases demand, benefiting larger firms F1 and F3, but harming F2's market share.\"\n    },\n    {\n      \"title\": \"Mostly Status Quo\",\n      \"narrative\": \"All firms' investments take effect as planned. Market conditions remain stable, with slight increases in demand due to growing market. Prices remain largely unchanged, with profits reflecting firms' increased capacity and market access.\"\n    }\n  ]\n}",
+  "parsed": {
+   "scenarios": [
+    {
+     "title": "Increased Appeal and Market Access",
+     "narrative": "All firms successfully execute their R&D and customer base investments. F1's appeal increases to 1.1, F2's market access to 0.98, and F3's appeal to 1.05. F2's customer base also grows by 100 units. Prices in M1 rise due to increased demand, benefiting all firms.",
+     "scenario_id": "s1",
+     "effects": [],
+     "rejected": [],
+     "missing_from_llm": false,
+     "impact_preview": {
+      "F1": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F2": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F3": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      }
+     }
+    },
+    {
+     "title": "R&D Investment Payoff Delayed",
+     "narrative": "R&D investments take an extra month to bear fruit. In the meantime, increased input costs and exchange rate fluctuations lead to lower profits for all firms. Market conditions remain stable, with no significant price changes.",
+     "scenario_id": "s2",
+     "effects": [],
+     "rejected": [],
+     "missing_from_llm": false,
+     "impact_preview": {
+      "F1": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F2": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F3": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      }
+     }
+    },
+    {
+     "title": "Market Access Investment Failure",
+     "narrative": "F2's customer base investment fails to yield expected results, with only a 50 unit increase. Market access remains at 0.955. F2's profits take a hit, while F1 and F3 see slight increases due to F2's reduced competition.",
+     "scenario_id": "s3",
+     "effects": [],
+     "rejected": [],
+     "missing_from_llm": false,
+     "impact_preview": {
+      "F1": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F2": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F3": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      }
+     }
+    },
+    {
+     "title": "New Entrant",
+     "narrative": "A new, well-funded firm enters M1, increasing capacity by 20 units. This new competitor drives down prices and increases demand, benefiting larger firms F1 and F3, but harming F2's market share.",
+     "scenario_id": "s4",
+     "effects": [],
+     "rejected": [],
+     "missing_from_llm": false,
+     "impact_preview": {
+      "F1": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F2": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F3": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      }
+     }
+    },
+    {
+     "title": "Mostly Status Quo",
+     "narrative": "All firms' investments take effect as planned. Market conditions remain stable, with slight increases in demand due to growing market. Prices remain largely unchanged, with profits reflecting firms' increased capacity and market access.",
+     "scenario_id": "s5",
+     "effects": [],
+     "rejected": [],
+     "missing_from_llm": false,
+     "impact_preview": {
+      "F1": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F2": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      },
+      "F3": {
+       "delta_profit_from_x": 0.0,
+       "one_off_money": 0,
+       "wildcard_share": 0.0,
+       "high_wildcard_share": false,
+       "horizon_months": 120,
+       "delta_npv_horizon": 0.0
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "role": "evaluator",
+  "model": "mistralai/mistral-nemo",
+  "ok": false,
+  "fallback": true,
+  "attempts": 2,
+  "cost_usd": 0.0012542410000000001,
+  "prompt_tokens": 10511,
+  "completion_tokens": 1800,
+  "system": "You translate market scenarios into numeric effects for a simulation.\nFirms: F1, F2, F3. Markets: M1. Money is EUR million per month; a firm's monthly revenue is about 29.\nAllowed targets (use these exact names):\n- marginal_cost: x1, permanent. op mul (0.95 = 5% cheaper) or add (per unit, base 1.0)\n- appeal: x2 demand shifter, permanent. op mul\n- capacity: x3, permanent shock to capacity, op mul (e.g. 0.8 = plant outage that is not repaired)\n- market_access: x4 in [0,1], permanent. op mul or add\n- fixed_cost: x5, EUR m per month, permanent. op add or mul\n- invest_capacity: spend EUR m on capacity (op add). Paid next round, capacity arrives one round later, decays 10%/yr\n- invest_knowledge: spend EUR m on R&D (op add). Paid next round, lowers mc and raises appeal after ~18 months, noisy\n- customer_base: one-off shock to the installed customer base stock, op mul (e.g. 0.95 = lose 5% of customers)\n- wildcard: x6, ONE-OFF money next round, EUR m (+ gain, - loss), op add. ONLY for money no other target can express (a fine, a settlement, a one-off contract fee, a subsidy). note must name the concrete cause from the narrative. Small: usually under 3\n- expenditure: EXOGENOUS market size, EUR m per month, permanent. op mul\n- growth_pct_yr: EXOGENOUS market growth, op add (percentage points)\n- input_cost_index: EXOGENOUS input cost index (all firms), op mul\n- tariff_pct: EXOGENOUS tariff on one firm (firm_id required), op add (percentage points)\n- interest_rate_pct_yr: EXOGENOUS interest rate, op add (pp)\n- outside_option_weight: EXOGENOUS attractiveness of non-purchase / other suppliers, op mul\n- fx_usd_per_eur: EXOGENOUS exchange rate, op mul\nRules: map each effect to inputs/stocks first (marginal_cost, appeal, capacity, market_access, fixed_cost,\ninvest_capacity, invest_knowledge, customer_base). Demand changes go to appeal, market_access or expenditure; cost\nchanges go to marginal_cost or fixed_cost. 'wildcard' is ONLY for a concrete one-off payment that none of these can\nexpress (a fine, a legal settlement, a one-off contract fee, a subsidy); its note must name that cause as stated in\nthe narrative. Never use wildcard for luck, windfalls or a strategy \"paying off\".\nEffects are either one-off money (wildcard) or permanent (everything else). Keep magnitudes realistic and small.\nA capacity or R&D build-up that costs money must use invest_capacity / invest_knowledge (with its EUR amount),\nnot a free 'capacity' or 'appeal' multiplier; those multipliers are for shocks (outage, product recall, regulation).\nA scenario may have zero effects. Reply with JSON only:\n{\"scenarios\": [{\"scenario_id\": \"s1\", \"effects\": [{\"firm_id\": \"F1 or all\", \"market_id\": \"M1 or all\", \"target\": \"...\", \"op\": \"add|mul\", \"value\": 0.0, \"note\": \"<why>\"}]}]}",
+  "user": "{\n \"state\": {\n  \"round\": 4,\n  \"firm_ids\": [\n   \"F1\",\n   \"F2\",\n   \"F3\"\n  ],\n  \"market_ids\": [\n   \"M1\"\n  ],\n  \"exogenous\": {\n   \"M1\": {\n    \"growth_pct_yr\": 4.5,\n    \"input_cost_index\": 1.0,\n    \"fx_usd_per_eur\": 1.16,\n    \"interest_rate_pct_yr\": 3.0,\n    \"tariff_pct\": {\n     \"F1\": 0.0,\n     \"F2\": 0.0,\n     \"F3\": 0.0\n    },\n    \"fx_exposure\": {\n     \"F1\": 0.0,\n     \"F2\": 0.0,\n     \"F3\": 0.0\n    },\n    \"outside_option_weight\": 6.334384671101838,\n    \"name\": \"Single equipment market\",\n    \"expenditure\": 553.6389674975239\n   }\n  },\n  \"markets\": {\n   \"M1\": {\n    \"prices\": [\n     1.4185017751701088,\n     1.4102731121696528,\n     1.4188558690242168\n    ],\n    \"quantities\": [\n     22.634477126782816,\n     22.076902006135214,\n     22.656053536808056\n    ],\n    \"shares\": [\n     0.05799274955213886,\n     0.05623603670815675,\n     0.058062521637389515\n    ],\n    \"revenue\": [\n     32.10704598438865,\n     31.13446129925676,\n     32.14567452962697\n    ],\n    \"gross_profit\": [\n     10.556954269139776,\n     10.125424631562172,\n     10.574586470911328\n    ],\n    \"utilisation\": [\n     0.6893047321049556,\n     0.6723244781758023,\n     0.6899618147249308\n    ],\n    \"outside_share\": 0.8277086921023149\n   }\n  },\n  \"firms\": {\n   \"F1\": {\n    \"firm_id\": \"F1\",\n    \"cash\": 142.77,\n    \"stocks\": {\n     \"capacity\": {\n      \"M1\": 35.003\n     },\n     \"knowledge\": 97.88,\n     \"customer_base\": {\n      \"M1\": 1531.1\n     },\n     \"capacity_in_pipeline\": 0,\n     \"knowledge_in_pipeline\": 0\n    },\n    \"x\": {\n     \"M1\": {\n      \"marginal_cost\": 0.95,\n      \"appeal\": 1.0,\n      \"capacity\": 32.8367,\n      \"market_access\": 0.9982,\n      \"fixed_cost\": 11.8681,\n      \"wildcard\": -4.0633\n     }\n    },\n    \"last_profit\": -5.374,\n    \"utilisation\": {\n     \"M1\": 0.689\n    },\n    \"profit_breakdown\": {\n     \"gross_profit\": 10.556954269139776,\n     \"fixed_cost\": 11.868120000000001,\n     \"wildcard\": -4.063301059132998,\n     \"wildcard_parts\": {\n      \"service_income\": 8.566326588851075,\n      \"interest\": 0.3703723520159269,\n      \"one_offs\": [\n       {\n        \"round\": 4,\n        \"amount\": -5.0,\n        \"label\": \"invest_capacity\"\n       },\n       {\n        \"round\": 4,\n        \"amount\": -8.0,\n        \"label\": \"invest_capacity\"\n       }\n      ]\n     },\n     \"total\": -5.374466789993223,\n     \"discounted\": -5.238345409125382\n    },\n    \"npv_to_date\": 11.017263553991672\n   },\n   \"F2\": {\n    \"firm_id\": \"F2\",\n    \"cash\": 139.17,\n    \"stocks\": {\n     \"capacity\": {\n      \"M1\": 35.003\n     },\n     \"knowledge\": 97.88,\n     \"customer_base\": {\n      \"M1\": 1282.0\n     },\n     \"capacity_in_pipeline\": 0,\n     \"knowledge_in_pipeline\": 0\n    },\n    \"x\": {\n     \"M1\": {\n      \"marginal_cost\": 0.95,\n      \"appeal\": 1.0,\n      \"capacity\": 32.8367,\n      \"market_access\": 0.955,\n      \"fixed_cost\": 11.8681,\n      \"wildcard\": -5.479\n     }\n    },\n    \"last_profit\": -7.222,\n    \"utilisation\": {\n     \"M1\": 0.672\n    },\n    \"profit_breakdown\": {\n     \"gross_profit\": 10.125424631562172,\n     \"fixed_cost\": 11.868120000000001,\n     \"wildcard\": -5.47895588402523,\n     \"wildcard_parts\": {\n      \"service_income\": 7.155068969654448,\n      \"interest\": 0.3659751463203218,\n      \"one_offs\": [\n       {\n        \"round\": 4,\n        \"amount\": -5.0,\n        \"label\": \"invest_capacity\"\n       },\n       {\n        \"round\": 4,\n        \"amount\": -8.0,\n        \"label\": \"invest_capacity\"\n       }\n      ]\n     },\n     \"total\": -7.221651252463059,\n     \"discounted\": -7.038745453796382\n    },\n    \"npv_to_date\": 7.492060411527559\n   },\n   \"F3\": {\n    \"firm_id\": \"F3\",\n    \"cash\": 141.67,\n    \"stocks\": {\n     \"capacity\": {\n      \"M1\": 35.003\n     },\n     \"knowledge\": 97.88,\n     \"customer_base\": {\n      \"M1\": 1407.6\n     },\n     \"capacity_in_pipeline\": 0,\n     \"knowledge_in_pipeline\": 0\n    },\n    \"x\": {\n     \"M1\": {\n      \"marginal_cost\": 0.95,\n      \"appeal\": 1.0,\n      \"capacity\": 32.8367,\n      \"market_access\": 1.0,\n      \"fixed_cost\": 11.8681,\n      \"wildcard\": -4.7656\n     }\n    },\n    \"last_profit\": -6.059,\n    \"utilisation\": {\n     \"M1\": 0.69\n    },\n    \"profit_breakdown\": {\n     \"gross_profit\": 10.574586470911328,\n     \"fixed_cost\": 11.868120000000001,\n     \"wildcard\": -4.76555985307381,\n     \"wildcard_parts\": {\n      \"service_income\": 7.865110469502817,\n      \"interest\": 0.36932967742337286,\n      \"one_offs\": [\n       {\n        \"round\": 4,\n        \"amount\": -5.0,\n        \"label\": \"invest_capacity\"\n       },\n       {\n        \"round\": 4,\n        \"amount\": -8.0,\n        \"label\": \"invest_capacity\"\n       }\n      ]\n     },\n     \"total\": -6.059093382162484,\n     \"discounted\": -5.905632175643764\n    },\n    \"npv_to_date\": 9.94253566425305\n   }\n  },\n  \"parameters\": {\n   \"sigma\": 3.3185545280025077,\n   \"discount_rate_yr\": 0.08,\n   \"round_length\": \"month\"\n  }\n },\n \"strategic_moves\": {\n  \"F1\": {\n   \"move\": \"Invest EUR 7M in R&D for M1 to improve appeal and match competitors' efforts.\",\n   \"rationale\": \"Boost our product's attractiveness to increase market share and profits in the growing M1 market.\"\n  },\n  \"F2\": {\n   \"move\": \"Invest EUR 5M in M1's customer base to increase market access and boost sales.\",\n   \"rationale\": \"Targeting increased market share by expanding customer base in our most profitable market.\"\n  },\n  \"F3\": {\n   \"move\": \"Invest EUR 7M in R&D for M1, focusing on increasing appeal.\",\n   \"rationale\": \"Boost appeal to increase market share and future profit in growing M1 market.\"\n  }\n },\n \"scenarios\": [\n  {\n   \"scenario_id\": \"s1\",\n   \"title\": \"Increased Appeal and Market Access\",\n   \"narrative\": \"All firms successfully execute their R&D and customer base investments. F1's appeal increases to 1.1, F2's market access to 0.98, and F3's appeal to 1.05. F2's customer base also grows by 100 units. Prices in M1 rise due to increased demand, benefiting all firms.\"\n  },\n  {\n   \"scenario_id\": \"s2\",\n   \"title\": \"R&D Investment Payoff Delayed\",\n   \"narrative\": \"R&D investments take an extra month to bear fruit. In the meantime, increased input costs and exchange rate fluctuations lead to lower profits for all firms. Market conditions remain stable, with no significant price changes.\"\n  },\n  {\n   \"scenario_id\": \"s3\",\n   \"title\": \"Market Access Investment Failure\",\n   \"narrative\": \"F2's customer base investment fails to yield expected results, with only a 50 unit increase. Market access remains at 0.955. F2's profits take a hit, while F1 and F3 see slight increases due to F2's reduced competition.\"\n  },\n  {\n   \"scenario_id\": \"s4\",\n   \"title\": \"New Entrant\",\n   \"narrative\": \"A new, well-funded firm enters M1, increasing capacity by 20 units. This new competitor drives down prices and increases demand, benefiting larger firms F1 and F3, but harming F2's market share.\"\n  },\n  {\n   \"scenario_id\": \"s5\",\n   \"title\": \"Mostly Status Quo\",\n   \"narrative\": \"All firms' investments take effect as planned. Market conditions remain stable, with slight increases in demand due to growing market. Prices remain largely unchanged, with profits reflecting firms' increased capacity and market access.\"\n  }\n ]\n}",
+  "latency_s": 7.12,
+  "raw": "{\n\"scenarios\": [\n    {\n        \"scenario_id\": \"s1\",\n        \"effects\": [\n            {\n                \"firm_id\": \"F1\",\n                \"market_id\": \"M1\",\n                \"target\": \"appeal\",\n                \"op\": \"mul\",\n                \"value\": 1.1,\n                \"note\": \"R&D investment payoff: increased product appeal\"\n            },\n            {\n                \"firm_id\": \"F2\",\n                \"market_id\": \"M1\",\n                \"target\": \"market_access\",\n                \"op\": \"mul\",\n                \"value\": 0.98,\n                \"note\": \"Customer base investment payoff: improved market access\"\n            },\n            {\n                \"firm_id\": \"F2\",\n                \"market_id\": \"M1\",\n                \"target\": \"customer_base\",\n                \"op\": \"mul\",\n                \"value\": 1.0768,\n                \"note\": \"Customer base growth of 100 units (from 1282 to 1382)\"\n            },\n            {\n                \"firm_id\": \"F3\",\n                \"market_id\": \"M1\",\n                \"target\": \"appeal\",\n                \"op\": \"mul\",\n                \"value\": 1.05,\n                \"note\": \"R&D investment payoff: increased product appeal\"\n            },\n            {\n                \"firm_id\": \"all\",\n                \"market_id\": \"M1\",\n                \"target\": \"expenditure\",\n                \"op\": \"mul\",\n                \"value\": 1.02,\n                \"note\": \"Prices rise due to increased demand from investments\"\n            }\n        ]\n    },\n    {\n        \"scenario_id\": \"s2\",\n        \"effects\": [\n            {\n                \"firm_id\": \"all\",\n                \"market_id\": \"M1\",\n                \"target\": \"input_cost_index\",\n                \"op\": \"mul\",\n                \"value\": 1.03,\n                \"note\": \"Increased input costs\"\n            },\n            {\n                \"firm_id\": \"all\",\n                \"market_id\": \"M1\",\n                \"target\": \"fx_usd_per_eur\",\n                \"op\": \"mul\",\n                \"value\": 1.05,\n                \"note\": \"Exchange rate fluctuation impact\"\n            },\n            {\n                \"firm_id\": \"F1\",\n                \"market_id\": \"M1\",\n                \"target\": \"invest_knowledge\",\n                \"op\": \"add\",\n                \"value\": 7,\n                \"note\": \"R&D investment paid next round, delayed effect\"\n            },\n            {\n                \"firm_id\": \"F2\",\n                \"market_id\": \"M1\",\n                \"target\": \"customer_base\",\n                \"op\": \"add\",\n                \"value\": 0,\n                \"note\": \"No immediate effect from customer base investment\"\n            },\n            {\n                \"firm_id\": \"F3\",\n                \"market_id\": \"M1\",\n                \"target\": \"invest_knowledge\",\n                \"op\": \"add\",\n                \"value\": 7,\n                \"note\": \"R&D investment paid next round, delayed effect\"\n            }\n        ]\n    },\n    {\n        \"scenario_id\": \"s3\",\n        \"effects\": [\n            {\n                \"firm_id\": \"F2\",\n                \"market_id\": \"M1\",\n                \"target\": \"customer_base\",\n                \"op\": \"mul\",\n                \"value\": 1.039,\n                \"note\": \"Customer base increase of 50 units (from 1282 to 1332)\"\n            },\n            {\n                \"firm_id\": \"F2\",\n                \"market_id\": \"M1\",\n                \"target\": \"market_access\",\n                \"op\": \"mul\",\n                \"value\": 0.955,\n                \"note\": \"Market access unchanged due to failed investment\"\n            }\n        ]\n    },\n    {\n        \"scenario_id\": \"s4\",\n        \"effects\": [\n            {\n                \"firm_id\": \"all\",\n                \"market_id\": \"M1\",\n                \"target\": \"capacity\",\n                \"op\": \"add\",\n                \"value\": 2",
+  "error": "JSONDecodeError: Expecting ',' delimiter: line 113 column 6 (char 3496)",
+  "parsed": {
+   "s1": {
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false
+   },
+   "s2": {
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false
+   },
+   "s3": {
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false
+   },
+   "s4": {
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false
+   },
+   "s5": {
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false
+   }
+  }
+ }
+]

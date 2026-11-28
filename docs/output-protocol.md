@@ -17,7 +17,7 @@ python tools/export_run.py runs/<run_id>     # rebuild export/ for an older run
 
 The export folder is refreshed after **every round** with `manifest.status = "running"`, and once more at the end with `"complete"`. A demo can poll `manifest.json` and redraw while a live run is in progress.
 
-Ready-made example exports are in the repo: `sim-backend/examples/mock_12rounds/export/` (12 rounds, canned LLM replies), `examples/live_3rounds/export/` (cheap model) and `examples/sonnet_3rounds/export/` (Claude Sonnet). A 12-round live example, `examples/demo_12rounds/export/`, is added when its run finishes.
+Ready-made example exports are in the repo: `sim-backend/examples/mock_12rounds/export/` (12 rounds, canned LLM replies), `examples/live_3rounds/export/` (cheap model) and `examples/sonnet_3rounds/export/` (Claude Sonnet). `examples/demo_12rounds/export/` is a 12-round live run with the cheap model (USD 0.007).
 
 ## 2. Folder layout
 

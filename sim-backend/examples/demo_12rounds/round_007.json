@@ -1,0 +1,560 @@
+{
+ "round": 7,
+ "run_id": "demo_12rounds",
+ "exogenous": {
+  "M1": {
+   "growth_pct_yr": 4.5,
+   "input_cost_index": 1.0,
+   "fx_usd_per_eur": 1.16,
+   "interest_rate_pct_yr": 3.0,
+   "tariff_pct": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "fx_exposure": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "outside_option_weight": 6.334384671101838,
+   "name": "Single equipment market",
+   "expenditure": 559.7649774128427,
+   "fx_base": 1.16
+  }
+ },
+ "x": {
+  "F1": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.96562933214082,
+    "market_access": 0.9978934602306596,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 8.952292888991058
+   }
+  },
+  "F2": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.96562933214082,
+    "market_access": 0.9568022915842458,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 7.577028704896894
+   }
+  },
+  "F3": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.96562933214082,
+    "market_access": 1.0,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 8.27733294492789
+   }
+  }
+ },
+ "markets": {
+  "M1": {
+   "prices": [
+    1.4093573819998757,
+    1.4028653943799598,
+    1.4097096000139904
+   ],
+   "quantities": [
+    23.314717513972603,
+    22.69981559450265,
+    23.344568075350892
+   ],
+   "shares": [
+    0.05870100946548644,
+    0.05688956444455774,
+    0.058790855183729916
+   ],
+   "revenue": [
+    32.85876923755908,
+    31.84478575633432,
+    32.90906172400228
+   ],
+   "variable_cost": [
+    22.18396400294764,
+    21.590896136410006,
+    22.212817881526007
+   ],
+   "gross_profit": [
+    10.67480523461144,
+    10.253889619924315,
+    10.696243842476271
+   ],
+   "utilisation": [
+    0.6667895862106346,
+    0.649203690254667,
+    0.6676432977538971
+   ],
+   "outside_share": 0.8256185709062259,
+   "solver": {
+    "converged": true,
+    "iterations": 19,
+    "max_rel_change": 3.8111105637995485e-10
+   },
+   "effective_unit_cost": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "demand_weight": [
+    0.9978934602306596,
+    0.9568022915842458,
+    1.0
+   ]
+  }
+ },
+ "profit": {
+  "F1": {
+   "gross_profit": 10.67480523461144,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 8.952292888991058,
+   "wildcard_parts": {
+    "service_income": 8.55697527190304,
+    "interest": 0.39531761708801777,
+    "one_offs": []
+   },
+   "total": 7.758978123602498,
+   "discounted": 7.418350291356063
+  },
+  "F2": {
+   "gross_profit": 10.253889619924315,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 7.577028704896894,
+   "wildcard_parts": {
+    "service_income": 7.19985143293351,
+    "interest": 0.3771772719633841,
+    "one_offs": []
+   },
+   "total": 5.962798324821208,
+   "discounted": 5.701024798056387
+  },
+  "F3": {
+   "gross_profit": 10.696243842476271,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 8.27733294492789,
+   "wildcard_parts": {
+    "service_income": 7.888110300600759,
+    "interest": 0.3892226443271312,
+    "one_offs": []
+   },
+   "total": 7.10545678740416,
+   "discounted": 6.793519273976755
+  }
+ },
+ "stocks_after_update": {
+  "F1": {
+   "capacity": {
+    "M1": 34.9470188627148
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1530.088407130042
+   },
+   "cash": 165.8860249588096
+  },
+  "F2": {
+   "capacity": {
+    "M1": 34.9470188627148
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1290.5013884131295
+   },
+   "cash": 156.83370711017486
+  },
+  "F3": {
+   "capacity": {
+    "M1": 34.9470188627148
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1412.339707603365
+   },
+   "cash": 162.79451451825665
+  }
+ },
+ "moves": {
+  "F1": {
+   "move": "Invest EUR 15M in R&D to increase knowledge by 10% and develop a unique product feature targeting F2/F3's appeal gap in M1.",
+   "rationale": "Leverage F2/F3\u2019s pricing parity and F1\u2019s higher marginal cost to differentiate via superior product appeal, improving long-term profitability."
+  },
+  "F2": {
+   "move": "Invest EUR 2M in M1's customer base to improve market access and boost sales, different from F3's strategy.",
+   "rationale": "Increase our competitive advantage in M1 by enhancing customer base while avoiding direct competition with F3."
+  },
+  "F3": {
+   "move": "Invest EUR 5M in M1's customer base, following F2's strategy from last round, to boost sales and market share.",
+   "rationale": "Increase market access to compete effectively with F1 and F2."
+  }
+ },
+ "scenarios": [
+  {
+   "title": "Status Quo with Mild Impact",
+   "narrative": "F1's R&D investment increases knowledge but has little immediate impact. F2 and F3's customer base investments start to bear fruit, slightly increasing their market shares, while F3's increased competition with F2 causes minor market turbulence.",
+   "scenario_id": "s1",
+   "effects": [
+    {
+     "target": "expenditure",
+     "op": "mul",
+     "value": 1.01,
+     "firm_id": null,
+     "market_id": "M1",
+     "note": "Mild market growth",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.1060283189417639,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 13.579863455325494
+    },
+    "F2": {
+     "delta_profit_from_x": 0.10298224370080078,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 13.976826617019356
+    },
+    "F3": {
+     "delta_profit_from_x": 0.10618507158315182,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 13.458845784633581
+    }
+   }
+  },
+  {
+   "title": "F1's Product Differentiation",
+   "narrative": "F1's new product feature significantly improves appeal, attracting more customers and increasing its market share. F2 and F3 struggle to respond, focusing on customer base expansion instead.",
+   "scenario_id": "s2",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": true,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  },
+  {
+   "title": "F2 and F3's Customer Base Growth",
+   "narrative": "F2 and F3's customer base investments yield substantial results, significantly increasing their market shares. F1, initially slow to react, eventually decides to follow suit to remain competitive.",
+   "scenario_id": "s3",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": true,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  },
+  {
+   "title": "Market Saturation and Price Competition",
+   "narrative": "With all firms investing in customer base expansion, the market becomes saturated. Firms shift focus to price competition, driving down margins and causing a temporary dip in profits for all firms.",
+   "scenario_id": "s4",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": true,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  },
+  {
+   "title": "F1's Knowledge Advantage",
+   "narrative": "F1's R&D investment pays off, granting it a significant knowledge advantage. It uses this to expand its customer base and increase market share, while F2 and F3 struggle to keep up, leading to a widening gap in profits.",
+   "scenario_id": "s5",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": true,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  },
+  {
+   "title": "External Market Fluctuation",
+   "narrative": "An unexpected external event, such as a change in tariffs or exchange rates, affects all firms. F1, with its diversified product appeal, weathers the storm better than F2 and F3, which focus solely on customer base expansion.",
+   "scenario_id": "s6",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": true,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  }
+ ],
+ "decision_request_file": "decision_round_007_request.json",
+ "decision_response": {
+  "schema_version": "0.1",
+  "round": 7,
+  "model_id": "uniform-stub",
+  "probabilities": {
+   "s1": 0.16666666666666666,
+   "s2": 0.16666666666666666,
+   "s3": 0.16666666666666666,
+   "s4": 0.16666666666666666,
+   "s5": 0.16666666666666666,
+   "s6": 0.16666666666666666
+  }
+ },
+ "probabilities": {
+  "s1": 0.16666666666666666,
+  "s2": 0.16666666666666666,
+  "s3": 0.16666666666666666,
+  "s4": 0.16666666666666666,
+  "s5": 0.16666666666666666,
+  "s6": 0.16666666666666666
+ },
+ "probability_warning": null,
+ "chosen_scenario": "s5",
+ "applied": {
+  "effects": []
+ },
+ "x_next": {
+  "F1": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.9470188627148,
+    "market_access": 0.9978417654213774,
+    "fixed_cost": 11.868120000000001
+   }
+  },
+  "F2": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.9470188627148,
+    "market_access": 0.9574394457005835,
+    "fixed_cost": 11.868120000000001
+   }
+  },
+  "F3": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.9470188627148,
+    "market_access": 1.0,
+    "fixed_cost": 11.868120000000001
+   }
+  }
+ },
+ "exogenous_next": {
+  "M1": {
+   "growth_pct_yr": 4.5,
+   "input_cost_index": 1.0,
+   "fx_usd_per_eur": 1.16,
+   "interest_rate_pct_yr": 3.0,
+   "tariff_pct": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "fx_exposure": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "outside_option_weight": 6.334384671101838,
+   "name": "Single equipment market",
+   "expenditure": 561.8220070138747,
+   "fx_base": 1.16
+  }
+ },
+ "llm_calls": [
+  {
+   "role": "firm:F1",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 0.00010215,
+   "prompt_tokens": 693,
+   "completion_tokens": 78,
+   "latency_s": 1.16,
+   "raw": "{\n  \"move\": \"Invest EUR 15M in R&D to increase knowledge by 10% and develop a unique product feature targeting F2/F3's appeal gap in M1.\",\n  \"rationale\": \"Leverage F2/F3\u2019s pricing parity and F1\u2019s higher marginal cost to differentiate via superior product appeal, improving long-term profitability.\"\n}"
+  },
+  {
+   "role": "firm:F3",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 2.223e-05,
+   "prompt_tokens": 688,
+   "completion_tokens": 53,
+   "latency_s": 2.03,
+   "raw": "{\"move\": \"Invest EUR 5M in M1's customer base, following F2's strategy from last round, to boost sales and market share.\", \"rationale\": \"Increase market access to compete effectively with F1 and F2.\"}"
+  },
+  {
+   "role": "firm:F2",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 2.172e-05,
+   "prompt_tokens": 690,
+   "completion_tokens": 57,
+   "latency_s": 2.18,
+   "raw": "{\"move\": \"Invest EUR 2M in M1's customer base to improve market access and boost sales, different from F3's strategy.\", \"rationale\": \"Increase our competitive advantage in M1 by enhancing customer base while avoiding direct competition with F3.\"}"
+  },
+  {
+   "role": "generator",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 8.928e-05,
+   "prompt_tokens": 2570,
+   "completion_tokens": 406,
+   "latency_s": 6.97,
+   "raw": "{\n  \"scenarios\": [\n    {\n      \"title\": \"Status Quo with Mild Impact\",\n      \"narrative\": \"F1's R&D investment increases knowledge but has little immediate impact. F2 and F3's customer base investments start to bear fruit, slightly increasing their market shares, while F3's increased competition with F2 causes minor market turbulence.\"\n    },\n    {\n      \"title\": \"F1's Product Differentiation\",\n      \"narrative\": \"F1's new product feature significantly improves appeal, attracting more customers and increasing its market share. F2 and F3 struggle to respond, focusing on customer base expansion instead.\"\n    },\n    {\n      \"title\": \"F2 and F3's Customer Base Growth\",\n      \"narrative\": \"F2 and F3's customer base investments yield substantial results, significantly increasing their market shares. F1, initially slow to react, eventually decides to follow suit to remain competitive.\"\n    },\n    {\n      \"title\": \"Market Saturation and Price Competition\",\n      \"narrative\": \"With all firms investing in customer base expansion, the market becomes saturated. Firms shift focus to price competition, driving down margins and causing a temporary dip in profits for all firms.\"\n    },\n    {\n      \"title\": \"F1's Knowledge Advantage\",\n      \"narrative\": \"F1's R&D investment pays off, granting it a significant knowledge advantage. It uses this to expand its customer base and increase market share, while F2 and F3 struggle to keep up, leading to a widening gap in profits.\"\n    },\n    {\n      \"t"
+  },
+  {
+   "role": "evaluator",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 2,
+   "cost_usd": 0.000325249,
+   "prompt_tokens": 10211,
+   "completion_tokens": 971,
+   "latency_s": 1.97,
+   "raw": "{\"scenarios\": [{\"scenario_id\": \"s1\", \"effects\": [{\"firm_id\": \"all\", \"market_id\": \"M1\", \"target\": \"expenditure\", \"op\": \"mul\", \"value\": 1.01, \"note\": \"Mild market growth\"}]}]}"
+  }
+ ],
+ "llm_cost_usd_cumulative": 0.004574403999999999
+}

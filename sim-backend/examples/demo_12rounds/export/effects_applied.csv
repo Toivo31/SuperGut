@@ -1,0 +1,30 @@
+round,scenario_id,target,op,value,firm_id,market_id,note,clipped,spend_after_cash_gate
+1,s4,growth_pct_yr,add,1.5,,M1,Market growth rate increases.,False,
+1,s4,market_access,mul,1.02,F1,M1,Market growth maintains market share.,False,
+1,s4,market_access,mul,1.03,F2,M1,Market growth maintains market share.,False,
+1,s4,market_access,mul,1.05,F3,M1,Market growth maintains market share.,False,
+2,s3,customer_base,mul,1.2,F1,M1,Increase in customer base due to market saturation,False,
+2,s3,customer_base,mul,1.1,F3,M1,Increase in customer base due to market saturation,False,
+3,s6,expenditure,mul,0.95,,all,M1 experiences a sudden contraction due to external economic factors,False,
+3,s6,marginal_cost,mul,0.95,F1,all,All firms are forced to reduce their prices to maintain market share,False,
+3,s6,marginal_cost,mul,0.95,F2,all,All firms are forced to reduce their prices to maintain market share,False,
+3,s6,marginal_cost,mul,0.95,F3,all,All firms are forced to reduce their prices to maintain market share,False,
+3,s6,market_access,mul,1.03,F1,all,F1 maintains its share better than F2 and F3 due to its larger customer base,False,
+3,s6,market_access,mul,1.03,F2,all,F1 maintains its share better than F2 and F3 due to its larger customer base,False,
+3,s6,market_access,mul,1.03,F3,all,F1 maintains its share better than F2 and F3 due to its larger customer base,False,
+3,s6,invest_capacity,add,5.0,F1,all,F2 increases its marketing spend,False,5.0
+3,s6,invest_capacity,add,5.0,F2,all,F2 increases its marketing spend,False,5.0
+3,s6,invest_capacity,add,5.0,F3,all,F2 increases its marketing spend,False,5.0
+3,s6,invest_capacity,add,8.0,F1,all,F3 invests in increasing its capacity,False,8.0
+3,s6,invest_capacity,add,8.0,F2,all,F3 invests in increasing its capacity,False,8.0
+3,s6,invest_capacity,add,8.0,F3,all,F3 invests in increasing its capacity,False,8.0
+8,s4,growth_pct_yr,add,-2.0,,M1,Exogenous factors cause temporary slowdown in market growth,False,
+8,s4,appeal,mul,0.95,F1,M1,Marketing campaign struggles to gain traction in stagnant market,False,
+9,s1,appeal,mul,1.03,F1,M1,R&D payoff increases product appeal,False,
+9,s1,appeal,mul,1.02,F2,M1,R&D payoff increases product appeal,False,
+9,s1,market_access,mul,1.01,F3,M1,Customer base expansion improves market access,False,
+10,s3,appeal,mul,1.15,F3,M1,F3's investment in appeal increases its appeal by 15%.,False,
+11,s2,appeal,mul,1.1,F2,M1,F2's aggressive R&D spend pays off as its appeal rises,False,
+11,s2,appeal,mul,1.0,F1,M1,F1 and F3 are caught off guard,False,
+11,s2,appeal,mul,1.0,F3,M1,F3 struggles to match F2's appeal,False,
+11,s2,expenditure,mul,1.08,,all,Demand grows at 2.8%,False,

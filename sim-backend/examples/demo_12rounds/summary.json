@@ -1,0 +1,478 @@
+{
+ "run_id": "demo_12rounds",
+ "calibration": {
+  "sigma": 3.3185545280025077,
+  "sigma_source": "calibrated to data margin",
+  "E0": 576.4,
+  "A0": 6.334384671101838,
+  "p0": 1.462795176578813,
+  "q0": 19.702006447275995,
+  "K0": 32.83667741212666,
+  "c0": 1.0,
+  "appeal0": 1.0,
+  "access0": 0.9,
+  "R0": 97.88174149349905,
+  "rd_spend0": 1.3167,
+  "B0": 1278.7253807615184,
+  "F0_per_market": 11.868120000000001,
+  "service_rate": 0.005591505500377232,
+  "capex_per_unit": 6.0,
+  "base_gross_margin": 0.31600150962407625,
+  "base_equipment_revenue_per_market": 28.82,
+  "nash_check": {
+   "nash_price": 1.4627951751850694,
+   "nash_share": 0.050000000131142724,
+   "rel_error_price": 9.52794750296645e-10,
+   "solver": {
+    "converged": true,
+    "iterations": 35,
+    "max_rel_change": 6.355940010177926e-10
+   }
+  }
+ },
+ "rounds": 12,
+ "npv": {
+  "F1": 69.80684601432344,
+  "F2": 55.54022204320245,
+  "F3": 67.8693557575346
+ },
+ "llm_cost_usd": 0.007208304,
+ "llm_calls": 60,
+ "llm_fallbacks": 2,
+ "exogenous_log": [
+  {
+   "round": 1,
+   "market": "M1",
+   "variable": "growth_pct_yr",
+   "firm_id": null,
+   "op": "add",
+   "value": 1.5,
+   "note": "Market growth rate increases."
+  },
+  {
+   "round": 3,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 0.95,
+   "note": "M1 experiences a sudden contraction due to external economic factors"
+  },
+  {
+   "round": 8,
+   "market": "M1",
+   "variable": "growth_pct_yr",
+   "firm_id": null,
+   "op": "add",
+   "value": -2.0,
+   "note": "Exogenous factors cause temporary slowdown in market growth"
+  },
+  {
+   "round": 11,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 1.08,
+   "note": "Demand grows at 2.8%"
+  }
+ ],
+ "timeseries": [
+  {
+   "round": 1,
+   "firm_id": "F1",
+   "price_M1": 1.4627951751850694,
+   "share_M1": 0.050000000131142724,
+   "profit": 4.718218512083111,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.3882185120831,
+   "move": "Invest in R&D to improve product appeal in M1.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 1,
+   "firm_id": "F2",
+   "price_M1": 1.4627951834362947,
+   "share_M1": 0.04999999947722631,
+   "profit": 4.718218506198602,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821850619863,
+   "move": "Invest EUR 10M in R&D to increase knowledge in M1. Targeting higher appeal to boost sales.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 1,
+   "firm_id": "F3",
+   "price_M1": 1.4627951763358151,
+   "share_M1": 0.05000000003994518,
+   "profit": 4.718218511262438,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821851126247,
+   "move": "Invest 20 EUR million in R&D for market M1 to increase knowledge and appeal.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 2,
+   "firm_id": "F1",
+   "price_M1": 1.4645546199490074,
+   "share_M1": 0.050643799388085074,
+   "profit": 4.903438035807162,
+   "wildcard": 7.490970546674116,
+   "cash_after": 141.29165654789028,
+   "move": "Launch targeted marketing campaign in M1 to boost customer base.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 2,
+   "firm_id": "F2",
+   "price_M1": 1.4655525292783937,
+   "share_M1": 0.05105960688307653,
+   "profit": 4.992373310943927,
+   "wildcard": 7.490970544597241,
+   "cash_after": 141.38059181714254,
+   "move": "Invest EUR 15M in R&D to increase knowledge in M1, focusing on maintaining our competitive appeal.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 2,
+   "firm_id": "F3",
+   "price_M1": 1.467664892104874,
+   "share_M1": 0.051877524895177,
+   "profit": 5.169762515186831,
+   "wildcard": 7.4909705463844665,
+   "cash_after": 141.55798102644928,
+   "move": "Increase marketing spend by EUR 5M in M1 to boost customer base and market access.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 3,
+   "firm_id": "F1",
+   "price_M1": 1.4707607643968645,
+   "share_M1": 0.05278498845224872,
+   "profit": 6.857284258480453,
+   "wildcard": 8.935261906414071,
+   "cash_after": 148.14894080637075,
+   "move": "Increase marketing spend by EUR 5M in M1 to further boost customer base and market access.",
+   "chosen_scenario": "s6"
+  },
+  {
+   "round": 3,
+   "firm_id": "F2",
+   "price_M1": 1.465505745334076,
+   "share_M1": 0.050887680777350584,
+   "profit": 5.009466710986165,
+   "wildcard": 7.505987059216872,
+   "cash_after": 146.39005852812872,
+   "move": "Invest EUR 10M in R&D, focusing on increasing knowledge to maintain competitive appeal in M1.",
+   "chosen_scenario": "s6"
+  },
+  {
+   "round": 3,
+   "firm_id": "F3",
+   "price_M1": 1.4711504678067195,
+   "share_M1": 0.05291044711247193,
+   "profit": 6.173889942899855,
+   "wildcard": 8.22348866052047,
+   "cash_after": 147.73187096934913,
+   "move": "Invest EUR 10M in R&D for M1, focusing on increasing appeal.",
+   "chosen_scenario": "s6"
+  },
+  {
+   "round": 4,
+   "firm_id": "F1",
+   "price_M1": 1.4185017751701088,
+   "share_M1": 0.05799274955213886,
+   "profit": -5.374466789993223,
+   "wildcard": -4.063301059132998,
+   "cash_after": 142.77447401637752,
+   "move": "Invest EUR 7M in R&D for M1 to improve appeal and match competitors' efforts.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 4,
+   "firm_id": "F2",
+   "price_M1": 1.4102731121696528,
+   "share_M1": 0.05623603670815675,
+   "profit": -7.221651252463059,
+   "wildcard": -5.47895588402523,
+   "cash_after": 139.16840727566566,
+   "move": "Invest EUR 5M in M1's customer base to increase market access and boost sales.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 4,
+   "firm_id": "F3",
+   "price_M1": 1.4188558690242168,
+   "share_M1": 0.058062521637389515,
+   "profit": -6.059093382162484,
+   "wildcard": -4.76555985307381,
+   "cash_after": 141.67277758718666,
+   "move": "Invest EUR 7M in R&D for M1, focusing on increasing appeal.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 5,
+   "firm_id": "F1",
+   "price_M1": 1.4080979283277069,
+   "share_M1": 0.0588134240928069,
+   "profit": 7.648954689314255,
+   "wildcard": 8.917837597907486,
+   "cash_after": 150.42342870569178,
+   "move": "Launch targeted marketing campaign (EUR 10M) in M1 to leverage F1\u2019s high customer base and improve market access, differentiating from F2/F3\u2019s R&D focus.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 5,
+   "firm_id": "F2",
+   "price_M1": 1.4016187565179519,
+   "share_M1": 0.05691489602824051,
+   "profit": 5.814244097077492,
+   "wildcard": 7.516191129094893,
+   "cash_after": 144.98265137274316,
+   "move": "Invest EUR 5M in M1's customer base to increase market access and boost sales, improving our production utilization.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 5,
+   "firm_id": "F3",
+   "price_M1": 1.4084170617665936,
+   "share_M1": 0.058898513624697,
+   "profit": 6.975850066288391,
+   "wildcard": 8.22479189421567,
+   "cash_after": 148.64862765347505,
+   "move": "Invest EUR 3M in M1's customer base to increase market access by 10% and boost sales.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 6,
+   "firm_id": "F1",
+   "price_M1": 1.4087210025928938,
+   "share_M1": 0.0587574006221399,
+   "profit": 7.7036181295153074,
+   "wildcard": 8.934832892163259,
+   "cash_after": 158.1270468352071,
+   "move": "Launch targeted marketing campaign in M1 (EUR 10M) to differentiate from F2/F3 and improve market access.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 6,
+   "firm_id": "F2",
+   "price_M1": 1.402234215188714,
+   "share_M1": 0.05690275254892246,
+   "profit": 5.888257412610463,
+   "wildcard": 7.5464479869894765,
+   "cash_after": 150.87090878535363,
+   "move": "Invest EUR 3M in M1's customer base to increase market access by 8% and boost sales.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 6,
+   "firm_id": "F3",
+   "price_M1": 1.4090574338879345,
+   "share_M1": 0.058845134639829356,
+   "profit": 7.040430077377444,
+   "wildcard": 8.250898423729463,
+   "cash_after": 155.68905773085248,
+   "move": "Invest EUR 5M in M1's customer base to increase market access and boost sales, following F2's strategy this round.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 7,
+   "firm_id": "F1",
+   "price_M1": 1.4093573819998757,
+   "share_M1": 0.05870100946548644,
+   "profit": 7.758978123602498,
+   "wildcard": 8.952292888991058,
+   "cash_after": 165.8860249588096,
+   "move": "Invest EUR 15M in R&D to increase knowledge by 10% and develop a unique product feature targeting F2/F3's appeal gap in M1.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 7,
+   "firm_id": "F2",
+   "price_M1": 1.4028653943799598,
+   "share_M1": 0.05688956444455774,
+   "profit": 5.962798324821208,
+   "wildcard": 7.577028704896894,
+   "cash_after": 156.83370711017486,
+   "move": "Invest EUR 2M in M1's customer base to improve market access and boost sales, different from F3's strategy.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 7,
+   "firm_id": "F3",
+   "price_M1": 1.4097096000139904,
+   "share_M1": 0.058790855183729916,
+   "profit": 7.10545678740416,
+   "wildcard": 8.27733294492789,
+   "cash_after": 162.79451451825665,
+   "move": "Invest EUR 5M in M1's customer base, following F2's strategy from last round, to boost sales and market share.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 8,
+   "firm_id": "F1",
+   "price_M1": 1.410007130845158,
+   "share_M1": 0.058644236088121,
+   "profit": 7.815028550726884,
+   "wildcard": 8.97021280692809,
+   "cash_after": 173.70105350953648,
+   "move": "Launch targeted marketing campaign in M1, emphasizing new product feature and spending EUR 5M to increase customer base by 10% and boost sales.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 8,
+   "firm_id": "F2",
+   "price_M1": 1.4035124201768316,
+   "share_M1": 0.05687531131220992,
+   "profit": 6.037861348781853,
+   "wildcard": 7.6079298793319055,
+   "cash_after": 162.87156845895672,
+   "move": "Invest EUR 3M in M1's customer base to differentiate from F3 and improve market access, while maintaining R&D for competitive advantage.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 8,
+   "firm_id": "F3",
+   "price_M1": 1.4103735295908952,
+   "share_M1": 0.058735684124129175,
+   "profit": 7.170926357899161,
+   "wildcard": 8.30409152976103,
+   "cash_after": 169.9654408761558,
+   "move": "Invest EUR 5M in R&D to increase knowledge by 10% and develop a unique product feature targeting F2/F3's appeal gap in M1.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 9,
+   "firm_id": "F1",
+   "price_M1": 1.4027415473652138,
+   "share_M1": 0.05651537549502281,
+   "profit": 7.36342931077818,
+   "wildcard": 8.988587897454668,
+   "cash_after": 181.06448282031465,
+   "move": "Invest EUR 3M in M1's R&D to enhance product appeal and maintain competitive edge.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 9,
+   "firm_id": "F2",
+   "price_M1": 1.4042947107250905,
+   "share_M1": 0.056975331143741405,
+   "profit": 6.119500921419536,
+   "wildcard": 7.63914807900047,
+   "cash_after": 168.99106938037625,
+   "move": "Invest EUR 2M in targeted R&D for M1, focusing on enhancing appeal to differentiate from F3 and maintain competitive advantage.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 9,
+   "firm_id": "F3",
+   "price_M1": 1.4111822524114221,
+   "share_M1": 0.058797406620081316,
+   "profit": 7.24308019827877,
+   "wildcard": 8.331170316496339,
+   "cash_after": 177.20852107443457,
+   "move": "Invest EUR 3M in M1's customer base to boost appeal and market access by 10%, complementing our R&D efforts.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 10,
+   "firm_id": "F1",
+   "price_M1": 1.407203353019364,
+   "share_M1": 0.05765101189797006,
+   "profit": 7.668467133038442,
+   "wildcard": 9.002021779786523,
+   "cash_after": 188.73294995335308,
+   "move": "Invest EUR 2M in M1's customer base to diversify and boost reach by 5%, as F2 and F3 focus on R&D, to maintain sales and profits.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 10,
+   "firm_id": "F2",
+   "price_M1": 1.4074858999988464,
+   "share_M1": 0.057725965201326654,
+   "profit": 6.354941750715323,
+   "wildcard": 7.670737319395194,
+   "cash_after": 175.34601113109156,
+   "move": "Increase marketing spend by EUR 1M in M1 to boost appeal and customer base, differentiating from F3.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 10,
+   "firm_id": "F3",
+   "price_M1": 1.4112179517388779,
+   "share_M1": 0.05866908744712584,
+   "profit": 7.269584762438166,
+   "wildcard": 8.358620521909414,
+   "cash_after": 184.47810583687274,
+   "move": "Invest EUR 2M in M1's customer base to boost appeal by 15%, differentiate from competitors and increase market share.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 11,
+   "firm_id": "F1",
+   "price_M1": 1.406627403794011,
+   "share_M1": 0.057364708399036755,
+   "profit": 7.64607778387278,
+   "wildcard": 9.018698831946335,
+   "cash_after": 196.37902773722587,
+   "move": "Invest EUR 1.5M in M1's customer base to further boost reach by 10%, consolidating our market position while competitors focus on R&D.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 11,
+   "firm_id": "F2",
+   "price_M1": 1.40703687426114,
+   "share_M1": 0.05747431865182931,
+   "profit": 6.357631975062485,
+   "wildcard": 7.70431935561369,
+   "cash_after": 181.70364310615403,
+   "move": "Increase R&D spend by EUR 2M to improve product appeal and differentiate from F1 and F3.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 11,
+   "firm_id": "F3",
+   "price_M1": 1.4399253399809444,
+   "share_M1": 0.06401666271149788,
+   "profit": 8.749233288177562,
+   "wildcard": 8.385973062055962,
+   "cash_after": 193.2273391250503,
+   "move": "Invest EUR 1M in M1's customer base to boost appeal by 10%, maintaining competitive advantage as F1 and F2 focus on customer base.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 12,
+   "firm_id": "F1",
+   "price_M1": 1.41999174413484,
+   "share_M1": 0.05617516679640534,
+   "profit": 8.4876071943665,
+   "wildcard": 9.035034192462671,
+   "cash_after": 204.86663493159236,
+   "move": "Launch a targeted marketing campaign in M1, invest EUR 0.5M to increase appeal by 5% and attract more price-sensitive customers.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 12,
+   "firm_id": "F2",
+   "price_M1": 1.4426971838960905,
+   "share_M1": 0.059763443119954136,
+   "profit": 8.265776803452653,
+   "wildcard": 7.737378024126954,
+   "cash_after": 189.9694199096067,
+   "move": "Invest EUR 1M in M1's customer base, boost appeal by 5%, improving market share while competitors focus on capacity.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 12,
+   "firm_id": "F3",
+   "price_M1": 1.460209277884383,
+   "share_M1": 0.06203991414068986,
+   "profit": 9.701163214553468,
+   "wildcard": 8.426272417886473,
+   "cash_after": 202.92850233960377,
+   "move": "Invest EUR 1M in M1's customer base, boosting appeal by 15% to maintain competitive advantage as F1 and F2 focus on customer base and R&D.",
+   "chosen_scenario": "s5"
+  }
+ ]
+}
