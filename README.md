@@ -8,9 +8,12 @@ scenarios; an LLM evaluator maps them onto each firm's inputs; a trained decisio
 - `docs/` - all documentation; start at [docs/README.md](docs/README.md)
   - `docs/technical-spec.md` - how the backend works (decision-model interface, loop, equations, parameters)
   - `docs/decision-model-handoff.md` - for the decision-model builder: inputs, outputs, plug-in, on/off switch
+  - `docs/output-protocol.md` - for the demo builder: the `runs/<run_id>/export/` files and every field
+  - `docs/dm-spec.md` - dungeon-master build spec (code-priced moves, die checks, pass criteria)
   - `docs/economic-model-design.md` - every modelling choice, why, and the literature behind it
   - `docs/testing/` - shock tests and the review of the live LLM runs
-  - `docs/research/` - literature reviews the design rests on
+  - `docs/vireon-dataset-guide.md` - the Vireon case data: story, traps, file map
+  - `docs/research/` - literature reviews the design rests on; `docs/research/ideation/` - proposals not built (anti-gaming, borrowing, RL)
   - `docs/archive/` - superseded designs, kept for history
 
 Quick start:

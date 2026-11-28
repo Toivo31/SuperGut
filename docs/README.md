@@ -12,6 +12,12 @@ Start with the design documents; everything else supports them. Where a document
 | [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Being built (Slice 1) | in repo only |
 | [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 
+## Case data
+
+| Document | What it answers | Online master |
+| --- | --- | --- |
+| [vireon-dataset-guide.md](vireon-dataset-guide.md) | The Vireon case in one minute, its hidden traps, which files matter for the sim, inconsistencies, full file map. The CSVs themselves are in the project files (`vireon-data/`), not in this repo | [Vireon dataset guide](https://claude.ai/artifact/WKVkt7aj8VST6i8DdMrvo5) |
+
 ## Testing and evaluation
 
 | Document | What it answers |
@@ -27,7 +33,7 @@ Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-bac
 | --- | --- | --- |
 | [research/Firm stock variables for price sim.md](research/Firm%20stock%20variables%20for%20price%20sim.md) | The four stocks (capacity, knowledge, customer base, cash), their decay and lags | [notes](research/notes/Firm%20stock%20variables%20for%20price%20sim/) |
 | [research/Prompt engineering for simulation LLMs.md](research/Prompt%20engineering%20for%20simulation%20LLMs.md) | Prompt design, coverage rules for the scenario generator, evaluation harness | [notes](research/notes/Prompt%20engineering%20for%20simulation%20LLMs/) |
-| [research/Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md) | "Price the effects, not the moves": code-priced effects and the game-master design; its build spec is [dm-spec.md](dm-spec.md) | [notes](research/notes/Pricing%20strategic%20moves%20and%20stocks/) |
+| [research/Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md) | "Price the effects, not the moves": code-priced effects and the game-master design, plus a 12-step testing roadmap for the DM; its build spec is [dm-spec.md](dm-spec.md) | [notes](research/notes/Pricing%20strategic%20moves%20and%20stocks/) |
 
 ## Ideation (proposals, not built)
 
