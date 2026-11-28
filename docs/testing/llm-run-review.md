@@ -29,7 +29,7 @@ The terminal also prints one line per firm per round, for example `2 F1 p=1.4654
 
 ## Tests
 
-Run everything with `python -m pytest` in `sim-backend/` (61 tests, about 3 minutes, no LLM calls and no cost). The first three files map to three levels; `test_export.py` and `test_integration.py` add export and cross-module checks:
+Run everything with `python -m pytest` in `sim-backend/` (63 tests, about 3 minutes, under 1 minute with `-n auto`, no LLM calls and no cost). The first three files map to three levels; `test_export.py` and `test_integration.py` add export and cross-module checks:
 
 | File | Level | What it proves |
 | --- | --- | --- |
