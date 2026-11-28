@@ -1,0 +1,62 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "DecisionResponse",
+ "description": "Returned by the decision model. probabilities must cover exactly the request's scenario ids, be >= 0 and sum to 1 (renormalised with a warning otherwise).",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "round",
+  "probabilities"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "0.1"
+  },
+  "round": {
+   "type": "integer"
+  },
+  "model_id": {
+   "type": "string"
+  },
+  "probabilities": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number",
+    "minimum": 0
+   }
+  },
+  "x_override": {
+   "type": "object",
+   "description": "OPTIONAL: firm_id -> market_id -> {x_name: value}; sets x1-x5 directly after the scenario is applied (stored as a permanent modifier)",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "object",
+     "properties": {
+      "marginal_cost": {
+       "type": "number"
+      },
+      "appeal": {
+       "type": "number"
+      },
+      "capacity": {
+       "type": "number"
+      },
+      "market_access": {
+       "type": "number"
+      },
+      "fixed_cost": {
+       "type": "number"
+      },
+      "wildcard": {
+       "type": "number"
+      }
+     }
+    }
+   }
+  },
+  "notes": {
+   "type": "string"
+  }
+ }
+}

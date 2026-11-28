@@ -1,0 +1,111 @@
+{
+ "run_id": "live_test",
+ "calibration": {
+  "sigma": 4.159950273345748,
+  "sigma_source": "calibrated to data margin",
+  "E0": 576.4,
+  "A0": 4.468341409428805,
+  "p0": 1.4762587955338224,
+  "q0": 19.522322296869735,
+  "K0": 24.402902871087168,
+  "c0": 1.0,
+  "appeal0": 1.0,
+  "access0": 0.9,
+  "R0": 97.88174149349905,
+  "rd_spend0": 1.3167,
+  "B0": 1267.0632851135483,
+  "F0_per_market": 11.868120000000001,
+  "service_rate": 0.005642969916344194,
+  "capex_per_unit": 6.0,
+  "base_gross_margin": 0.3159998149620127,
+  "base_equipment_revenue_per_market": 28.82,
+  "nash_check": {
+   "nash_price": 1.4762587954745472,
+   "nash_share": 0.050000000010235766,
+   "rel_error_price": 4.015234425920066e-11,
+   "solver": {
+    "converged": true,
+    "iterations": 24,
+    "max_rel_change": 6.956678812396245e-10
+   }
+  }
+ },
+ "rounds": 2,
+ "npv": {
+  "F1": 9.376375172185725,
+  "F2": 9.376375172676354,
+  "F3": 9.376375171778278
+ },
+ "llm_cost_usd": 0.000548344,
+ "llm_calls": 10,
+ "llm_fallbacks": 0,
+ "exogenous_log": [],
+ "timeseries": [
+  {
+   "round": 1,
+   "firm_id": "F1",
+   "price_M1": 1.4762587954745472,
+   "share_M1": 0.050000000010235766,
+   "profit": 4.718169667811422,
+   "wildcard": 7.479175,
+   "cash_after": 136.38816966781144,
+   "move": "Invest 10 EUR million in R&D to boost knowledge and appeal in M1.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 1,
+   "firm_id": "F2",
+   "price_M1": 1.4762587955356348,
+   "share_M1": 0.050000000003697836,
+   "profit": 4.718169667764338,
+   "wildcard": 7.479175,
+   "cash_after": 136.38816966776434,
+   "move": "Invest 20 EURM in R&D on M1 to increase knowledge and customer appeal.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 1,
+   "firm_id": "F3",
+   "price_M1": 1.4762587963185496,
+   "share_M1": 0.049999999919905884,
+   "profit": 4.718169667160913,
+   "wildcard": 7.479175,
+   "cash_after": 136.38816966716092,
+   "move": "Invest 50M in M1 capacity to increase production and utilisation.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 2,
+   "firm_id": "F1",
+   "price_M1": 1.4770243271154886,
+   "share_M1": 0.04993041618689786,
+   "profit": 4.748892570426118,
+   "wildcard": 7.490970424196504,
+   "cash_after": 141.13706223823755,
+   "move": "Invest 5 EUR million in M1 marketing to increase customer base and utilisation.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 2,
+   "firm_id": "F2",
+   "price_M1": 1.477024326376367,
+   "share_M1": 0.04993041626581205,
+   "profit": 4.748892570970469,
+   "wildcard": 7.490970424177423,
+   "cash_after": 141.1370622387348,
+   "move": "Invest 50M in M1 capacity to increase production and utilisation.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 2,
+   "firm_id": "F3",
+   "price_M1": 1.4770243263559801,
+   "share_M1": 0.04993041626748062,
+   "profit": 4.748892570668105,
+   "wildcard": 7.490970423932873,
+   "cash_after": 141.13706223782904,
+   "move": "Launch targeted marketing campaign in M1, investing 15 EUR million to increase customer base and boost appeal.",
+   "chosen_scenario": "s3"
+  }
+ ]
+}

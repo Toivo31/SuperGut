@@ -1,0 +1,508 @@
+"""Simulation engine: state, stocks -> x mapping, and the monthly loop.
+
+Loop per round t:
+ 1 compute x_t from stocks + permanent modifiers     5 scenario generator LLM -> 3-6 scenarios
+ 2 solve Nash prices per market, profits            6 effect evaluator LLM -> effects per scenario
+ 3 update stocks (cash, customers, capacity, R&D)   7 decision model -> probabilities
+ 4 firm LLMs -> private strategic moves             8 apply sampled scenario (or EV) -> effects land in t+1
+"""
+import copy
+import datetime as dt
+import json
+import math
+import os
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+from scipy.optimize import brentq
+
+from . import agents
+from .decision import make_decision_model, validate_response
+from .effects import EXO_TARGETS, X_TARGETS, combine
+from .llm import LLMClient
+from .market import calibrate_symmetric, solve_market
+
+X_NAMES = ["marginal_cost", "appeal", "capacity", "market_access", "fixed_cost", "wildcard"]
+
+
+def monthly(rate_yr):
+    """Convert an annual rate (depreciation, churn, discount) to a monthly one."""
+    return 1.0 - (1.0 - rate_yr) ** (1 / 12) if rate_yr < 1 else rate_yr / 12
+
+
+def r_monthly(rate_yr):
+    return (1.0 + rate_yr) ** (1 / 12) - 1.0
+
+
+class Simulation:
+    def __init__(self, cfg, run_id=None, decision_model=None):
+        self.cfg = cfg
+        self.rng = np.random.default_rng(cfg["seed"])
+        self.run_id = run_id or dt.datetime.utcnow().strftime("run_%Y%m%dT%H%M%S")
+        self.out_dir = os.path.join(cfg["output_dir"], self.run_id)
+        self.llm = LLMClient(cfg["llm"], mock_fn=agents.mock_fn_factory(np.random.default_rng(cfg["seed"])))
+        self.dm = decision_model or make_decision_model(cfg["strategy"], cfg["seed"])
+        self.firm_ids = [f"F{i + 1}" for i in range(cfg["n_firms"])]
+        self.market_ids = [m["market_id"] for m in cfg["markets"]]
+        self.history = []
+        self._calibrate()
+        self._init_state()
+
+    # ------------------------------------------------------------ calibration
+    def _calibrate(self):
+        c, b, d = self.cfg, self.cfg["base_firm"], self.cfg["demand"]
+        n, nm = c["n_firms"], len(c["markets"])
+        rev_m = b["equipment_revenue_per_month"] / nm         # base equipment revenue per firm per market
+        kap, rho = c["capacity_curve"]["kappa"], c["capacity_curve"]["rho"]
+        cal = lambda s, v=False: calibrate_symmetric(n, d["share_per_firm"], rev_m, b["target_utilisation"], s, kap, rho,
+                                            weight=b["market_access"], solver=c["solver"], verify=v)
+        if d["sigma"] is None:   # pick sigma so the Nash gross margin equals the data margin
+            sigma = brentq(lambda s: cal(s)["gross_margin"] - b["equipment_gross_margin"], *d["sigma_bounds"], xtol=1e-4)
+        else:
+            sigma = float(d["sigma"])
+        base = cal(sigma, True)
+        st = c["stocks"]
+        total_rev = b["total_revenue_per_month"]
+        gross_total = b["equipment_gross_margin"] * b["equipment_revenue_per_month"] + b["service_gross_profit_per_month"]
+        F_total = gross_total - b["operating_margin_target"] * total_rev
+        rd_spend = b["rd_intensity"] * total_rev
+        R0 = rd_spend / monthly(st["knowledge_depreciation_yr"])
+        B0 = base["q0"] / monthly(st["customer_churn_yr"])            # steady-state customer base per market
+        self.cal = {
+            "sigma": sigma, "sigma_source": "calibrated to data margin" if d["sigma"] is None else "config",
+            "E0": base["E"], "A0": base["A0"], "p0": base["p0"], "q0": base["q0"], "K0": base["K0"],
+            "c0": 1.0, "appeal0": 1.0, "access0": b["market_access"],
+            "R0": R0, "rd_spend0": rd_spend, "B0": B0,
+            "F0_per_market": F_total / nm,
+            "service_rate": b["service_gross_profit_per_month"] / nm / B0,   # EUR m per unit of base per month
+            "capex_per_unit": st["capex_months_of_base_cost"] * 1.0,
+            "base_gross_margin": base["gross_margin"],
+            "base_equipment_revenue_per_market": rev_m,
+            "nash_check": base["check"],
+        }
+
+    def _init_state(self):
+        c, cal, b = self.cfg, self.cal, self.cfg["base_firm"]
+        exo = {}
+        for m in c["markets"]:
+            e = {k: copy.deepcopy(v) for k, v in m.items() if k not in ("market_id", "name")}
+            e["name"] = m.get("name", m["market_id"])
+            e["expenditure"] = e.pop("expenditure_per_month") or cal["E0"]
+            e["outside_option_weight"] = e["outside_option_weight"] or cal["A0"]
+            e["tariff_pct"] = {f: float(e["tariff_pct"].get(f, 0.0)) for f in self.firm_ids}
+            e["fx_exposure"] = {f: float(e["fx_exposure"].get(f, 0.0)) for f in self.firm_ids}
+            e["fx_base"] = e["fx_usd_per_eur"]
+            exo[m["market_id"]] = e
+        firms = {}
+        for f in self.firm_ids:
+            firms[f] = {
+                "stocks": {
+                    "capacity": {m: cal["K0"] for m in self.market_ids},
+                    "capacity_pipeline": [],
+                    "knowledge": cal["R0"],
+                    "knowledge_pipeline": [],
+                    "customer_base": {m: cal["B0"] for m in self.market_ids},
+                    "cash": b["cash_months_of_revenue"] * b["total_revenue_per_month"],
+                },
+                "modifiers": {m: {x: {"mul": 1.0, "add": 0.0} for x in X_TARGETS} for m in self.market_ids},
+                "pending_wildcard": [],      # one-off money due next round: {"round","amount","label"}
+                "moves": [],                 # [{"round","move","rationale"}]
+                "npv": 0.0,
+            }
+        self.state = {"round": 0, "exogenous": exo, "firms": firms, "exogenous_log": [], "last_results": None}
+
+    # ------------------------------------------------------------ stocks -> x
+    def compute_x(self, f, m, stocks=None, mods=None):
+        cal, st = self.cal, self.cfg["stocks"]
+        F = self.state["firms"][f]
+        stocks = stocks or F["stocks"]
+        mods = mods or F["modifiers"][m]
+        rr = max(stocks["knowledge"], 1e-9) / cal["R0"]
+        x = {
+            "marginal_cost": cal["c0"] * rr ** (-st["knowledge_elasticity_mc"]),
+            "appeal": cal["appeal0"] * rr ** st["knowledge_elasticity_appeal"],
+            "capacity": stocks["capacity"][m],
+            "market_access": min(1.0, cal["access0"] * (max(stocks["customer_base"][m], 1e-9) / cal["B0"])
+                                 ** st["customer_access_elasticity"]),
+            "fixed_cost": cal["F0_per_market"],
+        }
+        for k in X_TARGETS:
+            x[k] = x[k] * mods[k]["mul"] + mods[k]["add"]
+        x["marginal_cost"] = max(x["marginal_cost"], 1e-3)
+        x["appeal"] = max(x["appeal"], 0.0)
+        x["capacity"] = max(x["capacity"], 1e-6)
+        x["market_access"] = min(max(x["market_access"], 0.0), 1.0)
+        return x
+
+    def wildcard_now(self, f, t):
+        """x6 for round t: per-period service income + interest on cash + one-offs due now."""
+        F, cal = self.state["firms"][f], self.cal
+        service = sum(cal["service_rate"] * F["stocks"]["customer_base"][m] for m in self.market_ids)
+        r = np.mean([self.state["exogenous"][m]["interest_rate_pct_yr"] for m in self.market_ids]) / 100
+        interest = r / 12 * max(F["stocks"]["cash"], 0.0)
+        oneoffs = [w for w in F["pending_wildcard"] if w["round"] == t]
+        return {"service_income": service, "interest": interest,
+                "one_offs": oneoffs, "total": service + interest + sum(w["amount"] for w in oneoffs)}
+
+    def market_inputs(self, m, xs):
+        e = self.state["exogenous"][m]
+        c = [xs[f][m]["marginal_cost"] * e["input_cost_index"] * (1 + e["tariff_pct"][f] / 100)
+             * (e["fx_usd_per_eur"] / e["fx_base"]) ** e["fx_exposure"][f] for f in self.firm_ids]
+        w = [xs[f][m]["appeal"] * xs[f][m]["market_access"] for f in self.firm_ids]
+        K = [xs[f][m]["capacity"] for f in self.firm_ids]
+        return {"c": c, "w": w, "K": K, "E": e["expenditure"], "A0": e["outside_option_weight"]}
+
+    def solve_all(self, xs, p_start=None):
+        cc, sv = self.cfg["capacity_curve"], self.cfg["solver"]
+        out = {}
+        for m in self.market_ids:
+            inp = self.market_inputs(m, xs)
+            res = solve_market(inp, self.cal["sigma"], cc["kappa"], cc["rho"], damping=sv["damping"],
+                               tol=sv["tol"], max_iter=sv["max_iter"], upper_mult=sv["price_upper_mult"],
+                               p_start=(p_start or {}).get(m))
+            res["effective_unit_cost"] = inp["c"]
+            res["demand_weight"] = inp["w"]
+            out[m] = res
+        return out
+
+    # ------------------------------------------------------------ views for LLMs and decision model
+    def public_view(self, t):
+        lr = self.state["last_results"]
+        return {
+            "round": t,
+            "markets": {m: {"expenditure_per_month": round(self.state["exogenous"][m]["expenditure"], 2),
+                            "growth_pct_yr": self.state["exogenous"][m]["growth_pct_yr"],
+                            "prices": dict(zip(self.firm_ids, map(lambda v: round(v, 4), lr["markets"][m]["prices"]))),
+                            "shares": dict(zip(self.firm_ids, map(lambda v: round(v, 4), lr["markets"][m]["shares"]))),
+                            "tariff_pct": self.state["exogenous"][m]["tariff_pct"]}
+                        for m in self.market_ids},
+            "previous_round_moves": {f: (self.state["firms"][f]["moves"][-1]["move"]
+                                         if self.state["firms"][f]["moves"] else None) for f in self.firm_ids},
+        }
+
+    def private_view(self, f):
+        F, lr = self.state["firms"][f], self.state["last_results"]
+        s = F["stocks"]
+        return {"firm_id": f, "cash": round(s["cash"], 2),
+                "stocks": {"capacity": {m: round(v, 3) for m, v in s["capacity"].items()},
+                           "knowledge": round(s["knowledge"], 2),
+                           "customer_base": {m: round(v, 1) for m, v in s["customer_base"].items()},
+                           "capacity_in_pipeline": round(sum(p["units"] for p in s["capacity_pipeline"]), 3),
+                           "knowledge_in_pipeline": round(sum(p["amount"] for p in s["knowledge_pipeline"]), 2)},
+                "x": {m: {k: round(v, 4) for k, v in lr["x"][f][m].items()} for m in self.market_ids},
+                "last_profit": round(lr["profit"][f]["total"], 3),
+                "utilisation": {m: round(lr["markets"][m]["utilisation"][self.firm_ids.index(f)], 3)
+                                for m in self.market_ids}}
+
+    def full_state(self, t):
+        """Everything: what the generator, evaluator and decision model see."""
+        lr = self.state["last_results"]
+        return {
+            "round": t, "firm_ids": self.firm_ids, "market_ids": self.market_ids,
+            "exogenous": {m: {k: v for k, v in e.items() if k != "fx_base"} for m, e in self.state["exogenous"].items()},
+            "markets": {m: {k: lr["markets"][m][k] for k in ("prices", "quantities", "shares", "revenue",
+                                                              "gross_profit", "utilisation", "outside_share")}
+                        for m in self.market_ids},
+            "firms": {f: {**self.private_view(f), "profit_breakdown": lr["profit"][f],
+                          "npv_to_date": self.state["firms"][f]["npv"]} for f in self.firm_ids},
+            "parameters": {"sigma": self.cal["sigma"], "discount_rate_yr": self.cfg["strategy"]["discount_rate_yr"],
+                           "round_length": "month"},
+        }
+
+    # ------------------------------------------------------------ the round
+    def step(self):
+        t = self.state["round"] + 1
+        self.state["round"] = t
+        rec = {"round": t, "run_id": self.run_id}
+
+        # 1-2: x, prices, profits
+        xs = {f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids}
+        wild = {f: self.wildcard_now(f, t) for f in self.firm_ids}
+        for f in self.firm_ids:
+            for m in self.market_ids:   # x6 reported per firm; assigned to the first market for display
+                xs[f][m]["wildcard"] = wild[f]["total"] if m == self.market_ids[0] else 0.0
+        mk = self.solve_all(xs)
+        profit = {}
+        disc = r_monthly(self.cfg["strategy"]["discount_rate_yr"])
+        for i, f in enumerate(self.firm_ids):
+            gp = sum(mk[m]["gross_profit"][i] for m in self.market_ids)
+            fc = sum(xs[f][m]["fixed_cost"] for m in self.market_ids)
+            tot = gp - fc + wild[f]["total"]
+            profit[f] = {"gross_profit": gp, "fixed_cost": fc, "wildcard": wild[f]["total"],
+                         "wildcard_parts": {"service_income": wild[f]["service_income"],
+                                            "interest": wild[f]["interest"],
+                                            "one_offs": wild[f]["one_offs"]},
+                         "total": tot, "discounted": tot / (1 + disc) ** t}
+            self.state["firms"][f]["npv"] += profit[f]["discounted"]
+        self.state["last_results"] = {"x": xs, "markets": mk, "profit": profit}
+        rec.update(x=xs, markets=mk, profit=profit)
+
+        # 3: stock update
+        self._update_stocks(t, mk, profit)
+        rec["stocks_after_update"] = {f: copy.deepcopy(self.state["firms"][f]["stocks"]) for f in self.firm_ids}
+
+        # 4: firm LLMs (parallel); moves stay private until next round
+        pub = self.public_view(t)
+        sys_firm = lambda f: agents.FIRM_SYSTEM.format(firm_id=f, n=len(self.firm_ids),
+                                                       disc=self.cfg["strategy"]["discount_rate_yr"],
+                                                       words=self.cfg["strategy"]["move_max_words"])
+        def ask(f):
+            view = {"public": pub, "private": self.private_view(f)}
+            return self.llm.call_json(f"firm:{f}", sys_firm(f), agents.firm_user(view),
+                                      lambda d: agents.validate_firm(d, self.cfg["strategy"]["move_max_words"]),
+                                      agents.FIRM_FALLBACK)
+        with ThreadPoolExecutor(len(self.firm_ids)) as ex:
+            res = list(ex.map(ask, self.firm_ids))
+        moves = {f: r[0] for f, r in zip(self.firm_ids, res)}
+        rec["moves"] = moves
+
+        # 5: scenarios
+        S = self.cfg["strategy"]
+        full = self.full_state(t)
+        gen, gmeta = self.llm.call_json(
+            "generator", agents.GEN_SYSTEM.format(kmin=S["n_scenarios_min"], kmax=S["n_scenarios_max"]),
+            agents.gen_user(full, moves),
+            lambda d: agents.validate_gen(d, S["n_scenarios_min"], S["n_scenarios_max"]),
+            agents.gen_fallback(S["n_scenarios_min"]))
+        scenarios = gen["scenarios"]
+
+        # 6: effects
+        rev = self.cfg["base_firm"]["equipment_revenue_per_month"]
+        ev, emeta = self.llm.call_json(
+            "evaluator", agents.eval_system(self.firm_ids, self.market_ids, rev),
+            agents.eval_user(full, moves, scenarios),
+            agents.make_eval_validator(scenarios, self.firm_ids, self.market_ids, S["limits"], rev),
+            {"scenarios": [{"scenario_id": s["scenario_id"], "effects": []} for s in scenarios]})
+        H = S.get("preview_horizon_months", 0)
+        baseline_npv = self.project(self.state["firms"], self.state["exogenous"], t, H) if H else None
+        for s in scenarios:
+            s.update(ev[s["scenario_id"]])
+            s["impact_preview"] = self.impact_preview(t, s["effects"], baseline_npv)
+
+        # 7: decision model
+        request = {"schema_version": self.cfg["schema_version"], "run_id": self.run_id, "round": t,
+                   "state": full, "strategic_moves": moves, "scenarios": scenarios,
+                   "apply_mode": S["apply_mode"]}
+        response = self.dm.evaluate(request)
+        probs, warn = validate_response(response, request)
+
+        # 8: apply
+        effects, chosen = combine(scenarios, probs, S["apply_mode"], self.rng)
+        applied = self.apply_effects(t, effects)
+        for f in self.firm_ids:
+            self.state["firms"][f]["moves"].append({"round": t, **moves[f]})
+        if response.get("x_override"):
+            applied["x_override"] = self._apply_x_override(response["x_override"])
+        self._grow_exogenous()
+
+        rec.update(scenarios=scenarios, decision_request_file=f"decision_round_{t:03d}_request.json",
+                   decision_response=response, probabilities=probs, probability_warning=warn,
+                   chosen_scenario=chosen, applied=applied,
+                   x_next={f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids},
+                   exogenous_next=copy.deepcopy(self.state["exogenous"]),
+                   llm_calls=[{k: v for k, v in c.items() if k != "raw"} | {"raw": c.get("raw", "")[:1500]}
+                              for c in self.llm.calls[-(len(self.firm_ids) + 2):]],
+                   llm_cost_usd_cumulative=self.llm.cost_usd)
+        self.history.append(rec)
+        self._save_round(t, rec, request)
+        return rec
+
+    def _update_stocks(self, t, mk, profit):
+        st, cal = self.cfg["stocks"], self.cal
+        dK, dR, dB = (monthly(st[k]) for k in ("capacity_depreciation_yr", "knowledge_depreciation_yr", "customer_churn_yr"))
+        for i, f in enumerate(self.firm_ids):
+            s = self.state["firms"][f]["stocks"]
+            s["cash"] += profit[f]["total"]
+            for m in self.market_ids:
+                s["customer_base"][m] = (1 - dB) * s["customer_base"][m] + mk[m]["quantities"][i]
+                s["capacity"][m] = (1 - dK) * s["capacity"][m] + (dK * cal["K0"] if st["maintenance_investment"] else 0)
+            s["knowledge"] = (1 - dR) * s["knowledge"] + (cal["rd_spend0"] if st["maintenance_investment"] else 0)
+            # arrivals due next round
+            for p in [p for p in s["capacity_pipeline"] if p["arrives_round"] <= t + 1]:
+                s["capacity"][p["market"]] += p["units"]
+                s["capacity_pipeline"].remove(p)
+            for p in [p for p in s["knowledge_pipeline"] if p["arrives_round"] <= t + 1]:
+                s["knowledge"] += p["amount"] * p["success"]
+                s["knowledge_pipeline"].remove(p)
+            F = self.state["firms"][f]
+            F["pending_wildcard"] = [w for w in F["pending_wildcard"] if w["round"] > t]
+
+    def apply_effects(self, t, effects, dry=False):
+        """Apply effects so they take hold in round t+1. With dry=True, work on copies and return them."""
+        st = self.cfg["stocks"]
+        firms = copy.deepcopy(self.state["firms"]) if dry else self.state["firms"]
+        exo = copy.deepcopy(self.state["exogenous"]) if dry else self.state["exogenous"]
+        log = []
+        for e in effects:
+            mkts = self.market_ids if e["market_id"] == "all" else [e["market_id"]]
+            t_, op, v, f = e["target"], e["op"], e["value"], e["firm_id"]
+            entry = dict(e)
+            if t_ in X_TARGETS:
+                for m in mkts:
+                    mod = firms[f]["modifiers"][m][t_]
+                    if op == "mul":
+                        mod["mul"] *= v
+                        mod["add"] *= v
+                    else:
+                        mod["add"] += v / (len(mkts) if t_ == "fixed_cost" else 1)
+            elif t_ == "wildcard":
+                firms[f]["pending_wildcard"].append({"round": t + 1, "amount": v, "label": e.get("note", "")})
+            elif t_ in ("invest_capacity", "invest_knowledge"):
+                cash = firms[f]["stocks"]["cash"]
+                committed = -sum(w["amount"] for w in firms[f]["pending_wildcard"] if w["round"] == t + 1 and w["amount"] < 0)
+                avail = max(cash - committed, 0.0)
+                spend = min(v, avail) if st["cash_gate"] == "scale_down" else v
+                entry["spend_after_cash_gate"] = spend
+                if spend > 0:
+                    firms[f]["pending_wildcard"].append({"round": t + 1, "amount": -spend, "label": t_})
+                    if t_ == "invest_capacity":
+                        for m in mkts:
+                            firms[f]["stocks"]["capacity_pipeline"].append(
+                                {"market": m, "units": spend / len(mkts) / self.cal["capex_per_unit"],
+                                 "arrives_round": t + 1 + st["capacity_build_lag_rounds"]})
+                    else:
+                        # dry runs (previews) use the expected success of 1.0 and leave the random stream untouched
+                        succ = 1.0 if dry else float(np.exp(self.rng.normal(-st["knowledge_noise_sd"] ** 2 / 2,
+                                                                           st["knowledge_noise_sd"])))
+                        firms[f]["stocks"]["knowledge_pipeline"].append(
+                            {"amount": spend, "success": succ, "arrives_round": t + 1 + st["knowledge_lag_rounds"]})
+            elif t_ == "customer_base":
+                for m in mkts:
+                    b = firms[f]["stocks"]["customer_base"]
+                    b[m] = b[m] * v if op == "mul" else max(b[m] + v, 0.0)
+            elif t_ in EXO_TARGETS:
+                for m in mkts:
+                    if t_ == "tariff_pct":
+                        cur = exo[m]["tariff_pct"][f]
+                        exo[m]["tariff_pct"][f] = max(cur * v if op == "mul" else cur + v, 0.0)
+                    else:
+                        cur = exo[m][t_]
+                        exo[m][t_] = cur * v if op == "mul" else cur + v
+                    if not dry:
+                        self.state["exogenous_log"].append({"round": t, "market": m, "variable": t_,
+                                                            "firm_id": f, "op": op, "value": v,
+                                                            "note": e.get("note", "")})
+            log.append(entry)
+        if dry:
+            return firms, exo
+        return {"effects": log}
+
+    def project(self, firms, exo, t, H):
+        """Code-only projection: run months t+1..t+H with no LLM and no new moves, from the given
+        firms/exogenous state. Returns each firm's profit discounted to round t. Stocks evolve with their
+        lags, decay and churn; pipelines arrive on schedule; exogenous variables keep growing."""
+        saved = (self.state["firms"], self.state["exogenous"])
+        self.state["firms"], self.state["exogenous"] = copy.deepcopy(firms), copy.deepcopy(exo)
+        disc = r_monthly(self.cfg["strategy"]["discount_rate_yr"])
+        npv = {f: 0.0 for f in self.firm_ids}
+        p_start = {m: self.state_prices(m) for m in self.market_ids}
+        try:
+            for k in range(1, H + 1):
+                tt = t + k
+                self._grow_exogenous()
+                xs = {f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids}
+                wild = {f: self.wildcard_now(f, tt)["total"] for f in self.firm_ids}
+                mk = self.solve_all(xs, p_start)
+                p_start = {m: mk[m]["prices"] for m in self.market_ids}
+                profit = {}
+                for i, f in enumerate(self.firm_ids):
+                    tot = sum(mk[m]["gross_profit"][i] - xs[f][m]["fixed_cost"] for m in self.market_ids) + wild[f]
+                    profit[f] = {"total": tot}
+                    npv[f] += tot / (1 + disc) ** k
+                self._update_stocks(tt, mk, profit)
+        finally:
+            self.state["firms"], self.state["exogenous"] = saved
+        return npv
+
+    def state_prices(self, m):
+        lr = self.state.get("last_results")
+        return lr["markets"][m]["prices"] if lr else None
+
+    def impact_preview(self, t, effects, baseline_npv=None):
+        """Two previews per firm, both code-only:
+        - next month: change in profit from the scenario's x and exogenous effects (prices re-solved) vs. its
+          one-off money; wildcard_share = |money| / (|money| + |x part|).
+        - long run: change in discounted profit over `preview_horizon_months` vs. a no-scenario baseline,
+          so investments show both their cost and their lagged benefit (delta_npv_horizon)."""
+        firms, exo = self.apply_effects(t, effects, dry=True)
+        base_x = {f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids}
+        new_x = {f: {m: self.compute_x(f, m, firms[f]["stocks"], firms[f]["modifiers"][m]) for m in self.market_ids}
+                 for f in self.firm_ids}
+        saved = self.state["exogenous"]
+        base = self.solve_all(base_x)
+        self.state["exogenous"] = exo
+        new = self.solve_all(new_x)
+        self.state["exogenous"] = saved
+        H = self.cfg["strategy"].get("preview_horizon_months", 0)
+        npv_new = self.project(firms, exo, t, H) if H else None
+        lim = self.cfg["strategy"]["limits"]
+        out = {}
+        for i, f in enumerate(self.firm_ids):
+            dx = sum(new[m]["gross_profit"][i] - base[m]["gross_profit"][i] for m in self.market_ids) \
+                 - sum(new_x[f][m]["fixed_cost"] - base_x[f][m]["fixed_cost"] for m in self.market_ids)
+            money = sum(w["amount"] for w in firms[f]["pending_wildcard"] if w["round"] == t + 1) - \
+                    sum(w["amount"] for w in self.state["firms"][f]["pending_wildcard"] if w["round"] == t + 1)
+            denom = abs(dx) + abs(money)
+            share = (abs(money) / denom) if denom > 1e-12 else 0.0
+            out[f] = {"delta_profit_from_x": dx, "one_off_money": money, "wildcard_share": share,
+                      "high_wildcard_share": share > lim.get("flag_wildcard_share_above", 1.0)}
+            if H:
+                out[f]["horizon_months"] = H
+                out[f]["delta_npv_horizon"] = float(npv_new[f] - baseline_npv[f])
+        return out
+
+    def _apply_x_override(self, xo):
+        """Optional decision-model output: set x values directly, stored as permanent modifiers."""
+        done = []
+        for f, per_m in xo.items():
+            for m, vals in (per_m or {}).items():
+                if f not in self.firm_ids or m not in self.market_ids:
+                    continue
+                for k, v in vals.items():
+                    if k in X_TARGETS:
+                        cur = self.compute_x(f, m)[k]
+                        self.state["firms"][f]["modifiers"][m][k]["add"] += float(v) - cur
+                        done.append({"firm_id": f, "market_id": m, "x": k, "value": float(v)})
+        return done
+
+    def _grow_exogenous(self):
+        for e in self.state["exogenous"].values():
+            e["expenditure"] *= (1 + e["growth_pct_yr"] / 100) ** (1 / 12)
+
+    # ------------------------------------------------------------ I/O
+    def _save_round(self, t, rec, request):
+        os.makedirs(self.out_dir, exist_ok=True)
+        with open(os.path.join(self.out_dir, f"round_{t:03d}.json"), "w") as fh:
+            json.dump(rec, fh, indent=1, default=float)
+        with open(os.path.join(self.out_dir, f"decision_round_{t:03d}_request.json"), "w") as fh:
+            json.dump(request, fh, indent=1, default=float)
+
+    def summary(self):
+        rows = []
+        for r in self.history:
+            for i, f in enumerate(self.firm_ids):
+                rows.append({"round": r["round"], "firm_id": f,
+                             **{f"price_{m}": r["markets"][m]["prices"][i] for m in self.market_ids},
+                             **{f"share_{m}": r["markets"][m]["shares"][i] for m in self.market_ids},
+                             "profit": r["profit"][f]["total"], "wildcard": r["profit"][f]["wildcard"],
+                             "cash_after": r["stocks_after_update"][f]["cash"], "move": r["moves"][f]["move"],
+                             "chosen_scenario": r["chosen_scenario"]})
+        return {"run_id": self.run_id, "calibration": self.cal, "rounds": len(self.history),
+                "npv": {f: self.state["firms"][f]["npv"] for f in self.firm_ids},
+                "llm_cost_usd": self.llm.cost_usd,
+                "llm_calls": len(self.llm.calls),
+                "llm_fallbacks": sum(c["fallback"] for c in self.llm.calls),
+                "exogenous_log": self.state["exogenous_log"],
+                "timeseries": rows}
+
+    def run(self, rounds=None):
+        os.makedirs(self.out_dir, exist_ok=True)
+        with open(os.path.join(self.out_dir, "config.json"), "w") as fh:
+            cfg = copy.deepcopy(self.cfg)
+            json.dump(cfg, fh, indent=1)
+        for _ in range(rounds or self.cfg["rounds"]):
+            self.step()
+        s = self.summary()
+        with open(os.path.join(self.out_dir, "summary.json"), "w") as fh:
+            json.dump(s, fh, indent=1, default=float)
+        return s

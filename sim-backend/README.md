@@ -1,0 +1,28 @@
+# Market simulation backend
+
+Full spec: https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg (decision-model interface first).
+Economics (model choices, x_i rationale, literature, set parameters): https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP
+
+Monthly loop: Nash prices (code) -> profits -> stocks -> firm LLM moves -> scenario LLM -> effect LLM
+-> decision model probabilities -> apply one sampled scenario (or EV) -> next month.
+
+```
+pip install numpy scipy requests jsonschema pytest
+python run.py --rounds 3          # live, OpenRouter mistral-nemo (~$0.0003 per round)
+python run.py --mock --rounds 3   # no network, no cost
+python -m pytest tests
+```
+
+- `sim/config.py`  every parameter with its source (data / lit / assumption)
+- `sim/market.py`  CES demand, soft capacity cap, Bertrand-Nash solver, calibration
+- `sim/engine.py`  state, stocks -> x mapping, the loop, JSON output
+- `sim/agents.py`  prompts + validators for firm, scenario and effect LLMs
+- `sim/effects.py` allowed effect targets, validation, sample/EV application
+- `sim/decision.py` decision-model interface + uniform/random/HTTP stubs
+- `schemas/`       JSON Schemas for the decision request and response
+- `examples/`      one real round, request, response and summary from a live run
+- `runs/<run_id>/` output of each run
+
+Plug in the trained decision model: subclass `DecisionModel` with `evaluate(request) -> response`,
+or serve it over HTTP and set `strategy.decision_model = "http"` and `decision_model_url`.
+LLM key: set `OPENROUTER_API_KEY`, or put the key in a file `.openrouter_key` here (git-ignored). Without a key, use `--mock`.

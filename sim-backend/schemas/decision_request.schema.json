@@ -1,0 +1,315 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "DecisionRequest",
+ "description": "Sent by the simulation to the decision model once per round. Money in EUR m per month; quantities in units where base marginal cost = 1.",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "run_id",
+  "round",
+  "state",
+  "strategic_moves",
+  "scenarios",
+  "apply_mode"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "0.1"
+  },
+  "run_id": {
+   "type": "string"
+  },
+  "round": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "apply_mode": {
+   "enum": [
+    "sample",
+    "ev"
+   ]
+  },
+  "strategic_moves": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "move"
+    ],
+    "properties": {
+     "move": {
+      "type": "string"
+     },
+     "rationale": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "state": {
+   "type": "object",
+   "required": [
+    "round",
+    "firm_ids",
+    "market_ids",
+    "exogenous",
+    "markets",
+    "firms",
+    "parameters"
+   ],
+   "properties": {
+    "round": {
+     "type": "integer"
+    },
+    "firm_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "market_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "exogenous": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "expenditure": {
+        "type": "number"
+       },
+       "growth_pct_yr": {
+        "type": "number"
+       },
+       "input_cost_index": {
+        "type": "number"
+       },
+       "fx_usd_per_eur": {
+        "type": "number"
+       },
+       "interest_rate_pct_yr": {
+        "type": "number"
+       },
+       "outside_option_weight": {
+        "type": "number"
+       },
+       "tariff_pct": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number"
+        }
+       },
+       "fx_exposure": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    },
+    "markets": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "description": "arrays are in firm_ids order",
+      "properties": {
+       "prices": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "quantities": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "shares": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "revenue": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "gross_profit": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "utilisation": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "outside_share": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "firms": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "cash": {
+        "type": "number"
+       },
+       "stocks": {
+        "type": "object"
+       },
+       "x": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "object",
+         "properties": {
+          "marginal_cost": {
+           "type": "number"
+          },
+          "appeal": {
+           "type": "number"
+          },
+          "capacity": {
+           "type": "number"
+          },
+          "market_access": {
+           "type": "number"
+          },
+          "fixed_cost": {
+           "type": "number"
+          },
+          "wildcard": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "last_profit": {
+        "type": "number"
+       },
+       "profit_breakdown": {
+        "type": "object"
+       },
+       "npv_to_date": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "parameters": {
+     "type": "object"
+    }
+   }
+  },
+  "scenarios": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "scenario_id",
+     "title",
+     "narrative",
+     "effects"
+    ],
+    "properties": {
+     "scenario_id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "narrative": {
+      "type": "string"
+     },
+     "effects": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "target",
+        "op",
+        "value",
+        "firm_id",
+        "market_id"
+       ],
+       "properties": {
+        "target": {
+         "type": "string",
+         "description": "x input, stock, wildcard or exogenous variable; see sim/effects.py TARGET_DOC"
+        },
+        "op": {
+         "enum": [
+          "add",
+          "mul"
+         ]
+        },
+        "value": {
+         "type": "number"
+        },
+        "firm_id": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "market_id": {
+         "type": "string",
+         "description": "market id or 'all'"
+        },
+        "note": {
+         "type": "string"
+        },
+        "clipped": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "rejected": {
+      "type": "array"
+     },
+     "impact_preview": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "delta_profit_from_x": {
+         "type": "number"
+        },
+        "one_off_money": {
+         "type": "number"
+        },
+        "wildcard_share": {
+         "type": "number"
+        },
+        "high_wildcard_share": {
+         "type": "boolean"
+        },
+        "horizon_months": {
+         "type": "integer"
+        },
+        "delta_npv_horizon": {
+         "type": "number",
+         "description": "change in discounted profit over horizon_months vs. no scenario, code-only projection"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

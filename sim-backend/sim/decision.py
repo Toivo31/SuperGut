@@ -1,0 +1,86 @@
+"""Decision model interface (owned by the friend's trained model).
+
+Contract: evaluate(request: dict) -> response: dict
+  request  follows schemas/decision_request.schema.json
+  response follows schemas/decision_response.schema.json:
+     {"schema_version": "0.1", "round": t, "model_id": str,
+      "probabilities": {scenario_id: p, ...},     # required, p >= 0, sums to 1
+      "x_override": {firm_id: {market_id: {x_name: value}}}   # optional, applied after the scenario
+     }
+Stubs below stand in until the real model exists.
+"""
+import numpy as np
+import requests
+
+
+class DecisionModel:
+    model_id = "base"
+
+    def evaluate(self, request):
+        raise NotImplementedError
+
+
+class UniformStub(DecisionModel):
+    model_id = "uniform-stub"
+
+    def evaluate(self, request):
+        ids = [s["scenario_id"] for s in request["scenarios"]]
+        return {"schema_version": request["schema_version"], "round": request["round"],
+                "model_id": self.model_id, "probabilities": {i: 1.0 / len(ids) for i in ids}}
+
+
+class RandomStub(DecisionModel):
+    model_id = "random-dirichlet-stub"
+
+    def __init__(self, seed=0):
+        self.rng = np.random.default_rng(seed)
+
+    def evaluate(self, request):
+        ids = [s["scenario_id"] for s in request["scenarios"]]
+        p = self.rng.dirichlet(np.ones(len(ids)))
+        return {"schema_version": request["schema_version"], "round": request["round"],
+                "model_id": self.model_id, "probabilities": dict(zip(ids, map(float, p)))}
+
+
+class HTTPDecisionModel(DecisionModel):
+    """POSTs the request JSON to the friend's service and returns its JSON reply."""
+    model_id = "http"
+
+    def __init__(self, url, timeout=60):
+        self.url, self.timeout = url, timeout
+
+    def evaluate(self, request):
+        r = requests.post(self.url, json=request, timeout=self.timeout)
+        r.raise_for_status()
+        return r.json()
+
+
+def make_decision_model(strategy_cfg, seed):
+    kind = strategy_cfg["decision_model"]
+    if kind == "uniform":
+        return UniformStub()
+    if kind == "random":
+        return RandomStub(seed)
+    if kind == "http":
+        return HTTPDecisionModel(strategy_cfg["decision_model_url"])
+    raise ValueError(f"unknown decision_model {kind!r}")
+
+
+def validate_response(resp, request):
+    """Check and normalise probabilities. Raises ValueError on a broken response."""
+    ids = [s["scenario_id"] for s in request["scenarios"]]
+    probs = resp.get("probabilities")
+    if not isinstance(probs, dict):
+        raise ValueError("response.probabilities must be an object")
+    missing = [i for i in ids if i not in probs]
+    extra = [k for k in probs if k not in ids]
+    if missing or extra:
+        raise ValueError(f"scenario ids mismatch: missing {missing}, extra {extra}")
+    p = {i: float(probs[i]) for i in ids}
+    if any(v < 0 for v in p.values()):
+        raise ValueError("negative probability")
+    tot = sum(p.values())
+    if tot <= 0:
+        raise ValueError("probabilities sum to 0")
+    warn = None if abs(tot - 1) < 1e-6 else f"probabilities summed to {tot:.6f}; renormalised"
+    return {i: v / tot for i, v in p.items()}, warn

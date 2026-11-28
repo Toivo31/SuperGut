@@ -1,0 +1,12 @@
+{
+ "schema_version": "0.1",
+ "round": 1,
+ "model_id": "uniform-stub",
+ "probabilities": {
+  "s1": 0.2,
+  "s2": 0.2,
+  "s3": 0.2,
+  "s4": 0.2,
+  "s5": 0.2
+ }
+}

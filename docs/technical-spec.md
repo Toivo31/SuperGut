@@ -1,0 +1,181 @@
+# Simulation backend: technical spec
+
+Snapshot of the live doc (https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg), 2026-11-28. The economics behind every choice is in [economic-model-design.md](economic-model-design.md).
+
+## Brief
+
+The backend runs the full monthly loop end to end: 3 identical firms, Nash prices, stocks, 5 cheap LLM calls a round, and a stub decision model behind the final interface. A 3-round live test cost $0.0009 with zero invalid LLM outputs.
+
+- **Code:** `sim-backend/` (Python 3, numpy, scipy, requests). Run `python run.py --rounds 3`.
+- **Price layer:** Bertrand-Nash with CES demand and an outside option, solved by iterated best responses. Calibrated to Vireon's equipment revenue (EUR 28.8M a month) and gross margin (31.6%).
+- **Strategy layer:** firm LLMs write free-text moves; a game-master LLM writes 3-6 scenarios; an evaluator LLM maps them to effects on x, stocks, the wildcard or exogenous variables.
+- **Decision-model interface:** we send one JSON request per round (state + scenarios); the model returns scenario probabilities, and optionally x values. JSON Schemas are in `sim-backend/schemas/`.
+- **Output:** clean JSON per round plus a summary time series, ready for the demo page.
+
+## Decision model interface
+
+Once per round the sim calls `evaluate(request) -> response`. In code this is the `DecisionModel` class in `sim/decision.py`; over the network it is a POST of the request JSON to a URL (`decision_model: "http"`). Until the trained model exists, `uniform` (default) or `random` (Dirichlet) stubs answer.
+
+**What we send** (`schemas/decision_request.schema.json`, example in `examples/decision_request_example.json`):
+
+| Field | Content |
+| --- | --- |
+| `schema_version`, `run_id`, `round` | "0.1", run name, round number t (one round = one month) |
+| `state.exogenous` | per market: expenditure, growth, input-cost index, FX, interest rate, outside-option weight, tariff and FX exposure per firm |
+| `state.markets` | per market, arrays in `firm_ids` order: prices, quantities, shares, revenue, gross profit, utilisation; outside share |
+| `state.firms` | per firm: cash, stocks (capacity, knowledge, customer base, pipelines), x per market, last profit with breakdown, NPV so far |
+| `state.parameters` | sigma, discount rate, round length |
+| `strategic_moves` | each firm's free-text move this round and its one-line rationale |
+| `scenarios[]` | `scenario_id`, title, narrative, validated `effects[]`, rejected effects, and `impact_preview` per firm |
+| `apply_mode` | `sample` or `ev` |
+
+Each effect is `{firm_id, market_id, target, op, value, note}`, with op `add` or `mul`. The `impact_preview` gives, per firm, the change in next-round profit from the scenario's x and exogenous effects (prices re-solved), the one-off money, the wildcard share and a high-wildcard flag. It also gives `delta_npv_horizon`: the change in discounted profit over 36 months versus no scenario, from a code-only projection, so investments show their lagged payoff.
+
+**What we get back** (`schemas/decision_response.schema.json`):
+
+```json
+{"schema_version": "0.1", "round": 4, "model_id": "friend-v1",
+ "probabilities": {"s1": 0.5, "s2": 0.3, "s3": 0.2},
+ "x_override": {"F1": {"M1": {"appeal": 1.05}}}}
+```
+
+- `probabilities` is required. It must cover exactly the request's scenario ids and be non-negative. If it does not sum to 1 we renormalise and log a warning; anything else is an error.
+- `x_override` is optional. It sets x1-x5 directly after the scenario is applied and is stored as a permanent modifier. Use it only if the decision model predicts x rather than probabilities.
+- The sim then samples one scenario (default) or applies the probability-weighted effects (`ev`).
+
+## Loop and components
+
+1. Solve prices (code): Nash, per market.
+2. Profits (code): gross profit - fixed cost + wildcard.
+3. Update stocks (code): capacity, knowledge, customer base, cash.
+4. Firm LLMs: one move each.
+5. Scenario LLM: 3-6 scenarios.
+6. Effect LLM: effects per scenario.
+7. Decision model: probabilities.
+8. Apply effects (code): sample or EV, then recompute x. Next month starts at step 1.
+
+Effects chosen in step 8 land in the next month: one-off money is paid then, x modifiers hold from then on, and investments enter the stock pipelines. The engine is `sim/engine.py`, and `Simulation.step()` runs one month.
+
+## Price layer
+
+Prices come from a Bertrand-Nash game with CES demand and an outside option; no LLM touches them. Each market is solved separately (`sim/market.py`).
+
+```
+s_i = w_i p_i^(1-sigma) / (A0 + sum_j w_j p_j^(1-sigma)),   q_i = s_i E / p_i,   w_i = appeal_i * access_i
+VC_i(q) = c_i q (1 + kappa/(rho+1) (q/K_i)^rho),            c_i = mc_i * input_index * (1 + tariff_i) * FX_ratio^exposure_i
+pi_i = sum_m [p_im q_im - VC_im(q_im)] - F_i + W_i
+```
+
+- **Solver:** damped best-response iteration (damping 0.6). Each best response is a bounded 1-D maximisation over log price with `scipy.optimize.minimize_scalar`. It converges to 1e-9 in about 24 iterations, and every round logs `converged`, iterations and the last change.
+- **Soft capacity cap:** marginal cost is c(1 + kappa u^rho) with kappa = 1 and rho = 10. It is nearly flat below 80% utilisation and steep above it.
+- **Calibration:** 3 identical firms, each at a 5% market share and 80% utilisation, with Vireon's equipment revenue of EUR 28.82M a month. The symmetric first-order condition p = mc(u) eps/(eps-1), with eps = sigma - (sigma-1)s, gives E = 576.4, A0 = 4.47 and p0 = 1.476.
+- **Sigma:** chosen so the Nash gross margin equals the data's 31.6%. That gives sigma = 4.16; the earlier spec's ~3 ignored the capacity cost. A fixed sigma can be set in the config instead.
+- **Check:** the numerical Nash solver reproduces the analytic price to a relative error of 4e-11, and a unit test checks the textbook CES markup when kappa = 0.
+
+## Stocks and the x mapping
+
+Stocks update each month after profits; x is then recomputed from the stocks, and permanent scenario modifiers are applied on top (x = x(stocks)·mul + add). Stocks set the base, scenarios move it.
+
+| Stock | Law of motion (monthly) | Feeds | Base value |
+| --- | --- | --- | --- |
+| Capacity K (per market) | K' = (1-δ)K + maintenance + arrivals; δ = 10%/yr | x3 directly | K0 = 24.4 units (80% utilisation) |
+| Knowledge R | R' = (1-δ)R + base R&D + arrivals × lognormal success (sd 0.3); δ = 15%/yr; lag 18 months | x1 = c0 (R/R0)^-0.04, x2 = (R/R0)^0.04 | R0 = 97.9 (R&D at 3% of revenue) |
+| Customer base B (per market) | B' = (1-δ)B + units sold; churn 17%/yr | x4 = min(1, 0.9 (B/B0)^0.3); service income in x6 | B0 = 1,267 units (steady state) |
+| Cash | cash' = cash + total profit (investment outlays are inside profit via x6) | no price input; caps investment | EUR 131.7M (3 months of revenue) |
+
+- **Fixed cost x5:** EUR 11.87M a month, set so the base operating margin is 10% of total revenue (set parameter; opex is not in the data). It includes maintenance capex and base R&D, which replace depreciation, so stocks stay flat unless a scenario adds investment.
+- **Wildcard x6 per round:** service gross profit (EUR 7.15M a month at base, from Vireon's lifecycle-service line), plus interest on cash (3%/yr), plus one-off scenario money and investment outlays.
+- **Investment cost:** 1 unit of monthly capacity costs 6 months of base unit cost (EUR 6M per unit), a set parameter. R&D money enters R one to one.
+- **Cash gate:** an investment larger than available cash, net of outlays already committed for next round, is scaled down to that cash. The scaled amount is logged.
+
+## Strategy layer
+
+Each round makes 5 LLM calls: 3 firms in parallel, then the generator, then the evaluator. All go to OpenRouter's `mistralai/mistral-nemo` ($0.03 per million tokens) in JSON mode (`sim/agents.py`, `sim/llm.py`).
+
+| Role | Sees | Returns |
+| --- | --- | --- |
+| Firm LLM (one per firm) | Public: prices, shares, market size and growth, tariffs, last round's moves of all firms. Private: own cash, stocks, pipelines, x, last profit, utilisation | `{move (≤ 60 words), rationale}`. Private this round, public next round. Objective: discounted profit at 8%/yr |
+| Scenario generator (game master, not a player) | Full state plus all moves | 3-6 scenarios `{title, narrative}`, always one near status quo; no probabilities. Judges feasibility from cash and stocks |
+| Effect evaluator | Full state, moves, scenarios, the allowed targets with their units | Per scenario a list of effects |
+
+**Effect rules** (`sim/effects.py`):
+
+- **One-period money:** `wildcard`, EUR M, paid next round.
+- **Permanent on x:** `marginal_cost`, `appeal`, `capacity`, `market_access`, `fixed_cost`, as op `mul` or `add`.
+- **Through stocks:** `invest_capacity` and `invest_knowledge` (EUR M, paid next round, benefit after the stock's lag and decay); `customer_base` as a one-off shock to the stock.
+- **Exogenous, permanent:** `expenditure`, `growth_pct_yr`, `input_cost_index`, `tariff_pct` (per firm), `interest_rate_pct_yr`, `outside_option_weight`, `fx_usd_per_eur`. Each change is written to a separate `exogenous_log`.
+- **Validation:** unknown targets and bad values are rejected and logged per scenario. `mul` is clipped to 0.5-2.0, one investment to 2 months of revenue, and wildcard money to 0.25 months of revenue (EUR 7.2M). A wildcard must name a concrete cause in its note; luck words such as "windfall" are rejected. Capacity or R&D build-ups must go through priced investments, not free multipliers. A `firm_id` of "all" expands to every firm.
+- **Wildcard share:** for each scenario and firm, |one-off money| / (|money| + |profit change from x and exogenous effects|), from a one-round counterfactual solve. It is logged in `impact_preview`.
+- **Failures:** an invalid LLM reply is retried once with the error, then replaced by a logged fallback (status-quo move, status-quo scenarios, or no effects). A run stops at $0.10 of LLM spend.
+- **EV mode:** each effect is weighted by its probability (mul: 1 + p(v-1); add: p·v). All current targets are continuous, so EV applies to all of them.
+
+## Parameters and modelling choices
+
+Every value lives in `sim/config.py` and can be overridden with a JSON config file. Source key: data = Vireon dataset Dec 2025 to Nov 2026; lit = research reports in `docs/research/`; set parameter = our choice. The full table with reasons is in [economic-model-design.md](economic-model-design.md#calibration-and-set-parameters).
+
+| Parameter | Value | Source |
+| --- | --- | --- |
+| Firms N | 3, identical at start | set parameter |
+| Round length | 1 month | set parameter |
+| Markets | 1 (code supports several) | set parameter |
+| Equipment revenue per firm | EUR 28.82M a month | data |
+| Equipment gross margin | 31.6% | data |
+| Service gross profit | EUR 7.15M a month | data |
+| Operating margin (sets fixed cost) | 10% | set parameter |
+| Share per firm | 5% | set parameter |
+| Demand elasticity sigma | 4.16, calibrated to the margin | data + model |
+| Capacity curve kappa, rho | 1.0, 10 | lit (soft cap) |
+| Base utilisation | 80% | set parameter |
+| Base market access | 0.9 | set parameter |
+| Market growth | 3%/yr | data (Europe pumps 2.8-3.1%) |
+| Interest rate | 3%/yr | set parameter |
+| FX | 1.16 USD/EUR, exposure 0 | data (ECB); neutral by default |
+| Capacity depreciation, lag | 10%/yr, 1 round | lit |
+| Capex per unit of capacity | 6 months of base unit cost | set parameter |
+| Knowledge depreciation, lag, noise | 15%/yr, 18 months, sd 0.3 | lit; noise set parameter |
+| Knowledge elasticities (mc, appeal) | 0.04 each | lit (0.08 split) |
+| R&D intensity | 3% of revenue | set parameter |
+| Customer churn | 17%/yr | lit + data |
+| Access elasticity to customer base | 0.3 | set parameter |
+| Starting cash | 3 months of revenue | set parameter |
+| Discount rate | 8%/yr | set parameter |
+| Scenarios per round | 3-6 | design |
+| Apply mode | sample (EV optional) | design |
+| Effect limits | mul 0.5-2.0; investment ≤ 2 months, wildcard ≤ 0.25 months of revenue | set parameter |
+| Preview horizon | 36 months | set parameter |
+| LLM model, temperature | mistral-nemo, 0.7 | cheapest reliable |
+| LLM budget | $0.10 per run | set parameter |
+
+Units are EUR million per month for money, and normalised units for quantity, where base marginal cost is 1.0 per unit.
+
+## Running it, outputs and open issues
+
+```
+cd sim-backend
+pip install numpy scipy requests jsonschema pytest
+export OPENROUTER_API_KEY=...               # or put it in sim-backend/.openrouter_key (git-ignored)
+python run.py --rounds 3                    # live LLM calls
+python run.py --mock --rounds 3             # canned LLM output, no network, no cost
+python run.py --apply-mode ev --decision random
+python -m pytest tests                      # 10 tests, about 15 seconds
+```
+
+From Python: `Simulation(load_config(path)).step()` returns one round record; `.run()` runs all rounds.
+
+**Output in `runs/<run_id>/`:**
+
+- `config.json` holds the exact parameters used.
+- `round_NNN.json` holds x, market results, profit breakdown, stocks, moves, scenarios with effects, probabilities, the chosen scenario, applied effects, next-round x and exogenous variables, and the LLM call log with raw replies.
+- `decision_round_NNN_request.json` is the exact payload sent to the decision model.
+- `summary.json` holds the calibration, NPV per firm, LLM cost and fallback count, the exogenous log and a flat time series for the demo page.
+- Examples of each are in `examples/`.
+
+**Live test (3 rounds):** 15 LLM calls, 0 fallbacks, $0.0009 in total, about 30 seconds a round. Round 1 reproduced the calibration exactly (price 1.476, share 5.0%, profit EUR 4.72M per firm).
+
+**Open issues:**
+
+- **Move costs (open):** the evaluator states investment amounts and only the cash gate checks them. Proposed fix: a price list in the evaluator prompt, later possibly a separate cost-evaluator LLM. See the economics doc.
+- **Wildcard (fixed 2026-11-28):** stricter prompt, named cause required, smaller cap, flag when money dominates a scenario. In a 2-round re-test, no scenario used the wildcard.
+- **Several markets:** one market for now. Capacity is per market and is not pooled.
+- **Long-run preview (fixed 2026-11-28):** `delta_npv_horizon` per firm and scenario, from a 36-month code-only projection. It ignores value beyond 36 months.
+- **Set parameters:** fixed cost, utilisation, access, capex price and others are marked as set parameters in the economics doc.
