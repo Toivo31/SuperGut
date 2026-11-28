@@ -98,6 +98,18 @@ class Yardstick:
             return self.dm["list_price"]["market_access_k_eur_m"] * math.log((1 - n0) / (1 - n1)) * nm
         raise ValueError(f"no list price for {inp!r}")
 
+    def pct_for(self, f, inp, eur):
+        """Inverse of price: the % change (access: points) that eur buys at list price. For reports and the UI."""
+        if eur <= 0:
+            return 0.0
+        lo, hi = 0.0, 100.0
+        if self.price(f, inp, hi) <= eur:
+            return hi
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if self.price(f, inp, mid) < eur else (lo, mid)
+        return round((lo + hi) / 2, 3)
+
     def lag(self, inp):
         return int(self.dm["lags_rounds"][inp])
 
