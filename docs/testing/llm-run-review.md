@@ -90,6 +90,8 @@ No fallback was needed and no wildcard was used, so the earlier wildcard fix wor
 
 ## Should the prompts be tuned, and how
 
+**Status (2026-11-28, later):** the code guards below were folded into the dungeon-master design ([dm-spec.md](../dm-spec.md)): code parses budgets, prices every funded effect from list prices and books it through the stocks, and a die check forces a shortfall scenario. That flow is built behind `dm.enabled` (Slice 1); the legacy flow described here is still the default.
+
 Yes, but "tuning" here should mean prompt engineering and code guards measured against a small evaluation set, not fine-tuning model weights. Fine-tuning needs hundreds of labelled examples of good effect mappings that we do not have, and it would lock us to one model. Most of the problems above are better fixed in code, because code rules hold every time and prompts only shift odds.
 
 **1. Code guards first (most effect for the effort).**
