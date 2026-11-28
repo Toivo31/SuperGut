@@ -1,0 +1,6 @@
+/models/
+/bundles/
+/.venv-calm/
+__pycache__/
+*.pyc
+.pytest_cache/

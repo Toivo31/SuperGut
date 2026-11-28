@@ -1,0 +1,20 @@
+{
+  "CQ|A": [
+    "Premise\n\nWhat is the relationship of the hypothesis to the premise?\nHypothesis: Hypothesis\n\nRelationship definitions:\nEntailment: if the premise is true, the hypothesis must also be true.\nNeutral: the premise does not determine whether the hypothesis is true or false.\nContradiction: if the premise is true, the hypothesis must be false.\n\nChoose the relationship that holds.",
+    "Entailment: the premise supports the hypothesis.",
+    "Neutral: the premise neither establishes nor rules out the hypothesis.",
+    "Contradiction: the premise rules out the hypothesis."
+  ],
+  "C|QA": [
+    "Premise",
+    "What is the relationship of the hypothesis to the premise?\nHypothesis: Hypothesis\n\nRelationship definitions:\nEntailment: if the premise is true, the hypothesis must also be true.\nNeutral: the premise does not determine whether the hypothesis is true or false.\nContradiction: if the premise is true, the hypothesis must be false.\n\nChoose the relationship that holds.\n\nEntailment: the premise supports the hypothesis.",
+    "What is the relationship of the hypothesis to the premise?\nHypothesis: Hypothesis\n\nRelationship definitions:\nEntailment: if the premise is true, the hypothesis must also be true.\nNeutral: the premise does not determine whether the hypothesis is true or false.\nContradiction: if the premise is true, the hypothesis must be false.\n\nChoose the relationship that holds.\n\nNeutral: the premise neither establishes nor rules out the hypothesis.",
+    "What is the relationship of the hypothesis to the premise?\nHypothesis: Hypothesis\n\nRelationship definitions:\nEntailment: if the premise is true, the hypothesis must also be true.\nNeutral: the premise does not determine whether the hypothesis is true or false.\nContradiction: if the premise is true, the hypothesis must be false.\n\nChoose the relationship that holds.\n\nContradiction: the premise rules out the hypothesis."
+  ],
+  "C|CQA": [
+    "Premise",
+    "Premise\n\nWhat is the relationship of the hypothesis to the premise?\nHypothesis: Hypothesis\n\nRelationship definitions:\nEntailment: if the premise is true, the hypothesis must also be true.\nNeutral: the premise does not determine whether the hypothesis is true or false.\nContradiction: if the premise is true, the hypothesis must be false.\n\nChoose the relationship that holds.\n\nEntailment: the premise supports the hypothesis.",
+    "Premise\n\nWhat is the relationship of the hypothesis to the premise?\nHypothesis: Hypothesis\n\nRelationship definitions:\nEntailment: if the premise is true, the hypothesis must also be true.\nNeutral: the premise does not determine whether the hypothesis is true or false.\nContradiction: if the premise is true, the hypothesis must be false.\n\nChoose the relationship that holds.\n\nNeutral: the premise neither establishes nor rules out the hypothesis.",
+    "Premise\n\nWhat is the relationship of the hypothesis to the premise?\nHypothesis: Hypothesis\n\nRelationship definitions:\nEntailment: if the premise is true, the hypothesis must also be true.\nNeutral: the premise does not determine whether the hypothesis is true or false.\nContradiction: if the premise is true, the hypothesis must be false.\n\nChoose the relationship that holds.\n\nContradiction: the premise rules out the hypothesis."
+  ]
+}

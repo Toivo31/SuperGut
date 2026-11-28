@@ -48,3 +48,10 @@ These documents are not on main yet:
 - [Dungeon master, Slice 1](https://github.com/Toivo31/SuperGut/pull/9) (`docs/dm-results.md`): the code for the dungeon-master spec behind `dm.enabled`, its results, and a 50-round live example run.
 
 The technical note documents dataset generation and a proposed scorer. It does not report a trained scorer, calibrated outcome probabilities, or measured performance improvements.
+
+## Project CALM scorer
+
+[Project CALM setup and handoff](docs/project-calm.md) covers the public 30M head,
+MLX inference on Apple Silicon, context caching, and paired LoRA/head switching.
+The simulation bridge is opt-in; its scores are experimental and uncalibrated for
+market outcomes. Weights live in [Toivo31/Project-CALM](https://huggingface.co/Toivo31/Project-CALM).
