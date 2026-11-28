@@ -32,6 +32,7 @@ All documentation is indexed in [docs/README.md](docs/README.md). The main entri
 - [Decision-model handoff](docs/decision-model-handoff.md): for the scorer builder. Inputs, outputs, plug-in and on/off switch.
 - [Output protocol](docs/output-protocol.md): for the demo builder. The `runs/<run_id>/export/` files and every field.
 - [Dungeon-master spec](docs/dm-spec.md): build spec for code-priced moves, die checks and pass criteria.
+- [Calibration mode](docs/calibration.md): optional strategy-off fit of the price layer to the Vireon data (`sim-backend/calibrate.py`).
 - [Economic model design](docs/economic-model-design.md): modelling choices and supporting literature.
 - [Testing](docs/testing/): shock tests, the review of the live language-model runs, and the spec and code audit.
 - [Vireon dataset guide](docs/vireon-dataset-guide.md): the case data, its traps and file map.
@@ -44,7 +45,6 @@ All documentation is indexed in [docs/README.md](docs/README.md). The main entri
 These documents are not on main yet:
 
 - [Control protocol](https://github.com/Toivo31/SuperGut/pull/7) (`docs/control-protocol.md`): design for pausing a run, writing a firm's move by hand, injecting shocks, and the API a UI uses.
-- [Calibration mode](https://github.com/Toivo31/SuperGut/pull/8) (`docs/calibration.md`): optional strategy-off fit of the price layer to the Vireon data.
 - [Dungeon master, Slice 1](https://github.com/Toivo31/SuperGut/pull/9) (`docs/dm-results.md`): the code for the dungeon-master spec behind `dm.enabled`, its results, and a 50-round live example run.
 
 The technical note documents dataset generation and a proposed scorer. It does not report a trained scorer, calibrated outcome probabilities, or measured performance improvements.
