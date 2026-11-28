@@ -89,6 +89,7 @@ Write {kmin}-{kmax} different possible futures (scenarios). For each scenario, i
   is spent anyway).
 - "mechanism": one sentence on how the cause leads to the outcome.
 - "narrative": 2-3 sentences, concrete and plausible.
+- "tail": "negative" or "positive" if this scenario is a tail event (an unlikely, extreme turn), else "none".
 - "title": 2-6 neutral words, written last.
 
 Rules you must follow:
@@ -101,9 +102,15 @@ Rules you must follow:
 4. Never write money amounts, percentages or numbers of euros. You may say "over budget" or "scaled back".
 5. Never talk about prices, price cuts, price wars or market growth: the market sets those.
 6. Titles are neutral: no words like success, win, triumph, boom, breakthrough, disaster.
+7. Usually make at least one scenario a tail event: an unlikely, extreme turn of the moves, the rivals'
+   reactions or the outside risks listed below. Most tails are negative (a key customer walks, a plant fire,
+   a product recall); sometimes one is positive (a surprise large order). More than one tail is allowed. A tail
+   still follows rules 1-6 and the game's limits, and never invents an outside event beyond those given.
+8. Be strictly neutral: favour no firm over another, whoever plays it (an LLM or a human). Judge every firm by
+   the same standard; good and bad turns fall on firms only through their moves and situation.
 
 Reply with JSON only: {{"scenarios": [{{"cause": "...", "driver": "...", "event_type": "...", "tags": {{"F1": "..."}},
-"mechanism": "...", "narrative": "...", "title": "..."}}]}}"""
+"mechanism": "...", "narrative": "...", "tail": "none", "title": "..."}}]}}"""
 
 
 def events_text(ev):
@@ -235,10 +242,19 @@ def validate_narrator(d, kmin, kmax, roll_firms):
                     "event_type": str(s.get("event_type", "")).strip().lower()[:30],
                     "tags": {f: tags.get(f) for f in roll_firms},
                     "mechanism": str(s.get("mechanism", ""))[:400], "narrative": str(s.get("narrative", ""))[:900],
+                    "tail": _tail(s.get("tail")),
                     "title": str(s.get("title", ""))[:80], "source": "narrator"})
     if len(out) < 1:
         raise ValueError("no usable scenarios")
     return {"scenarios": out}
+
+
+def _tail(x):
+    """Tail-event label: "negative", "positive" or "none" (anything else, including true, reads as negative)."""
+    if x is True:
+        return "negative"
+    v = str(x or "none").strip().lower()
+    return v if v in ("negative", "positive", "none") else ("none" if v in ("false", "no", "") else "negative")
 
 
 def die_check(scenarios, roll_firms, funded_firms, recent_types, kmin, kmax):
@@ -303,6 +319,7 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
     base_tags = lambda tag_for: {f: tag_for(f) for f in roll_firms}   # noqa: E731
 
     def add(s):
+        s.setdefault("tail", "none")
         s["scenario_id"] = "tmp"
         sc.append(s)
         filled.append(s["title"])
@@ -367,6 +384,7 @@ def _renum(sc):
 
 # ------------------------------------------------------------------ mapper
 MAPPER_SYSTEM = """You translate business scenarios into changes of a firm's inputs. Firms: {firms}.
+Be strictly neutral: apply the same standard to every firm, whoever plays it.
 Inputs: capacity, appeal (how attractive the product is), marginal_cost (cost per unit), fixed_cost,
 market_access (share of the market the firm can reach), customer_base (installed customers), and
 wildcard (one-off money for the firm, only for a named outside cause such as a fine or a subsidy).
@@ -820,7 +838,7 @@ def mock_dm(role, user, seed=0):
                        "title": f"{f} project stalls"})
         sc.append({"cause": "A port strike delays components.", "driver": "outside_event", "event_type": "logistics",
                    "tags": {f: "success_with_cost" for f in firms}, "mechanism": "Late parts.",
-                   "narrative": "Projects finish late and over budget.", "title": "Port strike"})
+                   "narrative": "Projects finish late and over budget.", "tail": "negative", "title": "Port strike"})
         return {"scenarios": sc[:6]}
     if role == "dm_rater":
         return mock_rater(user)

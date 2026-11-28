@@ -169,5 +169,5 @@ Labels: S sourced, S-dir sourced direction only, U unverified lead, D design val
 | Event pool | Tariff (all firms, or one firm via an AD duty) | Capacity and cost (disruption) | No | No |
 | Manual shock (`ctl.py shock`, `POST /shocks`) | `tariff_pct`, `input_cost_index`, `fx_usd_per_eur`, `interest_rate_pct_yr`, `growth_pct_yr`, `expenditure`; unlimited; optional duration | Labelled firm-input shocks, permanent | No | Wildcard (keeps its cap) |
 | Decision model | No | `x_override` (ignored with the DM on) | No | No |
-| Calibration mode (`calibrate.py`) | Reports fitted values (σ, utilisation, rival cost and others) in its own output | It does not write to the config; copy a value into a config file to use it | | |
+| Calibration mode (`calibrate.py`) | Fits σ, utilisation, rival cost and others to the case data, and writes them to its own output folder | Never applied automatically. To use them, run with `--config runs/calibration/<ts>/calibrated_overlay.json` (σ and utilisation) | | |
 | Time laws | Expenditure growth; shocks with a duration expire | Scheduled DM changes arrive | Decay, churn, pipelines arrive | Interest |

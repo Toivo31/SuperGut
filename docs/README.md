@@ -11,6 +11,7 @@ How the simulation works: what state it has, the monthly loop, and why each mode
 | [sim-variables.md](sim-variables.md) | Every state variable (global exogenous, firm inputs, stocks, outputs, DM rulebook, event pool), its default, what it affects and what can change it, with a dependency diagram | repo only |
 | [technical-spec.md](technical-spec.md) | How the backend works: decision-model interface, round loop, equations, stocks, parameters, outputs, open issues | [Simulation backend: technical spec](https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg) |
 | [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
+| [howto.md](howto.md) | Step-by-step: run calibration mode and read its outputs; attach a decision model (Python class, HTTP, Project CALM) and check it ran with `verify_calm.py` | repo only |
 
 ## For the UI builder
 
