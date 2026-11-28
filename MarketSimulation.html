@@ -434,7 +434,7 @@ function result(r) {
   const cards=Array.isArray(chosen.rows)
     ?'<div class="scn-list">'+r.scenarios.map((s,i)=>'<div class="panel" style="padding:8px;margin-top:6px'+(i===r.selected?';border-color:var(--selection-border);background:var(--selection)':'')+'">'+scenarioCard(s,i,r,true)+'</div>').join('')+'</div>'
     :r.scenarios.map((s,i)=>'<p><strong>'+esc(s.title)+(i===r.selected?' · selected':'')+'</strong><br>'+esc(s.impact)+effectsHtml(s)+'</p>').join('');
-  return outcomeHeadline(r)+'<section class="panel notes"><h2>Round '+r.round+' outcome</h2><dl><dt>'+(r.auto?'Vireon (agent)':'Your move')+'</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>What happened</dt><dd>'+esc(chosen.impact)+'</dd>'+dmHtml(r)+shocksAppliedHtml(r)+'</dl><h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+') · click one to see its effects by firm</summary>'+cards+'</details></section>';
+  return '<section class="panel notes"><h2>Round '+r.round+' details</h2><dl><dt>'+(r.auto?'Vireon (agent)':'Your move')+'</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>What happened</dt><dd>'+esc(chosen.impact)+'</dd>'+dmHtml(r)+shocksAppliedHtml(r)+'</dl><h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+') · click one to see its effects by firm</summary>'+cards+'</details></section>';
 }
 const colors=['#ffd670','#7bc8f6','#ff987e'];
 function solveMonth(factors, expenditure, cash) {
@@ -799,13 +799,13 @@ function companySummary(round){
       metrics.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></article>';
   }).join('');
   const chosen=outcome(round);
-  const effects=Array.isArray(outcome(round)?.rows)?readableEffects(round):round.effects?.length?'<details><summary>Effects applied for next month</summary><ul>'+
+  const effects=Array.isArray(outcome(round)?.rows)?'':round.effects?.length?'<details><summary>Effects applied for next month</summary><ul>'+
     round.effects.map(effect=>'<li>'+esc(effect.firm_id)+' · '+esc(effect.target.replaceAll('_',' '))+' · '+
       (effect.op==='mul'?'× ':'Add ')+exportNumber(effect.spend_after_cash_gate??effect.value)+
       (effect.note?' · '+esc(effect.note):'')+'</li>').join('')+'</ul></details>':'';
   return '<header class="performance-header"><h3>Company state after round '+round.round+'</h3></header>'+
     '<p>'+esc(roundTakeaway(round))+(round.round===1?' All firms start identical, and every move first changes inputs next month, so round 1 results are the same for all three.':'')+'</p><p><strong>'+esc(chosen.title)+'</strong> · '+esc(chosen.impact)+'</p>'+
-    '<div class="performance-cards">'+cards+'</div>'+effects;
+    '<details><summary>All three firms side by side</summary><div class="performance-cards">'+cards+'</div></details>'+effects;
 }
 function roundTakeaway(round){
   const delta=round.after[0][2]-round.before[0][2];
@@ -863,7 +863,7 @@ restoreRun();
 
 function renderTimeline() {
   const progressHtml=busy&&endpoint?'<div class="model-progress" aria-live="polite"><div class="model-progress-head"><strong data-progress-stage>'+esc(roundProgress.stage)+'</strong><span data-progress-percent>'+progressEtaLabel(roundProgress)+'</span></div><progress max="100" '+(roundProgress.percent===null?'':'value="'+roundProgress.percent+'"')+' aria-label="Simulation model progress"></progress><p class="model-progress-detail" data-progress-detail>'+esc(roundProgress.detail)+'</p></div>':'';
-  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><textarea id="decision" rows="3" style="width:100%;padding:12px;font:inherit"></textarea><label>Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label> <label>Budget €M <input id="budget" type="number" min="0" max="1000" step="1" placeholder="from text" style="width:7em"></label>'+(endpoint?' <label>Firm model <select id="firmModel"></select></label> <label>Judge model <select id="judgeModel"></select></label>':'')+' <button class="button primary" id="run">Run month</button><p role="status" id="status"></p>'+progressHtml+'</section>';
+  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round '+(log.length+1)+'…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><textarea id="decision" rows="3" style="width:100%;padding:12px;font:inherit"></textarea><label>Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label> <label>Budget €M <input id="budget" type="number" min="0" max="1000" step="1" placeholder="from text" style="width:7em"></label>'+(endpoint?' <label>Firm model <select id="firmModel"></select></label> <label>Judge model <select id="judgeModel"></select></label>':'')+' <button class="button primary" id="run">Run month</button><p role="status" id="status"></p>'+progressHtml+'</section>';
   const city=document.createElement('section');
   city.className='panel market-city';
   const dashboard=document.createElement('section');
@@ -957,7 +957,7 @@ function renderTimeline() {
     const chosen=last && outcome(last);
     const moves=last?[last.decision,...chosen.moves]:[decision||'Enter your move below.','Awaiting round.','Awaiting round.'];
     if(index===0) pane.innerHTML='<div class="firm-moves">'+names.map((n,i)=>'<article style="--firm:'+colors[i]+'"><strong>'+n+'</strong><p>'+esc(moves[i])+'</p></article>').join('')+'</div>';
-    else if(index<3) pane.innerHTML='<div class="scenario-heading"><strong>'+(index===2&&last.ev?'Probability-weighted effects applied':'Possible outcomes')+'</strong><span class="scenario-probability-note">'+(last.ev?'Effects are weighted using these probabilities.':'One scenario is sampled using these probabilities.')+'</span></div><div class="paths shared-scenarios">'+last.scenarios.map((v,i)=>'<div class="'+(index===2&&i===last.selected?'selected':'')+'">'+scenarioCard(v,i,last,index===2)+'</div>').join('')+'</div>';
+    else if(index<3) pane.innerHTML='<div class="scenario-heading"><strong>'+(index===2&&last.ev?'Probability-weighted effects applied':'Possible outcomes')+'</strong><span class="scenario-probability-note">'+(last.ev?'Effects are weighted using these probabilities.':'One scenario is sampled using these probabilities.')+'</span></div><div class="paths shared-scenarios">'+last.scenarios.map((v,i)=>'<div class="'+(index===2&&i===last.selected?'selected':'')+'">'+scenarioCard(v,i,last,index===2,true)+'</div>').join('')+'</div>';
     else {
       const gains=last.after.map((r,i)=>Math.round((r[2]-last.before[i][2])*100));
       const best=Math.max(...gains);
@@ -1023,6 +1023,7 @@ function renderTimeline() {
   main.querySelector('.subhead').insertAdjacentHTML('afterend',demoGuide);
   const decisionPanel=main.querySelector('#decision').closest('section');
   decisionPanel.before(city,companyPanel);
+  if(last)city.insertAdjacentHTML('afterend',outcomeHeadline(last));
   decisionPanel.after(dashboard);
   if(endpoint){
     const firmPanel=document.createElement('section');
@@ -1076,7 +1077,7 @@ function renderTimeline() {
   input.disabled = busy;
   const sync = () => { run.disabled = busy || !decision.trim(); };
   input.oninput = () => { decision = input.value; saveRun(); const draftNode=city.querySelector('[data-draft-move]'); if(draftNode)draftNode.textContent=decision || 'Awaiting your decision.'; if (!last) detail.querySelector("article p").textContent=decision || "Enter your move below."; sync(); };
-  main.querySelector('#status').textContent = busy?'Running round…':notice || (endpoint?'Local SuperGut · CALM':'Preview mode');
+  main.querySelector('#status').textContent = busy?'Running round '+(log.length+1)+'…'+(log.length?' The page shows round '+log.length+' until it finishes.':''):notice || (endpoint?'Local SuperGut · CALM':'Preview mode');
   run.onclick = executeRound;
   setupModelPickers();
   sync();
@@ -1686,8 +1687,11 @@ function firmPanelHtml(){
   const mk=[['Market size (€M/month)','expenditure'],['Growth (%/yr)','growth_pct_yr'],['Input-cost index','input_cost_index'],['USD per EUR','fx_usd_per_eur'],['Interest (%/yr)','interest_rate_pct_yr']]
     .map(([l,k])=>m[k]?'<tr><th>'+l+'</th><td>'+fmt(m[k].now)+'</td><td>'+fmt(m[k].next)+'</td><td>'+deltaHtml(m[k].next,m[k].now)+'</td></tr>':'').join('');
   const hist=rounds.map(rr=>{const g=rr.firms[selectedFirm];return '<tr><th>'+rr.round+'</th><td>'+fmt(g.price)+'</td><td>'+fmt(g.share*100,2)+'%</td><td>'+fmt(g.profit.total,2)+'</td><td>'+fmt(g.stocks.cash,1)+'</td><td>'+fmt(g.x.capacity,2)+'</td><td>'+fmt(g.stocks.knowledge,1)+'</td><td>'+fmt(g.stocks.customer_base,0)+'</td><td>'+fmt(g.x.appeal)+'</td><td>'+fmt(g.x.marginal_cost)+'</td><td>'+fmt(g.x.market_access)+'</td><td>'+fmt(g.tariff,1)+'</td><td>'+esc(g.moveSource||'')+'</td></tr>';}).join('');
-  return '<header class="performance-header"><h2>Firm state · after round '+r.round+'</h2></header>'+tabs+
-    '<div class="scroll-x"><table class="state-table"><thead><tr><th></th><th>This month</th><th>Next month</th><th>Change into next month</th><th>Change since last round</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
+  const key=[['Cash','€M',F.stocks.cash,P?.stocks.cash],['Profit this month','€M',F.profit.total,P?.profit.total],['Market share','%',F.share*100,P?P.share*100:null],
+    ['Capacity','units/month',xn.capacity,P?.xNext?.capacity],['Appeal','index',xn.appeal,P?.xNext?.appeal],['Unit cost','index',xn.marginal_cost,P?.xNext?.marginal_cost],['Market access','share',xn.market_access,P?.xNext?.market_access]];
+  const cards='<div class="performance-cards">'+key.map(([l,u,v,pv])=>'<article class="performance-card" style="--series:'+colors[firmIndex(selectedFirm)]+'"><strong>'+l+'</strong><dl><div><dt>'+u+(l==='Cash'||l.startsWith('Profit')||l==='Market share'?'':' (next month)')+'</dt><dd>'+fmt(v,2)+'</dd></div><div><dt>vs last round</dt><dd>'+deltaHtml(v,pv)+'</dd></div></dl></article>').join('')+'</div>';
+  return '<header class="performance-header"><h2>Firm state · after round '+r.round+'</h2></header>'+tabs+cards+
+    '<details><summary>All inputs and stocks (full table)</summary><div class="scroll-x"><table class="state-table"><thead><tr><th></th><th>This month</th><th>Next month</th><th>Change into next month</th><th>Change since last round</th></tr></thead><tbody>'+body+'</tbody></table></div></details>'+
     '<p class="hint">'+pipe+' Move this round: '+esc(F.move||'—')+(F.moveSource?' ('+esc(F.moveSource)+')':'')+'</p>'+
     (mk?'<details><summary>Market-wide variables</summary><div class="scroll-x"><table class="state-table"><thead><tr><th></th><th>This month</th><th>Next month</th><th>Change</th></tr></thead><tbody>'+mk+'</tbody></table></div></details>':'')+
     '<details><summary>History for '+esc(names[firmIndex(selectedFirm)])+' ('+rounds.length+' rounds)</summary><div class="scroll-x"><table class="state-table"><thead><tr><th>Round</th><th>Price</th><th>Share</th><th>Profit €M</th><th>Cash €M</th><th>Capacity</th><th>Knowledge €M</th><th>Customers</th><th>Appeal</th><th>Unit cost</th><th>Access</th><th>Tariff %</th><th>Move by</th></tr></thead><tbody>'+hist+'</tbody></table></div></details>';
@@ -1707,12 +1711,29 @@ function badgesHtml(s){
   const t=scenarioTiers(s), outside=new Set((s.rows||[]).filter(r=>r.kind==='outside').map(r=>r.firm));
   return '<span class="badges">'+firmIds.map(f=>(t[f]?'<span class="badge '+t[f]+'">'+f+' '+tierLabel[t[f]]+'</span>':'<span class="badge">'+f+' no roll</span>')+(outside.has(f)?'<span class="badge outside">'+f+' outside hit</span>':'')).join('')+'</span>';
 }
+const tierShort={success:'Worked',success_with_cost:'Worked, at a cost',partial:'Partly worked',failure:'Failed'};
+const tierShare={partial:' (about half of what a success gives)',failure:' (about a tenth of what a success gives)'};
+function cashUse(row){
+  if(!row||!(row.now>0))return '';
+  const share=-(row.after-row.now)/row.now;
+  return share>=0.5?' <span class="badge failure">⚠ uses '+Math.round(100*share)+'% of cash</span>':'';
+}
 function effRowHtml(r){
-  const nums=(r.now!=null&&r.after!=null?fmt(r.now)+' → '+fmt(r.after)+(r.unit?' '+esc(r.unit):'')+' · ':'')+esc(r.change);
-  const why=r.kind==='outside'?'<strong>Outside effect, caused by '+esc(r.causedBy||'an outside event')+':</strong> '+esc(r.reason)
-    :r.kind==='funded'?esc(r.reason)+(r.funding?' Funded with '+esc(r.funding)+'.':'')+(r.dmSize?' DM size: '+esc(r.dmSize)+'.':''):esc(r.reason);
-  return '<div class="eff '+r.kind+'"><div class="eff-what">'+esc(r.what)+(r.tier&&tierLabel[r.tier]?' <span class="badge '+r.tier+'">'+tierLabel[r.tier]+'</span>':'')+(r.clipped?' <span class="badge">capped</span>':'')+'</div>'+
-    '<div class="eff-num">'+nums+' · '+esc(r.when)+'</div><div class="eff-why">'+why+(r.aim&&r.aim!=='mock'?'<br>Aim: '+esc(r.aim):'')+'</div></div>';
+  const nums=r.now!=null&&r.after!=null?'<div class="eff-num">'+fmt(r.now)+' → '+fmt(r.after)+(r.unit?' '+esc(r.unit):'')+'</div>':'';
+  let head, line;
+  if(r.kind==='funded'){
+    head=esc(r.what)+(r.tier?' <span class="badge '+r.tier+'">'+tierLabel[r.tier]+'</span>':'');
+    line=(tierShort[r.tier]||'Funded')+': '+esc(r.change)+' '+esc(r.when)+(tierShare[r.tier]||'')+'.';
+  }else if(r.kind==='cost'){
+    head='Cash'+cashUse(r);
+    line=esc(r.change)+', '+esc(r.when)+(/overrun/.test(r.reason)?' (includes a cost overrun)':'')+'.';
+  }else if(r.kind==='outside'){
+    head=esc(r.what)+' <span class="badge outside">outside hit</span>';
+    line='Caused by '+esc(r.causedBy||'an outside event')+': '+esc(r.change)+', '+esc(r.when)+'. '+esc(r.reason);
+  }else{
+    head=esc(r.what); line=esc(r.change)+', '+esc(r.when)+'. '+esc(r.reason);
+  }
+  return '<div class="eff '+r.kind+'"><div class="eff-what">'+head+(r.clipped?' <span class="badge">capped</span>':'')+'</div><div class="eff-why" style="color:inherit">'+line+'</div>'+nums+'</div>';
 }
 function scenarioDrawer(s){
   if(!Array.isArray(s.rows))return '<p>'+esc(s.impact)+'</p>'+effectsHtml(s);
@@ -1726,9 +1747,11 @@ function scenarioDrawer(s){
   const market=s.rows.filter(r=>!firmIds.includes(r.firm));
   return '<div class="scn-drawer"><p>'+esc(s.impact)+'</p><div class="firm-cols">'+cols+'</div>'+(market.length?'<h4>Market-wide</h4>'+market.map(effRowHtml).join(''):'')+'</div>';
 }
-function scenarioCard(s,i,r,highlight){
+function scenarioCard(s,i,r,highlight,compact){
   const first=String(s.impact).split(/(?<=\.)\s/)[0];
-  return '<details class="scn"><summary><span><small>Scenario '+(i+1)+(s.probability==null?'':' · '+(s.probability*100).toFixed(1)+'%')+'</small><br><span class="scn-title">'+esc(s.title)+'</span>'+(highlight&&i===r.selected?' · Selected':'')+'</span><span class="scn-open">Show effects ▾</span><span class="scn-line">'+esc(first)+'</span>'+badgesHtml(s)+'</summary>'+scenarioDrawer(s)+'</details>';
+  const head='<span><small>Scenario '+(i+1)+(s.probability==null?'':' · '+(s.probability*100).toFixed(1)+'%')+(s.source==='template'?' · auto-filled by code':'')+'</small><br><span class="scn-title">'+esc(s.title)+'</span>'+(highlight&&i===r.selected?' · Selected':'')+'</span>';
+  if(compact)return '<div class="scn"><div class="scn-summary">'+head+'<div class="scn-line" style="font-size:.82rem">'+esc(first)+'</div>'+badgesHtml(s)+'</div></div>';
+  return '<details class="scn"><summary>'+head+'<span class="scn-open">Show effects ▾</span><span class="scn-line">'+esc(first)+'</span>'+badgesHtml(s)+'</summary>'+scenarioDrawer(s)+'</details>';
 }
 function readableEffects(r){
   const s=outcome(r);
@@ -1903,20 +1926,21 @@ function setupSummary(){
 /* Outcome headline: did each firm's move work, what did it cost, what really changes */
 function outcomeHeadline(r){
   const s=outcome(r); if(!s||!Array.isArray(s.rows))return '';
-  const word={success:'WORKED',success_with_cost:'WORKED, AT A COST',partial:'PARTLY WORKED',failure:'FAILED'};
   const items=firmIds.map((f,i)=>{
-    const rows=s.rows.filter(x=>x.firm===f), funded=rows.filter(x=>x.kind==='funded'), cost=rows.filter(x=>x.kind==='cost'), outside=rows.filter(x=>x.kind==='outside');
+    const rows=s.rows.filter(x=>x.firm===f), funded=rows.filter(x=>x.kind==='funded'), cost=rows.find(x=>x.kind==='cost'), outside=rows.filter(x=>x.kind==='outside');
     const dm=r.dm?.[f]||{}, tier=funded[0]?.tier;
-    const spent=cost.reduce((a,x)=>a+(x.after-x.now||0),0);
+    const spent=cost?-(cost.after-cost.now):0;
     const odds=dm.odds&&typeof dm.odds==='object'?dm.odds.success:dm.odds;
-    const verdict=tier?'<span class="badge '+tier+'">'+word[tier]+'</span>':(dm.no_roll?'<span class="badge">No roll (hold or tiny budget)</span>':'<span class="badge">No priced move</span>');
-    const changes=funded.map(x=>esc(x.what)+' '+esc(x.change)+' '+esc(x.when)).join('; ');
-    const hits=outside.map(x=>esc(x.what)+' '+esc(x.change)+' (caused by '+esc(x.causedBy)+')').join('; ');
-    return '<li style="border-left:4px solid '+colors[i]+';padding-left:8px;margin:6px 0"><strong>'+esc(names[i])+'</strong> '+verdict+
-      (dm.paraphrase?' · '+esc(dm.paraphrase):'')+'<br><small>'+(spent?'€'+fmt(-spent,1)+'M spent':'nothing spent')+(odds!=null&&tier&&!dm.no_roll?' · odds of full success were '+Math.round(100*odds)+'%':'')+
-      (changes?' · real change: '+changes:'')+(hits?' · hit from outside: '+hits:'')+'</small></li>';
+    const verdict=tier?'<span class="badge '+tier+'">'+tierShort[tier]+'</span>':'<span class="badge">'+(dm.no_roll?'Held course (no roll)':'No funded move')+'</span>';
+    const delivers=funded.map(x=>esc(x.change)+' '+esc(x.what.toLowerCase())+' '+esc(x.when)).join(' and ');
+    let line=(spent?'€'+fmt(spent,1)+'M spent':'Nothing spent')+(delivers?', delivers '+delivers+(tierShare[tier]||''):'')+'.';
+    if(odds!=null&&tier&&!dm.no_roll)line+=' Odds of full success were '+Math.round(100*odds)+'%.';
+    if(outside.length)line+=' Hit from outside: '+outside.map(x=>esc(x.what.toLowerCase())+' '+esc(x.change)+' (caused by '+esc(x.causedBy)+')').join('; ')+'.';
+    const warn=cost&&cost.now>0&&spent/cost.now>=0.5?'<br><strong class="down">⚠ This move uses '+Math.round(100*spent/cost.now)+'% of its cash (€'+fmt(cost.now,1)+'M → €'+fmt(cost.after,1)+'M).</strong>':'';
+    return '<li style="border-left:4px solid '+colors[i]+';padding-left:8px;margin:8px 0"><strong>'+esc(names[i])+'</strong> '+verdict+
+      (dm.paraphrase?' <span class="flat">'+esc(dm.paraphrase)+'</span>':'')+'<br>'+line+warn+'</li>';
   }).join('');
-  return '<section class="panel tool-panel"><h2>What happened to each firm’s move · round '+r.round+'</h2><ul style="list-style:none;padding:0;margin:0">'+items+'</ul></section>';
+  return '<section class="panel tool-panel outcome-headline"><h2>What happened to each firm’s move · round '+r.round+'</h2><p class="hint" style="margin:0 0 4px">Scenario drawn: <strong>'+esc(s.title)+'</strong></p><ul style="list-style:none;padding:0;margin:0">'+items+'</ul></section>';
 }
 
 function renderView() {
