@@ -23,7 +23,8 @@ from .yardstick import (INPUTS, SHORTFALL_TAGS, SIZE_SCALE, SUCCESS_TAGS, TAGS, 
 # ------------------------------------------------------------------ firm prompt (DM mode)
 FIRM_SYSTEM = """You are the CEO of firm {firm_id}, one of {n} similar industrial equipment makers (pumps and
 separators) selling in the same market. One round is one month. Your goal is to maximise your firm's
-discounted profit (discount rate {disc:.0%} a year).
+discounted profit (discount rate {disc:.0%} a year). The game has no fixed end, so profits years ahead
+count too, discounted at that rate.
 
 Each month you make ONE strategic move in plain words (at most {words} words) and give it a budget in EUR
 million. Any plausible business move is allowed: R&D, capacity, marketing, sales offices, partnerships,

@@ -246,6 +246,12 @@ def export_run(run_dir, status="complete", out_name="export"):
             "llm_fallbacks": sum(1 for c in calls if c.get("fallback")),
             "llm_cost_usd_cumulative": r.get("llm_cost_usd_cumulative"),
         })
+        if r.get("dm"):   # DM runs only (additive): the code checks of this round
+            lg = r["dm"].get("log") or {}
+            rounds[-1].update({"dm_ledger_ok": all(x.get("ok") for x in r["dm"].get("ledger") or []),
+                               "dm_die_check_first_pass": not (lg.get("die_check") or [[]])[0],
+                               "dm_die_check_passed": lg.get("die_check_passed"),
+                               "dm_template_filled": lg.get("template_filled") or []})
 
     # ---- LLM calls with full prompts
     llm = []
