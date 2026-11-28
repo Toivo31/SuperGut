@@ -1,19 +1,32 @@
-# SuperGut: market simulation
+# Market simulation
 
-A monthly market simulation for the Atenos challenge (Vireon case, Aalto prompt strategy hackathon, Nov 2026).
-Prices come from a Bertrand-Nash game solved in code; LLM firms propose strategic moves; an LLM game master writes
-scenarios; an LLM evaluator maps them onto each firm's inputs; a trained decision model weighs the scenarios.
+A monthly simulation of competing firms, combining an economic model with language-model agents and a pluggable transition scorer.
 
-- `sim-backend/` - Python backend: run it, test it, plug in the decision model (see its README)
-- `docs/technical-spec.md` - interface for the decision model, loop, equations, parameters, open issues
-- `docs/economic-model-design.md` - every modelling choice, why, and the literature behind it
-- `docs/research/` - the literature reviews the design rests on
+The backend solves prices using a Bertrand–Nash game, updates profits and firm stocks, then asks language-model agents to propose strategic moves and possible consequences. A decision-model interface scores the proposed scenarios before the simulation applies an outcome and advances to the next month. Uniform, random, and HTTP scorer stubs are included; a trained scorer can be connected separately.
 
-Quick start:
+## Quick start
 
-```
+```bash
 cd sim-backend
 pip install numpy scipy requests jsonschema pytest
-python run.py --mock --rounds 3                       # no LLM calls, no key needed
-OPENROUTER_API_KEY=... python run.py --rounds 3       # live LLM calls via OpenRouter
+
+# Run locally without model calls or credentials.
+python run.py --mock --rounds 3
+
+# Run with live language-model agents.
+OPENROUTER_API_KEY=... python run.py --rounds 3
+
+# Run the backend tests.
+python -m pytest tests
 ```
+
+See the [backend README](sim-backend/README.md) for configuration and the decision-model interface.
+
+## Documentation
+
+- [Technical specification](docs/technical-spec.md): interfaces, simulation loop, equations, and parameters.
+- [Economic model design](docs/economic-model-design.md): modelling choices and supporting literature.
+- [Research notes](docs/research/): reviews behind the simulation design.
+- **Strategic Decision Simulation with Language Models and Learned Transition Scoring:** [PDF](docs/strategic_decision_simulation.pdf) · [LaTeX source](docs/strategic_decision_simulation.tex). A half-page note describing the proposed scoring interface and the causal-scenario data-generation pipeline.
+
+The technical note documents dataset generation and a proposed scorer. It does not report a trained scorer, calibrated outcome probabilities, or measured performance improvements.
