@@ -2,6 +2,8 @@
 
 **Brief.** Every simulation run writes a folder `runs/<run_id>/export/` with tidy, versioned files made for visualisation: one time-series table of all variables, every firm decision (by firm, then by round), every scenario with its probability and whether it was chosen, the effects that were applied, all LLM prompts and replies, and the run config. A `manifest.json` describes the run and every file. `runs/index.json` lists all runs, newest first. The demo only needs to read these files; it never has to touch the raw `round_NNN.json` files.
 
+To steer a run from a UI (pause, human moves, shocks), see [control-protocol.md](control-protocol.md) (design, not built yet).
+
 Protocol name `supergut-sim-output`, version **1.0**. A new field may be added without a version bump; a renamed or removed field bumps the version. Check `manifest.protocol_version` when loading.
 
 ## 1. Run the sim
