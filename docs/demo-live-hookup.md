@@ -101,15 +101,37 @@ Everything is under `GET /runs/<id>/export/<file>` and is described in [output-p
 
 A badge on rounds where `move_sources` has `human`, or where `interventions` is not empty, makes human input visible in the demo.
 
-## 7. The newer DM outputs (branch `dm-dynamics`, not merged yet)
+## 7. DM dynamics: outside events, ratings and the event pool
 
-When the DM dynamics work lands, the export gains:
+Turn it on with `sim-backend/configs/dm_dynamics.json` (`dm.enabled`, `dm.odds_model: "d20"`, `dm.dynamics.rater` and `dm.dynamics.events` true). Pass it as `"config"` in `POST /runs`, or use `--config` on the command line. Human moves and shocks work the same with it on.
 
-- `events.json`: outside events that fired, plus every draw from the event pool.
-- `ratings.json`: the difficulty class and price multiplier per move.
-- `precedents.json` and `parameters_used.json`.
+**Where the outside-event pool lives.** There are two parts, both in `sim-backend/sim/`:
 
-The live config will be `sim-backend/configs/dm_dynamics.json`. Pass it as `"config"` in `POST /runs`, or run it from the command line with `--config`. With the rater on, the DM's difficulty and odds are no longer in the decision request, so read them from `ratings.json` instead. Human moves and shocks work the same with it.
+| What | File | Edit it to |
+|---|---|---|
+| The list of events and how each one fires | `events.py`: `POOL` (id, cause, what it affects, which parameters it uses) and `EventPool.draw()` (the hazard rule for each event) | add or remove an event type |
+| Every number: probabilities, lags, effect sizes | `data/dm_params.json`: each entry has `value`, `label` (S sourced, S-dir sourced direction, U unverified lead, D design) and `source` | retune an event without touching code |
+
+The pool in tier 1 has 5 events:
+- `tariff_regime`: a Markov chain over +0, +10 and +25 pp;
+- `uncertainty`: tariff changes become twice as likely;
+- `ad_petition`: an anti-dumping petition, likelier after share growth, which may become a duty after 9 months;
+- `supply_disruption`: capacity down and cost up for 1 to 6 months, likelier above 90% utilisation;
+- `retaliation`: EU retaliation, after which a further US hike is likelier.
+
+Code draws every event. The LLM only narrates the one that fired and never invents one.
+
+**Adding an event, for example a new regulation.**
+- *A one-off in the demo:* no code needed. Inject it as a shock (section 5), for example `tariff_pct set 25`, or a `fixed_cost` change for a compliance cost. It shows up in `interventions`.
+- *A recurring random event:* add a `POOL` entry and a hazard block in `draw()` (copy `supply_disruption`), and put its numbers in `dm_params.json` with a label and a source. `tests/test_dynamics.py` fails if a parameter has no label or source. Effects must use the engine's targets (`tariff_pct`, `capacity`, `marginal_cost`, `fixed_cost`, `appeal`, `market_access`). A temporary effect needs a scheduled inverse.
+
+**What the export gains:**
+- `events.json`: one row per round, with what fired (`event_id`, `firm_id`, `text`), the regime state, and every draw (`mechanism`, `p`, `draw`, `outcome`). "Why did this fire?" always has a number.
+- `ratings.json`: the DM's difficulty class and price multiplier for each move. With the rater on, these are no longer in the decision request, so read them here.
+- `precedents.json`: the precedent book.
+- `parameters_used.json`: every parameter the run read, with its label and source.
+
+Suggested UI: an "outside events" strip per round from `events.json`, and a tooltip showing `p` for each event.
 
 ## 8. Without the UI
 

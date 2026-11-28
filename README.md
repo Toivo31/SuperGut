@@ -32,10 +32,13 @@ The browser prototype is in [MarketSimulation.html](MarketSimulation.html). To r
 
 All documentation is indexed in [docs/README.md](docs/README.md). The main entries:
 
+- [Simulation variables](docs/sim-variables.md): **start here.** Every variable, what it affects and what can change it.
 - [Technical specification](docs/technical-spec.md): interfaces, simulation loop, equations, and parameters.
 - [Decision-model handoff](docs/decision-model-handoff.md): for the scorer builder. Inputs, outputs, plug-in and on/off switch.
 - [Output protocol](docs/output-protocol.md): for the demo builder. The `runs/<run_id>/export/` files and every field.
-- [Dungeon-master spec](docs/dm-spec.md): build spec for code-priced moves, die checks and pass criteria.
+- [Demo live hookup](docs/demo-live-hookup.md): for the UI builder. Start, pause and steer a live run through `serve.py`; the [control protocol](docs/control-protocol.md) has the full API.
+- [Configuration reference](docs/config-reference.md): every config key, DM parameter and CLI flag, with defaults and sources.
+- [How the DM works](docs/dm-overview.md): the dungeon master as built (rater, d20 rulebook, event pool), with the original [build spec](docs/dm-spec.md) and [Slice 1 results](docs/dm-results.md).
 - [Calibration mode](docs/calibration.md): optional strategy-off fit of the price layer to the Vireon data (`sim-backend/calibrate.py`).
 - [Economic model design](docs/economic-model-design.md): modelling choices and supporting literature.
 - [Testing](docs/testing/): shock tests, the review of the live language-model runs, and the spec and code audit.
@@ -43,13 +46,6 @@ All documentation is indexed in [docs/README.md](docs/README.md). The main entri
 - [Research notes](docs/research/): reviews behind the simulation design; [ideation](docs/research/ideation/) holds proposals not yet built.
 - [Archive](docs/archive/): superseded designs, kept for history.
 - **Strategic Decision Simulation with Language Models and Learned Transition Scoring:** [PDF](docs/strategic_decision_simulation.pdf) · [LaTeX source](docs/strategic_decision_simulation.tex). A half-page note describing the proposed scoring interface and the causal-scenario data-generation pipeline.
-
-### Pending in open pull requests
-
-These documents are not on main yet:
-
-- [Control protocol](https://github.com/Toivo31/SuperGut/pull/7) (`docs/control-protocol.md`): design for pausing a run, writing a firm's move by hand, injecting shocks, and the API a UI uses.
-- [Dungeon master, Slice 1](https://github.com/Toivo31/SuperGut/pull/9) (`docs/dm-results.md`): the code for the dungeon-master spec behind `dm.enabled`, its results, and a 50-round live example run.
 
 The technical note documents dataset generation and a proposed scorer. It does not report a trained scorer, calibrated outcome probabilities, or measured performance improvements.
 

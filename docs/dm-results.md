@@ -1,5 +1,7 @@
 # DM Slice 1: results
 
+> **Historical (2026-11-28).** These are the Slice 1 results, with no rater and logistic odds. Tier 1 (rater, d20 rulebook, event pool; PR #14) has since changed how scenarios are drawn and removed the code priors from the decision request, so the criterion 9 gap below came from the old stand-in prior. Current design: [dm-overview.md](dm-overview.md).
+
 **Brief.** Slice 1 of the DM spec ([dm-spec.md](dm-spec.md), section 11) is built behind `dm.enabled` (default `false`), so the legacy flow, existing runs and the demo export don't change. Code sets every price, euro amount and odds. The LLMs write the stories and map them to inputs.
 
 All the proofs pass: round trip (1), ledger (2), symmetry and monotone budget (6), base rates (8), the demo replay (11) and cost (12). Criterion 3 (die check) misses: 93.6% on the harness and 88% live, against 95%. Criterion 9 (outcome frequencies match the code odds) fails badly. In 50 live rounds, moves were delivered 64% of the time while the code odds said 11%. The cause is structural: 3 to 6 shared, success-heavy scenarios can't reproduce each firm's odds when several firms move. The spec's fallback for this case (code draws the tags) is a decision for Tuomas. Criteria 4, 5, 7 and 10 belong to Slice 2 or need human labels. The tooling and the label lists are in place, and Slice 2 has not started, because Slice 1 is not fully green.

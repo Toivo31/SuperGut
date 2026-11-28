@@ -4,9 +4,31 @@ A shock record changes a market variable (tariff, input cost index, FX, interest
 a firm input as a labelled outside event (permanent modifier), or one-off money (wildcard, capped).
 It never changes cash, customers or knowledge directly, and it draws no random numbers.
 """
+import math
+
 EXO_SHOCK_TARGETS = ["tariff_pct", "input_cost_index", "fx_usd_per_eur", "interest_rate_pct_yr",
                      "growth_pct_yr", "expenditure"]
 FIRM_SHOCK_TARGETS = ["marginal_cost", "appeal", "capacity", "market_access", "fixed_cost", "wildcard"]
+
+
+# Allowed range per target and op (stress test 2026-11-28, I3): a shock that would make a level impossible
+# (growth at or below -100%/yr, zero or negative market size, cost index or FX) is rejected with a clear error.
+SET_RANGE = {"tariff_pct": (0.0, 500.0), "interest_rate_pct_yr": (-5.0, 100.0), "growth_pct_yr": (-99.0, 100.0),
+             "expenditure": (1e-9, float("inf")), "input_cost_index": (1e-9, float("inf")),
+             "fx_usd_per_eur": (1e-9, float("inf")), "market_access": (0.0, 1.0)}
+ADD_MAX = {"tariff_pct": 500.0, "interest_rate_pct_yr": 50.0, "growth_pct_yr": 50.0}
+GROWTH_FLOOR = -99.0   # (1 + g/100)^(1/12) needs g > -100
+
+
+def _check_range(tg, op, v, errs):
+    if op == "mul" and v <= 0:
+        errs.append(f"op mul needs a factor above 0 (got {v:g})")
+    elif op == "set":
+        lo, hi = SET_RANGE.get(tg, (0.0, float("inf")) if tg in FIRM_SHOCK_TARGETS else (-float("inf"), float("inf")))
+        if not lo <= v <= hi:
+            errs.append(f"{tg} set to {v:g} is out of range [{lo:g}, {hi:g}]")
+    elif op == "add" and tg in ADD_MAX and abs(v) > ADD_MAX[tg]:
+        errs.append(f"{tg} add of {v:g} is out of range (at most +/-{ADD_MAX[tg]:g} per shock)")
 
 
 def validate_shock(r, fid, errs, market_ids, limits=None, revenue=None):
@@ -20,6 +42,8 @@ def validate_shock(r, fid, errs, market_ids, limits=None, revenue=None):
     r["op"] = op
     try:
         r["value"] = float(r.get("value"))
+        if not math.isfinite(r["value"]):
+            errs.append("value must be a finite number (not NaN or inf)")
     except (TypeError, ValueError):
         errs.append("value must be a number")
     m = r.get("market_id", "all")
@@ -53,8 +77,8 @@ def validate_shock(r, fid, errs, market_ids, limits=None, revenue=None):
             errs.append(f"wildcard above the cap of EUR {cap:.1f}M (0.25 months of revenue)")
         if op != "add":
             errs.append("a wildcard shock is one-off money: use op 'add'")
-    if not errs and tg in ("input_cost_index", "fx_usd_per_eur") and op == "set" and r["value"] <= 0:
-        errs.append(f"{tg} must stay above 0")
+    if not errs:
+        _check_range(tg, op, r["value"], errs)
     return fid
 
 
@@ -77,6 +101,8 @@ def apply_shock(sim, t, at, r):
             else:
                 cur = e[tg]
                 e[tg] = new(cur)
+                if tg == "growth_pct_yr":   # repeated adds must not push growth to -100%/yr or below
+                    e[tg] = max(e[tg], GROWTH_FLOOR)
                 b_, a_ = cur, e[tg]
             before[m], after[m] = b_, a_
             sim.state["exogenous_log"].append({"round": t, "market": m, "variable": tg, "firm_id": f,
