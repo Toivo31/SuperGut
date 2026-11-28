@@ -1,6 +1,6 @@
 # Dungeon master spec
 
-> **Status (2026-11-28):** Slice 1 is built (PR #9; results in [dm-results.md](dm-results.md)). The plan has since moved on: a rater with a bounded price multiplier and a precedent book, and an outside-event pool, are being built as tier 1 (see [dm-overview.md](dm-overview.md)). Where this spec and the overview differ, the overview is current. List-price derivations: [dm-yardstick.md](dm-yardstick.md).
+> **Status (2026-11-28):** Slice 1 is built (PR #9; results in [dm-results.md](dm-results.md)). The plan has since moved on: tier 1 (a rater with a bounded price multiplier and a precedent book, the d20 rulebook and an outside-event pool) is merged too (PR #14; see [dm-overview.md](dm-overview.md)). With the rater on, the DM's odds and code priors are no longer sent to the decision model. Where this spec and the overview differ, the overview is current. List-price derivations: [dm-yardstick.md](dm-yardstick.md).
 
 Build-oriented spec for the simulation's dungeon master (DM): what it must do, what goes in, what comes out, and what success looks like. It decides behaviour, not implementation. The reasoning and sources are in [Research - Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md); prompt drafts are in [Prompt engineering for simulation LLMs.md](research/Prompt%20engineering%20for%20simulation%20LLMs.md). Version 1, 2026-11-28. Online copy: [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg).
 

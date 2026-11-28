@@ -11,9 +11,12 @@ Start with the design documents; everything else supports them. Where a document
 | [output-protocol.md](output-protocol.md) | For the demo builder: the run output folder (`runs/<run_id>/export/`), every file and field, units, timing, suggested visuals | [Simulation output protocol](https://claude.ai/artifact/8ZwjuQ2tv8f6EQb9fyvKAZ) |
 | [dm-overview.md](dm-overview.md) | **Start here for the DM:** its parts, one month step by step, who decides what, how to audit it, what is built and planned | [How the DM works](https://claude.ai/artifact/LTscmMwZNcL6ynYZfKpXv9) |
 | [dm-yardstick.md](dm-yardstick.md) | Where every list price comes from: formula, numbers, sources and the weakest link per input | repo only |
-| [control-protocol.md](control-protocol.md) | Design (not built yet): pause a run, write a firm's move by hand, inject exogenous shocks, and the HTTP API a UI uses to do this | [Simulation control protocol](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn) |
+| [control-protocol.md](control-protocol.md) | Human controls, built: pause a run, write a firm's move by hand, inject exogenous shocks, and the HTTP API a UI uses (`serve.py`, `ctl.py`). Section 13 lists what differs from the design | [Simulation control protocol](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn) |
 | [demo-live-hookup.md](demo-live-hookup.md) | For the demo builder: start a live run from the UI, pause it, enter a firm's move or a shock, and draw the export | (repo only) |
-| [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Slice 1 built (PR #9); tier 1 dynamics in progress, see dm-overview.md | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
+| [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Slice 1 and tier 1 are built; where they differ, dm-overview.md is current | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
+| [dm-results.md](dm-results.md) | Slice 1 results against the 12 pass criteria and the 50-round live run (historical: before the rater and the d20 rulebook) | repo only |
+| [sim-variables.md](sim-variables.md) | **Start here for how the sim works:** every state variable (global exogenous, firm inputs, stocks, outputs, DM rulebook, event pool), its default, what it affects and what can change it, with a dependency diagram | repo only |
+| [config-reference.md](config-reference.md) | Every setting: all `config.py` keys with defaults, the DM parameter registry `sim/data/dm_params.json` with labels and sources, the ready-made `configs/`, and every CLI flag | repo only |
 | [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 | [calibration.md](calibration.md) | Optional calibration mode (strategy off): what is fitted to the Vireon data, the frozen 2026 test, and what can and cannot be calibrated | Repo only |
 | [strategic_decision_simulation.pdf](strategic_decision_simulation.pdf) ([LaTeX source](strategic_decision_simulation.tex)) | Half-page note on the learned transition scorer: the scoring interface and the causal-scenario data pipeline. Proposal; no trained scorer or measured results yet | PDF in repo only |
@@ -50,15 +53,6 @@ Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-bac
 | --- | --- | --- |
 | [research/ideation/Gaming, calibration, borrowing and RL.md](research/ideation/Gaming,%20calibration,%20borrowing%20and%20RL.md) | Is judge-gaming a problem without RL; exploit table and defences; strategy-layer calibration; credit line, covenant and default rules | [online](https://claude.ai/artifact/TYLU8nnrSojVPEwrCCRrCw) |
 | [research/ideation/Should we train our firms with RL.md](research/ideation/Should%20we%20train%20our%20firms%20with%20RL.md) | Whether and how to use RL: three routes, benefits, risks, time and cost, verdict and gates | [online](https://claude.ai/artifact/S9tUEY74piDHnUy2S69PxE) |
-
-## Pending in open pull requests
-
-Not on main yet. Each one adds its own row to this index when it merges.
-
-| PR | Document | What it adds |
-| --- | --- | --- |
-| [#7](https://github.com/Toivo31/SuperGut/pull/7) | `control-protocol.md` | Design, not built: pause a run, hand-written firm moves, exogenous shocks, UI API ([online](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn)) |
-| [#9](https://github.com/Toivo31/SuperGut/pull/9) | `dm-results.md` | Dungeon master Slice 1 (the code for [dm-spec.md](dm-spec.md), behind `dm.enabled`), results against the pass criteria, 50-round live run report |
 
 ## Archive (superseded, kept for history)
 
