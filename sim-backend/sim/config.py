@@ -82,8 +82,11 @@ DEFAULT_CONFIG = {
         "n_scenarios_min": 3,
         "n_scenarios_max": 6,
         "apply_mode": "sample",               # "sample" one scenario, or "ev" (continuous effects only)
-        "decision_model": "uniform",          # "uniform" | "random" | "http"
+        "decision_model_enabled": True,       # False = skip the decision model, use the fallback every round
+        "decision_model": "uniform",          # "uniform" | "random" | "http" | "python:module:ClassName"
         "decision_model_url": None,           # for "http": POST the request JSON here
+        "decision_model_timeout_s": 60,       # for "http"
+        "decision_model_fallback": "uniform", # used when disabled, and for any round where the model fails
         "move_max_words": 60,
         "limits": {"mul_min": 0.5, "mul_max": 2.0,
                    "wildcard_abs_max_months_revenue": 0.25,   # set parameter: one-off money cap, ~EUR 7M

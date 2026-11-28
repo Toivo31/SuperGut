@@ -41,7 +41,11 @@ class Simulation:
         self.run_id = run_id or dt.datetime.utcnow().strftime("run_%Y%m%dT%H%M%S")
         self.out_dir = os.path.join(cfg["output_dir"], self.run_id)
         self.llm = LLMClient(cfg["llm"], mock_fn=agents.mock_fn_factory(np.random.default_rng(cfg["seed"]), cfg["seed"]))
-        self.dm = decision_model or make_decision_model(cfg["strategy"], cfg["seed"])
+        if decision_model is not None:
+            self.dm, self.dm_fallback = decision_model, make_decision_model(
+                {**cfg["strategy"], "decision_model_enabled": False}, cfg["seed"])[1]
+        else:
+            self.dm, self.dm_fallback = make_decision_model(cfg["strategy"], cfg["seed"])
         self.firm_ids = [f"F{i + 1}" for i in range(cfg["n_firms"])]
         self.market_ids = [m["market_id"] for m in cfg["markets"]]
         self.history = []
@@ -283,8 +287,14 @@ class Simulation:
         request = {"schema_version": self.cfg["schema_version"], "run_id": self.run_id, "round": t,
                    "state": full, "strategic_moves": moves, "scenarios": scenarios,
                    "apply_mode": S["apply_mode"]}
-        response = self.dm.evaluate(request)
-        probs, warn = validate_response(response, request)
+        try:
+            response = self.dm.evaluate(request)
+            probs, warn = validate_response(response, request)
+        except Exception as e:  # noqa: BLE001 - the decision model must never stop the simulation
+            response = self.dm_fallback.evaluate(request)
+            probs, _ = validate_response(response, request)
+            warn = f"decision model failed ({type(e).__name__}: {str(e)[:200]}); used fallback {self.dm_fallback.model_id}"
+            response["fallback_used"] = True
 
         # 8: apply
         effects, chosen = combine(scenarios, probs, S["apply_mode"], self.rng)

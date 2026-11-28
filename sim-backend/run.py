@@ -1,4 +1,4 @@
-"""CLI: python run.py [--config my.json] [--rounds 3] [--mock] [--apply-mode sample|ev] [--decision uniform|random|http]"""
+"""CLI: python run.py [--config my.json] [--rounds 3] [--mock] [--apply-mode sample|ev] [--decision uniform|random|http|python:mod:Cls] [--no-decision-model]"""
 import argparse
 import json
 
@@ -9,7 +9,8 @@ ap.add_argument("--config")
 ap.add_argument("--rounds", type=int)
 ap.add_argument("--mock", action="store_true", help="canned LLM outputs, no network, no cost")
 ap.add_argument("--apply-mode", choices=["sample", "ev"])
-ap.add_argument("--decision", choices=["uniform", "random", "http"])
+ap.add_argument("--decision", help="uniform | random | http | python:module:ClassName")
+ap.add_argument("--no-decision-model", action="store_true", help="switch the decision model off; use the fallback")
 ap.add_argument("--run-id")
 a = ap.parse_args()
 ov = {}
@@ -17,6 +18,7 @@ if a.rounds: ov["rounds"] = a.rounds
 if a.mock: ov.setdefault("llm", {})["mock"] = True
 if a.apply_mode: ov.setdefault("strategy", {})["apply_mode"] = a.apply_mode
 if a.decision: ov.setdefault("strategy", {})["decision_model"] = a.decision
+if a.no_decision_model: ov.setdefault("strategy", {})["decision_model_enabled"] = False
 cfg = load_config(a.config, ov)
 sim = Simulation(cfg, run_id=a.run_id)
 s = sim.run()

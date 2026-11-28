@@ -14,7 +14,7 @@ The backend runs the full monthly loop end to end: 3 identical firms, Nash price
 
 ## Decision model interface
 
-Once per round the sim calls `evaluate(request) -> response`. In code this is the `DecisionModel` class in `sim/decision.py`; over the network it is a POST of the request JSON to a URL (`decision_model: "http"`). Until the trained model exists, `uniform` (default) or `random` (Dirichlet) stubs answer.
+Once per round the sim calls `evaluate(request) -> response`. In code this is the `DecisionModel` class in `sim/decision.py`; over the network it is a POST of the request JSON to a URL (`decision_model: "http"`). Until the trained model exists, `uniform` (default) or `random` (Dirichlet) stubs answer. A Python class can be plugged in as `decision_model: "python:module:ClassName"`. The switch `decision_model_enabled` (default true; CLI `--no-decision-model`) turns the model off; then the fallback `decision_model_fallback` (equal odds, `uniform`) answers every round. The same fallback answers any round where the model raises, times out or returns an invalid reply, so the run never stops; the round record shows `fallback_used` and a warning. Full handoff for the model builder: [decision-model-handoff.md](decision-model-handoff.md).
 
 **What we send** (`schemas/decision_request.schema.json`, example in `examples/decision_request_example.json`):
 
