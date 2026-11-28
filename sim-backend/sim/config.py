@@ -150,6 +150,7 @@ DEFAULT_CONFIG = {
         "mock": False,                        # True = canned outputs, no network, no cost
     },
     "output_dir": "runs",
+    "report": True,          # write <run>/export/report.html after each export (sim/report.py)
     "export": True,          # write the demo output folder <run>/export/ (docs/output-protocol.md)
 }
 

@@ -422,6 +422,13 @@ class Simulation:
             export_run(self.out_dir, status=status)
         except Exception as e:  # noqa: BLE001
             print(f"warning: export failed: {type(e).__name__}: {e}")
+            return
+        if self.cfg.get("report", True):
+            try:
+                from .report import write_report
+                write_report(self.out_dir)
+            except Exception as e:  # noqa: BLE001
+                print(f"warning: report failed: {type(e).__name__}: {e}")
 
     def _update_stocks(self, t, mk, profit):
         st, cal = self.cfg["stocks"], self.cal

@@ -93,7 +93,7 @@ class Yardstick:
         if inp == "customer_base":
             return pct * self.dm["list_price"]["customer_base_eur_m_per_pct"]
         if inp == "market_access":   # Arkolakis-form cost: k ln((1-n0)/(1-n1)); +pct = percentage points
-            n0 = self.sim.compute_x(f, m)["market_access"]
+            n0 = min(self.sim.compute_x(f, m)["market_access"], 0.998)   # access can exceed 1 after effects; price the last step
             n1 = min(n0 + a, 0.999)
             return self.dm["list_price"]["market_access_k_eur_m"] * math.log((1 - n0) / (1 - n1)) * nm
         raise ValueError(f"no list price for {inp!r}")

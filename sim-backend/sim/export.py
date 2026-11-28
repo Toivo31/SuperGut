@@ -188,6 +188,13 @@ def export_run(run_dir, status="complete", out_name="export"):
         for f in firms:
             mv = dict(r["moves"][f])
             d = {"round": t, **mv}
+            dmi = ((r.get("dm") or {}).get("moves") or {}).get(f)
+            if dmi:   # DM runs only (additive fields): code-set level, coverage, odds and the outcome drawn
+                ch_sc = next((s for s in r.get("scenarios", []) if s["scenario_id"] == r.get("chosen_scenario")), {})
+                d.update({"dm_level": dmi.get("level"), "dm_coverage": dmi.get("coverage"),
+                          "dm_allotment_eur_m": dmi.get("allotment"), "dm_aim": dmi.get("aim"),
+                          **{f"dm_odds_{k}": v for k, v in (dmi.get("odds") or {}).items()},
+                          "dm_outcome": (ch_sc.get("tags") or {}).get(f) if not mv.get("no_roll") else None})
             decisions[f].append(d)
             dec_flat.append({"firm_id": f, **d})
 
@@ -271,6 +278,7 @@ def export_run(run_dir, status="complete", out_name="export"):
         "scenarios.csv": "one row per round x scenario: title, probability, chosen, effect counts, NPV preview per firm",
         "rounds.json": "per round timeline: moves, probabilities, chosen scenario, applied effects, warnings, LLM cost",
         "effects_applied.csv": "every effect applied to the simulation, one row each",
+        "report.html": "human-readable run report (sim/report.py): verdict, charts, turning points, health checks",
         "llm_calls.json": "every LLM call with full system/user prompts, raw reply, parsed output, tokens, cost",
         "config.json": "run configuration (API key redacted)",
     }
