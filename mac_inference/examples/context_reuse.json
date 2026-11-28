@@ -1,0 +1,32 @@
+{
+  "context": "A coastal research station monitors tides, weather, and electricity use. Its staff distinguish observations from forecasts. The Moon's gravity is the main cause of ocean tides, while the Sun also contributes. High and low tides recur because Earth rotates relative to the gravitational influences of the Moon and Sun. Local coastlines, water depth, and the shape of an ocean basin affect the timing and size of a tide. A tide table describes the expected water level at a particular location and time; it is not a forecast of wind or rainfall.\n\nThe station receives electricity from rooftop solar panels and a connection to the local grid. Solar panels convert sunlight into electricity. A battery can store some of that electricity for later use, but it does not create energy. Cloud cover can reduce solar generation, and the staff can use stored energy or draw power from the grid when generation is low. They record energy consumption separately from instantaneous power because energy accumulates over time.\n\nResearchers keep measurement instruments calibrated and record their units. Water temperature is measured with a thermometer, atmospheric pressure with a barometer, and wind speed with an anemometer. Repeated measurements help reveal a trend, but a single unusual reading should be checked before being treated as a lasting change. The team records the instrument, location, and time alongside each observation. They compare measurements from the same location and use the appropriate units rather than combining unrelated quantities. Their records support analysis of local conditions, and conclusions are limited to the measurements that were actually collected.",
+  "questions": [
+    {
+      "question": "What is the main cause of ocean tides?",
+      "choices": [
+        "The Moon's gravity.",
+        "Cloud cover.",
+        "Solar panels.",
+        "Thermometers."
+      ]
+    },
+    {
+      "question": "Which instrument measures atmospheric pressure?",
+      "choices": [
+        "A barometer.",
+        "A thermometer.",
+        "An anemometer.",
+        "A battery."
+      ]
+    },
+    {
+      "question": "What can the station battery do?",
+      "choices": [
+        "Store electricity for later use.",
+        "Create energy from nothing.",
+        "Measure wind speed.",
+        "Predict rainfall directly."
+      ]
+    }
+  ]
+}

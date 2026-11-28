@@ -236,3 +236,77 @@ def test_real_mlx_quantization_setup_with_tiny_public_snapshot(tmp_path,monkeypa
     assert calls==[BASE] and metadata['base_revision']==BASE_REVISION
     assert config['quantization']['bits']==4 and config['quantization']['group_size']==64
     for name,checksum in metadata['files'].items():assert digest(output/name)==checksum
+
+
+@pytest.mark.parametrize('adapted', [False, True])
+def test_batched_suffixes_match_full_encoding_without_mutating_prefix(tmp_path,adapted):
+    encoder=tiny_encoder(prefix_mode='on');encoder.batch_size=4;encoder.suffix_batch_size=4;encoder.token_budget=128
+    if adapted:
+        mx.save_safetensors(str(tmp_path/'adapter.safetensors'),{
+            'model.layers.0.self_attn.q_proj.lora_a':mx.random.normal((16,2))*.05,
+            'model.layers.0.self_attn.q_proj.lora_b':mx.random.normal((2,16))*.05})
+        encoder.install_adapter(encoder.prepare_adapter(dict(file='adapter.safetensors',modules={
+            'model.layers.0.self_attn.q_proj':dict(rank=2,scale=3)}),tmp_path))
+    context='abcdefghijklmnop'
+    texts=[context]+[context+'z'*length for length in range(1,10)]
+    encoder.prefix_mode='off';expected=encoder.encode_many(texts)
+    encoder.prefix_mode='on';actual=encoder.encode_many(texts,[texts]);stats=dict(encoder.stats)
+    assert stats['prefix_branches']==9 and stats['encoder_batches']==4
+    for text in texts:np.testing.assert_allclose(np.array(actual[text]),np.array(expected[text]),atol=3e-6,rtol=3e-6)
+    snapshot=[[np.array(layer.keys),np.array(layer.values),layer.offset]
+              for layer in next(iter(encoder.prefixes.values()))[0][0]]
+    encoder.encode_many([context+'new'],[[context,context+'new']])
+    for layer,(keys,values,offset) in zip(next(iter(encoder.prefixes.values()))[0][0],snapshot):
+        np.testing.assert_array_equal(np.array(layer.keys),keys)
+        np.testing.assert_array_equal(np.array(layer.values),values)
+        assert layer.offset==offset
+
+
+@pytest.mark.parametrize('layout',['CQ|A','C|QA','C|CQA'])
+def test_all_layouts_reuse_prefixes_and_preserve_scores(sealed_bundles,tmp_path,layout):
+    from mlx_lm.models.qwen3 import Model,ModelArgs
+    first,_,source,c=sealed_bundles
+    bundle=export_bundle(source,tmp_path/'contextual',head_config=asdict(c),layout=layout,max_tokens=128)
+    args=ModelArgs(model_type='qwen3',hidden_size=4096,num_hidden_layers=1,intermediate_size=32,
+                   num_attention_heads=2,rms_norm_eps=1e-6,vocab_size=40,num_key_value_heads=1,
+                   max_position_embeddings=128,head_dim=8,tie_word_embeddings=True,rope_theta=10000)
+    model=Model(args);model.eval();mx.eval(model.parameters())
+    encoder=Encoder(model,Tokenizer(),max_tokens=128,prefix_mode='on',token_budget=256,batch_size=4)
+    engine=Engine(encoder,bundle);context='abcdefghijklmnop'
+    questions=[dict(question='Question '+str(i),choices=['one','two','three']) for i in range(3)]
+    cached=engine.predict(context,questions)
+    assert cached['cache']['prefix_branches']>0
+    engine.clear_cache();encoder.prefix_mode='off';full=engine.predict(context,questions)
+    np.testing.assert_allclose(cached['logits'],full['logits'],atol=3e-5,rtol=3e-5)
+    engine.clear_cache();encoder.prefix_mode='on';engine.predict(context,questions)
+    changed=[dict(question='New question '+str(i),choices=['one','two','three']) for i in range(3)]
+    next_result=engine.predict(context,changed)
+    if layout!='C|QA':assert next_result['cache']['prefix_hits']>0
+    assert next_result['cache']['prefill_tokens']<full['cache']['prefill_tokens']
+
+
+def test_projection_batching_preserves_duplicate_choices_without_lru(sealed_bundles):
+    first,_,_,_=sealed_bundles
+    engine=Engine(FakeEncoder(),first,cache_size=0,head_token_budget=3)
+    questions=[dict(question='question',choices=['a','b','a']),dict(question='other',choices=['b','a'])]
+    actual=engine.predict('context',questions)
+    # Unique role/text projections are computed once even with a disabled LRU.
+    assert actual['cache']['projection_misses']==4 and actual['cache']['projection_batches']==2
+    assert not engine.embeddings and not engine.projections
+    for question,logits in zip(questions,actual['logits']):
+        q,a=decision_texts('context',question['question'],question['choices'],'CQ|A')
+        features=engine.encoder.encode_many([q,*a])
+        expected=engine.head(features[q][None],mx.stack([features[t] for t in a])[None])
+        np.testing.assert_allclose(np.array(expected)[0],logits,atol=3e-6,rtol=3e-6)
+
+
+def test_benchmark_prefix_phase_does_not_claim_embedding_cache_hits(sealed_bundles):
+    from mac_inference.benchmark import benchmark
+    first,_,_,_=sealed_bundles
+    engine=Engine(FakeEncoder(),first)
+    report=benchmark(engine,dict(context='Context',questions=[dict(question='Question',choices=['a','b'])]),repeats=2)
+    prefix=report['latency']['prefix_only_cached']
+    assert prefix['cache']['embedding_misses']==3 and not prefix['fully_cached'] and not prefix['prefix_reused']
+    assert len(prefix['cache_runs'])==2
+    warm=report['latency']['all_embeddings_and_projections_cached']
+    assert warm['fully_cached'] and warm['cache']['projection_batches']==0

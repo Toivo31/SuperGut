@@ -6,9 +6,13 @@ real decoder token after final RMSNorm, and never computes vocabulary logits or
 generates text. Python 3.11+ and an Apple Silicon Mac are the serving target.
 The defaults target a **24 GB M4 Air**.
 
-The prepared bundle is `bundles/base-30m` in the portable package. Its source
-weights are the verified `midtrain-1m-hardneg/step-1000000/width-688.safetensors`
-checkpoint. Runtime serving needs no private HF token once the bundle is local.
+The public release pointer currently selects `broad-step400`, a paired LoRA/head
+bundle using `C|CQA` with a 1536-token limit. The original portable package also
+contains the pretrained `base-30m` head, from the verified
+`midtrain-1m-hardneg/step-1000000/width-688.safetensors` checkpoint.
+Runtime serving needs no private HF token once a bundle is local. `fetch-public`
+without `--model` follows the pinned public `release.json` default; it does not
+activate or download later releases automatically.
 The 4B-parameter Qwen encoder is incompatible with this head's 4096-D embedding
 space; this implementation keeps the original 8B architecture.
 
@@ -21,7 +25,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r mac_inference/requirements-mac.txt
 
-python -m mac_inference fetch-public --model base-30m --output bundles/base-30m
+python -m mac_inference fetch-public --output bundles/calm
 
 # One-time public download and local conversion of the EXACT training base revision.
 # Output is MLX affine 4-bit, group size 64; no models are uploaded.
@@ -29,7 +33,7 @@ python -m mac_inference prepare-encoder --output models/qwen3-8b-int4
 
 python -m mac_inference serve \
   --encoder models/qwen3-8b-int4 \
-  --bundle bundles/base-30m \
+  --bundle bundles/calm \
   --bundles-dir bundles
 ```
 
@@ -41,10 +45,10 @@ and bounded caches. The 87.3M-parameter incoming rank-32 LoRA is roughly 349 MB 
 FP32. Total process memory depends on input lengths and batches; the benchmark
 reports memory counters on the actual machine.
 
-The public head can be downloaded without a token:
+The current public paired head/adapter can be downloaded without a token:
 
 ```bash
-python -m mac_inference fetch-public --model base-30m --output bundles/base-30m
+python -m mac_inference fetch-public --output bundles/calm
 ```
 
 This resolves the HF revision once and downloads the manifest and all paired
@@ -59,7 +63,7 @@ SuperGut integration, and versioned LoRA/head updates.
 ```bash
 curl http://127.0.0.1:8765/predict \
   -H 'Content-Type: application/json' \
-  -d '{"context":"","questions":[{"question":"What causes tides on Earth?","choices":["The Moon’s gravity.","Photosynthesis.","Sound waves."]}]}'
+  -d '{"context":"Ocean tides are affected by gravitational forces.","questions":[{"question":"What causes tides on Earth?","choices":["The Moon’s gravity.","Photosynthesis.","Sound waves."]}]}'
 ```
 
 The response contains ordered `probabilities`, `logits`, selected choice indices,
@@ -74,15 +78,16 @@ Direct Python:
 ```python
 from mac_inference import load_engine
 
-engine = load_engine("models/qwen3-8b-int4", "bundles/base-30m")
+engine = load_engine("models/qwen3-8b-int4", "bundles/calm")
 result = engine.rank(
-    "What causes tides on Earth?",
+    "Ocean tides are affected by gravitational forces.",
     ["The Moon's gravity.", "Photosynthesis.", "Sound waves."],
+    question="What causes tides on Earth?",
 )
 ```
 
 For many questions against a passage, use `engine.predict(context, questions)`.
-The bundle controls serialization. The pretrained head defaults to `CQ|A`:
+The bundle controls serialization. The historical pretrained head uses `CQ|A`:
 context plus question is encoded separately from raw answers. Incoming paired
 ANLI snapshots supply their actual `C|CQA`, `C|QA`, or `CQ|A` layout automatically.
 No chat template, hidden reasoning text, truncation, or extra labels are inserted.
@@ -158,12 +163,25 @@ position zero; right padding cannot affect earlier real tokens in the causal
 decoder. Pooling gathers the last real token and FP32-normalizes it.
 
 The LRU stores up to 2048 embeddings and 2048 projected vectors. The token cache
-has a total-token bound. For `C|CQA`, prefix caching uses exact common **token**
+has a total-token bound. Prefix caching uses exact common **token**
 prefixes, including BPE boundary handling, with an isolated cache fork per branch.
 Persistent KV storage is capped at 256 MiB; larger prefixes may still be reused
-within one request. `--prefix-mode auto` uses an unbenchmarked heuristic: at least
-256 common tokens and three uncached candidates, or an existing reusable prefix.
-Compare `on` and `off` on the target workload; prefix reuse is not always faster.
+within one request. Runtime 0.2.0 also shares context prefixes across `CQ|A`
+questions and question prefixes across `C|QA` answers, without changing layouts.
+Suffix batching is opt-in with `--suffix-batch-size 2`, `4` or `8`; default 1
+preserves sequential suffix execution because the CPU comparison did not show
+a batching speedup. Length sorting and the token budget include replicated prefix
+tokens when batching. Each batch owns its updated KV arrays; retained prefixes are
+shared through array views instead of being deep-copied per candidate.
+`--prefix-mode auto` uses an unbenchmarked heuristic: at least 256 common tokens
+and three uncached branches, or an existing reusable prefix. In `CQ|A`, the
+branches are questions. Use `on` to cache a first single-question context for
+later changed questions. Compare `on` and `off` on the target workload; prefix
+reuse is not always faster.
+
+Head input projections are batched in chunks of up to 256 unique rows per role.
+Projection counters count unique role/text pairs. Cached projections are still
+reused, and output validation/softmax share one synchronization.
 
 The head keeps its FP32 weights and exact GELU. Its unusual per-head dimension of
 86 is zero-padded to 96 for Metal-friendly attention, while retaining the original
@@ -174,13 +192,18 @@ Measure the actual Mac rather than treating CPU validation as an M4 speed result
 
 ```bash
 python -m mac_inference benchmark \
-  --encoder models/qwen3-8b-int4 --bundle bundles/base-30m \
+  --encoder models/qwen3-8b-int4 --bundle bundles/calm \
   --request mac_inference/examples/knowledge.json \
   --repeats 7 --output m4-benchmark.json
 ```
 
 The report separates model loading, uncached embeddings, context-embedding cache,
-and fully cached embeddings/projections. Timed requests include head work and
+KV-prefix-only reuse, and fully cached embeddings/projections. The prefix-only
+phase clears embeddings and projections while keeping KV/token caches;
+`prefix_reused` is true only when every timed repeat reports a prefix hit.
+`cache_runs` records every repeat's counters. For a meaningful prefix measurement,
+use `mac_inference/examples/context_reuse.json` and `--prefix-mode on`.
+Timed requests include head work and
 Python API overhead; loading and kernel warmup are excluded from inference
 latency. Check the `fully_cached` flag: workloads larger than the configured
 cache may still have misses in the warm phase. It also reports MLX allocated memory and peak process RSS. Seven repeats

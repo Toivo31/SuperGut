@@ -1,0 +1,356 @@
+{
+  "runtime_version": "0.2.0",
+  "runtime_tests_passed": 21,
+  "supergut_integration_tests_passed": 6,
+  "actual_m4_or_full_8b_performance_measured": false,
+  "limitations": [
+    "Tiny encoder CPU microbenchmarks do not predict M4/full-8B latency.",
+    "Real 30M head timings exclude encoder cost and are broadly unchanged.",
+    "Batched suffixes were slightly slower in the CPU experiment; default suffix batch size remains one.",
+    "Context and suffix timings use identical tiny-Qwen3 weights with no adapter. LoRA parity is covered separately by tests."
+  ],
+  "tiny_encoder": {
+    "hidden_size": 256,
+    "layers": 4,
+    "intermediate_size": 512,
+    "prefix_tokens": 256,
+    "device": "CPU",
+    "tokenizer": "deterministic character-level fixture"
+  },
+  "before_source_sha256": {
+    "benchmark.py": "54317090568f8d498ae1ee93146a849603a9c7a3115e398cfc8e3706a688ec16",
+    "engine.py": "b973ba24f40cd6238831d88431cae819bc425330605045fe56b5ad7cee7deac1",
+    "encoder.py": "61213cb9ec18d79dfaa0f5f1b549de3b4aba36af0086d3877d8e31f049d60fcf"
+  },
+  "initial_batch8_experiment": {
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+    "backend": "MLX CPU",
+    "metal_available": false,
+    "actual_m4_or_full_8b_performance_measured": false,
+    "repeats": 7,
+    "cases": {
+      "tiny_qwen3_16_suffixes_cold_prefix": {
+        "median_ms": {
+          "before": 2692.3504779988434,
+          "after": 2850.2772049978375
+        },
+        "before_over_after": 0.9445925025390245,
+        "samples_ms": {
+          "before": [
+            2858.9492679966497,
+            2765.929650006001,
+            2689.8154170048656,
+            2723.5341359992162,
+            2679.2374869983178,
+            2679.961825000646,
+            2692.3504779988434
+          ],
+          "after": [
+            2893.9375139962067,
+            2833.7792650054325,
+            2795.154273000662,
+            2829.3831039991346,
+            2850.2772049978375,
+            2852.93071900378,
+            2857.063052993908
+          ]
+        },
+        "before_cache": {
+          "prefill_tokens": 1008,
+          "encoder_batches": 17,
+          "prefix_hits": 0,
+          "prefix_branches": 16
+        },
+        "after_cache": {
+          "prefill_tokens": 1088,
+          "encoder_batches": 4,
+          "prefix_hits": 0,
+          "prefix_branches": 16
+        },
+        "max_absolute_logit_or_embedding_difference": 0.0
+      },
+      "real_30m_head_4_choices_cold_projections": {
+        "median_ms": {
+          "before": 116.27020500600338,
+          "after": 116.9340300039039
+        },
+        "before_over_after": 0.9943230811605624,
+        "samples_ms": {
+          "before": [
+            113.39965400111396,
+            119.84904900600668,
+            120.65858499408932,
+            116.27020500600338,
+            138.46463100344408,
+            111.9919580014539,
+            113.81185499340063
+          ],
+          "after": [
+            123.72771400259808,
+            111.00661299860803,
+            116.9340300039039,
+            113.46424800285604,
+            130.09438699373277,
+            117.79630799719598,
+            109.78504200465977
+          ]
+        },
+        "before_cache": {
+          "embedding_hits": 0,
+          "embedding_misses": 5,
+          "projection_hits": 0,
+          "projection_misses": 5,
+          "prefill_tokens": 0,
+          "encoder_batches": 0,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "after_cache": {
+          "embedding_hits": 0,
+          "embedding_misses": 5,
+          "projection_hits": 0,
+          "projection_misses": 5,
+          "projection_batches": 2,
+          "prefill_tokens": 0,
+          "encoder_batches": 0,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "max_absolute_logit_difference": 0.0,
+        "encoder_cost_excluded": true
+      },
+      "real_30m_head_4_choices_warm_projections": {
+        "median_ms": {
+          "before": 103.07658900273964,
+          "after": 96.22363800008316
+        },
+        "before_over_after": 1.0712189971725092,
+        "samples_ms": {
+          "before": [
+            95.70304299995769,
+            110.80149299959885,
+            110.10520199488383,
+            95.13301400147611,
+            95.17821700137574,
+            103.63966500153765,
+            103.07658900273964
+          ],
+          "after": [
+            95.91915799683193,
+            94.2546369988122,
+            107.01623899512924,
+            96.22363800008316,
+            96.0024749947479,
+            98.01249200245366,
+            97.00820800208021
+          ]
+        },
+        "before_cache": {
+          "embedding_hits": 5,
+          "embedding_misses": 0,
+          "projection_hits": 5,
+          "projection_misses": 0,
+          "prefill_tokens": 0,
+          "encoder_batches": 0,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "after_cache": {
+          "embedding_hits": 5,
+          "embedding_misses": 0,
+          "projection_hits": 5,
+          "projection_misses": 0,
+          "projection_batches": 0,
+          "prefill_tokens": 0,
+          "encoder_batches": 0,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "max_absolute_logit_difference": 0.0,
+        "encoder_cost_excluded": true
+      },
+      "real_30m_head_64_choices_cold_projections": {
+        "median_ms": {
+          "before": 1725.1127659983467,
+          "after": 1691.7236809968017
+        },
+        "before_over_after": 1.0197367249608231,
+        "samples_ms": {
+          "before": [
+            1740.830837006797,
+            1725.1127659983467,
+            1711.8944549947628,
+            1693.9039639983093,
+            1750.2103639999405,
+            1783.3782320012688,
+            1700.398982000479
+          ],
+          "after": [
+            1690.3636059942073,
+            1675.3116249965387,
+            1695.7159590019728,
+            1691.7236809968017,
+            1705.4564870049944,
+            1688.63511300151,
+            1714.469366997946
+          ]
+        },
+        "before_cache": {
+          "embedding_hits": 0,
+          "embedding_misses": 65,
+          "projection_hits": 0,
+          "projection_misses": 65,
+          "prefill_tokens": 0,
+          "encoder_batches": 0,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "after_cache": {
+          "embedding_hits": 0,
+          "embedding_misses": 65,
+          "projection_hits": 0,
+          "projection_misses": 65,
+          "projection_batches": 2,
+          "prefill_tokens": 0,
+          "encoder_batches": 0,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "max_absolute_logit_difference": 0.0,
+        "encoder_cost_excluded": true
+      },
+      "real_30m_head_64_choices_warm_projections": {
+        "median_ms": {
+          "before": 1533.1569819973083,
+          "after": 1536.7702150033438
+        },
+        "before_over_after": 0.9976488137453734,
+        "samples_ms": {
+          "before": [
+            1525.742640995304,
+            1505.9691540009226,
+            1554.5631959976163,
+            1583.7344989995472,
+            1577.3695320021943,
+            1509.5092310002656,
+            1533.1569819973083
+          ],
+          "after": [
+            1536.7702150033438,
+            1491.4294670015806,
+            1557.6352659991244,
+            1510.429619003844,
+            1571.365944997524,
+            1574.691661997349,
+            1509.1431760010892
+          ]
+        },
+        "before_cache": {
+          "embedding_hits": 65,
+          "embedding_misses": 0,
+          "projection_hits": 65,
+          "projection_misses": 0,
+          "prefill_tokens": 0,
+          "encoder_batches": 0,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "after_cache": {
+          "embedding_hits": 65,
+          "embedding_misses": 0,
+          "projection_hits": 65,
+          "projection_misses": 0,
+          "projection_batches": 0,
+          "prefill_tokens": 0,
+          "encoder_batches": 0,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "max_absolute_logit_difference": 0.0,
+        "encoder_cost_excluded": true
+      }
+    }
+  },
+  "default_batch1_context_reuse": {
+    "actual_m4_or_full_8b_performance_measured": false,
+    "cases": {
+      "tiny_qwen3_3_changed_questions_cold_context": {
+        "median_ms": {
+          "before": 2039.0606770015438,
+          "after": 775.5835299976752
+        },
+        "before_over_after": 2.6290665004292393,
+        "samples_ms": {
+          "before": [
+            2004.1058729984798,
+            2039.0606770015438,
+            2083.02497099794,
+            2059.463350000442,
+            2018.7631000007968
+          ],
+          "after": [
+            758.3468579978216,
+            748.3199700000114,
+            820.8724200012512,
+            810.8963440026855,
+            775.5835299976752
+          ]
+        },
+        "before_cache": {
+          "prefill_tokens": 816,
+          "encoder_batches": 1,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "after_cache": {
+          "prefill_tokens": 304,
+          "encoder_batches": 4,
+          "prefix_hits": 0,
+          "prefix_branches": 3
+        },
+        "max_absolute_embedding_difference": 0.0,
+        "suffix_batch_size": 1
+      },
+      "tiny_qwen3_3_changed_questions_warm_context": {
+        "median_ms": {
+          "before": 2069.5640120029566,
+          "after": 131.61099999706494
+        },
+        "before_over_after": 15.724855916671935,
+        "samples_ms": {
+          "before": [
+            1995.804598001996,
+            2069.5640120029566,
+            2543.398800997238,
+            2040.2539989954676,
+            2074.811400998442
+          ],
+          "after": [
+            131.61099999706494,
+            136.58597300673136,
+            130.88119700114476,
+            130.05736900231568,
+            137.55830100126332
+          ]
+        },
+        "before_cache": {
+          "prefill_tokens": 816,
+          "encoder_batches": 1,
+          "prefix_hits": 0,
+          "prefix_branches": 0
+        },
+        "after_cache": {
+          "prefill_tokens": 48,
+          "encoder_batches": 3,
+          "prefix_hits": 1,
+          "prefix_branches": 3
+        },
+        "max_absolute_embedding_difference": 0.0,
+        "suffix_batch_size": 1
+      }
+    }
+  },
+  "head_benchmark_bundle": "Historical pretrained base-30m; not broad-step400",
+  "current_public_default_preserved": "broad-step400",
+  "default_public_token_limit": 1536
+}

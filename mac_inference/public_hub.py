@@ -10,16 +10,21 @@ from .bundles import read_bundle
 PUBLIC_REPO = 'Toivo31/Project-CALM'
 
 
-def fetch_public_bundle(output, model='base-30m', revision='main', repo_id=PUBLIC_REPO):
+def fetch_public_bundle(output, model=None, revision='main', repo_id=PUBLIC_REPO):
     from huggingface_hub import HfApi, hf_hub_download
 
-    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', model):
+    if model is not None and (not isinstance(model,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', model)):
         raise ValueError('Invalid public model name')
     output = Path(output)
     if output.exists():
         raise FileExistsError('Use a new immutable bundle directory: ' + str(output))
     # Resolve mutable branches once, then fetch every artifact at that exact commit.
     commit = HfApi(token=False).model_info(repo_id, revision=revision).sha
+    if model is None:
+        release = hf_hub_download(repo_id, 'release.json', revision=commit, token=False)
+        model = json.loads(Path(release).read_text())['default']
+        if not isinstance(model,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', model):
+            raise ValueError('Invalid default model in public release')
     prefix = 'bundles/' + model + '/'
     source = hf_hub_download(repo_id, prefix + 'bundle.json', revision=commit, token=False)
     manifest = json.loads(Path(source).read_text())
@@ -41,5 +46,5 @@ def fetch_public_bundle(output, model='base-30m', revision='main', repo_id=PUBLI
         if output.exists():
             raise FileExistsError(str(output))
         staging.rename(output)
-    return dict(directory=str(output), repo=repo_id, revision=commit,
+    return dict(directory=str(output), repo=repo_id, revision=commit,model=model,
                 bundle_id=verified['bundle_id'])

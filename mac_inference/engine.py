@@ -30,7 +30,7 @@ class Engine:
     @classmethod
     def load(cls,encoder_directory,bundle_directory,**kwargs):
         from .encoder import Encoder
-        encoder_keys={'batch_size','token_budget','prefix_mode','prefix_min_tokens','prefix_cache_bytes'}
+        encoder_keys={'batch_size','token_budget','prefix_mode','prefix_min_tokens','prefix_cache_bytes','suffix_batch_size'}
         settings={key:kwargs.pop(key) for key in list(kwargs) if key in encoder_keys}
         return cls(Encoder.load(encoder_directory,**settings),bundle_directory,**kwargs)
 
@@ -54,25 +54,36 @@ class Engine:
 
     def info(self):
         with self.lock:
-            return dict(backend='mlx',metal_available=mx.metal.is_available(),device=str(mx.default_device()),bundle_id=self.manifest['bundle_id'],bundle_directory=self.bundle_directory,base=self.manifest['base'],layout=self.manifest['layout'],lora=self.manifest['adapter'] is not None,max_tokens=self.manifest['max_tokens'],embedding_cache_entries=len(self.embeddings),projection_cache_entries=len(self.projections),prefix_cache_bytes=self.encoder.prefix_bytes)
+            return dict(backend='mlx',metal_available=mx.metal.is_available(),device=str(mx.default_device()),bundle_id=self.manifest['bundle_id'],bundle_directory=self.bundle_directory,base=self.manifest['base'],layout=self.manifest['layout'],lora=self.manifest['adapter'] is not None,max_tokens=self.manifest['max_tokens'],suffix_batch_size=getattr(self.encoder,'suffix_batch_size',1),embedding_cache_entries=len(self.embeddings),projection_cache_entries=len(self.projections),prefix_cache_bytes=self.encoder.prefix_bytes)
 
     def _remember(self,cache,key,value):
         if not self.cache_size:return
         cache[key]=value;cache.move_to_end(key)
         while len(cache)>self.cache_size:cache.popitem(last=False)
 
-    def _project(self,kind,text,features):
-        key=(kind,text)
-        if key in self.projections:
-            self.projections.move_to_end(key);self.projection_hits+=1;return self.projections[key]
-        self.projection_misses+=1
-        projection=self.head.context_projection if kind=='context' else self.head.choice_projection
-        value=projection(features[text].astype(projection.weight.dtype));mx.eval(value)
-        self._remember(self.projections,key,value);return value
+    def _project_many(self,requests,features):
+        """One GEMM per bounded chunk, rather than one synchronized GEMV per text."""
+        projected={};hits=misses=batches=0
+        for kind,texts in [('context',[q for q,_ in requests]),
+                           ('choice',[text for _,answers in requests for text in answers])]:
+            missing=[]
+            for text in dict.fromkeys(texts):
+                key=(kind,text)
+                if key in self.projections:
+                    self.projections.move_to_end(key);projected[key]=self.projections[key];hits+=1
+                else:missing.append(text);misses+=1
+            projection=self.head.context_projection if kind=='context' else self.head.choice_projection
+            for start in range(0,len(missing),256):
+                chunk=missing[start:start+256]
+                values=projection(mx.stack([features[text] for text in chunk]).astype(projection.weight.dtype))
+                mx.eval(values);batches+=1
+                for text,value in zip(chunk,values):
+                    key=(kind,text);projected[key]=value;self._remember(self.projections,key,value)
+        return projected,dict(projection_hits=hits,projection_misses=misses,projection_batches=batches)
 
     def predict(self,context,questions):
         with self.lock:
-            start=time.perf_counter();self.projection_hits=0;self.projection_misses=0
+            start=time.perf_counter()
             if not isinstance(context,str):raise ValueError('context must be a string')
             if not isinstance(questions,list) or not 1<=len(questions)<=self.max_questions:raise ValueError('Invalid number of questions')
             requests=[];all_texts=[];prefix_groups=[]
@@ -85,6 +96,9 @@ class Engine:
                 if not q.strip():raise ValueError('Context plus question is empty')
                 requests.append((q,answers));all_texts.extend([q,*answers])
                 if self.manifest['layout']=='C|CQA':prefix_groups.append([q,*answers])
+                elif self.manifest['layout']=='C|QA' and question.strip():prefix_groups.append([question,*answers])
+            if self.manifest['layout']=='CQ|A' and context.strip():
+                prefix_groups.append([context,*dict.fromkeys(q for q,_ in requests)])
             unique=list(dict.fromkeys(all_texts));values={text:self.embeddings[text] for text in unique if text in self.embeddings}
             for text in values:self.embeddings.move_to_end(text)
             missing=[text for text in unique if text not in values];hits=len(values)
@@ -95,19 +109,21 @@ class Engine:
             else:encoder_stats=dict(prefill_tokens=0,encoder_batches=0,prefix_hits=0,prefix_branches=0)
             encoded=time.perf_counter();groups=defaultdict(list)
             for index,(q,answers) in enumerate(requests):groups[len(answers)].append(index)
+            projected,projection_stats=self._project_many(requests,values)
             probabilities=[None]*len(requests);logits=[None]*len(requests)
             for count,indices in groups.items():
                 batch_limit=max(1,min(32,self.head_token_budget//count))
                 for start_index in range(0,len(indices),batch_limit):
                     batch=indices[start_index:start_index+batch_limit]
-                    q=mx.stack([self._project('context',requests[i][0],values) for i in batch])
-                    a=mx.stack([mx.stack([self._project('choice',text,values) for text in requests[i][1]]) for i in batch])
+                    q=mx.stack([projected['context',requests[i][0]] for i in batch])
+                    a=mx.stack([mx.stack([projected['choice',text] for text in requests[i][1]]) for i in batch])
                     scores=self.head.score_projected(q,a)
-                    if not bool(mx.all(mx.isfinite(scores)).item()):raise RuntimeError('Non-finite head output')
-                    probs=mx.softmax(scores.astype(mx.float32),axis=-1);mx.eval(scores,probs)
+                    finite=mx.all(mx.isfinite(scores))
+                    probs=mx.softmax(scores.astype(mx.float32),axis=-1);mx.eval(scores,probs,finite)
+                    if not bool(finite.item()):raise RuntimeError('Non-finite head output')
                     for index,s,p in zip(batch,scores.tolist(),probs.tolist()):logits[index]=s;probabilities[index]=p
             done=time.perf_counter()
-            return dict(backend='mlx',metal_available=mx.metal.is_available(),device=str(mx.default_device()),bundle_id=self.manifest['bundle_id'],layout=self.manifest['layout'],probabilities=probabilities,logits=logits,choices=[max(range(len(row)),key=row.__getitem__) for row in probabilities],timing_ms=dict(encoding=(encoded-start)*1000,head=(done-encoded)*1000,total=(done-start)*1000),cache=dict(embedding_hits=hits,embedding_misses=len(missing),projection_hits=self.projection_hits,projection_misses=self.projection_misses,**encoder_stats))
+            return dict(backend='mlx',metal_available=mx.metal.is_available(),device=str(mx.default_device()),bundle_id=self.manifest['bundle_id'],layout=self.manifest['layout'],probabilities=probabilities,logits=logits,choices=[max(range(len(row)),key=row.__getitem__) for row in probabilities],timing_ms=dict(encoding=(encoded-start)*1000,head=(done-encoded)*1000,total=(done-start)*1000),cache=dict(embedding_hits=hits,embedding_misses=len(missing),**projection_stats,**encoder_stats))
 
     def rank(self,state,choices,question=''):
         return self.predict(state,[dict(question=question,choices=choices)])

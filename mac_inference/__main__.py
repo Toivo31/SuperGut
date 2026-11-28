@@ -7,7 +7,7 @@ def main():
     parser=argparse.ArgumentParser(description='Qwen3-8B 4-bit + 30M head for Apple Silicon')
     sub=parser.add_subparsers(dest='command',required=True)
     p=sub.add_parser('prepare-encoder');p.add_argument('--output',required=True)
-    p=sub.add_parser('fetch-public');p.add_argument('--output',required=True);p.add_argument('--model',default='base-30m');p.add_argument('--revision',default='main')
+    p=sub.add_parser('fetch-public');p.add_argument('--output',required=True);p.add_argument('--model',help='Named bundle; defaults to the pinned release.json default');p.add_argument('--revision',default='main')
     p=sub.add_parser('fetch-base-head');p.add_argument('--token-file',required=True);p.add_argument('--output',required=True)
     p=sub.add_parser('import-head');p.add_argument('weights');p.add_argument('--output',required=True);p.add_argument('--head-dtype',choices=['float32','float16'],default='float32')
     p=sub.add_parser('import-checkpoint');p.add_argument('run_directory');p.add_argument('--output',required=True);p.add_argument('--head-dtype',choices=['float32','float16'],default='float32')
@@ -16,6 +16,7 @@ def main():
         p=sub.add_parser(command);p.add_argument('--encoder',required=True);p.add_argument('--bundle',required=True)
         p.add_argument('--batch-size',type=int,default=8);p.add_argument('--token-budget',type=int,default=2048);p.add_argument('--cache-size',type=int,default=2048)
         p.add_argument('--prefix-mode',choices=['off','on','auto'],default='auto')
+        p.add_argument('--suffix-batch-size',type=int,default=1,help='Opt-in prefix suffix batching; compare 1/2/4/8 on the target Mac')
         if command=='serve':p.add_argument('--bundles-dir',required=True);p.add_argument('--host',default='127.0.0.1');p.add_argument('--port',type=int,default=8765)
         else:p.add_argument('--request',required=True,help='JSON file, or - for stdin')
         if command=='benchmark':p.add_argument('--repeats',type=int,default=7);p.add_argument('--output')
@@ -38,7 +39,7 @@ def main():
         print(result);return
     from .engine import Engine
     load_started=time.perf_counter()
-    engine=Engine.load(args.encoder,args.bundle,batch_size=args.batch_size,token_budget=args.token_budget,cache_size=args.cache_size,prefix_mode=args.prefix_mode)
+    engine=Engine.load(args.encoder,args.bundle,batch_size=args.batch_size,token_budget=args.token_budget,cache_size=args.cache_size,prefix_mode=args.prefix_mode,suffix_batch_size=args.suffix_batch_size)
     load_finished=time.perf_counter()
     if args.command=='serve':
         from .server import serve

@@ -22,10 +22,18 @@ def test_public_fetch_pins_entire_pair_and_rejects_corruption(tmp_path, monkeypa
         assert revision=='resolved-commit' and token is False
         calls.append(filename);return str(source/Path(filename).name)
     monkeypatch.setattr(huggingface_hub,'HfApi',API);monkeypatch.setattr(huggingface_hub,'hf_hub_download',download)
-    result=fetch_public_bundle(tmp_path/'valid')
+    result=fetch_public_bundle(tmp_path/'valid',model='base-30m')
     assert result['revision']=='resolved-commit' and len(calls)==2
     head.write_bytes(b'corrupt')
     with pytest.raises(ValueError,match='checksum'):
-        fetch_public_bundle(tmp_path/'invalid')
+        fetch_public_bundle(tmp_path/'invalid',model='base-30m')
     assert not (tmp_path/'invalid').exists()
     with pytest.raises(FileExistsError):fetch_public_bundle(tmp_path/'valid')
+    # A new release default works without changing runtime source or mixing refs.
+    head.write_bytes(b'fixture-head')
+    (source/'release.json').write_text(json.dumps(dict(default='new-paired-model')))
+    result=fetch_public_bundle(tmp_path/'latest')
+    assert result['model']=='new-paired-model' and calls[-3:]==[
+        'release.json','bundles/new-paired-model/bundle.json','bundles/new-paired-model/head.safetensors']
+    (source/'release.json').write_text(json.dumps(dict(default='../escaping')))
+    with pytest.raises(ValueError,match='Invalid default'):fetch_public_bundle(tmp_path/'escaping')

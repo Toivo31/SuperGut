@@ -1,10 +1,10 @@
 """Quantized Qwen3 hidden-state pooling, batching, and isolated prefix branches."""
 from collections import OrderedDict
-import copy,json,math
+import json,math
 from pathlib import Path
 import mlx.core as mx
 import mlx.nn as nn
-from mlx_lm.models.cache import make_prompt_cache
+from mlx_lm.models.cache import make_prompt_cache,KVCache
 from .bundles import BASE,BASE_REVISION,digest,safe_file,PROJECTIONS
 
 
@@ -29,11 +29,12 @@ def pool(hidden,lengths):
 
 
 class Encoder:
-    def __init__(self,model,tokenizer,*,batch_size=8,token_budget=2048,max_tokens=2048,prefix_mode='auto',prefix_min_tokens=256,prefix_cache_bytes=256*1024**2):
-        if batch_size<1 or token_budget<1 or max_tokens<1 or prefix_cache_bytes<0:raise ValueError('Invalid encoder limits')
+    def __init__(self,model,tokenizer,*,batch_size=8,token_budget=2048,max_tokens=2048,prefix_mode='auto',prefix_min_tokens=256,prefix_cache_bytes=256*1024**2,suffix_batch_size=1):
+        if batch_size<1 or token_budget<1 or max_tokens<1 or prefix_cache_bytes<0 or suffix_batch_size<1:raise ValueError('Invalid encoder limits')
         if prefix_mode not in {'off','on','auto'}:raise ValueError('prefix_mode must be off, on, or auto')
         self.model=model;self.tokenizer=tokenizer;self.batch_size=batch_size;self.token_budget=token_budget;self.max_tokens=max_tokens
         self.prefix_mode=prefix_mode;self.prefix_min_tokens=prefix_min_tokens;self.prefix_cache_bytes=prefix_cache_bytes
+        self.suffix_batch_size=suffix_batch_size
         self.prefixes=OrderedDict();self.prefix_bytes=0;self.token_cache=OrderedDict();self.token_cache_tokens=0;self.base_modules={}
         for index,layer in enumerate(model.model.layers):
             for suffix in PROJECTIONS:
@@ -100,21 +101,35 @@ class Encoder:
             raise
         self.active_paths=new_paths;self.model.eval()
 
-    def _batch(self,texts,tokens,result):
+    def _batch(self,texts,tokens,result,prefix_cache=None):
         remaining=sorted(texts,key=lambda text:len(tokens[text]));cursor=0
+        prefix_length=prefix_cache[0].offset if prefix_cache else 0
+        batch_limit=min(self.batch_size,self.suffix_batch_size) if prefix_cache is not None else self.batch_size
         pad=self.tokenizer.pad_token_id
         if pad is None:pad=self.tokenizer.eos_token_id
         if pad is None:raise ValueError('Tokenizer has no valid padding token')
         while cursor<len(remaining):
             end=cursor+1
-            while end<len(remaining) and end-cursor<self.batch_size and (end-cursor+1)*len(tokens[remaining[end]])<=self.token_budget:end+=1
+            while end<len(remaining) and end-cursor<batch_limit and (end-cursor+1)*(prefix_length+len(tokens[remaining[end]]))<=self.token_budget:end+=1
             batch=remaining[cursor:end];lengths=[len(tokens[text]) for text in batch];width=max(lengths)
             # Right padding cannot affect earlier real tokens in this causal decoder.
             # Real positions start at zero; gather each row's last REAL token, never the pad.
             inputs=mx.array([tokens[text]+[pad]*(width-len(tokens[text])) for text in batch],dtype=mx.int32)
-            values=pool(self.model.model(inputs),lengths);mx.eval(values)
+            cache=None
+            if prefix_cache is not None:
+                cache=[]
+                for layer in prefix_cache:
+                    if type(layer) is not KVCache:raise ValueError('Expected Qwen3 KVCache')
+                    # Fresh cache objects share immutable prefix array views. MLX's
+                    # updates replace arrays; the retained prefix is never mutated.
+                    fork=KVCache();keys,values=layer.keys_and_values()
+                    fork.keys=mx.broadcast_to(keys,(len(batch),*keys.shape[1:]))
+                    fork.values=mx.broadcast_to(values,(len(batch),*values.shape[1:]))
+                    fork.offset=layer.offset;cache.append(fork)
+            values=pool(self.model.model(inputs,cache=cache),lengths);mx.eval(values)
             for text,value in zip(batch,values):result[text]=value
             self.stats['prefill_tokens']+=len(batch)*width;self.stats['encoder_batches']+=1;cursor=end
+            if prefix_cache is not None:self.stats['prefix_branches']+=len(batch)
 
     def _prefix(self,ids):
         key=tuple(ids)
@@ -154,14 +169,12 @@ class Encoder:
                 else:
                     cache,last=self._prefix(prefix);request_prefix_key=tuple(prefix);request_prefix_value=(cache,last)
                 branch_texts=list(dict.fromkeys(([group[0]] if group[0] in tokens else [])+candidates))
+                suffixes={}
                 for text in branch_texts:
                     if text in result:continue
                     suffix=tokens[text][length:]
                     if not suffix:result[text]=last;continue
-                    # Each branch owns its cache objects and array state. No sibling can mutate it.
-                    fork=copy.deepcopy(cache)
-                    hidden=self.model.model(mx.array([suffix],dtype=mx.int32),cache=fork)
-                    value=pool(hidden,[len(suffix)])[0];mx.eval(value);result[text]=value
-                    self.stats['prefill_tokens']+=len(suffix);self.stats['encoder_batches']+=1;self.stats['prefix_branches']+=1
+                    suffixes[text]=suffix
+                self._batch(list(suffixes),suffixes,result,prefix_cache=cache)
         self._batch([text for text in texts if text not in result],tokens,result)
         return result
