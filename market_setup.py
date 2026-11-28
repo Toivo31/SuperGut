@@ -287,6 +287,9 @@ def effect_rows(sim, rec, effects):
         elif target == "dm_funded":
             inp = e.get("input")
             row.update(kind="funded", what=PLAIN.get(inp, inp))
+            if e.get("pct_equiv") is not None:   # the DM's own reading of the allotment (yardstick inverse)
+                unit = "pts" if inp == "market_access" else "%"
+                row["dmSize"] = f"{e['pct_equiv']:+.2f} {unit}" + (f" in {e['lag_months']} months" if e.get("lag_months") else "")
             budget = budgets.get(f)
             row["funding"] = f"€{v:.2f}M of list value" + (f" from a €{budget:.1f}M budget" if budget else "")
             if inp == "capacity":

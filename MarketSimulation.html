@@ -1626,7 +1626,7 @@ function badgesHtml(s){
 function effRowHtml(r){
   const nums=(r.now!=null&&r.after!=null?fmt(r.now)+' → '+fmt(r.after)+(r.unit?' '+esc(r.unit):'')+' · ':'')+esc(r.change);
   const why=r.kind==='outside'?'<strong>Outside effect, caused by '+esc(r.causedBy||'an outside event')+':</strong> '+esc(r.reason)
-    :r.kind==='funded'?esc(r.reason)+(r.funding?' Funded with '+esc(r.funding)+'.':''):esc(r.reason);
+    :r.kind==='funded'?esc(r.reason)+(r.funding?' Funded with '+esc(r.funding)+'.':'')+(r.dmSize?' DM size: '+esc(r.dmSize)+'.':''):esc(r.reason);
   return '<div class="eff '+r.kind+'"><div class="eff-what">'+esc(r.what)+(r.tier&&tierLabel[r.tier]?' <span class="badge '+r.tier+'">'+tierLabel[r.tier]+'</span>':'')+(r.clipped?' <span class="badge">capped</span>':'')+'</div>'+
     '<div class="eff-num">'+nums+' · '+esc(r.when)+'</div><div class="eff-why">'+why+(r.aim&&r.aim!=='mock'?'<br>Aim: '+esc(r.aim):'')+'</div></div>';
 }
