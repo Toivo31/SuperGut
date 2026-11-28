@@ -86,8 +86,13 @@ A scenario may have zero effects. Reply with JSON only:
 {{"scenarios": [{{"scenario_id": "s1", "effects": [{{"firm_id": "F1 or all", "market_id": "M1 or all", "target": "...", "op": "add|mul", "value": 0.0, "note": "<why>"}}]}}]}}"""
 
 
-def eval_system(firm_ids, market_ids, rev):
-    t = "\n".join(f"- {k}: {TARGET_DOC[k]}" for k in ALL_TARGETS)
+def eval_system(firm_ids, market_ids, rev, stocks_cfg=None):
+    """stocks_cfg: the run's config["stocks"], so the lags the evaluator is told match the engine's."""
+    if stocks_cfg is None:
+        from .config import DEFAULT_CONFIG
+        stocks_cfg = DEFAULT_CONFIG["stocks"]
+    lags = {"capacity_lag": stocks_cfg["capacity_build_lag_rounds"], "knowledge_lag": stocks_cfg["knowledge_lag_rounds"]}
+    t = "\n".join(f"- {k}: {TARGET_DOC[k].format(**lags)}" for k in ALL_TARGETS)
     return EVAL_SYSTEM.format(firms=", ".join(firm_ids), markets=", ".join(market_ids), rev=rev, targets=t)
 
 
@@ -113,7 +118,7 @@ def make_eval_validator(scenarios, firm_ids, market_ids, limits, rev):
             for e in by_id.get(i, []):
                 e = e if isinstance(e, dict) else {}
                 # firm_id "all" (or missing on a firm-level target) expands to one effect per firm
-                if e.get("target") in FIRM_TARGETS and e.get("firm_id") in (None, "", "all"):
+                if e.get("target") in FIRM_TARGETS + ["tariff_pct"] and e.get("firm_id") in (None, "", "all"):
                     expanded = [{**e, "firm_id": f} for f in firm_ids]
                 else:
                     expanded = [e]
@@ -141,7 +146,8 @@ def mock_fn_factory(rng, seed=0):
                                   {"title": "Moves succeed", "narrative": "Firms execute well."},
                                   {"title": "Demand dip", "narrative": "Customers delay orders."}]}
         if role == "evaluator":
-            firms = json.loads(user)["state"]["firm_ids"]
+            ids = json.loads(user)["state"]["firm_ids"]
+            firms = [ids[i % len(ids)] for i in range(3)]   # works for any number of firms
             return {"scenarios": [
                 {"scenario_id": "s1", "effects": []},
                 {"scenario_id": "s2", "effects": [

@@ -27,31 +27,34 @@
   },
   "x_override": {
    "type": "object",
-   "description": "OPTIONAL: firm_id -> market_id -> {x_name: value}; sets x1-x5 directly after the scenario is applied (stored as a permanent modifier)",
+   "description": "OPTIONAL: firm_id -> market_id -> {input: value}; sets x1-x5 (marginal_cost, appeal, capacity, market_access, fixed_cost) directly after the scenario is applied, stored as a permanent modifier. The wildcard x6 cannot be set. An invalid x_override makes the whole reply invalid (the round uses the fallback).",
    "additionalProperties": {
     "type": "object",
     "additionalProperties": {
      "type": "object",
      "properties": {
       "marginal_cost": {
-       "type": "number"
+       "type": "number",
+       "minimum": 0
       },
       "appeal": {
-       "type": "number"
+       "type": "number",
+       "minimum": 0
       },
       "capacity": {
-       "type": "number"
+       "type": "number",
+       "minimum": 0
       },
       "market_access": {
-       "type": "number"
+       "type": "number",
+       "minimum": 0
       },
       "fixed_cost": {
-       "type": "number"
-      },
-      "wildcard": {
-       "type": "number"
+       "type": "number",
+       "minimum": 0
       }
-     }
+     },
+     "additionalProperties": false
     }
    }
   },

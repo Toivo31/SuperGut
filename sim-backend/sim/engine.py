@@ -485,7 +485,7 @@ class Simulation:
                 if f not in self.firm_ids or m not in self.market_ids:
                     continue
                 for k, v in vals.items():
-                    if k in X_TARGETS:
+                    if k in X_TARGETS and isinstance(v, (int, float)) and math.isfinite(v):
                         cur = self.compute_x(f, m)[k]
                         self.state["firms"][f]["modifiers"][m][k]["add"] += float(v) - cur
                         done.append({"firm_id": f, "market_id": m, "x": k, "value": float(v)})
