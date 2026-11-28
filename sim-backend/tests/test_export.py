@@ -60,5 +60,5 @@ def test_report_is_written_and_self_contained(tmp_path):
     sim = Simulation(load_config(None, {"llm": {"mock": True}, "output_dir": str(tmp_path), "rounds": 3}), run_id="rep")
     sim.run()
     page = (tmp_path / "rep" / "export" / "report.html").read_text()
-    assert "<svg" in page and "Turning points" in page and "Health checks" in page
+    assert "<svg" in page and "Key moments" in page and "Health" in page
     assert "http://" not in page and "https://" not in page      # no external assets
