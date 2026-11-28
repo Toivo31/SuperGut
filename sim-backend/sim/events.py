@@ -74,7 +74,7 @@ class EventPool:
 
     def _fx(self, f, target, op, value, note):
         return {"target": target, "op": op, "value": value, "firm_id": f, "market_id": "all",
-                "note": note[:200], "clipped": False, "source": "event_pool"}
+                "note": note[:200], "clipped": False, "source": "event_pool", "effect_class": "event"}
 
     def draw(self, t):
         """Return {"fired": [...], "effects": [...], "log": [...], "hazards": [...]} for round t."""
