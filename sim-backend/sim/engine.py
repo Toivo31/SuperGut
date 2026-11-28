@@ -18,6 +18,7 @@ from scipy.optimize import brentq
 
 from . import agents
 from . import dm as dmmod
+from . import control as ctlmod
 from .decision import make_decision_model, validate_response
 from .effects import EXO_TARGETS, X_TARGETS, combine
 from .config import load_config
@@ -64,6 +65,11 @@ class Simulation:
         self._calibrate()
         self._init_state()
         self.gm = dmmod.DungeonMaster(self) if self.dm_on else None
+        cc = cfg.get("control") or {}
+        self.ctl = (ctlmod.Controller(cc, self.out_dir, self.firm_ids, self.market_ids, self.dm_on,
+                                      limits=cfg["strategy"]["limits"],
+                                      revenue=cfg["base_firm"]["equipment_revenue_per_month"],
+                                      rounds_total=cfg["rounds"]) if cc.get("enabled") else None)
 
     # ------------------------------------------------------------ calibration
     def _calibrate(self):
@@ -242,7 +248,9 @@ class Simulation:
     def step(self):
         t = self.state["round"] + 1
         self.state["round"] = t
-        n_calls0 = len(self.llm.calls)   # this round's LLM calls are self.llm.calls[n_calls0:]
+        n_calls0 = self._n_calls0 = len(self.llm.calls)   # this round's LLM calls are self.llm.calls[n_calls0:]
+        if self.ctl:   # control point 1: a pause before this round's prices
+            self._ctl_apply(t, self.ctl.point(self, t, "round_start"), "round_start")
         rec = {"round": t, "run_id": self.run_id,
                "exogenous": copy.deepcopy(self.state["exogenous"])}   # market conditions during this round
 
@@ -282,15 +290,28 @@ class Simulation:
                                                            disc=self.cfg["strategy"]["discount_rate_yr"], words=words)
             val_firm, fb_firm = lambda d: agents.validate_firm(d, words), agents.FIRM_FALLBACK
 
+        human = {}
+        if self.ctl:   # control point 2: human moves replace the firm LLM (its call is skipped)
+            human = self._ctl_apply(t, self.ctl.point(self, t, "moves"), "moves")
+
         def ask(f):
             view = {"public": pub, "private": self.private_view(f)}
             return self.llm.call_json(f"firm:{f}", sys_firm(f), agents.firm_user(view), val_firm, fb_firm)
-        with ThreadPoolExecutor(len(self.firm_ids)) as ex:
-            res = list(ex.map(ask, self.firm_ids))
-        moves = {f: r[0] for f, r in zip(self.firm_ids, res)}
+        ask_ids = [f for f in self.firm_ids if f not in human]
+        res = {}
+        if ask_ids:
+            with ThreadPoolExecutor(len(ask_ids)) as ex:
+                res = dict(zip(ask_ids, ex.map(ask, ask_ids)))
+        moves = {f: human[f] if f in human else res[f][0] for f in self.firm_ids}
+        self._move_source = {f: "human" if f in human else ("fallback" if res[f][1].get("fallback") else "llm")
+                             for f in self.firm_ids}
+        if self.ctl:   # control point 3: read the LLM moves, replace any of them
+            rev = self._ctl_apply(t, self.ctl.point(self, t, "review", {"llm_moves": moves}), "review")
+            for f, mv in rev.items():
+                moves[f], self._move_source[f] = mv, "human"
         if self.dm_on:
             return self._step_dm(t, rec, moves, pub)
-        rec["moves"] = moves
+        rec["moves"] = {f: {**mv, "source": self._move_source[f]} for f, mv in moves.items()}
 
         # 5: scenarios
         S = self.cfg["strategy"]
@@ -350,6 +371,8 @@ class Simulation:
                               | {"raw": c.get("raw", "")[:1500]}
                               for c in round_calls],
                    llm_cost_usd_cumulative=self.llm.cost_usd)
+        if self.ctl:
+            rec["interventions"] = self.ctl.applied_in_round(t)
         self.history.append(rec)
         self._save_round(t, rec, request)
         # full prompts and replies of this round's LLM calls, for auditing and prompt tuning
@@ -368,7 +391,7 @@ class Simulation:
         rec["moves"] = {f: {"move": nm[f]["move"], "rationale": nm[f]["rationale"],
                             "budget_eur_m": nm[f]["budget_eur_m"], "budget_requested_eur_m": nm[f]["budget_requested_eur_m"],
                             "budget_source": nm[f]["budget_source"], "cash_capped": nm[f]["cash_capped"],
-                            "no_roll": nm[f]["no_roll"]} for f in self.firm_ids}
+                            "no_roll": nm[f]["no_roll"], "source": self._move_source[f]} for f in self.firm_ids}
         H = S.get("preview_horizon_months", 0)
         baseline_npv = self.project(self.state["firms"], self.state["exogenous"], t, H) if H else None
         for s in scenarios:
@@ -395,7 +418,7 @@ class Simulation:
         for f in self.firm_ids:
             self.state["firms"][f]["moves"].append({"round": t, **rec["moves"][f]})
         self._grow_exogenous()
-        n_calls = len(self.firm_ids) + 2 + out["log"]["reasks"]
+        n_calls = len(self.llm.calls) - self._n_calls0   # skipped firm calls (human moves) are not counted
         rec.update(scenarios=scenarios, decision_request_file=f"decision_round_{t:03d}_request.json",
                    decision_response=response, probabilities=probs, probability_warning=warn,
                    chosen_scenario=chosen, applied=applied,
@@ -405,12 +428,54 @@ class Simulation:
                    llm_calls=[{k: v for k, v in c.items() if k not in ("raw", "system", "user", "parsed")}
                               | {"raw": c.get("raw", "")[:1500]} for c in self.llm.calls[-n_calls:]],
                    llm_cost_usd_cumulative=self.llm.cost_usd)
+        if self.ctl:
+            rec["interventions"] = self.ctl.applied_in_round(t)
         self.history.append(rec)
         self._save_round(t, rec, request)
         with open(os.path.join(self.out_dir, f"llm_calls_round_{t:03d}.json"), "w") as fh:
             json.dump(self.llm.calls[-n_calls:], fh, indent=1, default=float)
         self._export("running")
         return rec
+
+    # ------------------------------------------------------------ human controls (sim/control.py)
+    def _ctl_apply(self, t, recs, at):
+        """Apply the records due at a control point. Moves are returned {firm: move dict in the firm
+        LLM's shape} so they go through the same DM pricing."""
+        moves = {}
+        for r in recs:
+            try:
+                if r["kind"] == "move":
+                    if not self.dm_on:
+                        self.ctl.done(r, "rejected", "human moves need dm.enabled = true")
+                        continue
+                    mv = dmmod.validate_firm_dm({"move": r["move"], "budget_eur_m": r["budget_eur_m"],
+                                                 "rationale": r.get("rationale", "")},
+                                                self.cfg["strategy"]["move_max_words"])
+                    if r["firm_id"] in moves:   # two moves for one firm at one point: the later one wins
+                        self.ctl.log[-1 - [x.get("firm_id") for x in reversed(self.ctl.log)].index(r["firm_id"])]["status"] = "superseded"
+                    moves[r["firm_id"]] = mv
+                    self.ctl.done(r, "applied", result={"move": mv["move"], "budget_raw": mv["budget_raw"]})
+            except Exception as e:  # noqa: BLE001 - bad input never stops the run
+                self.ctl.done(r, "rejected", f"{type(e).__name__}: {e}")
+        return moves
+
+    def control_view(self, t, at, extra=None):
+        """What a human needs at a pause: the public view, every firm's private view and, at review, the LLM moves."""
+        v = {"round": t, "at": at, "accepts": ctlmod.ACCEPTS[at], "firm_ids": self.firm_ids,
+             "market_ids": self.market_ids, "dm_enabled": self.dm_on,
+             "limits": {"move_max_words": self.cfg["strategy"]["move_max_words"]},
+             "queued": self.ctl.queue if self.ctl else []}
+        if self.state["last_results"] is not None:
+            v["public"] = self.public_view(t)
+            v["firms"] = {}
+            for f in self.firm_ids:
+                fv = {"private": self.private_view(f), "llm_move": ((extra or {}).get("llm_moves") or {}).get(f)}
+                if self.dm_on:
+                    fv["headroom_eur_m"] = dmmod.headroom(self, f, self.cfg["dm"])
+                    fv["price_list"] = dmmod.price_list_text(self.gm.ys, f)
+                    fv["open_projects"] = self._open_projects(f)
+                v["firms"][f] = fv
+        return v
 
     def _open_projects(self, f):
         st = self.state["firms"][f]
@@ -715,8 +780,16 @@ class Simulation:
         with open(os.path.join(run_dir, "checkpoint.pkl"), "rb") as fh:
             sim = pickle.load(fh)
         if sim.llm.mock:
-            raise RuntimeError("resume is for live runs; rerun a mock run from the start")
-        sim.llm.cfg["api_key"] = sim.cfg["llm"]["api_key"] = load_config(None)["llm"]["api_key"]
+            if not sim.dm_on:
+                raise RuntimeError("resume of a mock run needs dm.enabled (the legacy mock replies are not resumable)")
+            seed = sim.cfg["seed"]
+            sim.llm.mock_fn = lambda role, user: dmmod.mock_dm(role, user, seed)   # noqa: E731
+        else:
+            sim.llm.cfg["api_key"] = sim.cfg["llm"]["api_key"] = load_config(None)["llm"]["api_key"]
+        if not hasattr(sim, "ctl"):   # checkpoints from before the control protocol
+            sim.ctl = None
+        if sim.ctl:
+            sim.ctl.after_resume(len(sim.history))
         return sim
 
     def run(self, rounds=None):
@@ -732,7 +805,18 @@ class Simulation:
             while len(self.history) < (rounds or self.cfg["rounds"]):
                 self.step()
                 self._checkpoint()
+                if self.ctl:   # control point 4: after the round is saved
+                    t = self.state["round"]
+                    self._ctl_apply(t, self.ctl.point(self, t, "round_end"), "round_end")
+                    if self.ctl.stop_requested():
+                        self._stopped_early = True
+                        break
+        except ctlmod.PauseExit:
+            self._export("paused")
+            raise
         except BaseException:
+            if self.ctl:
+                self.ctl.finish("failed")
             # mark the run failed (e.g. LLM budget reached, network down) so a polling demo does not wait forever
             self._export("failed")
             raise
@@ -740,6 +824,8 @@ class Simulation:
         with open(os.path.join(self.out_dir, "summary.json"), "w") as fh:
             json.dump(s, fh, indent=1, default=float)
         self._export("complete")
+        if self.ctl:
+            self.ctl.finish("stopped" if getattr(self, "_stopped_early", False) else "complete")
         return s
 
 

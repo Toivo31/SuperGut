@@ -149,6 +149,15 @@ DEFAULT_CONFIG = {
         "budget_usd_per_run": 0.10,           # hard stop; key has a $2 limit
         "mock": False,                        # True = canned outputs, no network, no cost
     },
+    # --- human controls (docs/control-protocol.md). Off by default: the engine never reads the control folder.
+    "control": {
+        "enabled": False,        # True = pause points, control inbox and human interventions are active
+        "pause_at": [],          # preset pauses, "round:point", e.g. "6:moves"; points: round_start moves review round_end
+        "pause_every": [],       # pause at this point every round, e.g. ["moves"] for a hands-on game
+        "pause_mode": "wait",    # decided: "wait" (process sleeps until resumed) or "exit" (checkpoint, exit code 3; round_end only)
+        "interventions": [],     # planned records (human moves), same schema as the inbox
+        "poll_s": 0.5,           # how often a paused run checks for resume
+    },
     "output_dir": "runs",
     "report": True,          # write <run>/export/report.html after each export (sim/report.py)
     "export": True,          # write the demo output folder <run>/export/ (docs/output-protocol.md)

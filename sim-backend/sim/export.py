@@ -112,6 +112,13 @@ def export_run(run_dir, status="complete", out_name="export"):
     cal_path = os.path.join(run_dir, "calibration.json")
     cal = summary.get("calibration") or (_load(cal_path) if os.path.exists(cal_path) else None)
 
+    iv_path = os.path.join(run_dir, "control", "interventions.json")
+    ivs = _load(iv_path).get("handled", []) if os.path.exists(iv_path) else None   # None = controls never used
+    ivs_by_round = {}
+    for x in ivs or []:
+        if x.get("status") == "applied":
+            ivs_by_round.setdefault(x.get("applied_round"), []).append(x)
+
     firms = list(recs[0]["profit"].keys()) if recs else []
     markets = list(recs[0]["markets"].keys()) if recs else []
     run_id = recs[0]["run_id"] if recs else os.path.basename(run_dir.rstrip("/"))
@@ -189,7 +196,8 @@ def export_run(run_dir, status="complete", out_name="export"):
         # ---- decisions
         for f in firms:
             mv = dict(r["moves"][f])
-            d = {"round": t, **mv}
+            src = mv.pop("source", None) or "llm"
+            d = {"round": t, **mv, "move_source": src}
             dmi = ((r.get("dm") or {}).get("moves") or {}).get(f)
             if dmi:   # DM runs only (additive fields): code-set level, coverage, odds and the outcome drawn
                 ch_sc = next((s for s in r.get("scenarios", []) if s["scenario_id"] == r.get("chosen_scenario")), {})
@@ -230,6 +238,7 @@ def export_run(run_dir, status="complete", out_name="export"):
         rounds.append({
             "round": t,
             "moves": {f: r["moves"][f].get("move") for f in firms},
+            "move_sources": {f: r["moves"][f].get("source") or "llm" for f in firms},
             "scenario_ids": [s["scenario_id"] for s in r.get("scenarios", [])],
             "probabilities": probs,
             "chosen_scenario": chosen,
@@ -248,6 +257,8 @@ def export_run(run_dir, status="complete", out_name="export"):
             "llm_fallbacks": sum(1 for c in calls if c.get("fallback")),
             "llm_cost_usd_cumulative": r.get("llm_cost_usd_cumulative"),
         })
+        if ivs is not None:   # human controls used (additive): one line per applied intervention
+            rounds[-1]["interventions"] = [_iv_line(x) for x in ivs_by_round.get(t, [])]
         if r.get("dm"):   # DM runs only (additive): the code checks of this round
             lg = r["dm"].get("log") or {}
             rounds[-1].update({"dm_ledger_ok": all(x.get("ok") for x in r["dm"].get("ledger") or []),
@@ -274,6 +285,14 @@ def export_run(run_dir, status="complete", out_name="export"):
     _write_csv(os.path.join(out, "effects_applied.csv"), eff_rows or [{"round": None, "scenario_id": None}])
     _write_json(os.path.join(out, "llm_calls.json"), llm)
     _write_json(os.path.join(out, "config.json"), cfg)
+    if ivs is not None:
+        _write_json(os.path.join(out, "interventions.json"), ivs)
+        _write_csv(os.path.join(out, "interventions.csv"), [{
+            "applied_round": x.get("applied_round"), "applied_at": x.get("applied_at"), "id": x.get("id"),
+            "kind": x.get("kind"), "firm_id": x.get("firm_id"), "market_id": x.get("market_id"),
+            "move": x.get("move"), "budget_eur_m": x.get("budget_eur_m"), "origin": x.get("origin"),
+            "status": x.get("status"), "reason": x.get("reason"), "line": _iv_line(x)} for x in ivs]
+            or [{"applied_round": None, "id": None}])
 
     files = {
         "timeseries.csv": "one row per round x firm x market: price, quantity, share, profit parts, x inputs, stocks, cumulative NPV",
@@ -288,6 +307,8 @@ def export_run(run_dir, status="complete", out_name="export"):
         "effects_applied.csv": "every effect applied to the simulation, one row each",
         "report.html": "human-readable run report (sim/report.py): verdict, charts, turning points, health checks",
         "llm_calls.json": "every LLM call with full system/user prompts, raw reply, parsed output, tokens, cost",
+        **({"interventions.json": "human controls: every human move record, applied, rejected or cancelled (docs/control-protocol.md)",
+            "interventions.csv": "same, one row per record, with a readable line"} if ivs is not None else {}),
         "config.json": "run configuration (API key redacted)",
     }
     manifest = {
@@ -309,6 +330,9 @@ def export_run(run_dir, status="complete", out_name="export"):
         "llm_mock": bool(cfg.get("llm", {}).get("mock")),
         "llm_cost_usd": recs[-1].get("llm_cost_usd_cumulative") if recs else 0.0,
         "final_npv": dict(npv),
+        "controls_used": bool(ivs),
+        **({"interventions": {"moves": sum(1 for x in ivs if x.get("kind") == "move" and x.get("status") == "applied"),
+                              "rejected": sum(1 for x in ivs if x.get("status") == "rejected")}} if ivs is not None else {}),
         "calibration": {k: cal.get(k) for k in ("sigma", "p0", "q0", "K0", "E0")} if cal else None,
         "units": UNITS,
         "files": files,
@@ -319,6 +343,14 @@ def export_run(run_dir, status="complete", out_name="export"):
     _write_json(os.path.join(out, "manifest.json"), manifest)
     _update_index(os.path.dirname(os.path.abspath(run_dir.rstrip("/"))), manifest, os.path.basename(run_dir.rstrip("/")))
     return manifest
+
+
+def _iv_line(x):
+    """One readable line for the story timeline."""
+    k = x.get("kind")
+    if k == "move":
+        return f"Human set {x.get('firm_id')}'s move: {x.get('move')} (EUR {x.get('budget_eur_m', 0):g}M)"
+    return f"{k}: {x.get('id')}"
 
 
 def _update_index(output_dir, manifest, folder):
