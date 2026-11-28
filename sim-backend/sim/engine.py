@@ -38,10 +38,10 @@ class Simulation:
     def __init__(self, cfg, run_id=None, decision_model=None):
         self.cfg = cfg
         self.rng = np.random.default_rng(cfg["seed"])
-        self.run_id = run_id or dt.datetime.utcnow().strftime("run_%Y%m%dT%H%M%S")
+        self.run_id = run_id or dt.datetime.now(dt.timezone.utc).strftime("run_%Y%m%dT%H%M%S")
         self.out_dir = os.path.join(cfg["output_dir"], self.run_id)
         self.llm = LLMClient(cfg["llm"], mock_fn=agents.mock_fn_factory(np.random.default_rng(cfg["seed"]), cfg["seed"]))
-        if decision_model is not None:
+        if decision_model is not None and cfg["strategy"].get("decision_model_enabled", True):
             self.dm, self.dm_fallback = decision_model, make_decision_model(
                 {**cfg["strategy"], "decision_model_enabled": False}, cfg["seed"])[1]
         else:
@@ -217,6 +217,7 @@ class Simulation:
     def step(self):
         t = self.state["round"] + 1
         self.state["round"] = t
+        n_calls0 = len(self.llm.calls)   # this round's LLM calls are self.llm.calls[n_calls0:]
         rec = {"round": t, "run_id": self.run_id,
                "exogenous": copy.deepcopy(self.state["exogenous"])}   # market conditions during this round
 
@@ -297,6 +298,10 @@ class Simulation:
             warn = f"decision model failed ({type(e).__name__}: {str(e)[:200]}); used fallback {self.dm_fallback.model_id}"
             response["fallback_used"] = True
 
+        # firm calls finish in thread order; sort so logs are deterministic (firms in id order, then generator, evaluator)
+        order = {f"firm:{f}": i for i, f in enumerate(self.firm_ids)} | {"generator": 1000, "evaluator": 1001}
+        round_calls = sorted(self.llm.calls[n_calls0:], key=lambda c: order.get(c["role"], 2000))
+
         # 8: apply
         effects, chosen = combine(scenarios, probs, S["apply_mode"], self.rng)
         applied = self.apply_effects(t, effects)
@@ -313,13 +318,13 @@ class Simulation:
                    exogenous_next=copy.deepcopy(self.state["exogenous"]),
                    llm_calls=[{k: v for k, v in c.items() if k not in ("raw", "system", "user", "parsed")}
                               | {"raw": c.get("raw", "")[:1500]}
-                              for c in self.llm.calls[-(len(self.firm_ids) + 2):]],
+                              for c in round_calls],
                    llm_cost_usd_cumulative=self.llm.cost_usd)
         self.history.append(rec)
         self._save_round(t, rec, request)
         # full prompts and replies of this round's LLM calls, for auditing and prompt tuning
         with open(os.path.join(self.out_dir, f"llm_calls_round_{t:03d}.json"), "w") as fh:
-            json.dump(self.llm.calls[-(len(self.firm_ids) + 2):], fh, indent=1, default=float)
+            json.dump(round_calls, fh, indent=1, default=float)
         self._export("running")
         return rec
 
@@ -485,7 +490,7 @@ class Simulation:
                 if f not in self.firm_ids or m not in self.market_ids:
                     continue
                 for k, v in vals.items():
-                    if k in X_TARGETS:
+                    if k in X_TARGETS and isinstance(v, (int, float)) and math.isfinite(v):
                         cur = self.compute_x(f, m)[k]
                         self.state["firms"][f]["modifiers"][m][k]["add"] += float(v) - cur
                         done.append({"firm_id": f, "market_id": m, "x": k, "value": float(v)})
@@ -528,8 +533,15 @@ class Simulation:
             if cfg.get("llm", {}).get("api_key"):
                 cfg["llm"]["api_key"] = "<redacted>"     # never write the key to output files
             json.dump(cfg, fh, indent=1)
-        for _ in range(rounds or self.cfg["rounds"]):
-            self.step()
+        with open(os.path.join(self.out_dir, "calibration.json"), "w") as fh:
+            json.dump(self.cal, fh, indent=1, default=float)   # lets the export show calibration while running
+        try:
+            for _ in range(rounds or self.cfg["rounds"]):
+                self.step()
+        except BaseException:
+            # mark the run failed (e.g. LLM budget reached, network down) so a polling demo does not wait forever
+            self._export("failed")
+            raise
         s = self.summary()
         with open(os.path.join(self.out_dir, "summary.json"), "w") as fh:
             json.dump(s, fh, indent=1, default=float)

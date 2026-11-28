@@ -109,6 +109,8 @@ def export_run(run_dir, status="complete", out_name="export"):
         cfg["llm"]["api_key"] = "<redacted>"
     summary_path = os.path.join(run_dir, "summary.json")
     summary = _load(summary_path) if os.path.exists(summary_path) else {}
+    cal_path = os.path.join(run_dir, "calibration.json")
+    cal = summary.get("calibration") or (_load(cal_path) if os.path.exists(cal_path) else None)
 
     firms = list(recs[0]["profit"].keys()) if recs else []
     markets = list(recs[0]["markets"].keys()) if recs else []
@@ -200,7 +202,7 @@ def export_run(run_dir, status="complete", out_name="export"):
             item["chosen"] = (sid == chosen) if chosen is not None else None
             item["impact_preview"] = _short_preview(s.get("impact_preview"))
             rs.append(item)
-            flat = {"round": t, "scenario_id": sid, "title": s.get("title"), "kind": s.get("kind"),
+            flat = {"round": t, "scenario_id": sid, "title": s.get("title"), "driver": s.get("driver"),
                     "probability": probs.get(sid), "chosen": item["chosen"],
                     "n_effects": len(s.get("effects", [])), "n_rejected": len(s.get("rejected", [])),
                     "narrative": s.get("narrative")}
@@ -293,8 +295,7 @@ def export_run(run_dir, status="complete", out_name="export"):
         "llm_mock": bool(cfg.get("llm", {}).get("mock")),
         "llm_cost_usd": recs[-1].get("llm_cost_usd_cumulative") if recs else 0.0,
         "final_npv": dict(npv),
-        "calibration": {k: summary.get("calibration", {}).get(k) for k in ("sigma", "p0", "q0", "K0", "E0")}
-        if summary else None,
+        "calibration": {k: cal.get(k) for k in ("sigma", "p0", "q0", "K0", "E0")} if cal else None,
         "units": UNITS,
         "files": files,
         "timing_note": ("Round t: prices and profits use x at the start of t; stocks are after round t's profit and "

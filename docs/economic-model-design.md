@@ -1,10 +1,10 @@
 # Economic model design: choices, assumptions and literature
 
-Snapshot of the live doc (https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP), 2026-11-28.
+Snapshot of the live doc (https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP), 2026-11-28, updated for code-side pricing and the dungeon master.
 
 ## Brief
 
-This is the economics behind the simulation backend: each modelling decision, why it was made, and the literature it rests on. The code-level spec is [technical-spec.md](technical-spec.md). The research reports in [research/](research/) hold the full literature reviews.
+This is the economics behind the simulation backend: each modelling decision, why it was made, and the literature it rests on. The code-level spec is [technical-spec.md](technical-spec.md). The research reports in [research/](research/) hold the full literature reviews; the move-pricing build spec is [dm-spec.md](dm-spec.md).
 
 The model rests on five decisions:
 
@@ -12,7 +12,7 @@ The model rests on five decisions:
 2. **Firms compete on price with differentiated products** (Bertrand-Nash), using CES demand with an outside option. Elasticity is calibrated to Vireon's 31.6% equipment margin.
 3. **Six inputs per firm, x_i, are the only channel from strategy to market outcomes.** Each one enters the demand or profit equation in a distinct place.
 4. **Three stocks carry the past into the future:** capacity, knowledge and customer base, plus a cash ledger. They give investments a cost today and a payoff later.
-5. **Uncertainty enters through scenarios.** An LLM writes possible futures, an LLM maps each one onto the inputs, and a trained decision model weighs them.
+5. **Uncertainty enters through scenarios, and code prices them.** LLMs write possible futures and say which inputs each one moves. In the dungeon-master (DM) flow, code sets each move's cost, odds and effect size from list prices derived from the stock laws, and a trained decision model weighs the futures.
 
 ## Two layers: prices in code, strategy in LLMs
 
@@ -20,7 +20,7 @@ Prices come from a Nash equilibrium computed in code each month. LLMs never set 
 
 - **Why not let LLMs set prices:** LLM agents that set prices in repeated games collude. GPT-4 agents in a repeated logit-Bertrand market reached supracompetitive prices, close to monopoly under some prompts ([Fish, Gonczarowski & Shorrer](https://arxiv.org/html/2404.00806v5)). LLM pairs in Cournot markets produced about half the Nash output ([Strategic AI in Cournot Markets](https://arxiv.org/html/2601.17263v1)). A solved equilibrium removes that artefact, so price outcomes follow from costs and demand, not from prompt wording.
 - **Why this split works economically:** prices adjust fast and can be modelled as a static game each period. Investments, entry and alliances are slow and lumpy, and they shift the game's primitives. Dynamic oligopoly models use the same split: a static price game each period plus state variables that firms invest in ([Ericson & Pakes 1995](https://ideas.repec.org/a/oup/restud/v62y1995i1p53-82..html); [Besanko, Doraszelski, Lu & Satterthwaite 2010](https://www.kellogg.northwestern.edu/faculty/satterthwaite/research/LumpyCapacityDynamics_OR2010.pdf)).
-- **What the LLMs add:** the space of possible strategic moves is open-ended (a partnership, a lobbying push, a recall), and no dynamic equilibrium over that space can be computed. LLMs propose moves and imagine consequences. The economics stays in the equations they feed.
+- **What the LLMs add:** the space of possible strategic moves is open-ended (a partnership, a lobbying push, a recall), and no dynamic equilibrium over that space can be computed. LLMs propose moves and imagine consequences. The economics stays in the equations they feed, and in the DM flow code also prices every consequence, so no generative LLM sets an odd, a euro amount or a price: code computes prior odds and the friend's trained decision model gives the final probabilities.
 - **Cost of the choice:** the static solver sees no dynamic incentive. Building share now to harvest later, or pricing low to deter entry, has to come from the LLM moves, not from the price game. This follows from the decision to keep prices out of LLM hands, and we accept it.
 
 ## Market model: Bertrand-Nash with CES demand
@@ -76,7 +76,7 @@ Scenario effects are immediate: one-month money, or a permanent change to x from
 
 | Stock | Delay | Decay | Source |
 | --- | --- | --- | --- |
-| Capacity | 1 month after payment (close to immediate) | 10%/yr | lit: build lag as in Dosi et al. (2008); depreciation as for equipment |
+| Capacity | 1 month after payment (close to immediate) | 10%/yr | lit: build lag as in Dosi et al. (2008); depreciation as for equipment. Open: plant builds take 12-24 months in the investment literature (see [dm-spec.md](dm-spec.md) section 12) |
 | Knowledge (R&D) | 12 months, with a random success factor (mean 1, sd 0.3) | 15%/yr | lit: R&D pays off after 1 to 2.5 years ([Hall, Mairesse & Mohnen 2010](https://nber.org/system/files/working_papers/w15622/w15622.pdf)) |
 | Customer base | None: built by units sold each month | 17%/yr churn | lit and data: Vireon renewals fell from 94% to 84% |
 
@@ -86,9 +86,9 @@ The outlay is paid as one-off money next month, and the stock grows when the pip
 
 | Scenario effect on firm F1 | Next-month profit change | 120-month discounted profit change |
 | --- | --- | --- |
-| Marginal cost -2%, permanent | +EUR 0.39M | +EUR 64.4M (rivals -2.3M each) |
-| Invest EUR 20M in capacity | -EUR 20M | -EUR 15.9M (rivals -0.8M each) |
-| Invest EUR 20M in R&D | -EUR 20M | +EUR 9.8M (rivals -1.3M each); over 36 months it would show -12.0M |
+| Marginal cost -2%, permanent | +EUR 0.40M | +EUR 64.3M (rivals -2.2M each) |
+| Invest EUR 20M in capacity | -EUR 20M | -EUR 14.0M (rivals -0.9M each) |
+| Invest EUR 20M in R&D | -EUR 20M | +EUR 9.8M (rivals -1.3M each); over 36 months it would show -11.8M |
 
 **Decided (2026-11-28): calibrate R&D to its measured return, 12-month lag, 120-month preview.** The investigation showed the lag matters little; the elasticity of cost and appeal to knowledge decides whether R&D pays. The elasticity is now set so that R&D earns about 20%/yr, the low end of the 20 to 30% private returns in Hall, Mairesse & Mohnen (2010), and the lag is 12 months, the low end of their 1 to 2.5 years. The preview runs 120 months so that the R&D payoff is visible to the decision model; over 36 months an R&D investment would always look like a loss. Utilisation was recalibrated at the same time from 80% to 60%, because 80% gave a tariff pass-through of 0.30 against Vireon's roughly 0.9. Both choices are checked by automated tests (`tests/test_economics.py`, `tests/test_shocks.py`).
 
@@ -108,9 +108,9 @@ cash(t+1) = cash(t) + gross profit(t) - fixed cost(t) + service income(t) + inte
 | Investment outlays (capacity, R&D) | draws | Booked as a one-off payment the month after the move, the stock arrives after its lag |
 | Other one-offs (wildcard) | either | Fines, settlements, subsidies, contract fees; named cause, cap a quarter of monthly revenue |
 
-**When cash runs low.** Only one rule acts: the cash gate scales an investment down to the cash left after payments already due that month (`cash_gate = scale_down`), and the round record logs the amount actually spent. There is no borrowing, no interest charged on negative cash and no bankruptcy: losses or fines can push cash below zero and the firm carries on. The firm LLM sees its cash and is told to respect it, and the scenario generator is told to judge feasibility from cash. Cash also counts toward the score, since the objective is discounted profit, which is the same as discounted cash flow here.
+**When cash runs low.** Only one rule acts: the cash gate scales an investment down to the cash left after payments already due that month (`cash_gate = scale_down`), and the round record logs the amount actually spent. There is no borrowing, no interest charged on negative cash and no bankruptcy: losses or fines can push cash below zero and the firm carries on. In the DM flow, a move's budget is also capped at cash before it is priced, and spending beyond the headroom (cash minus one month of operating cost) lowers the move's odds. A credit line, covenant and default rule are proposed in [research/ideation/Gaming, calibration, borrowing and RL.md](research/ideation/Gaming,%20calibration,%20borrowing%20and%20RL.md) but not built. The firm LLM sees its cash and is told to respect it, and the scenario generator is told to judge feasibility from cash. Cash also counts toward the score, since the objective is discounted profit, which is the same as discounted cash flow here.
 
-**How much each stock matters today.** An honest review after the tests and the first live run: the mechanics of all four stocks work as designed, but two are close to decorative at the current calibration, and in the live run the LLM evaluator bypassed the investment stocks entirely.
+**How much each stock matters today.** An honest review after the tests and the first live run, which used the legacy flow (the DM flow, below, is built to fix the bypass): the mechanics of all four stocks work as designed, but two are close to decorative at the current calibration, and in the live run the LLM evaluator bypassed the investment stocks entirely.
 
 | Stock | What feeds it | What it changes | Effect size now | In the live run | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -119,11 +119,14 @@ cash(t+1) = cash(t) + gross profit(t) - fixed cost(t) + service income(t) + inte
 | Customer base | Units sold each month, 17%/yr churn, customer_base effects | Market access (elasticity 0.3) and service income | Moderate and slow: losing 20% of customers cuts share 5.5% and service income 20%, a quarter recovered in 24 months | Used once (x0.8 in one scenario); marketing moves went to free access multipliers | Works, lightly used |
 | Cash | Profits and one-offs | Gates investment; earns interest | Rarely binds: start cash EUR 132M is above the investment cap (2 months of equipment revenue, about EUR 58M) and profits are positive | Investments were never booked, so cash never moved except through profit | **Underused as a constraint** |
 
-**What would make the stocks matter.** (1) The biggest fix is in code: when a firm's move spends money, convert the scenario's free multipliers for that firm into invest_capacity or invest_knowledge with the stated amount, so the cash and the lags apply. (2) Give the firm prompt a price list of moves and their lags. (3) Optional realism: borrowing at a spread over the interest rate and a distress rule below zero cash, so cash becomes a real constraint. Details and the evidence are in [testing/llm-run-review.md](testing/llm-run-review.md) ([Claude Doc](https://claude.ai/artifact/TYREm4uCsZoKa6udvJkn2R)).
+**What would make the stocks matter.** (1) Money must buy stock changes, not free multipliers, and (2) firms must know what things cost. The DM flow does both: funded effects are booked through the capacity and knowledge pipelines (and scheduled changes for cost, access and customer base) at list price, and the firm prompt carries the list prices. In the legacy flow both remain prompt rules only. (3) Optional realism: borrowing at a spread and a default rule, so cash becomes a real constraint; proposed, not built. The evidence is in [testing/llm-run-review.md](testing/llm-run-review.md) ([Claude Doc](https://claude.ai/artifact/TYREm4uCsZoKa6udvJkn2R)).
 
 ## Strategy layer economics
 
-Each month, every firm proposes one free-text move. A game-master LLM writes 3 to 6 joint outcomes. An evaluator LLM maps each outcome onto x, the stocks, one-off money or exogenous variables. The decision model gives each outcome a probability, and one outcome is sampled and applied.
+Each month, every firm proposes one free-text move, LLMs imagine 3 to 6 joint outcomes for next month, the decision model gives each a probability, and one outcome is sampled and applied. Two flows exist:
+
+- **Legacy flow (the default today):** a game-master LLM writes the outcomes and an evaluator LLM maps each onto x, the stocks, one-off money or exogenous variables, including the size of every effect.
+- **Dungeon-master (DM) flow (`dm.enabled`):** the firm also gives a budget, the LLMs narrate and classify, and code prices the effects (below). Slice 1 is built on branch `dm-slice1` and is off by default until its pull request merges. Build spec: [dm-spec.md](dm-spec.md).
 
 - **Why scenarios rather than applying moves directly:** a move's result depends on rivals' moves, on execution and on outside events. Several discrete futures with probabilities is how scenario planning represents that, and it gives the decision model a clear job: weighting outcomes.
 - **Sample or expected value:** sampling one scenario keeps outcomes discrete and lets runs diverge, as real histories do. The expected value (EV) smooths everything into an average and suits continuous effects only. Sampling is the default.
@@ -131,9 +134,29 @@ Each month, every firm proposes one free-text move. A game-master LLM writes 3 t
 - **Objective:** firms maximise profit discounted at 8% a year. This is a set parameter, and the value is arbitrary.
 - **The wildcard is a residual, not a source of profit:** it may carry only money with a named, concrete cause, such as a fine, a settlement, a one-off fee or a subsidy. The code rejects wildcard effects with no stated cause or with luck words such as "windfall" or "pays off", and caps each one at a quarter of a month's revenue (EUR 7.2M). Scenarios where money makes up over half the effect are flagged.
 
-**How a move's cost should be set (open issue).** Today the evaluator LLM states investment amounts, and code checks them only against cash. A possible fix is a separate cost-evaluator LLM. It would price each proposed move before scenarios are written, and the firm would not price its own move, which reduces gaming.
+**Pricing moves: code owns odds, money and effect sizes (DM flow).** In the legacy flow the evaluator LLM states investment amounts and multipliers, and only the cash gate checks them; the live runs showed it hands out free appeal and capacity gains. The DM applies one rule instead: price the effects, not the moves. Moves stay open-ended; the reasoning and literature are in [research/Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md).
 
-Can a good prompt make those estimates accurate? Only partly. LLMs are poor at producing numbers from nothing, but good at scaling from anchors. A prompt with a reference price list taken from the data would give consistent orders of magnitude. For example: capacity at EUR 6M per unit a month, R&D at 3% of revenue as the normal level, a sales office at a set annual cost. Accuracy against reality can be checked only against case data, but for the simulation consistency matters more than accuracy. The same move should cost about the same every time, and costs should scale sensibly. A cheaper first step, with no extra LLM call, is to give the current evaluator that price list and require every capacity or R&D build-up to go through priced investments rather than free multipliers. The evaluator prompt now enforces that rule.
+1. **Firm:** a free-text move, a budget in EUR M and a rationale. Code parses the budget ("50k" is 0.05), caps it at cash, and treats a budget under EUR 0.5M or holding course as a no-roll move that always succeeds.
+2. **Narrator LLM:** 3 to 6 scenarios, each with an outcome tag per move (success, success with extra cost, partial, failure) and no money amounts. A code die check requires a shortfall scenario for every move that needs a roll, a scenario driven by something no firm chose, and a quiet scenario. After one re-ask, code templates fill any gap.
+3. **Mapper LLM:** which inputs each scenario changes, with sizes from a fixed scale (1, 2, 5, 10 or 20%), each line marked funded (paid by the move) or external (a named outsider, under the wildcard rules).
+4. **Code:** the funded sizes in the success scenarios are the move's aim. Coverage = budget ÷ list cost of the aim. The band odds come from one score, z = ln(min(coverage, 4)) + stock modifiers − difficulty + logistic noise, cut into four bands. Funded effects are resized to what the money buys: the full allotment in a success, the same plus an overrun drawn from project data in a success with extra cost, half in a partial, and 10% of the budget in a failure. Code then turns the odds into a prior per scenario and runs ledger checks.
+5. **Decision model:** returns probabilities and may start from the code prior; one scenario is sampled.
+
+**List prices** are taken from the engine's own stock laws wherever one exists, so the rulebook and the engine cannot disagree; the rest are set parameters.
+
+| Input | List price at the base state | How the engine books it | Arrives |
+| --- | --- | --- | --- |
+| Capacity | about EUR 2.0M per +1% (6 months of unit cost per unit) | capacity pipeline | 1 month |
+| Appeal, with the same cut in unit cost, via R&D | about EUR 13M per +1% (from the knowledge elasticity 0.08; rises as knowledge grows) | knowledge pipeline, no noise | 12 months |
+| Marginal cost via restructuring | EUR 4.1M per -1% (set parameter, spec range 3.5-4.7) | scheduled permanent modifier | 12 months |
+| Fixed cost | EUR 2.45M per -1% (set parameter, range 2.1-2.8) | scheduled permanent modifier | 12 months |
+| Customer base | EUR 3.2M per +1% (set parameter) | scheduled change to the stock | 1 month |
+| Market access | k ln((1-n0)/(1-n1)) with k = EUR 60M, so 0.90 to 0.91 costs about EUR 6.3M (set parameter) | scheduled permanent modifier | 3 months |
+| Prices, market size, growth, tariffs | not purchasable from a firm budget | | |
+
+**Money is conserved on average.** An uplift per difficulty level makes the list price the average realised cost: at full coverage, the reference firm gets one euro of list value per euro spent, counting failures and overruns. A clever move can do better by a capped factor (1.34 for routine up to 3.0 for very hard moves). Every funded move can fail, and the same move in the same state gets the same odds whatever its wording.
+
+**What Slice 1 leaves out.** There is no separate rater yet, so every move that needs a roll is rated "standard" and counts as in the firm's domain; difficulty ratings come with Slice 2. Multi-month project clocks, debt and financing, and contests between firms chasing the same target come later. The odds, uplifts and the set-parameter list prices are defaults to be fitted to base rates (DM spec criteria 8 and 9).
 
 ## Calibration and set parameters
 
@@ -155,7 +178,7 @@ The base state is 3 identical firms, each a copy of Vireon's equipment business,
 | Markets | 1 | **set parameter** | Tuomas: one market for now |
 | Share per firm | 5% | **set parameter** | Vireon is about 2-9% by region |
 | Fixed cost | EUR 11.87M a month | **set parameter** | gives a 10% operating margin; Vireon's opex is not in the data |
-| Starting utilisation | 60% | calibrated | 60% gives tariff pass-through 0.92, matching Vireon's 2025 behaviour (about 12% surcharge on about 13 pp extra duty, roughly 0.9); 80% gave only 0.30 |
+| Starting utilisation | 60% | calibrated | 60% gives tariff pass-through 0.91, matching Vireon's 2025 behaviour (about 12% surcharge on about 13 pp extra duty, roughly 0.9); 80% gave only 0.30 |
 | Starting market access | 0.9 | **set parameter** | leaves room for access to grow |
 | Price of capacity | 6 months of unit cost per unit a month | **set parameter** | capacity worth about a third of annual revenue |
 | R&D intensity | 3% of revenue | **set parameter** | typical for industrial machinery |
@@ -165,14 +188,17 @@ The base state is 3 identical firms, each a copy of Vireon's equipment business,
 | Discount rate | 8%/yr | **set parameter** | Tuomas, arbitrary start |
 | Wildcard cap | 0.25 months of revenue | **set parameter** | keeps one-off money small |
 | Preview horizon | 120 months | **set parameter** | covers capacity payback and the start of R&D payback |
+| DM list prices for cost, fixed cost, customer base, access | EUR 4.1M, 2.45M, 3.2M per 1%; access k = EUR 60M | **set parameter** | midpoints of the DM spec ranges; capacity and R&D prices are derived, not set |
+| DM odds | band cuts -1 / 0 / +1, 1 logit per difficulty step, coverage counted up to 4x | **set parameter** | DM spec section 10; to be fitted to base rates |
+| DM outcomes | partial delivers 50%, failure keeps 10% of the budget as value | **set parameter** | DM spec section 10 |
 
 ## Limitations
 
 - **Static price game.** Dynamic pricing motives, such as building share or deterring entry, come only from LLM moves.
 - **Identical firms, one market.** Differences between firms appear only through scenarios. Tariffs that hit some firms and not others need several markets or firm-specific tariffs, and the code supports both.
 - **Set parameters drive levels.** Fixed cost, utilisation, access and the price of capacity set absolute profits and how attractive investment looks. They do not affect whether the mechanics work. Testing results with each value halved and doubled is the honest check.
-- **The strategy layer is not calibrated.** At best it can be checked by replaying historical cases, such as Vireon's 2025 tariff shocks.
-- **Move costs come from an LLM.** See the strategy-layer section.
+- **The strategy layer is not calibrated.** The DM's odds are defaults until fitted to base rates, and the scenarios themselves can at best be checked by replaying historical cases, such as Vireon's 2025 tariff shocks.
+- **Move costs depend on the flow.** In the DM flow code prices them from the list prices above. In the legacy flow, still the default, the evaluator LLM sets investment amounts and only the cash gate checks them.
 
 ## Sources
 

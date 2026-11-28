@@ -9,8 +9,12 @@ Contract: evaluate(request: dict) -> response: dict
      }
 Stubs below stand in until the real model exists.
 """
+import math
+
 import numpy as np
 import requests
+
+X_OVERRIDE_INPUTS = ("marginal_cost", "appeal", "capacity", "market_access", "fixed_cost")
 
 
 class DecisionModel:
@@ -95,6 +99,10 @@ def make_decision_model(strategy_cfg, seed):
 
 def validate_response(resp, request):
     """Check and normalise probabilities. Raises ValueError on a broken response."""
+    if not isinstance(resp, dict):
+        raise ValueError("response must be a JSON object")
+    if "round" in resp and resp["round"] != request["round"]:
+        raise ValueError(f"response is for round {resp['round']!r}, request was round {request['round']}")
     ids = [s["scenario_id"] for s in request["scenarios"]]
     probs = resp.get("probabilities")
     if not isinstance(probs, dict):
@@ -103,11 +111,34 @@ def validate_response(resp, request):
     extra = [k for k in probs if k not in ids]
     if missing or extra:
         raise ValueError(f"scenario ids mismatch: missing {missing}, extra {extra}")
+    if any(isinstance(probs[i], bool) or not isinstance(probs[i], (int, float)) for i in ids):
+        raise ValueError("probabilities must be numbers")
     p = {i: float(probs[i]) for i in ids}
+    if any(not math.isfinite(v) for v in p.values()):
+        raise ValueError("probabilities must be finite")
     if any(v < 0 for v in p.values()):
         raise ValueError("negative probability")
     tot = sum(p.values())
     if tot <= 0:
         raise ValueError("probabilities sum to 0")
+    _check_x_override(resp.get("x_override"))
     warn = None if abs(tot - 1) < 1e-6 else f"probabilities summed to {tot:.6f}; renormalised"
     return {i: v / tot for i, v in p.items()}, warn
+
+
+def _check_x_override(xo):
+    """Optional x_override: {firm_id: {market_id: {input: value}}}, inputs x1-x5, finite values >= 0.
+    A broken one makes the whole reply invalid, so the round uses the fallback (and no override)."""
+    if xo is None:
+        return
+    if not isinstance(xo, dict) or not all(isinstance(v, dict) for v in xo.values()):
+        raise ValueError("x_override must be {firm_id: {market_id: {input: value}}}")
+    for per_m in xo.values():
+        for vals in per_m.values():
+            if not isinstance(vals, dict):
+                raise ValueError("x_override must be {firm_id: {market_id: {input: value}}}")
+            for k, v in vals.items():
+                if k not in X_OVERRIDE_INPUTS:
+                    raise ValueError(f"x_override input {k!r} is not one of {X_OVERRIDE_INPUTS}")
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
+                    raise ValueError(f"x_override value for {k} must be a finite number >= 0")

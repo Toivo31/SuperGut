@@ -7,7 +7,7 @@ Snapshot of the Claude Doc https://claude.ai/artifact/TYREm4uCsZoKa6udvJkn2R (20
 The code does what the design says: 29 automated tests pass, and 8 shocks whose outcomes were predicted in writing before they ran all moved in the predicted direction, at the predicted time, with the predicted persistence. The weak link is the LLM layer: in a live 3-round run the effect evaluator never routed an investment through the stocks. It granted free permanent multipliers instead ("R&D bears fruit", appeal x1.1), so the stock mechanics were bypassed.
 
 - **Code correctness (level 1):** Nash prices have no profitable deviation, a firm with no moves stays in steady state for 60 months, cash equals start cash plus profits, the same seed gives the same run, the API key is never written to output files.
-- **Economic sanity (level 2):** tariff pass-through is 0.92 against roughly 0.9 in Vireon's 2025 data; cost cuts, appeal, access, capacity and demand move prices and shares the right way.
+- **Economic sanity (level 2):** tariff pass-through is 0.91 against roughly 0.9 in Vireon's 2025 data; cost cuts, appeal, access, capacity and demand move prices and shares the right way.
 - **Pre-registered shocks:** 6 of 8 predictions held as written; one capacity prediction was off in size because of an arithmetic slip in the prediction, not the code; customer-base recovery was slower than predicted.
 - **Live LLM run:** 15 calls, 0 fallbacks, 0.0008 USD. Outputs are valid JSON but economically loose: free multipliers, double-counted market growth, units mixed up (EUR 50k vs EUR M).
 - **Prompts:** yes, they should be tuned, but by prompt engineering plus code-side guards, not by fine-tuning model weights. The most valuable fix is in code: turn investment-like effects into stock investments automatically.
@@ -29,7 +29,7 @@ The terminal also prints one line per firm per round, for example `2 F1 p=1.4654
 
 ## Tests
 
-Run everything with `python -m pytest` in `sim-backend/` (29 tests, about 50 seconds, no LLM calls and no cost). Three files, three levels:
+Run everything with `python -m pytest` in `sim-backend/` (61 tests, about 3 minutes, no LLM calls and no cost). The first three files map to three levels; `test_export.py` and `test_integration.py` add export and cross-module checks:
 
 | File | Level | What it proves |
 | --- | --- | --- |
@@ -89,6 +89,8 @@ All replies were valid JSON and passed validation, so these are problems of econ
 No fallback was needed and no wildcard was used, so the earlier wildcard fix works: the evaluator now avoids the wildcard, but it moved the "free money" problem into free multipliers.
 
 ## Should the prompts be tuned, and how
+
+**Status (2026-11-28, later):** the code guards below were folded into the dungeon-master design ([dm-spec.md](../dm-spec.md)): code parses budgets, prices every funded effect from list prices and books it through the stocks, and a die check forces a shortfall scenario. That flow is built behind `dm.enabled` (Slice 1); the legacy flow described here is still the default.
 
 Yes, but "tuning" here should mean prompt engineering and code guards measured against a small evaluation set, not fine-tuning model weights. Fine-tuning needs hundreds of labelled examples of good effect mappings that we do not have, and it would lock us to one model. Most of the problems above are better fixed in code, because code rules hold every time and prompts only shift odds.
 
