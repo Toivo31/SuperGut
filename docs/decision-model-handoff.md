@@ -31,7 +31,7 @@ One round is one month. The model is called once per round, at step 7:
 With the DM on (schema 0.2), steps 5-6 are instead:
 
 5. Code reads each move's budget, caps it at cash, and marks small moves (under EUR 0.5M, or holding course) as **no roll**. The narrator LLM writes 3 to 6 scenarios. Each scenario tags every roll move as `success`, `success_with_cost`, `partial` or `failure`. A code **die check** makes sure every roll move can fail and can succeed. It also requires one outside or rival-driven scenario and exactly one quiet scenario. It allows one re-ask, then fills any gap from code templates.
-6. The mapper LLM names which inputs each scenario changes, choosing sizes from a fixed scale. Code prices the move's aim at list price. It computes coverage (budget ÷ list budget) and the four band odds, then resizes every funded effect to what the money buys. It turns the odds into a **code prior** per scenario, runs ledger checks and computes the impact preview. No LLM sets an odd, a euro amount or a price.
+6. The mapper LLM names which inputs each scenario changes, choosing sizes from a fixed scale. Code prices the move's aim at list price. It computes coverage (budget ÷ list budget) and the four band odds, then resizes every funded effect to what the money buys. It turns the odds into a **code prior** per scenario, runs ledger checks and computes the impact preview. No generative LLM sets an odd, a euro amount or a price; your decision model gives the final probabilities.
 7. **Decision model: request in, probabilities out.** The request is saved as `runs/<run_id>/decision_round_NNN_request.json`.
 8. Code draws one scenario with those probabilities (seeded) or blends all of them (`ev` mode), applies its effects for next month, and applies any `x_override`.
 
@@ -86,7 +86,7 @@ About 14 KB per round with 3 firms and 5 scenarios. Money is EUR million per mon
 | Scenario field | Meaning |
 | --- | --- |
 | `scenario_id` | Key for `probabilities` |
-| `title`, `narrative` | Generator text; from prompt v1 also `kind` (quiet, falls_short, external, reaction, upside, other), `firms`, `cause` |
+| `title`, `narrative` | Generator text; with the DM on also `driver` (moves, rival_reaction, outside_event, none = quiet), `event_type`, `cause`, `mechanism` and an outcome tag per firm |
 | `effects[]` | `{firm_id, market_id, target, op, value, note}`; `mul` 0.95 = 5% lower. Targets: the inputs, `invest_capacity` / `invest_knowledge` (EUR m, pay off after 1 / 12 months), `customer_base`, `wildcard` (one-off money), exogenous targets |
 | `rejected[]` | Effects the code refused, with reasons |
 | `impact_preview[f]` | Code-only: `delta_profit_from_x`, `one_off_money` (includes investment outlays), `wildcard_share`, `high_wildcard_share`, `horizon_months` (120), `delta_npv_horizon` |

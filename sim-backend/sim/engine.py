@@ -40,7 +40,7 @@ class Simulation:
     def __init__(self, cfg, run_id=None, decision_model=None):
         self.cfg = cfg
         self.rng = np.random.default_rng(cfg["seed"])
-        self.run_id = run_id or dt.datetime.utcnow().strftime("run_%Y%m%dT%H%M%S")
+        self.run_id = run_id or dt.datetime.now(dt.timezone.utc).strftime("run_%Y%m%dT%H%M%S")
         self.out_dir = os.path.join(cfg["output_dir"], self.run_id)
         legacy_mock = agents.mock_fn_factory(np.random.default_rng(cfg["seed"]), cfg["seed"])
         self.dm_on = bool(cfg.get("dm", {}).get("enabled"))
@@ -53,7 +53,7 @@ class Simulation:
         else:
             mock = legacy_mock
         self.llm = LLMClient(cfg["llm"], mock_fn=mock)
-        if decision_model is not None:
+        if decision_model is not None and cfg["strategy"].get("decision_model_enabled", True):
             self.dm, self.dm_fallback = decision_model, make_decision_model(
                 {**cfg["strategy"], "decision_model_enabled": False}, cfg["seed"])[1]
         else:
@@ -242,6 +242,7 @@ class Simulation:
     def step(self):
         t = self.state["round"] + 1
         self.state["round"] = t
+        n_calls0 = len(self.llm.calls)   # this round's LLM calls are self.llm.calls[n_calls0:]
         rec = {"round": t, "run_id": self.run_id,
                "exogenous": copy.deepcopy(self.state["exogenous"])}   # market conditions during this round
 
@@ -327,6 +328,10 @@ class Simulation:
             warn = f"decision model failed ({type(e).__name__}: {str(e)[:200]}); used fallback {self.dm_fallback.model_id}"
             response["fallback_used"] = True
 
+        # firm calls finish in thread order; sort so logs are deterministic (firms in id order, then generator, evaluator)
+        order = {f"firm:{f}": i for i, f in enumerate(self.firm_ids)} | {"generator": 1000, "evaluator": 1001}
+        round_calls = sorted(self.llm.calls[n_calls0:], key=lambda c: order.get(c["role"], 2000))
+
         # 8: apply
         effects, chosen = combine(scenarios, probs, S["apply_mode"], self.rng)
         applied = self.apply_effects(t, effects)
@@ -343,13 +348,13 @@ class Simulation:
                    exogenous_next=copy.deepcopy(self.state["exogenous"]),
                    llm_calls=[{k: v for k, v in c.items() if k not in ("raw", "system", "user", "parsed")}
                               | {"raw": c.get("raw", "")[:1500]}
-                              for c in self.llm.calls[-(len(self.firm_ids) + 2):]],
+                              for c in round_calls],
                    llm_cost_usd_cumulative=self.llm.cost_usd)
         self.history.append(rec)
         self._save_round(t, rec, request)
         # full prompts and replies of this round's LLM calls, for auditing and prompt tuning
         with open(os.path.join(self.out_dir, f"llm_calls_round_{t:03d}.json"), "w") as fh:
-            json.dump(self.llm.calls[-(len(self.firm_ids) + 2):], fh, indent=1, default=float)
+            json.dump(round_calls, fh, indent=1, default=float)
         self._export("running")
         return rec
 
@@ -595,7 +600,28 @@ class Simulation:
         - next month: change in profit from the scenario's x and exogenous effects (prices re-solved) vs. its
           one-off money; wildcard_share = |money| / (|money| + |x part|).
         - long run: change in discounted profit over `preview_horizon_months` vs. a no-scenario baseline,
-          so investments show both their cost and their lagged benefit (delta_npv_horizon)."""
+          so investments show both their cost and their lagged benefit (delta_npv_horizon).
+        Scenarios with no effects get exact zeros without solving; repeated effect lists within a round reuse
+        the first result (both give the same numbers as a full computation)."""
+        H = self.cfg["strategy"].get("preview_horizon_months", 0)
+        if not effects:
+            lim = self.cfg["strategy"]["limits"]
+            zero = {"delta_profit_from_x": 0.0, "one_off_money": 0, "wildcard_share": 0.0,
+                    "high_wildcard_share": 0.0 > lim.get("flag_wildcard_share_above", 1.0)}
+            if H:
+                zero.update(horizon_months=H, delta_npv_horizon=0.0)
+            return {f: dict(zero) for f in self.firm_ids}
+        key = (t, id(baseline_npv), json.dumps(effects, sort_keys=True, default=str))
+        cache = getattr(self, "_preview_cache", None)
+        if cache is None or cache.get("_round") != t:
+            cache = self._preview_cache = {"_round": t}
+        if key in cache:
+            return copy.deepcopy(cache[key])
+        out = self._impact_preview(t, effects, baseline_npv, H)
+        cache[key] = copy.deepcopy(out)
+        return out
+
+    def _impact_preview(self, t, effects, baseline_npv, H):
         firms, exo = self.apply_effects(t, effects, dry=True)
         base_x = {f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids}
         new_x = {f: {m: self.compute_x(f, m, firms[f]["stocks"], firms[f]["modifiers"][m]) for m in self.market_ids}
@@ -605,7 +631,6 @@ class Simulation:
         self.state["exogenous"] = exo
         new = self.solve_all(new_x)
         self.state["exogenous"] = saved
-        H = self.cfg["strategy"].get("preview_horizon_months", 0)
         npv_new = self.project(firms, exo, t, H) if H else None
         lim = self.cfg["strategy"]["limits"]
         out = {}
@@ -631,7 +656,7 @@ class Simulation:
                 if f not in self.firm_ids or m not in self.market_ids:
                     continue
                 for k, v in vals.items():
-                    if k in X_TARGETS:
+                    if k in X_TARGETS and isinstance(v, (int, float)) and math.isfinite(v):
                         cur = self.compute_x(f, m)[k]
                         self.state["firms"][f]["modifiers"][m][k]["add"] += float(v) - cur
                         done.append({"firm_id": f, "market_id": m, "x": k, "value": float(v)})
@@ -701,9 +726,16 @@ class Simulation:
             if cfg.get("llm", {}).get("api_key"):
                 cfg["llm"]["api_key"] = "<redacted>"     # never write the key to output files
             json.dump(cfg, fh, indent=1)
-        while len(self.history) < (rounds or self.cfg["rounds"]):
-            self.step()
-            self._checkpoint()
+        with open(os.path.join(self.out_dir, "calibration.json"), "w") as fh:
+            json.dump(self.cal, fh, indent=1, default=float)   # lets the export show calibration while running
+        try:
+            while len(self.history) < (rounds or self.cfg["rounds"]):
+                self.step()
+                self._checkpoint()
+        except BaseException:
+            # mark the run failed (e.g. LLM budget reached, network down) so a polling demo does not wait forever
+            self._export("failed")
+            raise
         s = self.summary()
         with open(os.path.join(self.out_dir, "summary.json"), "w") as fh:
             json.dump(s, fh, indent=1, default=float)

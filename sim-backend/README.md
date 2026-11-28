@@ -7,10 +7,10 @@ Monthly loop: Nash prices (code) -> profits -> stocks -> firm LLM moves -> scena
 -> decision model probabilities -> apply one sampled scenario (or EV) -> next month.
 
 ```
-pip install numpy scipy requests jsonschema pytest
+pip install -r requirements.txt
 python run.py --rounds 3          # live, OpenRouter mistral-nemo (~$0.0003 per round)
 python run.py --mock --rounds 3   # no network, no cost
-python -m pytest tests            # 29 tests, no LLM calls
+python -m pytest tests            # 63 tests, no LLM calls (add -n auto to run in parallel)
 python sanity_checks.py           # print the single-shock table and tariff pass-through
 python tools/render_llm_log.py runs/<run_id>   # readable log of every LLM call
 ```

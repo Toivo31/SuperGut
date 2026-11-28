@@ -1,110 +1,87 @@
 {
- "run_id": "live_test",
+ "run_id": "example",
  "calibration": {
-  "sigma": 4.159950273345748,
+  "sigma": 3.3185545280025077,
   "sigma_source": "calibrated to data margin",
   "E0": 576.4,
-  "A0": 4.468341409428805,
-  "p0": 1.4762587955338224,
-  "q0": 19.522322296869735,
-  "K0": 24.402902871087168,
+  "A0": 6.334384671101838,
+  "p0": 1.462795176578813,
+  "q0": 19.702006447275995,
+  "K0": 32.83667741212666,
   "c0": 1.0,
   "appeal0": 1.0,
   "access0": 0.9,
   "R0": 97.88174149349905,
   "rd_spend0": 1.3167,
-  "B0": 1267.0632851135483,
+  "B0": 1278.7253807615184,
   "F0_per_market": 11.868120000000001,
-  "service_rate": 0.005642969916344194,
+  "service_rate": 0.005591505500377232,
   "capex_per_unit": 6.0,
-  "base_gross_margin": 0.3159998149620127,
+  "base_gross_margin": 0.31600150962407625,
   "base_equipment_revenue_per_market": 28.82,
   "nash_check": {
-   "nash_price": 1.4762587954745472,
-   "nash_share": 0.050000000010235766,
-   "rel_error_price": 4.015234425920066e-11,
+   "nash_price": 1.4627951751850694,
+   "nash_share": 0.050000000131142724,
+   "rel_error_price": 9.52794750296645e-10,
    "solver": {
     "converged": true,
-    "iterations": 24,
-    "max_rel_change": 6.956678812396245e-10
+    "iterations": 35,
+    "max_rel_change": 6.355940010177926e-10
    }
   }
  },
- "rounds": 2,
+ "rounds": 1,
  "npv": {
-  "F1": 9.376375172185725,
-  "F2": 9.376375172676354,
-  "F3": 9.376375171778278
+  "F1": 4.688055422338421,
+  "F2": 4.688055416491531,
+  "F3": 4.688055421522995
  },
- "llm_cost_usd": 0.000548344,
- "llm_calls": 10,
+ "llm_cost_usd": 0.0,
+ "llm_calls": 5,
  "llm_fallbacks": 0,
- "exogenous_log": [],
+ "exogenous_log": [
+  {
+   "round": 1,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 0.97,
+   "note": "mock"
+  }
+ ],
  "timeseries": [
   {
    "round": 1,
    "firm_id": "F1",
-   "price_M1": 1.4762587954745472,
-   "share_M1": 0.050000000010235766,
-   "profit": 4.718169667811422,
-   "wildcard": 7.479175,
-   "cash_after": 136.38816966781144,
-   "move": "Invest 10 EUR million in R&D to boost knowledge and appeal in M1.",
-   "chosen_scenario": "s4"
+   "price_M1": 1.4627951751850694,
+   "share_M1": 0.050000000131142724,
+   "profit": 4.718218512083111,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.3882185120831,
+   "move": "F1 invests 5 in new capacity.",
+   "chosen_scenario": "s3"
   },
   {
    "round": 1,
    "firm_id": "F2",
-   "price_M1": 1.4762587955356348,
-   "share_M1": 0.050000000003697836,
-   "profit": 4.718169667764338,
-   "wildcard": 7.479175,
-   "cash_after": 136.38816966776434,
-   "move": "Invest 20 EURM in R&D on M1 to increase knowledge and customer appeal.",
-   "chosen_scenario": "s4"
+   "price_M1": 1.4627951834362947,
+   "share_M1": 0.04999999947722631,
+   "profit": 4.718218506198602,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821850619863,
+   "move": "F2 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s3"
   },
   {
    "round": 1,
    "firm_id": "F3",
-   "price_M1": 1.4762587963185496,
-   "share_M1": 0.049999999919905884,
-   "profit": 4.718169667160913,
-   "wildcard": 7.479175,
-   "cash_after": 136.38816966716092,
-   "move": "Invest 50M in M1 capacity to increase production and utilisation.",
-   "chosen_scenario": "s4"
-  },
-  {
-   "round": 2,
-   "firm_id": "F1",
-   "price_M1": 1.4770243271154886,
-   "share_M1": 0.04993041618689786,
-   "profit": 4.748892570426118,
-   "wildcard": 7.490970424196504,
-   "cash_after": 141.13706223823755,
-   "move": "Invest 5 EUR million in M1 marketing to increase customer base and utilisation.",
-   "chosen_scenario": "s3"
-  },
-  {
-   "round": 2,
-   "firm_id": "F2",
-   "price_M1": 1.477024326376367,
-   "share_M1": 0.04993041626581205,
-   "profit": 4.748892570970469,
-   "wildcard": 7.490970424177423,
-   "cash_after": 141.1370622387348,
-   "move": "Invest 50M in M1 capacity to increase production and utilisation.",
-   "chosen_scenario": "s3"
-  },
-  {
-   "round": 2,
-   "firm_id": "F3",
-   "price_M1": 1.4770243263559801,
-   "share_M1": 0.04993041626748062,
-   "profit": 4.748892570668105,
-   "wildcard": 7.490970423932873,
-   "cash_after": 141.13706223782904,
-   "move": "Launch targeted marketing campaign in M1, investing 15 EUR million to increase customer base and boost appeal.",
+   "price_M1": 1.4627951763358151,
+   "share_M1": 0.05000000003994518,
+   "profit": 4.718218511262438,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821851126247,
+   "move": "F3 runs a marketing push.",
    "chosen_scenario": "s3"
   }
  ]

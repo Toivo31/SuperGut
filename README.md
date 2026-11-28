@@ -8,7 +8,7 @@ The backend solves prices using a Bertrand–Nash game, updates profits and firm
 
 ```bash
 cd sim-backend
-pip install numpy scipy requests jsonschema pytest
+pip install -r sim-backend/requirements.txt
 
 # Run locally without model calls or credentials.
 python run.py --mock --rounds 3

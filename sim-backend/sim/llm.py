@@ -88,6 +88,8 @@ class LLMClient:
                 return out, meta
             except Exception as e:  # noqa: BLE001 - any failure -> retry, then fallback
                 err = f"{type(e).__name__}: {e}"
+                if attempt < self.cfg["retries"]:
+                    time.sleep(min(2 ** attempt, 8))   # back off before retrying (rate limits, transient errors)
                 messages = messages[:2] + [{"role": "user", "content":
                     user + f"\n\nYour previous answer was invalid ({err[:200]}). Reply with valid JSON only, in the exact schema."}]
         meta["fallback"] = True
