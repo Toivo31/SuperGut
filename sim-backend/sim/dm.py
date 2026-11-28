@@ -113,6 +113,13 @@ def scenario_plan(roll, kmax):
     return "\n".join(lines)
 
 
+def _np(o):
+    """json default: numpy scalars (np.bool_, np.float64 ...) to Python values."""
+    if isinstance(o, np.generic):
+        return o.item()
+    raise TypeError(f"not JSON serializable: {type(o).__name__}")
+
+
 def narrator_view(public):
     """What the narrator sees of the market: shares and last month's moves, no prices, growth or market size
     (rule 5: those are the market's job, and showing them invites the narrator to write about them)."""
@@ -122,7 +129,7 @@ def narrator_view(public):
 
 def narrator_user(public, moves_view, recent_reask=None):
     txt = {"market_last_month": narrator_view(public), "moves": moves_view}
-    u = "Current situation and this month's moves:\n" + json.dumps(txt, indent=1)
+    u = "Current situation and this month's moves:\n" + json.dumps(txt, indent=1, default=_np)
     if recent_reask:
         u += "\n\nYour previous scenario set broke these rules; fix them and reply with the full set:\n- " + \
              "\n- ".join(recent_reask)
@@ -205,7 +212,7 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
     """Code templates for whatever the die check still misses after the re-ask. Returns (scenarios, filled)."""
     sc = [copy.deepcopy(s) for s in scenarios]
     filled = []
-    before = json.dumps(sc, sort_keys=True)
+    before = json.dumps(sc, sort_keys=True, default=_np)
     for s in sc:   # repair fields code can fix without inventing content
         for f in roll_firms:
             if s["tags"].get(f) not in TAGS:
@@ -220,7 +227,7 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
     quiet = [s for s in sc if s["driver"] == "none"]
     for s in quiet[1:]:
         s["driver"] = "moves"
-    if json.dumps(sc, sort_keys=True) != before:
+    if json.dumps(sc, sort_keys=True, default=_np) != before:
         filled.append("code repair of narrator fields")
     base_tags = lambda tag_for: {f: tag_for(f) for f in roll_firms}   # noqa: E731
 
@@ -313,7 +320,7 @@ Reply with JSON only: {{"scenarios": [{{"scenario_id": "s1", "lines": [ ... ]}}]
 def mapper_user(moves_view, scenarios):
     sc = [{"scenario_id": s["scenario_id"], "driver": s["driver"], "tags": s["tags"], "cause": s["cause"],
            "mechanism": s["mechanism"], "narrative": s["narrative"]} for s in scenarios]
-    return "Moves:\n" + json.dumps(moves_view, indent=1) + "\n\nScenarios:\n" + json.dumps(sc, indent=1)
+    return "Moves:\n" + json.dumps(moves_view, indent=1, default=_np) + "\n\nScenarios:\n" + json.dumps(sc, indent=1, default=_np)
 
 
 def make_mapper_validator(scenarios, firm_ids):
