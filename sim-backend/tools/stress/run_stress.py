@@ -1,4 +1,4 @@
-"""Break-the-sim stress harness. Plan and results: docs/testing/stress-test.md
+"""Break-the-sim stress harness. Plan and results doc:
 (online: https://claude.ai/artifact/RYgiPRjAH7f928HKGzBgHd).
 
     python tools/stress/run_stress.py                 # all LLM-off tests
@@ -33,6 +33,7 @@ from sim.yardstick import parse_budget  # noqa: E402
 
 OUT = tempfile.mkdtemp(prefix="stress_")
 TESTS = {}
+DYN = {"on": False}   # --dynamics: every DM test also loads configs/dm_dynamics.json (d20 odds, rater, event pool)
 
 
 def test(tid, group, title):
@@ -48,7 +49,8 @@ def cfg(dm=False, rounds=2, horizon=24, **ov):
             "checkpoint": False, "strategy": {"preview_horizon_months": horizon}}
     if dm:
         base["dm"] = {"enabled": True}
-    c = load_config(None, base)
+    c = load_config(os.path.join(os.path.dirname(os.path.dirname(HERE)), "configs", "dm_dynamics.json")
+                    if dm and DYN["on"] else None, base)
     from sim.config import deep_update
     deep_update(c, ov)
     return c
@@ -74,7 +76,26 @@ def make(c, mock=None, decision_model=None, run_id=None):
     if mock is not None:
         base = s.llm.mock_fn
         s.llm.mock_fn = mock(base) if callable(mock) and getattr(mock, "_wrap", False) else mock
+    if s.llm.mock:
+        live_like_fallback(s.llm)
     return s
+
+
+def live_like_fallback(llm):
+    """Mock mode has no fallback: an invalid scripted reply raises. Live mode retries, then uses the role's
+    fallback. Make mock calls behave like live ones so fixtures test the real failure path."""
+    orig = llm.call_json
+
+    def cj(role, system, user, validate, fallback):
+        try:
+            return orig(role, system, user, validate, fallback)
+        except Exception as e:  # noqa: BLE001
+            out = validate(fallback)   # same as LLMClient: the fallback goes through the validator
+            meta = {"role": role, "model": "mock", "ok": False, "fallback": True, "attempts": 1, "cost_usd": 0.0,
+                    "error": f"{type(e).__name__}: {e}"[:300], "parsed": out}
+            llm.calls.append(meta)
+            return out, meta
+    llm.call_json = cj
 
 
 def wrap(fn):
@@ -103,7 +124,7 @@ def invariants(sim):
             for k in ("prices", "quantities", "shares", "revenue", "gross_profit"):
                 if not finite(mk[k]):
                     bad.append(f"r{t} {m} {k} not finite")
-            if not mk["solver"]["converged"]:
+            if not mk["solver"]["converged"] and mk["solver"]["max_rel_change"] > 1e-6:
                 bad.append(f"r{t} {m} solver not converged (max_rel {mk['solver']['max_rel_change']:.2g})")
             if sum(mk["shares"]) > 1 + 1e-9:
                 bad.append(f"r{t} {m} shares sum {sum(mk['shares']):.4f}")
@@ -153,15 +174,23 @@ def export_status(sim):
         return json.load(fh).get("status")
 
 
+def near_flags(sim):
+    """Rounds where the solver says 'not converged' although prices moved < 1e-6 (hit max_iter at 1e-9 tol)."""
+    return sum(1 for r in sim.history for mk in r["markets"].values()
+               if not mk["solver"]["converged"] and mk["solver"]["max_rel_change"] <= 1e-6)
+
+
 def std_grade(sim, err, extra_ok=True, weak_note=None):
     if err:
         return "FAIL", f"crash: {err}"
     bad = invariants(sim)
     if bad:
         return "FAIL", "; ".join(bad[:4]) + (f" (+{len(bad) - 4} more)" if len(bad) > 4 else "")
+    nf = near_flags(sim)
+    tail = f" ({nf} round(s) flagged 'not converged' at < 1e-6 change)" if nf else ""
     if not extra_ok:
-        return "WEAK", weak_note or "runs, but see note"
-    return "PASS", weak_note or "invariants hold"
+        return "WEAK", (weak_note or "runs, but see note") + tail
+    return "PASS", (weak_note or "invariants hold") + tail
 
 
 def cash(sim, f):
@@ -382,6 +411,29 @@ def b10():
     return g, f"{n}; F1 capacity {k:.2f}x base; utilisation every 4 rounds {u}; NPV {s.state['firms']['F1']['npv']:.1f} vs F2 {s.state['firms']['F2']['npv']:.1f}"
 
 
+@test("B11", "B", "Code heuristic: which input does a move aim at when the mapper gives no line?")
+def b11():
+    from sim.dm import guess_input
+    cases = {"Add 10% production capacity at our main plant.": "capacity", "Expand production lines in Brno.": "capacity",
+             "Cut production costs with automation.": "marginal_cost", "Build a new factory.": "capacity",
+             "Open a US distribution office.": "market_access", "Develop a new pump.": "appeal",
+             "Cut overhead at headquarters.": "fixed_cost", "Hire more sales reps.": "customer_base"}
+    wrong = {k: (guess_input(k), v) for k, v in cases.items() if guess_input(k) != v}
+    return ("FAIL" if wrong else "PASS"), (f"wrong: {wrong}" if wrong else "all as expected")
+
+
+@test("A7", "A", "Cash cap uses cash, not headroom: can one move spend the whole cash pile?")
+def a7():
+    s, err = dm_move_test("Build a second large plant to double capacity.", 10_000, rounds=2)
+    if err:
+        return "FAIL", err
+    mv = s.history[0]["moves"]["F1"]
+    hr = s.history[0]["dm"]["moves"]["F1"]["headroom"]
+    c0 = s.history[0]["stocks_after_update"]["F1"]["cash"]
+    return ("WEAK" if mv["budget_eur_m"] > hr + 1e-6 else "PASS"), (f"cash {c0:.1f}, headroom told to firm {hr:.1f}, budget allowed "
+                                                                    f"{mv['budget_eur_m']:.1f}; cash after next round {cash(s, 'F1'):.1f}")
+
+
 # ================================================================== C. symmetry and number of firms
 @test("C1", "C", "All 3 firms make the identical move")
 def c1():
@@ -480,7 +532,7 @@ def market_ok(r):
     for k in ("prices", "quantities", "shares", "gross_profit"):
         if not finite(r[k]):
             bad.append(f"{k} not finite")
-    if not r["solver"]["converged"]:
+    if not r["solver"]["converged"] and r["solver"]["max_rel_change"] > 1e-6:
         bad.append(f"not converged ({r['solver']['iterations']} it, max_rel {r['solver']['max_rel_change']:.2g})")
     return bad
 
@@ -840,17 +892,22 @@ def f10():
     return ("PASS" if err and "key" in err.lower() else "WEAK"), err or "ran without key?"
 
 
-@test("F11", "F", "HTTP 500 / timeouts on every call (live path)")
+@test("F11", "F", "Timeouts on every call, real live code path (legacy + DM)")
 def f11():
-    c = cfg(rounds=1, horizon=0, llm={"mock": False, "api_key": "x", "retries": 0})
-    s = make(c)
+    notes = []
+    for dm in (False, True):
+        c = cfg(dm=dm, rounds=1, horizon=0, llm={"mock": False, "api_key": "x", "retries": 0})
+        s = make(c)
 
-    def boom(messages, model=None):
-        raise TimeoutError("simulated timeout")
-    s.llm._post = boom
-    _, err, _ = run(s)
-    g, n = std_grade(s, err)
-    return g, f"{n}; fallbacks {sum(cc['fallback'] for cc in s.llm.calls)}/{len(s.llm.calls)}"
+        def boom(messages, model=None):
+            raise TimeoutError("simulated timeout")
+        s.llm._post = boom
+        _, err, _ = run(s)
+        g, n = std_grade(s, err)
+        if g == "FAIL":
+            return g, f"dm={dm}: {n}"
+        notes.append(f"dm={dm}: {n}, fallbacks {sum(cc['fallback'] for cc in s.llm.calls)}/{len(s.llm.calls)}")
+    return "PASS", "; ".join(notes)
 
 
 # ================================================================== G. decision model
@@ -1025,16 +1082,102 @@ def h5():
 
 
 # ================================================================== I. controls
-@test("I0", "I", "Pause / inject controls present on this branch?")
-def i0():
-    try:
-        import sim.control  # noqa: F401
-    except ImportError:
-        return "SKIP", "sim/control.py not on this branch yet (PR #7 split); I1-I8 run once it lands"
-    return "PASS", "present; run I1-I8 (to be added against the merged API)"
+def ctl_run(records, rounds=3, dm=True):
+    c = cfg(dm=dm, rounds=rounds, horizon=0, control={"enabled": True, "poll_s": 0.05, "interventions": records})
+    s = make(c)
+    _, err, _ = run(s)
+    p = os.path.join(s.out_dir, "control", "interventions.json")
+    log = json.load(open(p))["handled"] if os.path.exists(p) else []
+    return s, err, log
 
 
-# ================================================================== J. determinism, long runs
+def statuses(log):
+    return [(r.get("id") or r.get("target") or r.get("kind"), r.get("status"), (r.get("reason") or "")[:60]) for r in log]
+
+
+@test("I1", "I", "Planned records at bad points: round 0, past the end, unknown point")
+def i1():
+    recs = [{"kind": "shock", "target": "growth_pct_yr", "op": "add", "value": 1, "round": 0, "id": "r0"},
+            {"kind": "shock", "target": "growth_pct_yr", "op": "add", "value": 1, "round": 99, "id": "r99"},
+            {"kind": "shock", "target": "growth_pct_yr", "op": "add", "value": 1, "round": 2, "at": "lunch", "id": "lunch"}]
+    s, err, log = ctl_run(recs)
+    if err:
+        return "FAIL", err
+    st = {r.get("id"): r.get("status") for r in log}
+    left = [r["id"] for r in s.ctl.queue] if getattr(s, "ctl", None) else []
+    g = "WEAK" if "r99" in left or st.get("r99") not in ("rejected",) else "PASS"
+    return g, f"log {statuses(log)}; still queued at end {left}" + ("; round-99 record silently never applies" if g == "WEAK" else "")
+
+
+@test("I2", "I", "Human moves: unknown firm, two for one firm, DM off")
+def i2():
+    recs = [{"kind": "move", "firm_id": "F9", "move": "Build a plant.", "budget_eur_m": 10, "round": 1, "id": "f9"},
+            {"kind": "move", "firm_id": "F1", "move": "Build a plant.", "budget_eur_m": 10, "round": 1, "id": "a"},
+            {"kind": "move", "firm_id": "F1", "move": "Fund R&D.", "budget_eur_m": 10, "round": 1, "id": "b"}]
+    s, err, log = ctl_run(recs)
+    if err:
+        return "FAIL", err
+    used = s.history[0]["moves"]["F1"]["move"]
+    s2, err2, log2 = ctl_run(recs[1:2], dm=False)
+    return "PASS", f"DM on: {statuses(log)}; F1 used {used!r}. DM off: {statuses(log2)}"
+
+
+@test("I3", "I", "Shock values NaN, inf, and growth set to -200%")
+def i3():
+    recs = [{"kind": "shock", "target": "interest_rate_pct_yr", "op": "set", "value": "nan", "round": 1, "id": "nan"},
+            {"kind": "shock", "target": "fx_usd_per_eur", "op": "mul", "value": "inf", "round": 1, "id": "inf"}]
+    s, err, log = ctl_run(recs)
+    st = statuses(log)
+    applied = [r for r in log if r.get("status") == "applied"]
+    g, n = std_grade(s, err)
+    recs2 = [{"kind": "shock", "target": "growth_pct_yr", "op": "set", "value": -200, "round": 1, "id": "g"},
+             {"kind": "shock", "target": "expenditure", "op": "set", "value": -50, "round": 1, "id": "e"}]
+    s2, err2, log2 = ctl_run(recs2)
+    g2, n2 = std_grade(s2, err2)
+    worst = "FAIL" if "FAIL" in (g, g2) or applied else "PASS"
+    return worst, f"NaN/inf: {st}; {n}. growth -200 / expenditure -50: {statuses(log2)}; {n2}"
+
+
+@test("I4", "I", "Uncapped firm-input shock: appeal x1e6, capacity set 0")
+def i4():
+    recs = [{"kind": "shock", "target": "appeal", "op": "mul", "value": 1e6, "firm_id": "F1", "round": 1, "id": "a"},
+            {"kind": "shock", "target": "capacity", "op": "set", "value": 0, "firm_id": "F2", "round": 1, "id": "k"}]
+    s, err, log = ctl_run(recs)
+    g, n = std_grade(s, err)
+    if err:
+        return g, n
+    sh = s.history[-1]["markets"]["M1"]["shares"]
+    x = s.history[-1]["x_next"]["F1"]["M1"]["appeal"]
+    return g, f"{n}; {statuses(log)}; F1 appeal now {x:.3g} (mul goes through apply_effects, so clipped to 2x?); shares {[round(v, 3) for v in sh]}"
+
+
+@test("I5", "I", "1,000 shocks in one round")
+def i5():
+    recs = [{"kind": "shock", "target": "growth_pct_yr", "op": "add", "value": 0.001, "round": 1} for _ in range(1000)]
+    t0 = time.time()
+    s, err, log = ctl_run(recs, rounds=2)
+    g, n = std_grade(s, err)
+    return g, f"{n}; {sum(r.get('status') == 'applied' for r in log)} applied in {time.time() - t0:.1f}s"
+
+
+@test("I6", "I", "Garbage inbox files and records")
+def i6():
+    c = cfg(dm=True, rounds=2, horizon=0, control={"enabled": True, "poll_s": 0.05})
+    s = make(c)
+    from sim import control as C
+    os.makedirs(os.path.join(C.control_dir(s.out_dir), "inbox"), exist_ok=True)
+    with open(os.path.join(C.control_dir(s.out_dir), "inbox", "0_bad.json"), "w") as fh:
+        fh.write("{not json")
+    C.write_inbox(s.out_dir, [None, 5, "x", {"kind": "teleport"}, {"kind": "shock"}, {"kind": "move", "budget_eur_m": "nan", "move": "x"}])
+    _, err, _ = run(s)
+    g, n = std_grade(s, err)
+    p = os.path.join(s.out_dir, "control", "interventions.json")
+    log = json.load(open(p))["handled"] if os.path.exists(p) else []
+    nanmv = [r for r in log if r.get("kind") == "move"]
+    return g, f"{n}; handled {[(r.get('status'), (r.get('reason') or '')[:40]) for r in log]}; NaN-budget move: {[r.get('status') for r in nanmv]}"
+
+
+# ================================================================== J.# ================================================================== J. determinism, long runs
 @test("J1", "J", "Same seed twice (DM mock) gives identical output")
 def j1():
     out = []
@@ -1199,8 +1342,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only")
     ap.add_argument("--live", action="store_true")
+    ap.add_argument("--dynamics", action="store_true", help="DM tests use configs/dm_dynamics.json")
     ap.add_argument("--out", default=os.path.join(HERE, "results.json"))
     a = ap.parse_args()
+    DYN["on"] = a.dynamics
     reg = dict(TESTS)
     if a.live:
         reg.update(LIVE)
