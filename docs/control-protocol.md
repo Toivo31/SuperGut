@@ -1,6 +1,6 @@
 # Simulation control protocol: pause, human moves, shocks, UI API (design)
 
-Status: proposal, waiting for Tuomas's OK before building. Online: https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn. Written 2026-11-28 against branch `dm-slice1`. Companion to [output-protocol.md](output-protocol.md): that doc says what a run writes, this one says how a person or a UI steers a run.
+Status: **built** (2026-11-28, on top of `dm-slice1`). Online: https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn. Code: `sim-backend/sim/control.py`, the four hooks in `sim/engine.py`, `ctl.py`, `serve.py`, tests in `tests/test_control.py`. Companion to [output-protocol.md](output-protocol.md): that doc says what a run writes, this one says how a person or a UI steers a run. Section 13 lists where the build differs from the design below.
 
 ## Brief
 
@@ -235,3 +235,20 @@ Notes from the backend thread (2026-11-28): with the DM on, `step()` hands over 
 2. Human moves only with the DM on? Recommended: yes.
 3. May a human shock exceed the wildcard cap or the DM's 10% outside-event cap? Recommended: exogenous variables unlimited, firm inputs uncapped but labelled, wildcard keeps its cap.
 4. Build the counterfactual fork now or later? Recommended: right after the core.
+
+Decided 2026-11-28 (Tuomas: "go ahead" with the recommendations): `wait` is the default pause mode, human moves need the DM, exogenous shocks are unlimited, firm-input shocks are uncapped but labelled, the wildcard keeps its cap. The fork is not built yet.
+
+## 13. As built: differences and details
+
+- **Not built yet:** `POST /runs/<id>/preview`, the `events` stream (poll `status`), `--fork`, the CSV path loader.
+- **`duration_rounds`** works for exogenous targets only. Firm-input shocks are permanent, like a scenario's outside event, and a record asking for a duration on them is rejected.
+- **Exit mode** exits only at `round_end`. A pause at another point in exit mode waits instead.
+- **Market-wide variables** (`input_cost_index`, `fx_usd_per_eur`, `interest_rate_pct_yr`, `growth_pct_yr`, `expenditure`) are one record whatever `firm_id` says. `tariff_pct` without a firm applies to every firm.
+- **Live records without a round** apply at the next point that accepts their kind (and their `at`, if given). A record whose point has passed (for example after a resume) moves to the next such point and is marked `late`.
+- **Cancel:** an inbox record `{"kind": "cancel", "id": "iv-003"}` removes a queued record (and its `*` copies). `DELETE /runs/<id>/interventions/<id>` writes one.
+- **Stop:** `POST /runs/<id>/stop` (or a `control/stop` file) ends the run after the current round; status `stopped`, export `complete` with fewer rounds.
+- **Two moves for one firm at one point:** the later wins; the earlier is logged `superseded`.
+- **Headlines** go to the firm LLMs (`public.news`) and the narrator (`news`) for that round. Without headlines the prompts are byte-identical to a run without controls (tested).
+- **Mock runs** can be resumed when the DM is on (the mock DM is deterministic); legacy mock runs still cannot.
+- **Logs:** `control/interventions.json` (queued and handled), `runs/<id>/interventions_applied.json` (replay plan), `rec["interventions"]` in each round file, and the export files in [output-protocol.md](output-protocol.md). The run report gets a "Human interventions" section.
+- **Tests** (`tests/test_control.py`, 17): no-records run equals a run with controls off; a human move gets the same allotment, odds and effects as the same LLM move; over-cash budgets are capped; moves rejected without the DM; all-firm moves skip every firm LLM; a 15% tariff raises F1's price 10-16% and cuts its share; a market-wide shock applies once; a temporary shock is undone exactly; bad records and unreadable inbox files are rejected without stopping the run; replay from the applied log reproduces prices and moves; wait-mode pause with a live move; exit mode and resume; stop; CLI; HTTP API through pause, move, shock, resume and export.

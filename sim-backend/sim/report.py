@@ -260,6 +260,12 @@ def build(run_dir):
     firms = man["firms"]
     m0 = man["markets"][0]
     dm_on = any(d.get("dm_level") for f in firms for d in decisions.get(f, []))
+    ivs = [r for r in rounds if r.get("interventions")]
+    human = ("" if not man.get("controls_used") else
+             '<section><h2>Human interventions</h2><p class="muted">Moves and shocks a person entered '
+             '(docs/control-protocol.md). Human moves were priced by the same rules as the firms\' own moves.</p><ul>'
+             + "".join(f"<li>Month {r['round']}: {esc(line)}</li>" for r in ivs for line in r["interventions"])
+             + "</ul></section>\n")
     dec_by = {f: {d["round"]: d for d in decisions.get(f, [])} for f in firms}
     scen_by_round = {s["round"]: s for s in scen}
     cost = man.get("llm_cost_usd") or 0
@@ -437,7 +443,8 @@ def build(run_dir):
         grid=grid(rounds, firms, dec_by, dm_on, scen_by_round), gkey=gkey, expected=exp_html, surprises=sur_html,
         trust_head=trust_head, trust=trust, c_earn=c_earn, small=small_html, legend=legend_firms,
         th_firms="".join(f"<th>{esc(f)}</th>" for f in firms), timeline=tl, disc=f"{100 * disc:.0f}",
-        exported=esc(man.get("exported_at", "")[:16].replace("T", " ")), css_firms=css_firms, dark_firms=dark_firms)
+        exported=esc(man.get("exported_at", "")[:16].replace("T", " ")), css_firms=css_firms, dark_firms=dark_firms,
+        human=human)
 
 
 TEMPLATE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -498,7 +505,7 @@ footer{{margin-top:40px;color:var(--ink2);font-size:12px}}
 <div class="scroll"><table><thead><tr><th>Firm</th><th>Spent mostly on</th><th class="num">Spent, M</th><th class="num">Earnings per month, M</th><th class="num">Market share</th><th class="num">Value vs standing still, M</th><th></th></tr></thead><tbody>{vrows}</tbody></table></div>
 <p class="note">Value vs standing still = profit earned during the run plus the business each firm now owns (its latest monthly earnings, kept up forever and discounted at {disc}% a year), minus what the firm was worth at month 1 if it had changed nothing. The game has no fixed end, so this is what the firms play for.</p>
 
-<section><h2>Month by month</h2><p class="muted">Top row: how likely the scenario drawn that month was. One row per firm: how its move turned out. Hover a square for the detail.</p>
+{human}<section><h2>Month by month</h2><p class="muted">Top row: how likely the scenario drawn that month was. One row per firm: how its move turned out. Hover a square for the detail.</p>
 {grid}<div class="gkey">{gkey}</div></section>
 
 {expected}
