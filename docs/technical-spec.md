@@ -90,7 +90,7 @@ Stocks update each month after profits; x is then recomputed from the stocks, an
 
 **Cash ledger, step by step.** Cash is an account, not a productive asset, so it has no depreciation; it earns interest instead. In `_update_stocks` each round: cash += gross profit - fixed cost + x6, where x6 = service income + interest (3%/yr on positive cash only) + the one-offs due that round. An investment chosen in round t is booked in `apply_effects` as a negative one-off due in round t+1 (after the cash gate), and its pipeline item arrives after the stock's lag. Start cash is 3 months of total revenue (EUR 131.7M). There is no borrowing, no interest on negative cash and no bankruptcy: cash can go negative and the firm continues. `tests/test_economics.py::test_cash_equals_start_plus_profits` checks the booking exactly.
 
-**Stock use today.** All four stocks work as specified (see `tests/test_shocks.py`), but at the current calibration capacity is slack (60% utilisation, so a capacity build barely changes prices), R&D pays only after 12 months, and cash rarely binds (start cash is above the 2-month investment cap). In the first live run the evaluator never used invest_capacity or invest_knowledge and gave free multipliers instead, so the stocks and cash were bypassed. The fix (an investment detector in the effect validator) and the full review are in [llm-run-review.md](llm-run-review.md) and the economics doc.
+**Stock use today.** All four stocks work as specified (see `tests/test_shocks.py`), but at the current calibration capacity is slack (60% utilisation, so a capacity build barely changes prices), R&D pays only after 12 months, and cash rarely binds (start cash is above the 2-month investment cap). In the first live run the evaluator never used invest_capacity or invest_knowledge and gave free multipliers instead, so the stocks and cash were bypassed. The fix (an investment detector in the effect validator) and the full review are in [testing/llm-run-review.md](testing/llm-run-review.md) and the economics doc.
 
 ## Strategy layer
 
@@ -164,7 +164,7 @@ python run.py --apply-mode ev --decision random
 python -m pytest tests                      # 29 tests, about 50 seconds
 ```
 
-Tests come in three files: `test_sim.py` (plumbing and schemas), `test_economics.py` (Nash correctness, steady state, cash ledger, pass-through and shock directions) and `test_shocks.py` (8 dynamic shocks whose predictions were committed in `docs/shock-tests.md` before they ran). Each run also writes `llm_calls_round_NNN.json` with every LLM call's full system prompt, user message, raw reply and parsed output; `python tools/render_llm_log.py runs/<run_id>` renders them into `llm_call_log.md`. The API key is replaced by `<redacted>` in `config.json`.
+Tests come in three files: `test_sim.py` (plumbing and schemas), `test_economics.py` (Nash correctness, steady state, cash ledger, pass-through and shock directions) and `test_shocks.py` (8 dynamic shocks whose predictions were committed in `docs/testing/shock-tests.md` before they ran). Each run also writes `llm_calls_round_NNN.json` with every LLM call's full system prompt, user message, raw reply and parsed output; `python tools/render_llm_log.py runs/<run_id>` renders them into `llm_call_log.md`. The API key is replaced by `<redacted>` in `config.json`.
 
 From Python: `Simulation(load_config(path)).step()` returns one round record; `.run()` runs all rounds.
 

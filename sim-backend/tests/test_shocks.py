@@ -1,4 +1,4 @@
-"""Dynamic shock tests. Predictions were written and committed first in docs/shock-tests.md; each test
+"""Dynamic shock tests. Predictions were written and committed first in docs/testing/shock-tests.md; each test
 checks one prediction. No LLM: effects are scripted in the evaluator's format and applied at month 3."""
 import pytest
 
@@ -55,7 +55,7 @@ def test_B_capacity_investment(base, tmp_path):
     dp = compare(base, s)[5 - 1]
     # slack capacity: small effect. Pre-registered bound was > -0.1%; the hand derivation
     # (mc multiplier 1 + 0.6^10 falls from 1.0060 to about 1.0036, -0.24%, x pass-through 0.9) gives
-    # about -0.2%, which the run confirms. See docs/shock-tests.md, result B.
+    # about -0.2%, which the run confirms. See docs/testing/shock-tests.md, result B.
     assert -0.003 < dp < -0.001
     ds = F(s, 5)["share"] / F(base, 5)["share"] - 1
     assert 0 <= ds < 0.01

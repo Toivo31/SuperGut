@@ -54,3 +54,19 @@ Yes, by prompt engineering plus code guards measured on an evaluation set, not b
 2. Prompt changes: firm prompt gets unit anchors and a price list with lags; generator bans price talk, needs one failure scenario, neutral titles; evaluator gets 2 to 3 worked examples and is told growth is already applied.
 3. Measure: ~20 fixed situations, score each prompt version on invest_* routing rate, rejection rate, double growth, status-quo cleanliness, wildcard share, cost. About 0.03 USD for 5 versions.
 4. Model: try a stronger model for the evaluator only; decide with the evaluation set.
+
+## Same 3 rounds on Sonnet
+
+Run `sonnet_3rounds` (anthropic/claude-sonnet-5.5 for all roles, same prompts, same seed): 15 calls, 0 fallbacks, 0.146 USD, about 0.05 USD per round (the evaluator is 70% of it). Example in `sim-backend/examples/sonnet_3rounds/`.
+
+| Problem from the mistral-nemo run | Sonnet |
+| --- | --- |
+| 1. Investments never paid for | Partly fixed: used invest_knowledge for a EUR 15M R&D move and booked marketing spend as named one-off costs, but only in some scenarios; the sampled scenarios still gave small unpaid gains |
+| 2. Market growth double counted | Fixed |
+| 3. Price-setting by narrative | Mostly fixed |
+| 4. Units mixed up | Fixed: moves in EUR M sized to cash, and firms read their utilisation |
+| 5. Status quo with gifts | Mostly fixed (empty or x1.003) |
+| 6. Success-biased titles | Fixed |
+| 8. Firms converge | Still converge (all on R&D plus marketing) |
+
+A stronger model fixes most judgement problems but not problem 1, which is structural: whether a move's cost is charged depends on which scenario is sampled. The cost has to be booked from the move itself.
