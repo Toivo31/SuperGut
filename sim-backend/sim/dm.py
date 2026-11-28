@@ -106,7 +106,9 @@ Rules you must follow:
    reactions or the outside risks listed below. Most tails are negative (a key customer walks, a plant fire,
    a product recall); sometimes one is positive (a surprise large order). More than one tail is allowed. A tail
    still follows rules 1-6 and the game's limits, and never invents an outside event beyond those given.
-8. Be strictly neutral: favour no firm over another, whoever plays it (an LLM or a human). Judge every firm by
+8. Every narrative says what happens to EVERY firm's move, one clause per firm, and states plainly whether it
+   was delivered, partly delivered, delayed or not delivered, matching its tag.
+9. Be strictly neutral: favour no firm over another, whoever plays it (an LLM or a human). Judge every firm by
    the same standard; good and bad turns fall on firms only through their moves and situation.
 
 Reply with JSON only: {{"scenarios": [{{"cause": "...", "driver": "...", "event_type": "...", "tags": {{"F1": "..."}},
@@ -595,14 +597,18 @@ class DungeonMaster:
             u = uplift(level, C)
             L = aim_list_value * mult / u if aim_list_value > 0 else 0.0
             c = B / L if L > 0 else 0.0
+            # The success scenario delivers V = min(aim, u*B/mult), so the odds are the chance of delivering that:
+            # coverage for the odds is at least 1. An over-ambitious aim no longer drives odds to 0% while the
+            # success still pays the full budget-limited allotment; ambition is the rater's DC.
+            c_odds = max(c, 1.0) if L > 0 else c
             b_fin = min(B, C["coverage_cap"] * L) if L > 0 else B   # beyond the coverage cap neither term moves
             mod = stock_modifier(self.sim, f, [ln["input"] for ln in aim], C, b_fin)
-            odds = band_odds(c, mod["m"], level, C)
+            odds = band_odds(c_odds, mod["m"], level, C)
             V = min(aim_list_value, u * B / mult) if aim_list_value > 0 else 0.0   # list-value euros delivered
             info[f] = {"firm_id": f, "paraphrase": mv["move_stripped"], "level": level, "modifiers": mod,
                        "price_multiplier": mult, "rating": rt,
                        "m": mod["m"], "budget_eur_m": B, "aim": aim, "aim_source": src,
-                       "aim_list_value": aim_list_value, "u": u, "list_budget": L, "coverage": c,
+                       "aim_list_value": aim_list_value, "u": u, "list_budget": L, "coverage": c, "coverage_for_odds": c_odds,
                        "allotment": V, "odds": odds, "headroom": mod["headroom"]}
         return info
 
@@ -648,7 +654,8 @@ class DungeonMaster:
                     lines.append({**ln, "kind": "funded", "tag": tag, "share": share, "eur_m": eur})
                     effects.append({"target": "dm_funded", "op": "add", "value": eur, "firm_id": f,
                                     "market_id": "all", "input": ln["input"], "note": f"{tag}: {ln['cause_quote']}"[:200],
-                                    "clipped": False})
+                                    "clipped": False, "pct_equiv": self.ys.pct_for(f, ln["input"], eur),
+                                    "lag_months": self.ys.lag(ln["input"])})
                 spend = B
                 if tag == "success_with_cost":
                     M = draw_overrun(self.rng, C, "plant" if all(ln["input"] == "capacity" for ln in mi["aim"]) else "novel")

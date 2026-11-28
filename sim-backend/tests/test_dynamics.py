@@ -245,3 +245,22 @@ def test_every_judging_prompt_has_the_neutrality_rule():
     from sim.rater import RATER_SYSTEM
     for p in (NARRATOR_SYSTEM, RATER_SYSTEM, MAPPER_SYSTEM):
         assert "strictly neutral" in p
+
+
+# ------------------------------------------------------------------ odds vs an over-ambitious aim (live UI run, 2026-11-28)
+def test_overambitious_aim_does_not_zero_the_odds(tmp_path):
+    """F2 aimed market access 0.9 -> 1.0 with EUR 6.3M: list price ~EUR 276M, so coverage 0.02 gave 0% odds although
+    the success scenario still paid the full budget-limited allotment. Odds now measure delivering that allotment."""
+    sim = mk(tmp_path)
+    gm = sim.gm
+    nm = gm.normalise({f: {"move": f"{f} expands distribution into the remaining regions.", "budget_raw": 6.3,
+                           "rationale": "t"} for f in sim.firm_ids})
+    big = {f: ([{"firm_id": f, "input": "market_access", "direction": "up", "size_pct": 10, "kind": "funded",
+                 "cause_quote": "t"}], "test") for f in sim.firm_ids}
+    small = {f: ([{**big[f][0][0], "size_pct": 1}], "test") for f in sim.firm_ids}
+    rt = {f: {"level": "standard", "m_final": 1.0} for f in sim.firm_ids}
+    a, b = gm.price_moves(nm, [], big, rt)["F2"], gm.price_moves(nm, [], small, rt)["F2"]
+    assert a["coverage"] < 0.1 and a["coverage_for_odds"] == 1.0
+    assert a["odds"]["success"] > 0.2                       # standard DC at coverage 1, not 0%
+    assert b["odds"]["success"] >= a["odds"]["success"]     # a modest, fully funded aim is never worse
+    assert gm.ys.pct_for("F2", "market_access", gm.ys.price("F2", "market_access", 2)) == pytest.approx(2, abs=1e-3)
