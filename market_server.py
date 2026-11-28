@@ -7,6 +7,7 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent
 BACKEND = ROOT / "sim-backend"
@@ -20,6 +21,20 @@ HOST, PORT = "127.0.0.1", 8766
 RUNS = BACKEND / "runs"
 sessions = {}
 lock = threading.Lock()
+progress_by_session = {}
+progress_lock = threading.Lock()
+
+
+def set_progress(session, percent, stage, detail, *, complete=False, failed=False,
+                 model=None, fallbacks=0):
+    if not session:
+        return
+    with progress_lock:
+        progress_by_session[session] = {
+            "percent": percent, "stage": stage, "detail": detail,
+            "complete": complete, "failed": failed, "model": model,
+            "fallbacks": fallbacks,
+        }
 
 
 class AgentFailure(Exception):
@@ -29,13 +44,43 @@ class AgentFailure(Exception):
 class PlayerSimulation(Simulation):
     def step_with_move(self, move, mode):
         original = self.llm.call_json
+        original_decision = self.dm.evaluate
         prior = copy.deepcopy(self.state), copy.deepcopy(self.rng.bit_generator.state)
         self.cfg["strategy"]["apply_mode"] = mode
+        session = getattr(self, "ui_session", None)
+        firm_total = max(0, len(self.firm_ids) - 1)
+        firm_done = 0
+        fallbacks = 0
+        counter_lock = threading.Lock()
+        set_progress(session, 5, "Firm agents", f"Waiting for {firm_total} rival firm agents…")
 
         def with_player(role, system, user, validator, fallback):
+            nonlocal firm_done, fallbacks
             if role == "firm:F1":
                 return validator({"move": move, "rationale": "Player decision"}), {}
+            if role.startswith("firm:"):
+                set_progress(session, 5 + round(28 * firm_done / max(1, firm_total)),
+                             "Firm agents", f"Rival firm agents: {firm_done} of {firm_total} complete")
+            elif role == "generator":
+                set_progress(session, 39, "Scenario generation", "The scenario model is drafting possible outcomes…",
+                             fallbacks=fallbacks)
+            elif role == "evaluator":
+                set_progress(session, 59, "Effect evaluation", "The evaluator is checking scenario effects…",
+                             fallbacks=fallbacks)
             result, meta = original(role, system, user, validator, fallback)
+            if role.startswith("firm:"):
+                with counter_lock:
+                    firm_done += 1
+                    if meta.get("fallback"):
+                        fallbacks += 1
+                    completed = firm_done
+                    fallback_count = fallbacks
+                set_progress(session, 5 + round(28 * completed / max(1, firm_total)),
+                             "Firm agents", f"Rival firm agents: {completed} of {firm_total} complete",
+                             fallbacks=fallback_count)
+            elif meta.get("fallback"):
+                with counter_lock:
+                    fallbacks += 1
             if role in ("generator", "evaluator") and meta.get("fallback"):
                 error = meta.get("error") or ""
                 if error.startswith(("ProxyError", "ConnectionError", "ConnectTimeout")):
@@ -43,16 +88,42 @@ class PlayerSimulation(Simulation):
                 raise AgentFailure(f"The OpenRouter {role} did not return a valid result. Retry this round.")
             return result, meta
 
+        def track_decision(request):
+            set_progress(session, 80, "Scenario scoring", "CALM is scoring the candidate scenarios…",
+                         fallbacks=fallbacks)
+            response = original_decision(request)
+            set_progress(session, 92, "Applying outcome", "Validating scores and updating the market…",
+                         fallbacks=fallbacks)
+            return response
+
         self.llm.call_json = with_player
+        self.dm.evaluate = track_decision
         count = len(self.history)
         try:
-            return self.step()
+            rec = self.step()
+            decision_response = rec.get("decision_response", {})
+            decision_fallback = bool(decision_response.get("fallback_used"))
+            diagnostics = {
+                "llm_total": len(rec.get("llm_calls", [])),
+                "llm_fallbacks": sum(bool(call.get("fallback")) for call in rec.get("llm_calls", [])),
+                "decision_model": decision_response.get("model_id"),
+                "decision_fallback": decision_fallback,
+                "probability_warning": rec.get("probability_warning"),
+            }
+            set_progress(session, 100, "Round complete", "Model calls finished; market results are ready.",
+                         complete=True, model=diagnostics["decision_model"],
+                         fallbacks=diagnostics["llm_fallbacks"] + int(decision_fallback))
+            rec["ui_model_diagnostics"] = diagnostics
+            return rec
         except Exception:
             self.state, self.rng.bit_generator.state = prior
             del self.history[count:]
+            set_progress(session, 100, "Round stopped", "A model call failed. Your move is still available to retry.",
+                         complete=True, failed=True, fallbacks=fallbacks)
             raise
         finally:
             self.llm.call_json = original
+            self.dm.evaluate = original_decision
 
 
 def get_session(session, mock):
@@ -61,6 +132,7 @@ def get_session(session, mock):
     cfg = load_config(None, {"output_dir": str(RUNS), "export": False,
                             "llm": {"mock": mock, "max_tokens": 2400}, "strategy": {"decision_model": CALM}})
     sim = PlayerSimulation(cfg, run_id="ui_" + session)
+    sim.ui_session = session
     directory = Path(sim.out_dir)
     directory.mkdir(parents=True, exist_ok=True)
     completed = {}
@@ -172,7 +244,14 @@ def round_response(sim, completed, rec, mode):
     response = {"after": after, "before": completed[month-1][1]["after"] if month > 1 else after,
                 "shares": market["shares"], "scenarios": scenarios, "selected": selected,
                 "ev": mode == "ev", "warning": rec.get("probability_warning"),
-                "llmFallbacks": sum(bool(call.get("fallback")) for call in rec["llm_calls"])}
+                "llmFallbacks": sum(bool(call.get("fallback")) for call in rec["llm_calls"]),
+                "modelDiagnostics": rec.get("ui_model_diagnostics", {
+                    "llm_total": len(rec.get("llm_calls", [])),
+                    "llm_fallbacks": sum(bool(call.get("fallback")) for call in rec.get("llm_calls", [])),
+                    "decision_model": (rec.get("decision_response") or {}).get("model_id"),
+                    "decision_fallback": bool((rec.get("decision_response") or {}).get("fallback_used")),
+                    "probability_warning": rec.get("probability_warning"),
+                })}
 
     response["companies"] = [
         {"cash": sim.state["firms"][firm]["stocks"]["cash"],
@@ -201,6 +280,18 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(status, json.dumps(value).encode(), "application/json")
 
     def do_GET(self):
+        if self.path.startswith("/api/progress?"):
+            session = parse_qs(urlparse(self.path).query).get("session", [""])[0]
+            if not re.fullmatch(r"[a-f0-9-]{36}", session):
+                self.send_json(400, {"error": "Invalid session."})
+                return
+            with progress_lock:
+                current = progress_by_session.get(session, {
+                    "percent": 2, "stage": "Starting", "detail": "Preparing the model pipeline…",
+                    "complete": False, "failed": False, "model": None, "fallbacks": 0,
+                })
+            self.send_json(200, current)
+            return
         if self.path in ("/", "/MarketSimulation.html"):
             html = (ROOT / "MarketSimulation.html").read_bytes().replace(
                 b'<meta name="round-endpoint" content="">',

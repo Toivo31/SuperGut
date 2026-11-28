@@ -252,6 +252,18 @@ dialog::backdrop { background: #2021248a; }
 }
 @keyframes demo-backdrop-in { from { opacity:0; } to { opacity:1; } }
 .round-state { padding:6px 10px; border:1px solid #78a7a2; border-radius:6px; color:#d9f5ee; font-size:.85rem; }
+.model-progress { margin-top:14px; padding:14px 15px; border:1px solid #cbdde3; border-radius:8px; background:#f5fafb; }
+.model-progress-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
+.model-progress-head strong { font-size:.9rem; }
+.model-progress-head span,.model-progress-detail { color:var(--muted); font-size:.82rem; }
+.model-progress progress { display:block; width:100%; height:8px; appearance:none; border:0; border-radius:99px; overflow:hidden; background:#dce8ec; }
+.model-progress progress::-webkit-progress-bar { background:#dce8ec; border-radius:99px; }
+.model-progress progress::-webkit-progress-value { background:#318779; border-radius:99px; transition:width .35s ease; }
+.model-progress progress::-moz-progress-bar { background:#318779; border-radius:99px; }
+.model-progress-detail { margin:7px 0 0; }
+.model-check { padding:10px 12px; margin:12px 0; border-left:3px solid #318779; background:#edf7f4; color:#244a46; font-size:.85rem; line-height:1.45; }
+.model-check[data-fallback="true"] { border-color:#ad7928; background:#fff7e3; color:#604817; }
+@media (prefers-reduced-motion: reduce) { .model-progress progress::-webkit-progress-value { transition:none; } }
 .tower-key { display:flex; flex-wrap:wrap; gap:6px 16px; padding:9px 14px; border-top:1px solid var(--line); font-size:.8rem; }
 .tower-key span { border-left:5px solid var(--firm); padding-left:6px; }
 .chart-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
@@ -344,6 +356,8 @@ function showDialog(kicker, title, body) {
 let decision = '';
 let busy = false;
 let notice = '';
+let progressTimer = null;
+let roundProgress = {percent:2,stage:'Starting',detail:'Preparing the model pipeline…',fallbacks:0};
 const names = ['Firm 1 · Vireon', 'Firm 2', 'Firm 3'];
 const monthlyExpenditure=round=>576.4*Math.pow(1.03,round/12);
 const initial = solveMonth([1,1,1],monthlyExpenditure(0),[131.7,131.7,131.7]);
@@ -363,7 +377,9 @@ function profitHistory(r){
 }
 function result(r) {
   const chosen = outcome(r);
-  return '<section class="panel notes"><h2>Round '+r.round+' outcome</h2><dl><dt>Your move</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>Impact on Vireon</dt><dd>'+esc(chosen.impact)+'</dd></dl><h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+')</summary>'+r.scenarios.map((s,i)=>'<p><strong>'+esc(s.title)+(i===r.selected?' · selected':'')+'</strong><br>'+s.moves.map((m,k)=>names[k+1]+': '+esc(m)).join('<br>')+'<br>'+esc(s.impact)+'</p>').join('')+'</details></section>';
+  const check=r.modelDiagnostics;
+  const checkHtml=check?'<p class="model-check" data-fallback="'+(check.decision_fallback||check.llm_fallbacks>0)+'"><strong>Model check</strong> · '+check.llm_total+' LLM calls, '+check.llm_fallbacks+' fallback'+(check.llm_fallbacks===1?'':'s')+' · '+esc(check.decision_model||'Decision model unreported')+(check.decision_fallback?' fallback used':' active')+(check.probability_warning?' · '+esc(check.probability_warning):'')+'</p>':'';
+  return '<section class="panel notes"><h2>Round '+r.round+' outcome</h2><dl><dt>Your move</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>Impact on Vireon</dt><dd>'+esc(chosen.impact)+'</dd></dl>'+checkHtml+'<h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+')</summary>'+r.scenarios.map((s,i)=>'<p><strong>'+esc(s.title)+(i===r.selected?' · selected':'')+'</strong><br>'+s.moves.map((m,k)=>names[k+1]+': '+esc(m)).join('<br>')+'<br>'+esc(s.impact)+'</p>').join('')+'</details></section>';
 }
 const colors=['#ffd670','#7bc8f6','#ff987e'];
 function solveMonth(factors, expenditure, cash) {
@@ -761,7 +777,7 @@ function restoreRun(){
 restoreRun();
 
 function renderTimeline() {
-  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><textarea id="decision" rows="3" style="width:100%;padding:12px;font:inherit"></textarea><label>Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label> <button class="button primary" id="run">Run month</button><p role="status" id="status"></p></section>';
+  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><textarea id="decision" rows="3" style="width:100%;padding:12px;font:inherit"></textarea><label>Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label> <button class="button primary" id="run">Run month</button><p role="status" id="status"></p>'+(busy&&endpoint?'<div class="model-progress" aria-live="polite"><div class="model-progress-head"><strong data-progress-stage>'+esc(roundProgress.stage)+'</strong><span data-progress-percent>'+roundProgress.percent+'%</span></div><progress max="100" value="'+roundProgress.percent+'" aria-label="Simulation model progress"></progress><p class="model-progress-detail" data-progress-detail>'+esc(roundProgress.detail)+'</p></div>':'')+'</section>';
   const city=document.createElement('section');
   city.className='panel market-city';
   const dashboard=document.createElement('section');
@@ -964,6 +980,8 @@ function renderTimeline() {
 async function executeRound() {
   if (busy || !decision.trim()) return;
   busy = true;
+  liveSession ||= crypto.randomUUID();
+  roundProgress={percent:2,stage:'Starting',detail:'Preparing the model pipeline…',fallbacks:0};
   const request = {round:log.length+1, firms:names, before:state(), decision:decision.trim(), history:log.slice()};
   const mode=main.querySelector('#mode').value;
   renderTimeline();
@@ -971,8 +989,8 @@ async function executeRound() {
   try {
     let roundData;
     if (endpoint) {
-      liveSession ||= crypto.randomUUID();
       saveRun();
+      startProgressPolling(liveSession);
       const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({session:liveSession,round:request.round,decision:request.decision,mode})});
       roundData=await response.json();
@@ -989,7 +1007,27 @@ async function executeRound() {
     decision = ''; notice = '';
     saveRun();
   } catch(error) { notice = (endpoint?error.message+' ':'')+'Your decision is still available to retry.'; }
-  finally { busy = false; renderView(); }
+  finally { clearInterval(progressTimer); progressTimer=null; busy = false; renderView(); }
+}
+function startProgressPolling(session) {
+  const update=async()=>{
+    try{
+      const response=await fetch('/api/progress?session='+encodeURIComponent(session),{cache:'no-store'});
+      if(!response.ok)return;
+      roundProgress=await response.json();
+      const panel=main.querySelector('.model-progress');
+      if(!panel)return;
+      panel.querySelector('[data-progress-stage]').textContent=roundProgress.stage;
+      panel.querySelector('[data-progress-percent]').textContent=roundProgress.percent+'%';
+      panel.querySelector('progress').value=roundProgress.percent;
+      panel.querySelector('[data-progress-detail]').textContent=roundProgress.detail+
+        (roundProgress.fallbacks?' · '+roundProgress.fallbacks+' fallback'+(roundProgress.fallbacks===1?'':'s')+' so far':'');
+      if(roundProgress.complete){clearInterval(progressTimer);progressTimer=null;}
+    }catch{ /* Keep the visible step steady while the local runner is busy. */ }
+  };
+  update();
+  clearInterval(progressTimer);
+  progressTimer=setInterval(update,350);
 }
 function renderCompare(){
   main.innerHTML=`
