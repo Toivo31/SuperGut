@@ -387,3 +387,25 @@ def test_manifest_has_calibration_while_running(tmp_path):
     export_run(str(tmp_path / "it"), status="running")
     man = json.loads((tmp_path / "it" / "export" / "manifest.json").read_text())
     assert man["calibration"]["p0"] == pytest.approx(sim.cal["p0"])
+
+
+# ---------------------------------------------------------------- follow-ups: determinism, preview shortcuts
+def test_same_seed_gives_the_same_run(tmp_path):
+    runs = []
+    for k in (1, 2):
+        sim = make(tmp_path / str(k), strategy={"decision_model": "random"})
+        sim.run(3)
+        runs.append([(r["chosen_scenario"], r["profit"], r["stocks_after_update"]) for r in sim.history])
+    assert runs[0] == runs[1]
+
+
+def test_preview_shortcuts_match_the_full_computation(tmp_path):
+    sim = make(tmp_path)
+    sim.step()
+    t, H = sim.state["round"], sim.cfg["strategy"]["preview_horizon_months"]
+    base = sim.project(sim.state["firms"], sim.state["exogenous"], t, H)
+    assert sim.impact_preview(t, [], base) == sim._impact_preview(t, [], base, H)
+    eff = [{"firm_id": "F1", "market_id": "M1", "target": "marginal_cost", "op": "mul", "value": 0.97, "note": "x"}]
+    first = sim.impact_preview(t, eff, base)
+    first["F1"]["delta_profit_from_x"] = -999            # callers may mutate; the cache must not be affected
+    assert sim.impact_preview(t, eff, base) == sim._impact_preview(t, eff, base, H)

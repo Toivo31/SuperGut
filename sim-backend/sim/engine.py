@@ -454,7 +454,28 @@ class Simulation:
         - next month: change in profit from the scenario's x and exogenous effects (prices re-solved) vs. its
           one-off money; wildcard_share = |money| / (|money| + |x part|).
         - long run: change in discounted profit over `preview_horizon_months` vs. a no-scenario baseline,
-          so investments show both their cost and their lagged benefit (delta_npv_horizon)."""
+          so investments show both their cost and their lagged benefit (delta_npv_horizon).
+        Scenarios with no effects get exact zeros without solving; repeated effect lists within a round reuse
+        the first result (both give the same numbers as a full computation)."""
+        H = self.cfg["strategy"].get("preview_horizon_months", 0)
+        if not effects:
+            lim = self.cfg["strategy"]["limits"]
+            zero = {"delta_profit_from_x": 0.0, "one_off_money": 0, "wildcard_share": 0.0,
+                    "high_wildcard_share": 0.0 > lim.get("flag_wildcard_share_above", 1.0)}
+            if H:
+                zero.update(horizon_months=H, delta_npv_horizon=0.0)
+            return {f: dict(zero) for f in self.firm_ids}
+        key = (t, id(baseline_npv), json.dumps(effects, sort_keys=True, default=str))
+        cache = getattr(self, "_preview_cache", None)
+        if cache is None or cache.get("_round") != t:
+            cache = self._preview_cache = {"_round": t}
+        if key in cache:
+            return copy.deepcopy(cache[key])
+        out = self._impact_preview(t, effects, baseline_npv, H)
+        cache[key] = copy.deepcopy(out)
+        return out
+
+    def _impact_preview(self, t, effects, baseline_npv, H):
         firms, exo = self.apply_effects(t, effects, dry=True)
         base_x = {f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids}
         new_x = {f: {m: self.compute_x(f, m, firms[f]["stocks"], firms[f]["modifiers"][m]) for m in self.market_ids}
@@ -464,7 +485,6 @@ class Simulation:
         self.state["exogenous"] = exo
         new = self.solve_all(new_x)
         self.state["exogenous"] = saved
-        H = self.cfg["strategy"].get("preview_horizon_months", 0)
         npv_new = self.project(firms, exo, t, H) if H else None
         lim = self.cfg["strategy"]["limits"]
         out = {}

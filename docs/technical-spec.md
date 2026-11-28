@@ -176,7 +176,7 @@ export OPENROUTER_API_KEY=...               # or put it in sim-backend/.openrout
 python run.py --rounds 3                    # live LLM calls
 python run.py --mock --rounds 3             # canned LLM output, no network, no cost
 python run.py --apply-mode ev --decision random
-python -m pytest tests                      # 61 tests, about 3 minutes
+python -m pytest tests                      # 63 tests, about 3 minutes (under 1 minute with -n auto)
 ```
 
 Tests come in five files: `test_sim.py` (plumbing and schemas), `test_economics.py` (Nash correctness, steady state, cash ledger, pass-through and shock directions), `test_shocks.py` (8 dynamic shocks whose predictions were committed in `docs/testing/shock-tests.md` before they ran), `test_export.py` (the export files) and `test_integration.py` (cross-module checks: broken decision-model replies, effect bounds, investment timing, preview against realised NPV, EV against sampling, firm symmetry, N firms, two markets, failed-run export and the round call log; see `docs/testing/audit-2026-11-28.md`). Each run also writes `llm_calls_round_NNN.json` with every LLM call's full system prompt, user message, raw reply and parsed output; `python tools/render_llm_log.py runs/<run_id>` renders them into `llm_call_log.md`. The API key is replaced by `<redacted>` in `config.json`.
