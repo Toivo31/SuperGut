@@ -33,6 +33,22 @@ or serve it over HTTP and set `strategy.decision_model = "http"` and `decision_m
 LLM key: set `OPENROUTER_API_KEY`, or put the key in a file `.openrouter_key` here (git-ignored). Without a key, use `--mock`.
 
 
+## Human controls (pause, manual moves, shocks, UI API)
+
+Off by default. Spec: [docs/control-protocol.md](../docs/control-protocol.md).
+
+```bash
+python run.py --mock --dm --rounds 12 --interventions plan.json      # planned moves and shocks
+python run.py --mock --dm --rounds 12 --pause-at 6:moves             # stop before round 6's moves
+python run.py --mock --dm --rounds 12 --control                      # pause any time with ctl.py
+python ctl.py runs/<id> pause | status | view | list | resume
+python ctl.py runs/<id> move F1 "Open a US assembly line" --budget 20
+python ctl.py runs/<id> shock tariff_pct set 15 --firm F1 --headline "US duty on EU separators"
+python serve.py --port 8765                                          # HTTP API for a UI
+```
+
+Human moves need the DM (`--dm`) so they are priced like LLM moves. `--pause-mode exit` saves and exits at a round end (exit code 3); continue with `run.py --resume runs/<id>`.
+
 ## Outputs
 
 No UI: each run writes `runs/<run_id>/` with config.json (key redacted), round_NNN.json, decision_round_NNN_request.json, llm_calls_round_NNN.json (full prompts and replies) and summary.json. A real 3-round example is in `examples/live_3rounds/`.

@@ -125,7 +125,10 @@ def narrator_view(public):
     """What the narrator sees of the market: shares and last month's moves, no prices, growth or market size
     (rule 5: those are the market's job, and showing them invites the narrator to write about them)."""
     mk = {m: {"shares": {f: round(v, 3) for f, v in d.get("shares", {}).items()}} for m, d in public.get("markets", {}).items()}
-    return {"markets": mk, "previous_round_moves": public.get("previous_round_moves", {})}
+    out = {"markets": mk, "previous_round_moves": public.get("previous_round_moves", {})}
+    if public.get("news"):   # human-control headlines (sim/control.py); absent otherwise
+        out["news"] = public["news"]
+    return out
 
 
 def narrator_user(public, moves_view, recent_reask=None):
