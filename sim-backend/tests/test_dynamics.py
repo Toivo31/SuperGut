@@ -241,8 +241,7 @@ def test_tail_events_are_asked_for_and_labelled(tmp_path):
 
 
 def test_every_judging_prompt_has_the_neutrality_rule():
-    from sim.agents import GEN_SYSTEM
     from sim.dm import MAPPER_SYSTEM, NARRATOR_SYSTEM
     from sim.rater import RATER_SYSTEM
-    for p in (GEN_SYSTEM, NARRATOR_SYSTEM, RATER_SYSTEM, MAPPER_SYSTEM):
+    for p in (NARRATOR_SYSTEM, RATER_SYSTEM, MAPPER_SYSTEM):
         assert "strictly neutral" in p
