@@ -4,6 +4,20 @@
 
 **Brief.** The DM (dungeon master) is the referee; the decision model is the dice. Each month the DM turns the firms' free-text moves into a realistic set of possible futures: it rates each move's difficulty (a D&D difficulty class), writes scenarios whose mix of outcomes follows that difficulty, lets moves interact, and prices what each outcome costs and pays. **The decision model alone estimates how likely each scenario is**, and code samples one from its probabilities. The DM's difficulty and odds stay inside the DM: they shape the scenarios and the stakes and are kept for the audit, but are never sent to the decision model. LLMs write moves, stories and difficulty judgements; code holds prices, effect sizes, outside events and every number's source. The economics then plays out in the Bertrand-Nash price game. Status: everything marked built or tier 1 below is on main (Slice 1 in PR #9, tier 1 in PR #14), switched on with `sim-backend/configs/dm_dynamics.json`. Tiers 2 and 3 are dropped for the hackathon. For the mechanics with real numbers and a worked example, see [Inner logic, in detail](#inner-logic-in-detail).
 
+**Roll first (default in `configs/dm_dynamics.json`, `dm.outcome_source: "d20"`, 2026-11-28).** A month now runs:
+1. firms move;
+2. the rater sets each move's DC, judging both the step funded this month and how well it fits a pump and separator maker;
+3. code rolls d20 + modifier against the DC for each move, giving success, success with cost, partial or failure (`dm.log.rolls`, `dm.moves[f].roll`: d20, modifier, DC, margin, outcome);
+4. knowing those outcomes, the judge writes 3 to 6 scenarios of what happens next. Code fixes every mover's outcome in every scenario, so scenarios differ only in consequences: interactions, rival reactions, pool events, and inventive side consequences (a failed pump project leaves a test rig that draws an aerospace customer);
+5. the mapper turns each scenario into effects. Every effect carries `effect_class`:
+   - `individual`: the move's own result, sized by code from the outcome and the budget;
+   - `interaction`: only for firms whose moves collide on that input, at most 5%;
+   - `serendipity`: a small lucky gain from a firm's own move, at most 2% (`dm.serendipity_max_pct`);
+   - `event`: from the pool;
+6. the decision model (or equal odds) picks one scenario.
+
+`outcome_source: "jev"` asks the decision model's `roll_outcomes(request)` for the outcomes and falls back to d20, with a note, if it has none. `"scenarios"` is the earlier tier 1 flow, where the DC shapes the scenario mix. Firms now see their own last three moves and how each turned out (`my_recent_moves`), and are told to learn from them. Funded cost cuts show a negative `pct_equiv`.
+
 ## One month, step by step
 
 1. **Firms move** (LLM, built). Each firm writes any move plus a budget in EUR M. It sees prices, shares, last month's moves and news, its cash headroom, and a short list of what money buys on average at its current state (for example, +10% capacity about EUR 20M). These are the yardstick's list prices; the firm is told that moves can fall short. The game has no fixed end.

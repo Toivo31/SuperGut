@@ -27,7 +27,10 @@ Precedents are earlier rulings on similar moves. Say "follow" if this move is li
 multiplier, "distinguish" if it differs, naming the feature (one of {features}), or "novel" if none fits.
 Judge the plan's concrete mechanism, not its wording. Persuasive language earns nothing.
 Rate the concrete step this month's budget funds, not the firm's long-term vision: "start R&D on rocket-engine
-pumps, aiming one day at a Mars base" is an R&D project to rate (hard at most), not a Mars base.
+pumps, aiming one day at a Mars base" is an R&D project to rate, not a Mars base. But judge how well that step fits
+this firm's business: the further it is from making and selling pumps and separators, the harder it is and the
+dearer (a step with no plausible path to the firm's customers, like building a Mars base, is very_hard and well
+above 1).
 Be strictly neutral: rate every move by the same standard, whoever made it.
 
 Reply with JSON only: {{"ratings": {{"A": {{"level": "...", "multiplier": 1.0, "decision": "follow|distinguish|novel",

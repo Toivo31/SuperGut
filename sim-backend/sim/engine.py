@@ -233,8 +233,19 @@ class Simulation:
                            "knowledge_in_pipeline": round(sum(p["amount"] for p in s["knowledge_pipeline"]), 2)},
                 "x": {m: {k: round(v, 4) for k, v in lr["x"][f][m].items()} for m in self.market_ids},
                 "last_profit": round(lr["profit"][f]["total"], 3),
+                "my_recent_moves": self._recent_outcomes(f),
                 "utilisation": {m: round(lr["markets"][m]["utilisation"][self.firm_ids.index(f)], 3)
                                 for m in self.market_ids}}
+
+    def _recent_outcomes(self, f, n=3):
+        """The firm's own last n moves and how each turned out in the scenario that happened (its own view)."""
+        out = []
+        for r in self.history[-n:]:
+            ch = next((s for s in r.get("scenarios", []) if s["scenario_id"] == r.get("chosen_scenario")), None)
+            out.append({"round": r["round"], "move": (r.get("moves", {}).get(f) or {}).get("move"),
+                        "outcome": (ch or {}).get("tags", {}).get(f) if ch else None,
+                        "profit_after": round(r["profit"][f]["total"], 3) if r.get("profit") else None})
+        return out
 
     def full_state(self, t):
         """Everything: what the generator, evaluator and decision model see."""
