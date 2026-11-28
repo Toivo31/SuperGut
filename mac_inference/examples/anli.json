@@ -1,0 +1,13 @@
+{
+  "context": "A person is walking.",
+  "questions": [
+    {
+      "question": "What is the relationship of the hypothesis to the premise?\nHypothesis: Someone is moving.\n\nRelationship definitions:\nEntailment: if the premise is true, the hypothesis must also be true.\nNeutral: the premise does not determine whether the hypothesis is true or false.\nContradiction: if the premise is true, the hypothesis must be false.\n\nChoose the relationship that holds.",
+      "choices": [
+        "Entailment: the premise supports the hypothesis.",
+        "Neutral: the premise neither establishes nor rules out the hypothesis.",
+        "Contradiction: the premise rules out the hypothesis."
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ python run.py --mock --rounds 3   # no network, no cost
 python -m pytest tests            # 63 tests, no LLM calls (add -n auto to run in parallel)
 python sanity_checks.py           # print the single-shock table and tariff pass-through
 python tools/render_llm_log.py runs/<run_id>   # readable log of every LLM call
+python calibrate.py --data-dir <vireon-data>   # optional: strategy-off calibration (docs/calibration.md)
 ```
 
 - `sim/config.py`  every parameter with its source (data / lit / assumption)
@@ -20,6 +21,7 @@ python tools/render_llm_log.py runs/<run_id>   # readable log of every LLM call
 - `sim/engine.py`  state, stocks -> x mapping, the loop, JSON output
 - `sim/agents.py`  prompts + validators for firm, scenario and effect LLMs
 - `sim/effects.py` allowed effect targets, validation, sample/EV application
+- `sim/calibration/` optional calibration mode (never imported by the sim); CLI `calibrate.py`
 - `sim/decision.py` decision-model interface + uniform/random/HTTP stubs
 - `schemas/`       JSON Schemas for the decision request and response
 - `examples/`      one real round, request, response and summary from a live run

@@ -1,0 +1,9 @@
+{
+ "_note": "Calibration overlay (strategy-off fit, Dec 2024 - Nov 2025). Optional: run.py --config. See docs/calibration.md before using; churn is not included (weakly identified).",
+ "demand": {
+  "sigma": 3.7134
+ },
+ "base_firm": {
+  "target_utilisation": 0.7754
+ }
+}
