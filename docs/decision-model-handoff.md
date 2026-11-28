@@ -15,7 +15,7 @@ The decision model is one function: it receives a JSON object describing this mo
 - **Switch:** `decision_model_enabled` turns the model on or off without touching anything else.
 - **What changes with the dungeon master (DM):** with `dm.enabled` on, the request becomes schema **0.2**. Every field of 0.1 stays. New fields describe each move (a neutral paraphrase, its aim, its list value, the allotment a success delivers, the budget and the firm's headroom) and each scenario's outcome tags and effect lines. The response format does not change. With the rater on (the live setup), that is all you get. With the rater off, the request also carries the code's own view: difficulty, coverage, band odds and a **code prior** per scenario.
 
-**Status.** All of this is on main. The default config still has the DM off (schema 0.1). The demo config `configs/dm_dynamics.json` turns the DM and its rater on (schema 0.2 without code odds or priors). Fields marked **0.2** below exist only when `dm.enabled` is true.
+**Status.** All of this is on main. Since 2026-11-28 the default config has the DM on with the rater (schema 0.2); `dm.enabled: false` gives the legacy schema 0.1. The demo config `configs/dm_dynamics.json` turns the DM and its rater on (schema 0.2 without code odds or priors). Fields marked **0.2** below exist only when `dm.enabled` is true.
 
 Schemas: `sim-backend/schemas/decision_request.schema.json`, `decision_response.schema.json`. Interface code: `sim-backend/sim/decision.py`.
 

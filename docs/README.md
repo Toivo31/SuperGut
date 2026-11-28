@@ -39,18 +39,15 @@ Read `demo-live-hookup.md` first. The other two are the full reference for the e
 | --- | --- | --- |
 | [dm-overview.md](dm-overview.md) | **Start here for the DM:** its parts, one month step by step, who decides what, how to audit it, what is built and planned | [How the DM works](https://claude.ai/artifact/LTscmMwZNcL6ynYZfKpXv9) |
 | [dm-yardstick.md](dm-yardstick.md) | Where every list price comes from: formula, numbers, sources and the weakest link per input | repo only |
-| [control-protocol.md](control-protocol.md) | Pause a run, write a firm's move by hand, inject exogenous shocks, and the HTTP API a UI uses to do this | [Simulation control protocol](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn) |
-| [demo-live-hookup.md](demo-live-hookup.md) | For the demo builder: start a live run from the UI, pause it, enter a firm's move or a shock, and draw the export | (repo only) |
-| [market-dashboard.md](market-dashboard.md) | Run the interactive browser prototype with the local simulator and Project CALM bridge | Repo only |
 | [dm-spec.md](dm-spec.md) | *Historical build spec.* The dungeon-master spec: code-priced moves, die checks, odds, money conservation, pass criteria. Slice 1 and tier 1 are built; where they differ, dm-overview.md is current | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
 | [dm-results.md](dm-results.md) | *Historical.* Slice 1 results against the 12 pass criteria and the 50-round live run (historical: before the rater and the d20 rulebook) | repo only |
+| [market-dashboard.md](market-dashboard.md) | Run the interactive browser dashboard (MarketSimulation.html) on the local simulator, with the DM on | repo only |
 
 ## Reference and tools
 
 | Document | What it answers | Online master |
 | --- | --- | --- |
 | [config-reference.md](config-reference.md) | Every setting: all `config.py` keys with defaults, the DM parameter registry `sim/data/dm_params.json` with labels and sources, the ready-made `configs/`, and every CLI flag | repo only |
-| [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 | [calibration.md](calibration.md) | Optional calibration mode (strategy off): what is fitted to the Vireon data, the frozen 2026 test, and what can and cannot be calibrated | Repo only |
 
 ## Case data

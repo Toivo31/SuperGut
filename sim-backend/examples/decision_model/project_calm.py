@@ -29,8 +29,8 @@ class ProjectCALM:
                                 for key, value in request.get('strategic_moves', {}).items()},
             'horizon': 'next month',
         }, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
-        choices = ['\n'.join(str(s[key]) for key in ('title', 'narrative', 'cause', 'mechanism')
-                             if s.get(key)) for s in scenarios]
+        choices = ['\n'.join([str(s[key]) for key in ('title', 'narrative', 'cause', 'mechanism')
+                              if s.get(key)] + effects_line(s)) for s in scenarios]
         if not all(choice.strip() for choice in choices):
             raise ValueError('Every scenario needs descriptive text')
         payload = {'context': context, 'questions': [{
@@ -55,3 +55,17 @@ class ProjectCALM:
                 'model_id': 'project-calm:' + str(result['bundle_id']),
                 'probabilities': {key: p / total for key, p in zip(ids, row)},
                 'notes': 'Experimental candidate-relative scores; uncalibrated for market outcomes.'}
+
+
+def effects_line(scenario, limit=12):
+    """The scenario's effects on inputs and stocks as one short line, so the scorer sees what each outcome does,
+    not only its story. Empty when the scenario has none (the DM path sends no raw effects)."""
+    effects = scenario.get('effects') or []
+    if not effects:
+        return []
+    parts = []
+    for e in effects[:limit]:
+        value = e.get('value')
+        amount = f"x{value:.3g}" if e.get('op') == 'mul' else f"{value:+.3g}" if isinstance(value, (int, float)) else str(value)
+        parts.append(f"{e.get('firm_id') or 'market'} {e.get('target') or e.get('input')} {amount}")
+    return ['Effects: ' + '; '.join(parts)]

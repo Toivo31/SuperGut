@@ -5,6 +5,7 @@ import json
 import re
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -14,27 +15,93 @@ BACKEND = ROOT / "sim-backend"
 sys.path.insert(0, str(BACKEND))
 
 from sim import Simulation, load_config
-from sim.effects import combine
+from sim.config import apply_model_choice, deep_update
+import market_setup as ms
 
 CALM = "python:examples.decision_model.project_calm:ProjectCALM"
 HOST, PORT = "127.0.0.1", 8766
 RUNS = BACKEND / "runs"
+DM_CONFIG = BACKEND / "configs" / "dm_dynamics.json"   # the main DM: rulebook DC, pricing, payoff cap, event pool
+JUDGE_ROLES = ("generator", "evaluator", "dm_", "company_briefing")
+MODELS = [   # OpenRouter ids; cost per round is measured on this sim (~10k tokens in, ~3k out per round)
+    {"id": "anthropic/claude-haiku-5.5", "label": "Claude Haiku 5.5 (fast, default)", "usd_per_round": 0.003},
+    {"id": "google/gemini-2.5-flash-lite", "label": "Gemini 2.5 Flash Lite (fastest)", "usd_per_round": 0.002},
+    {"id": "openai/gpt-4o-mini", "label": "GPT-4o mini", "usd_per_round": 0.003},
+    {"id": "openai/gpt-4.1-nano", "label": "GPT-4.1 nano", "usd_per_round": 0.002},
+    {"id": "mistralai/mistral-nemo", "label": "Mistral Nemo (cheapest, slow)", "usd_per_round": 0.0004},
+]
+MODEL_IDS = {m["id"] for m in MODELS}
 sessions = {}
 lock = threading.Lock()
 progress_by_session = {}
 progress_lock = threading.Lock()
+progress_samples = {key: [] for key in (
+    "firm_agents", "scenario_generation", "effect_evaluation", "decision_model", "market_update")}
+PROGRESS_STAGES = tuple(progress_samples)
 
 
-def set_progress(session, percent, stage, detail, *, complete=False, failed=False,
-                 model=None, fallbacks=0):
+def set_progress(session, stage_key, stage, detail, *, complete=False, failed=False, fallbacks=0):
     if not session:
         return
+    now = time.monotonic()
     with progress_lock:
+        previous = progress_by_session.get(session)
+        if previous and previous.get("complete"):
+            previous = None
+        if previous and previous.get("active_stage") != stage_key:
+            old = previous.get("active_stage")
+            if old in progress_samples and not previous.get("failed") and not (complete and failed):
+                progress_samples[old].append(now - previous["stage_started_at"])
+                del progress_samples[old][:-5]
+        same_stage = previous and previous.get("active_stage") == stage_key
+        started = previous["stage_started_at"] if same_stage else now
+        round_started = previous["round_started_at"] if previous else now
+        completed = list(previous.get("completed_stages", [])) if previous else []
+        if previous and not same_stage and previous.get("active_stage") in PROGRESS_STAGES:
+            completed.append(previous["active_stage"])
+        averages = {key: sum(values) / len(values) for key, values in progress_samples.items() if values}
+        elapsed = now - started
+        ready = all(key in averages for key in PROGRESS_STAGES)
+        percent = eta = None
+        stage_eta = max(1.0, averages[stage_key] - elapsed) if stage_key in averages else None
+        if ready:
+            total = sum(averages.values())
+            done = sum(averages[key] for key in set(completed)) + min(elapsed, averages.get(stage_key, 0))
+            percent = min(98, round(100 * done / total)) if total else None
+            eta = max(1.0, total - (now - round_started))
+        if complete and not failed:
+            if stage_key in progress_samples:
+                progress_samples[stage_key].append(elapsed)
+                del progress_samples[stage_key][:-5]
+            percent, eta, stage_eta = 100, 0.0, 0.0
+        elif complete:
+            percent, eta, stage_eta = None, None, None
         progress_by_session[session] = {
-            "percent": percent, "stage": stage, "detail": detail,
-            "complete": complete, "failed": failed, "model": model,
-            "fallbacks": fallbacks,
+            "percent": percent, "eta_seconds": eta, "stage_eta_seconds": stage_eta,
+            "stage": stage, "detail": detail, "complete": complete, "failed": failed,
+            "fallbacks": fallbacks, "active_stage": stage_key,
+            "stage_started_at": started, "round_started_at": round_started,
+            "completed_stages": completed,
         }
+
+
+def progress_snapshot(current):
+    snapshot = dict(current)
+    if snapshot.get("complete") or "stage_started_at" not in snapshot:
+        return snapshot
+    averages = {key: sum(values) / len(values) for key, values in progress_samples.items() if values}
+    if not all(key in averages for key in PROGRESS_STAGES):
+        snapshot.update(percent=None, eta_seconds=None, stage_eta_seconds=None)
+        return snapshot
+    now = time.monotonic()
+    active = snapshot["active_stage"]
+    elapsed = max(0, now - snapshot["stage_started_at"])
+    total = sum(averages.values())
+    done = sum(averages[key] for key in set(snapshot["completed_stages"])) + min(elapsed, averages.get(active, 0))
+    snapshot.update(percent=min(98, round(100 * done / total)) if total else None,
+                    eta_seconds=max(1.0, total - (now - snapshot["round_started_at"])),
+                    stage_eta_seconds=max(1.0, averages[active] - elapsed) if active in averages else None)
+    return snapshot
 
 
 class AgentFailure(Exception):
@@ -42,46 +109,46 @@ class AgentFailure(Exception):
 
 
 class PlayerSimulation(Simulation):
-    def step_with_move(self, move, mode):
+    def step_with_move(self, move, mode, budget=None):
+        """One round. move=None is an auto round: the F1 agent decides, like the other firms."""
         original = self.llm.call_json
         original_decision = self.dm.evaluate
         prior = copy.deepcopy(self.state), copy.deepcopy(self.rng.bit_generator.state)
         self.cfg["strategy"]["apply_mode"] = mode
         session = getattr(self, "ui_session", None)
-        firm_total = max(0, len(self.firm_ids) - 1)
-        firm_done = 0
-        fallbacks = 0
+        firm_total = len(self.firm_ids) if move is None else max(0, len(self.firm_ids) - 1)
+        firm_done = fallbacks = 0
         counter_lock = threading.Lock()
-        set_progress(session, 5, "Firm agents", f"Waiting for {firm_total} rival firm agents…")
+        set_progress(session, "firm_agents", "Firm agents", f"Waiting for {firm_total} firm decisions…")
 
         def with_player(role, system, user, validator, fallback):
             nonlocal firm_done, fallbacks
-            if role == "firm:F1":
-                return validator({"move": move, "rationale": "Player decision"}), {}
+            if role == "firm:F1" and move is not None:
+                # With the DM on, the player's move is priced like any firm's: budget from the field, else from the text
+                return validator({"move": move, "rationale": "Player decision",
+                                  "budget_eur_m": budget if budget is not None else ""}), {}
+            stage_for_role = {
+                "generator": ("scenario_generation", "Scenario generation", "The scenario model is drafting outcomes…"),
+                "dm_rater": ("scenario_generation", "Scenario generation", "The dungeon master is rating candidate moves…"),
+                "dm_narrator": ("scenario_generation", "Scenario generation", "The dungeon master is building possible outcomes…"),
+                "evaluator": ("effect_evaluation", "Effect evaluation", "The evaluator is checking scenario effects…"),
+                "dm_mapper": ("effect_evaluation", "Effect evaluation", "Mapping moves to model effects…"),
+            }
             if role.startswith("firm:"):
-                set_progress(session, 5 + round(28 * firm_done / max(1, firm_total)),
-                             "Firm agents", f"Rival firm agents: {firm_done} of {firm_total} complete")
-            elif role == "generator":
-                set_progress(session, 39, "Scenario generation", "The scenario model is drafting possible outcomes…",
-                             fallbacks=fallbacks)
-            elif role == "evaluator":
-                set_progress(session, 59, "Effect evaluation", "The evaluator is checking scenario effects…",
-                             fallbacks=fallbacks)
+                set_progress(session, "firm_agents", "Firm agents", f"Firm decisions: {firm_done} of {firm_total} complete", fallbacks=fallbacks)
+            elif role in stage_for_role:
+                set_progress(session, *stage_for_role[role], fallbacks=fallbacks)
             result, meta = original(role, system, user, validator, fallback)
             if role.startswith("firm:"):
                 with counter_lock:
                     firm_done += 1
-                    if meta.get("fallback"):
-                        fallbacks += 1
-                    completed = firm_done
-                    fallback_count = fallbacks
-                set_progress(session, 5 + round(28 * completed / max(1, firm_total)),
-                             "Firm agents", f"Rival firm agents: {completed} of {firm_total} complete",
-                             fallbacks=fallback_count)
+                    fallbacks += int(bool(meta.get("fallback")))
+                    done, fallback_count = firm_done, fallbacks
+                set_progress(session, "firm_agents", "Firm agents", f"Firm decisions: {done} of {firm_total} complete", fallbacks=fallback_count)
             elif meta.get("fallback"):
                 with counter_lock:
                     fallbacks += 1
-            if role in ("generator", "evaluator") and meta.get("fallback"):
+            if role in ("generator", "evaluator", "dm_narrator", "dm_mapper") and meta.get("fallback"):
                 error = meta.get("error") or ""
                 if error.startswith(("ProxyError", "ConnectionError", "ConnectTimeout")):
                     raise AgentFailure("OpenRouter is unreachable. Start the dashboard server from your Mac Terminal and retry.")
@@ -89,36 +156,25 @@ class PlayerSimulation(Simulation):
             return result, meta
 
         def track_decision(request):
-            set_progress(session, 80, "Scenario scoring", "CALM is scoring the candidate scenarios…",
-                         fallbacks=fallbacks)
+            set_progress(session, "decision_model", "Decision model · CALM", "CALM is scoring the candidate outcomes…", fallbacks=fallbacks)
             response = original_decision(request)
-            set_progress(session, 92, "Applying outcome", "Validating scores and updating the market…",
-                         fallbacks=fallbacks)
+            set_progress(session, "market_update", "Market update", "Applying the selected effects to the market…", fallbacks=fallbacks)
             return response
 
         self.llm.call_json = with_player
         self.dm.evaluate = track_decision
         count = len(self.history)
         try:
-            rec = self.step()
-            decision_response = rec.get("decision_response", {})
-            decision_fallback = bool(decision_response.get("fallback_used"))
-            diagnostics = {
-                "llm_total": len(rec.get("llm_calls", [])),
-                "llm_fallbacks": sum(bool(call.get("fallback")) for call in rec.get("llm_calls", [])),
-                "decision_model": decision_response.get("model_id"),
-                "decision_fallback": decision_fallback,
-                "probability_warning": rec.get("probability_warning"),
-            }
-            set_progress(session, 100, "Round complete", "Model calls finished; market results are ready.",
-                         complete=True, model=diagnostics["decision_model"],
-                         fallbacks=diagnostics["llm_fallbacks"] + int(decision_fallback))
-            rec["ui_model_diagnostics"] = diagnostics
+            with ms.patched_params(getattr(self, "ui_params", {})):
+                rec = self.step()
+            decision = rec.get("decision_response", {})
+            set_progress(session, "market_update", "Round complete", "Market state updated; results are ready.",
+                         complete=True, fallbacks=sum(bool(call.get("fallback")) for call in rec.get("llm_calls", [])) + int(bool(decision.get("fallback_used"))))
             return rec
         except Exception:
             self.state, self.rng.bit_generator.state = prior
             del self.history[count:]
-            set_progress(session, 100, "Round stopped", "A model call failed. Your move is still available to retry.",
+            set_progress(session, "failed", "Round stopped", "A model call failed. Your move is still available to retry.",
                          complete=True, failed=True, fallbacks=fallbacks)
             raise
         finally:
@@ -126,44 +182,48 @@ class PlayerSimulation(Simulation):
             self.dm.evaluate = original_decision
 
 
-def get_session(session, mock):
+def set_models(sim, models):
+    """Apply the UI's model choice (firm agents, judge) for the next round."""
+    models = models or {}
+    firm, judge = models.get("firm"), models.get("judge")
+    for value in (firm, judge):
+        if value is not None and value not in MODEL_IDS:
+            raise ValueError("Unknown model.")
+    apply_model_choice(sim.llm.cfg, firm, judge)
+
+
+def get_session(session, mock, models=None, setup=None):
     if session in sessions:
         return sessions[session]
-    cfg = load_config(None, {"output_dir": str(RUNS), "export": False,
-                            "llm": {"mock": mock, "max_tokens": 2400}, "strategy": {"decision_model": CALM}})
-    sim = PlayerSimulation(cfg, run_id="ui_" + session)
+    directory = RUNS / ("ui_" + session)
+    if (directory / "checkpoint.pkl").exists():   # resume after a server restart
+        sim = Simulation.resume(str(directory))
+        sim.__class__ = PlayerSimulation
+        saved_setup = directory / "ui_setup.json"
+        sim.ui_setup = ms.clean_setup(json.loads(saved_setup.read_text())) if saved_setup.exists() else ms.clean_setup({})
+        sim.ui_params = ms.param_overrides(sim.ui_setup)
+        completed = {}
+        for path in sorted(directory.glob("ui_response_*.json")):
+            saved = json.loads(path.read_text())
+            completed[saved["month"]] = (tuple(saved["key"]), saved["response"])
+        if len(completed) != len(sim.history):
+            raise ValueError("The saved run could not be resumed. Start a new run.")
+    else:
+        if any(directory.glob("round_*.json")):
+            raise ValueError("This run was made before the dungeon master was wired in. Start a new run.")
+        clean = ms.clean_setup(setup)
+        overrides = json.loads(DM_CONFIG.read_text())
+        deep_update(overrides, {"output_dir": str(RUNS), "export": False,
+                                "llm": {"mock": mock, "max_tokens": 6000}, "strategy": {"decision_model": CALM},
+                                "control": {"enabled": True}})   # no pauses: the control inbox only carries UI shocks
+        cfg = ms.apply_setup_to_config(load_config(None, overrides), clean)
+        sim = PlayerSimulation(cfg, run_id="ui_" + session)
+        sim.ui_setup, sim.ui_params = clean, ms.param_overrides(clean)
+        Path(sim.out_dir).mkdir(parents=True, exist_ok=True)
+        (Path(sim.out_dir) / "ui_setup.json").write_text(json.dumps(clean))
+        completed = {}
+    set_models(sim, models)
     sim.ui_session = session
-    directory = Path(sim.out_dir)
-    directory.mkdir(parents=True, exist_ok=True)
-    completed = {}
-    for path in sorted(directory.glob("round_*.json")):
-        rec = json.loads(path.read_text())
-        month = rec["round"]
-        request = json.loads((directory / rec["decision_request_file"]).read_text())
-        mode = request["apply_mode"]
-        if month != len(completed) + 1:
-            raise ValueError("The saved run is out of sequence.")
-        sim.state["round"] = month
-        sim.state["exogenous"] = rec["exogenous"]
-        sim.state["last_results"] = {key: rec[key] for key in ("x", "markets", "profit")}
-        sim._update_stocks(month, rec["markets"], rec["profit"])
-        effects, chosen = combine(rec["scenarios"], rec["probabilities"], mode, sim.rng)
-        if chosen != rec["chosen_scenario"]:
-            raise ValueError("The saved run could not be resumed with this simulator configuration.")
-        sim.apply_effects(month, effects)
-        if rec["decision_response"].get("x_override"):
-            sim._apply_x_override(rec["decision_response"]["x_override"])
-        for firm in sim.firm_ids:
-            sim.state["firms"][firm]["npv"] += rec["profit"][firm]["discounted"]
-            sim.state["firms"][firm]["moves"].append({"round": month, **rec["moves"][firm]})
-        sim._grow_exogenous()
-        sim.history.append(rec)
-        sim.llm.cost_usd = rec["llm_cost_usd_cumulative"]
-        briefing = directory / f"briefing_{month:03d}.json"
-        if briefing.exists():
-            sim.llm.cost_usd = max(sim.llm.cost_usd, json.loads(briefing.read_text()).get("cost", 0))
-        move = rec["moves"][sim.firm_ids[0]]["move"]
-        completed[month] = (move, mode), round_response(sim, completed, rec, mode)
     sessions[session] = sim, completed
     return sessions[session]
 
@@ -201,12 +261,22 @@ def brief_companies(sim, month, response):
 def advance(payload, mock):
     session = payload["session"]
     month = payload["round"]
-    move = payload["decision"].strip()
+    auto = payload.get("auto") is True
+    move = "__auto__" if auto else payload["decision"].strip()
     mode = payload["mode"]
+    budget = payload.get("budget")
+    if budget is not None and (type(budget) not in (int, float) or not 0 <= budget <= 1000):
+        raise ValueError("Budget must be between 0 and 1,000 EUR million.")
     if (not re.fullmatch(r"[a-f0-9-]{36}", session) or type(month) is not int or month < 1
             or not move or len(move.split()) > 60 or len(move) > 1000 or mode not in ("sample", "ev")):
         raise ValueError("Enter a decision of up to 60 words and 1,000 characters.")
-    sim, completed = get_session(session, mock)
+    sim, completed = get_session(session, mock, payload.get("models"), payload.get("setup"))
+    set_models(sim, payload.get("models"))
+    if not auto and budget is None and month not in completed and payload.get("brief") is not True and payload.get("inspect") is not True:
+        from sim.yardstick import parse_budget
+        if parse_budget(None, move)[1] == "none":
+            raise ValueError("Add a budget in EUR million (the Budget field, or e.g. '40M' in the text) so the "
+                             "dungeon master can price the move. Use 0 to hold course.")
     if payload.get("brief") is True:
         if month not in completed:
             raise ValueError("Round not found.")
@@ -222,10 +292,24 @@ def advance(payload, mock):
         return response
     if month != len(completed) + 1:
         raise ValueError("The requested month is out of sequence.")
-    rec = sim.step_with_move(move, mode)
+    rec = sim.step_with_move(None if auto else move, mode, budget)
     response = round_response(sim, completed, rec, mode)
     completed[month] = (move, mode), response
+    (Path(sim.out_dir) / f"ui_response_{month:03d}.json").write_text(
+        json.dumps({"month": month, "key": [move, mode], "response": response}, default=float))
+    sim._checkpoint()
     return response
+
+
+def effect_view(e):
+    """One applied-or-proposed effect as the UI shows it: who, which input or stock, how, and why."""
+    target = e.get("target")
+    if target == "dm_funded":
+        target = f"{e.get('input')} (funded €M)"
+    elif target == "dm_cash":
+        target = "cash (move cost)"
+    return {"firm": e.get("firm_id") or "all", "market": e.get("market_id"), "target": target,
+            "op": e.get("op"), "value": e.get("value"), "note": e.get("note", ""), "clipped": bool(e.get("clipped"))}
 
 
 def round_response(sim, completed, rec, mode):
@@ -236,7 +320,13 @@ def round_response(sim, completed, rec, mode):
     moves = [rec["moves"][firm]["move"] for firm in sim.firm_ids[1:]]
     scenarios = [
         {"title": scenario["title"], "impact": scenario["narrative"],
-         "probability": rec["probabilities"][scenario["scenario_id"]], "moves": moves}
+         "probability": rec["probabilities"][scenario["scenario_id"]], "moves": moves,
+         "effects": [effect_view(e) for e in scenario.get("effects", [])],
+         "rejected": len(scenario.get("rejected", [])),
+         "rows": ms.effect_rows(sim, rec, scenario.get("effects", [])),
+         "preview": {firm: {"profit": p.get("delta_profit_from_x", 0) + p.get("one_off_money", 0),
+                            "npv": p.get("delta_npv_horizon")}
+                     for firm, p in (scenario.get("impact_preview") or {}).items()}}
         for scenario in rec["scenarios"]
     ]
     selected = next((i for i, s in enumerate(rec["scenarios"])
@@ -244,14 +334,7 @@ def round_response(sim, completed, rec, mode):
     response = {"after": after, "before": completed[month-1][1]["after"] if month > 1 else after,
                 "shares": market["shares"], "scenarios": scenarios, "selected": selected,
                 "ev": mode == "ev", "warning": rec.get("probability_warning"),
-                "llmFallbacks": sum(bool(call.get("fallback")) for call in rec["llm_calls"]),
-                "modelDiagnostics": rec.get("ui_model_diagnostics", {
-                    "llm_total": len(rec.get("llm_calls", [])),
-                    "llm_fallbacks": sum(bool(call.get("fallback")) for call in rec.get("llm_calls", [])),
-                    "decision_model": (rec.get("decision_response") or {}).get("model_id"),
-                    "decision_fallback": bool((rec.get("decision_response") or {}).get("fallback_used")),
-                    "probability_warning": rec.get("probability_warning"),
-                })}
+                "llmFallbacks": sum(bool(call.get("fallback")) for call in rec["llm_calls"])}
 
     response["companies"] = [
         {"cash": sim.state["firms"][firm]["stocks"]["cash"],
@@ -264,7 +347,55 @@ def round_response(sim, completed, rec, mode):
         for i, firm in enumerate(sim.firm_ids)
     ]
     response["effects"] = rec["applied"]["effects"]
+    dm = rec.get("dm") or {}
+    response["dm"] = {firm: {key: info.get(key) for key in ("paraphrase", "aim", "budget_eur_m", "level", "odds", "no_roll", "headroom")
+                             if key in info}
+                      for firm, info in (dm.get("moves") or {}).items()}
+    response["events"] = [event.get("text") for event in ((rec.get("events") or {}).get("fired") or [])]
+    response["dmOff"] = not sim.dm_on
+    response["models"] = {"firm": sim.llm.model_for("firm:F2"), "judge": sim.llm.model_for("dm_narrator")}
+    response["firms"], response["market"] = ms.firm_state(sim, rec)
+    response["decision"] = rec["moves"]["F1"]["move"]
+    response["moveSources"] = {f: m.get("source") for f, m in rec["moves"].items()}
+    response["shocks"] = [shock_view(r) for r in (sim.ctl.applied_in_round(month) if sim.ctl else [])
+                          if r.get("kind") in ("shock", "shock_end")]
+    response["setup"] = {"calibrated": sim.ui_setup.get("calibrate", False) if hasattr(sim, "ui_setup") else False,
+                         "eventsOff": sim.ui_setup.get("events_off", []) if hasattr(sim, "ui_setup") else []}
     return response
+
+
+def shock_view(r):
+    return {"id": r.get("id"), "kind": r.get("kind"), "target": r.get("target"), "firm": r.get("firm_id"),
+            "op": r.get("op"), "value": r.get("value"), "duration": r.get("duration_rounds"),
+            "headline": r.get("headline") or r.get("note") or "", "status": r.get("status"),
+            "reason": r.get("reason"), "before": r.get("before"), "after": r.get("after")}
+
+
+def queue_shock(payload, mock):
+    """Queue a manual shock for the start of the next round (through the control protocol's validation)."""
+    session = payload.get("session")
+    if not isinstance(session, str) or not re.fullmatch(r"[a-f0-9-]{36}", session):
+        raise ValueError("Unknown run.")
+    sim, completed = get_session(session, mock, payload.get("models"), payload.get("setup"))
+    if not sim.ctl:
+        raise ValueError("This run was started before shocks were wired in. Start a new run.")
+    if payload.get("cancel"):
+        errors = sim.ctl._accept({"kind": "cancel", "id": str(payload["cancel"])}, origin="live")
+    else:
+        shock = payload.get("shock")
+        if not isinstance(shock, dict):
+            raise ValueError("Missing shock.")
+        allowed = {"target", "op", "value", "firm_id", "duration_rounds", "headline"}
+        record = {k: v for k, v in shock.items() if k in allowed and v not in ("", None)}
+        record.update(kind="shock", at="round_start", market_id="all")
+        if len(str(record.get("headline", ""))) > 200:
+            raise ValueError("Keep the headline under 200 characters.")
+        errors = sim.ctl._accept(record, origin="live")
+    sim.ctl._save_log()
+    sim._checkpoint()
+    if errors:
+        raise ValueError("; ".join(errors))
+    return {"queued": [shock_view(r) for r in sim.ctl.queue], "nextRound": len(completed) + 1}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -287,10 +418,18 @@ class Handler(BaseHTTPRequestHandler):
                 return
             with progress_lock:
                 current = progress_by_session.get(session, {
-                    "percent": 2, "stage": "Starting", "detail": "Preparing the model pipeline…",
-                    "complete": False, "failed": False, "model": None, "fallbacks": 0,
+                    "percent": None, "eta_seconds": None, "stage_eta_seconds": None,
+                    "stage": "Starting", "detail": "Preparing the model pipeline…",
+                    "complete": False, "failed": False, "fallbacks": 0,
                 })
+                current = progress_snapshot(current)
             self.send_json(200, current)
+            return
+        if self.path == "/api/models":
+            self.send_json(200, {"models": MODELS, "default": MODELS[0]["id"]})
+            return
+        if self.path == "/api/setup":
+            self.send_json(200, ms.setup_defaults(json.loads(DM_CONFIG.read_text())))
             return
         if self.path in ("/", "/MarketSimulation.html"):
             html = (ROOT / "MarketSimulation.html").read_bytes().replace(
@@ -301,7 +440,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "Page not found."})
 
     def do_POST(self):
-        if self.path != "/api/round":
+        if self.path not in ("/api/round", "/api/shock", "/api/calibrate"):
             self.send_json(404, {"error": "Endpoint not found."})
             return
         if (self.headers.get("Origin") != f"http://{HOST}:{PORT}"
@@ -310,11 +449,16 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 8192:
+            if not 0 < size <= 65536:
                 raise ValueError("Invalid request size.")
             payload = json.loads(self.rfile.read(size))
             with lock:
-                response = advance(payload, self.server.mock)
+                if self.path == "/api/shock":
+                    response = queue_shock(payload, self.server.mock)
+                elif self.path == "/api/calibrate":
+                    response = ms.rerun_calibration()
+                else:
+                    response = advance(payload, self.server.mock)
         except AgentFailure as error:
             self.send_json(502, {"error": str(error)})
             return

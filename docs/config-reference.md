@@ -3,7 +3,9 @@
 **In brief.** Every setting the backend reads, with its default and its source. It is meant for the UI builder and the decision-model builder, so neither has to read `config.py`. There are three places settings live:
 
 1. **`sim-backend/sim/config.py`** (`DEFAULT_CONFIG`): the defaults below. Override any key with a JSON file (`python run.py --config my.json`), or with `"config": {...}` in `POST /runs` (see [control-protocol.md](control-protocol.md)). Overrides are deep-merged, so a file needs only the keys it changes.
-2. **`sim-backend/configs/`**: ready-made override files. `dm_dynamics.json` is the live dungeon-master setup: `dm.enabled`, `dm.odds_model: "d20"`, `dm.dynamics.rater` and `dm.dynamics.events` all on.
+2. **`sim-backend/configs/`**: ready-made override files. `dm_dynamics.json` is the live dungeon-master setup: `dm.enabled`, `dm.odds_model: "d20"`, `dm.dynamics.rater` and `dm.dynamics.events` all on. Since 2026-11-28 these are also the defaults, so the file only pins them.
+
+**Models.** `llm.model` defaults to `anthropic/claude-haiku-5.5` (fast, about $0.003 a round). `llm.firm_model` sets the firm agents and `llm.judge_model` sets the judge (scenario writer, evaluator, every DM role and the briefing). Both override `llm.role_models`. CLI: `--firm-model`, `--judge-model`.
 3. **`sim-backend/sim/data/`**: the DM's data files, which are read when the DM is on.
    - `dm_params.json` is the parameter registry for the DM dynamics. Every value has a `label` (S sourced, S-dir sourced direction only, U unverified lead, D design value) and a `source`, and `tests/test_dynamics.py` fails on an unlabelled entry. Each run copies the entries it read to `export/parameters_used.json`.
    - `reference_moves.csv` holds the 24 human-levelled anchor moves that seed the precedent book.
@@ -120,7 +122,7 @@ Every run writes its full resolved configuration to `export/config.json`, with t
 
 | Key | Default | Meaning and source |
 | --- | --- | --- |
-| `dm.enabled` | `false` | True = DM flow (outcome tags, die check, code odds, priced effects). CLI `--dm` |
+| `dm.enabled` | `true` (since 2026-11-28) | DM flow (outcome tags, die check, code odds, priced effects). `false` = legacy evaluator flow, which logs a warning. CLI `--no-dm` |
 | `dm.no_roll_threshold_eur_m` | `0.5` | Moves with a budget under this (EUR M), and hold moves, need no roll |
 | `dm.band_cuts` | `[-1.0, 0.0, 1.0]` | Logistic odds model only (`odds_model: logistic`): cut points of the four outcome bands |
 | `dm.ladder_step_logit` | `1.0` | Logistic odds model only: logits per difficulty level |
@@ -255,7 +257,7 @@ All run from `sim-backend/`.
 
 | Command | Flags | What it does |
 | --- | --- | --- |
-| `run.py` | `--config`, `--rounds`, `--mock`, `--apply-mode sample\|ev`, `--decision`, `--no-decision-model`, `--run-id`, `--resume <run dir>`, `--dm`, `--control`, `--interventions <file>`, `--pause-at r:point`, `--pause-every point`, `--pause-mode wait\|exit` | Run a simulation. Pause points are `round_start`, `moves`, `review` and `round_end` |
+| `run.py` | `--config`, `--rounds`, `--mock`, `--apply-mode sample\|ev`, `--decision`, `--no-decision-model`, `--run-id`, `--resume <run dir>`, `--dm`, `--no-dm`, `--firm-model <id>`, `--judge-model <id>`, `--control`, `--interventions <file>`, `--pause-at r:point`, `--pause-every point`, `--pause-mode wait\|exit` | Run a simulation. Pause points are `round_start`, `moves`, `review` and `round_end` |
 | `serve.py` | `--host` (default 127.0.0.1), `--port` (8765), `--runs-dir` (default `sim-backend/runs`) | The local HTTP API for a UI ([control-protocol.md](control-protocol.md) section 5, [demo-live-hookup.md](demo-live-hookup.md)) |
 | `ctl.py <run_dir>` | `status`, `list`, `view`, `pause [--at]`, `resume`, `move <firm> <text> [--budget EUR M] [--rationale] [--round] [--at moves\|review]`, `shock <target> <set\|add\|mul> <value> [--firm] [--market] [--duration rounds] [--headline] [--note] [--round] [--at]` | Human controls from the shell. `--duration` applies to exogenous targets only. Stop and cancel are API or control-file actions ([control-protocol.md](control-protocol.md) section 13) |
 | `calibrate.py` | `--data-dir` (or `VIREON_DATA_DIR`), `--out`, `--bootstrap N`, `--fit-rho`, `--fx-exposure`, `--price-lag` (months, default 1), `--no-sensitivity` | Optional strategy-off calibration ([calibration.md](calibration.md)) |

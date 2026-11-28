@@ -142,7 +142,7 @@ The path from a move to an effect:
 | Variable | Default | Where set | Role |
 | --- | --- | --- | --- |
 | List prices | +1% capacity about EUR 2.0M; +1% appeal about EUR 13M via R&D; −1% marginal cost 4.1M; −1% fixed cost 2.45M; +1% customer base 3.2M; access k = 60M | `dm.list_price`, engine stock laws ([dm-yardstick.md](dm-yardstick.md)) | Converts a budget into an allotment |
-| d20 check | Modifier +4, plus 5 points per logit of ln(coverage) + stock terms; meet the DC = success; miss by 1-2 = success at a cost; 3-4 = partial; 5+ = failure | `sim/data/dm_params.json` (`dc_table`, `base_modifier`, `points_per_logit`, margins) | The DM's odds: shape the scenario mix and the stakes, kept in `ratings.json` |
+| d20 check | Modifier +4, plus 5 points per logit of ln(max(coverage, 1)) + stock terms; meet the DC = success; miss by 1-2 = success at a cost; 3-4 = partial; 5+ = failure | `sim/data/dm_params.json` (`dc_table`, `base_modifier`, `points_per_logit`, margins) | The DM's odds: shape the scenario mix and the stakes, kept in `ratings.json` |
 | Payout | Partial delivers 0.5 of the allotment; failure delivers 0.1 of the budget; overruns are lognormal (plant) or Pareto (novel) | `dm.*` in `config.py` | Money is conserved on average |
 | Rater multiplier | Menu 0.33× to 3×, bounded to ± ln 3 (narrower once a move type has 3 precedents), with a joint cap of 1.5 logits | `dm_params.json` | Moves the list price |
 | Precedent book | Half-life 24 months, top 4 shown, 10% blind re-pricing, 24 anchor moves | `dm_params.json`, `sim/data/reference_moves.csv` | Consistency across rounds |

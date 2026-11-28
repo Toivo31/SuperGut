@@ -97,10 +97,10 @@ DEFAULT_CONFIG = {
                                                # enough for R&D, whose payoff turns positive after ~5-10 yrs
     },
 
-    # --- dungeon master (docs/dm-spec.md). Off by default: the legacy flow runs unchanged. ---
+    # --- dungeon master (docs/dm-spec.md). On by default since 2026-11-28; set dm.enabled false for the legacy flow. ---
     # Every value below is a SET PARAMETER (spec section 10 default unless marked "decided").
     "dm": {
-        "enabled": False,                     # True = DM flow (tags, die check, code odds, priced effects)
+        "enabled": True,                      # DM on by default (decided 2026-11-28); False = legacy evaluator-LLM effects
         "no_roll_threshold_eur_m": 0.5,
         "band_cuts": [-1.0, 0.0, 1.0],
         "ladder_step_logit": 1.0,
@@ -130,27 +130,32 @@ DEFAULT_CONFIG = {
                         "market_access": 3, "customer_base": 1},   # spec ranges, lower ends; capacity/appeal = engine
         "max_reasks": 1,
         "external_targets": ["marginal_cost", "appeal", "capacity", "market_access", "fixed_cost", "wildcard"],
-        "external_max_pct": 10,               # decided: an outside event moves one input by at most 10%
+        "external_max_pct": 10,
+        "external_rule": "collision",         # invented outside hits: "collision" (only firms whose moves chase the
+                                              # same input this month, on that input), "pool_only" (none), "free"
+        "collision_max_pct": 5,               # cap per line under "collision"               # decided: an outside event moves one input by at most 10%
         "recent_external_rounds": 2,
         "decision_model_when_uniform": "prior",
         # tier 1 dynamics (research 'Nonlinear dynamics for the DM'); numbers live in sim/data/dm_params.json
-        "odds_model": "logistic",             # "d20" = D&D check (sim/rulebook.py, numbers in sim/data/dm_params.json)
-        "dynamics": {"rater": False,      # rater LLM: level + bounded price multiplier, precedent book
-                     "events": False},    # outside events drawn in code from a written pool   # decided: with the DM on, the uniform stub is replaced by code priors
+        "odds_model": "d20",                  # default d20 (decided 2026-11-28); "logistic" = old curve; "d20" = D&D check (sim/rulebook.py, numbers in sim/data/dm_params.json)
+        "dynamics": {"rater": True,       # rater LLM: level + bounded price multiplier, precedent book
+                     "events": True},     # outside events drawn in code from a written pool   # decided: with the DM on, the uniform stub is replaced by code priors
     },
 
     # --- LLM ---
     "llm": {
         "provider": "openrouter",
         "base_url": "https://openrouter.ai/api/v1/chat/completions",
-        "model": "mistralai/mistral-nemo",    # cheapest reliable paid model found, $0.03/M tokens
+        "model": "anthropic/claude-haiku-5.5",  # fast and cheap ($0.10/$0.50 per M tokens, ~$0.002/round); was mistral-nemo
+        "firm_model": None,                   # optional: model for the firm agents (role "firm:"), overrides role_models
+        "judge_model": None,                  # optional: model for the judge (generator, evaluator, DM roles, briefing)
         "role_models": {"dm_": "openai/gpt-4o-mini"},  # role prefix -> model, longest prefix wins. DM roles on 4o-mini: nemo failed criterion 3 (84% vs 95%)
         "api_key": None,                      # from env OPENROUTER_API_KEY or the git-ignored file .openrouter_key
         "temperature": 0.7,
         "max_tokens": 900,
         "timeout_s": 60,
         "retries": 1,
-        "budget_usd_per_run": 0.10,           # hard stop; key has a $2 limit
+        "budget_usd_per_run": 0.50,           # hard stop per run
         "mock": False,                        # True = canned outputs, no network, no cost
     },
     # --- human controls (docs/control-protocol.md). Off by default: the engine never reads the control folder.
@@ -184,6 +189,7 @@ def load_config(path=None, overrides=None):
             deep_update(cfg, json.load(f))
     if overrides:
         deep_update(cfg, overrides)
+    apply_model_choice(cfg["llm"])
     if os.environ.get("OPENROUTER_API_KEY"):
         cfg["llm"]["api_key"] = os.environ["OPENROUTER_API_KEY"]
     elif not cfg["llm"]["api_key"]:
@@ -191,3 +197,20 @@ def load_config(path=None, overrides=None):
         if os.path.exists(key_file):
             cfg["llm"]["api_key"] = open(key_file).read().strip()
     return cfg
+
+
+JUDGE_ROLES = ("generator", "evaluator", "dm_", "company_briefing")
+
+
+def apply_model_choice(llm_cfg, firm_model=None, judge_model=None):
+    """Turn the two simple settings (firm agents, judge) into role_models entries. Arguments override the config."""
+    firm = firm_model or llm_cfg.get("firm_model")
+    judge = judge_model or llm_cfg.get("judge_model")
+    rm = dict(llm_cfg.get("role_models") or {})
+    if firm:
+        rm["firm:"] = llm_cfg["firm_model"] = firm
+    if judge:
+        llm_cfg["judge_model"] = judge
+        rm.update({role: judge for role in JUDGE_ROLES})
+    llm_cfg["role_models"] = rm
+    return llm_cfg

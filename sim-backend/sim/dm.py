@@ -106,7 +106,13 @@ Rules you must follow:
    reactions or the outside risks listed below. Most tails are negative (a key customer walks, a plant fire,
    a product recall); sometimes one is positive (a surprise large order). More than one tail is allowed. A tail
    still follows rules 1-6 and the game's limits, and never invents an outside event beyond those given.
-8. Be strictly neutral: favour no firm over another, whoever plays it (an LLM or a human). Judge every firm by
+8. Every narrative says what happens to EVERY firm's move, one clause per firm, and states plainly whether it
+   was delivered, partly delivered, delayed or not delivered, matching its tag.
+9. Look at how the moves affect each other. When several firms draw on the same thing this month (R&D
+   engineers, technicians, suppliers, dealers, customers, a region), write at least one scenario where they compete
+   for it: if all fund R&D, engineers get scarce and dear. Only firms whose own moves use that thing are affected;
+   a firm that did nothing related is not hit.
+10. Be strictly neutral: favour no firm over another, whoever plays it (an LLM or a human). Judge every firm by
    the same standard; good and bad turns fall on firms only through their moves and situation.
 
 Reply with JSON only: {{"scenarios": [{{"cause": "...", "driver": "...", "event_type": "...", "tags": {{"F1": "..."}},
@@ -517,6 +523,7 @@ class DungeonMaster:
                                         recent=", ".join(sorted(recent)) or "none")
         sysmsg += "\n\nROLL MOVES (need tags): " + (", ".join(roll) or "none")
         guessed = {f: guessed_aim(nm[f]["move"]) for f in sim.firm_ids}
+        self.round_collisions = collisions(guessed, roll)   # who chases the same input this month (external rule)
         ratings, mix = {}, {}
         if self.rater_on:   # the DC is set before the story: it shapes how many scenarios of each outcome exist
             ratings = self.rate(t, nm, guessed)
@@ -595,14 +602,18 @@ class DungeonMaster:
             u = uplift(level, C)
             L = aim_list_value * mult / u if aim_list_value > 0 else 0.0
             c = B / L if L > 0 else 0.0
+            # The success scenario delivers V = min(aim, u*B/mult), so the odds are the chance of delivering that:
+            # coverage for the odds is at least 1. An over-ambitious aim no longer drives odds to 0% while the
+            # success still pays the full budget-limited allotment; ambition is the rater's DC.
+            c_odds = max(c, 1.0) if L > 0 else c
             b_fin = min(B, C["coverage_cap"] * L) if L > 0 else B   # beyond the coverage cap neither term moves
             mod = stock_modifier(self.sim, f, [ln["input"] for ln in aim], C, b_fin)
-            odds = band_odds(c, mod["m"], level, C)
+            odds = band_odds(c_odds, mod["m"], level, C)
             V = min(aim_list_value, u * B / mult) if aim_list_value > 0 else 0.0   # list-value euros delivered
             info[f] = {"firm_id": f, "paraphrase": mv["move_stripped"], "level": level, "modifiers": mod,
                        "price_multiplier": mult, "rating": rt,
                        "m": mod["m"], "budget_eur_m": B, "aim": aim, "aim_source": src,
-                       "aim_list_value": aim_list_value, "u": u, "list_budget": L, "coverage": c,
+                       "aim_list_value": aim_list_value, "u": u, "list_budget": L, "coverage": c, "coverage_for_odds": c_odds,
                        "allotment": V, "odds": odds, "headroom": mod["headroom"]}
         return info
 
@@ -648,7 +659,8 @@ class DungeonMaster:
                     lines.append({**ln, "kind": "funded", "tag": tag, "share": share, "eur_m": eur})
                     effects.append({"target": "dm_funded", "op": "add", "value": eur, "firm_id": f,
                                     "market_id": "all", "input": ln["input"], "note": f"{tag}: {ln['cause_quote']}"[:200],
-                                    "clipped": False})
+                                    "clipped": False, "pct_equiv": self.ys.pct_for(f, ln["input"], eur),
+                                    "lag_months": self.ys.lag(ln["input"])})
                 spend = B
                 if tag == "success_with_cost":
                     M = draw_overrun(self.rng, C, "plant" if all(ln["input"] == "capacity" for ln in mi["aim"]) else "novel")
@@ -670,7 +682,18 @@ class DungeonMaster:
             if ln["input"] not in C["external_targets"] + ["customer_base"]:
                 s["rejected"].append({"line": ln, "reason": "external input not allowed"})
                 continue
-            pct = min(ln["size_pct"], C["external_max_pct"])
+            rule = C.get("external_rule", "collision")
+            if rule == "pool_only":
+                s["rejected"].append({"line": ln, "reason": "external_rule pool_only: only moves and pool events move numbers"})
+                continue
+            if rule == "collision":   # only firms whose moves chased the same input this month, on that input
+                grp = getattr(self, "round_collisions", {}).get(ln["input"], [])
+                if ln["firm_id"] not in grp:
+                    s["rejected"].append({"line": ln, "reason": "external_rule collision: no colliding move on "
+                                                               f"{ln['input']} by {ln['firm_id']} this month"})
+                    continue
+            cap = C.get("collision_max_pct", 5) if rule == "collision" else C["external_max_pct"]
+            pct = min(ln["size_pct"], cap)
             sign = 1 if ln["direction"] == "up" else -1
             if ln["input"] == "wildcard":
                 rev = self.sim.cfg["base_firm"]["equipment_revenue_per_month"]

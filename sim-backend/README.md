@@ -53,7 +53,7 @@ python ctl.py runs/<id> shock tariff_pct set 15 --firm F1 --headline "US duty on
 python serve.py --port 8765                                          # HTTP API for a UI
 ```
 
-Human moves need the DM (`--dm`) so they are priced like LLM moves. `--pause-mode exit` saves and exits at a round end (exit code 3); continue with `run.py --resume runs/<id>`.
+The DM is on by default (since 2026-11-28; `--no-dm` for the legacy flow), so human moves are priced like LLM moves. `--pause-mode exit` saves and exits at a round end (exit code 3); continue with `run.py --resume runs/<id>`.
 
 ## Outputs
 

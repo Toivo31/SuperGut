@@ -245,3 +245,58 @@ def test_every_judging_prompt_has_the_neutrality_rule():
     from sim.rater import RATER_SYSTEM
     for p in (NARRATOR_SYSTEM, RATER_SYSTEM, MAPPER_SYSTEM):
         assert "strictly neutral" in p
+
+
+# ------------------------------------------------------------------ odds vs an over-ambitious aim (live UI run, 2026-11-28)
+def test_overambitious_aim_does_not_zero_the_odds(tmp_path):
+    """F2 aimed market access 0.9 -> 1.0 with EUR 6.3M: list price ~EUR 276M, so coverage 0.02 gave 0% odds although
+    the success scenario still paid the full budget-limited allotment. Odds now measure delivering that allotment."""
+    sim = mk(tmp_path)
+    gm = sim.gm
+    nm = gm.normalise({f: {"move": f"{f} expands distribution into the remaining regions.", "budget_raw": 6.3,
+                           "rationale": "t"} for f in sim.firm_ids})
+    big = {f: ([{"firm_id": f, "input": "market_access", "direction": "up", "size_pct": 10, "kind": "funded",
+                 "cause_quote": "t"}], "test") for f in sim.firm_ids}
+    small = {f: ([{**big[f][0][0], "size_pct": 1}], "test") for f in sim.firm_ids}
+    rt = {f: {"level": "standard", "m_final": 1.0} for f in sim.firm_ids}
+    a, b = gm.price_moves(nm, [], big, rt)["F2"], gm.price_moves(nm, [], small, rt)["F2"]
+    assert a["coverage"] < 0.1 and a["coverage_for_odds"] == 1.0
+    assert a["odds"]["success"] > 0.2                       # standard DC at coverage 1, not 0%
+    assert b["odds"]["success"] >= a["odds"]["success"]     # a modest, fully funded aim is never worse
+    assert gm.ys.pct_for("F2", "market_access", gm.ys.price("F2", "market_access", 2)) == pytest.approx(2, abs=1e-3)
+
+
+# ------------------------------------------------------------------ invented outside hits (live UI run, 2026-11-28)
+def _ext_scenario(firm, inp, pct=10):
+    return {"scenario_id": "s9", "driver": "rival_reaction", "cause": "t", "tags": {}, "rejected": [],
+            "lines_llm": [{"firm_id": firm, "input": inp, "direction": "down", "size_pct": pct, "kind": "external",
+                           "cause_quote": "technicians run out"}]}
+
+
+@pytest.mark.parametrize("rule,coll,expect", [
+    ("collision", {"market_access": ["F2", "F3"]}, 0.95),   # colliding firm, contested input: kept, capped at 5%
+    ("collision", {"customer_base": ["F2", "F3"]}, None),   # collision on another input: dropped
+    ("pool_only", {"market_access": ["F2", "F3"]}, None),
+    ("free", {}, 0.90)])
+def test_external_rule(tmp_path, rule, coll, expect):
+    sim = mk(tmp_path)
+    gm = sim.gm
+    gm.cfg["external_rule"] = rule
+    gm.round_collisions = coll
+    inp = "market_access" if expect != 0.90 else "capacity"
+    s = _ext_scenario("F2", inp)
+    nm = gm.normalise({f: {"move": "hold", "budget_raw": 0, "rationale": "t"} for f in sim.firm_ids})
+    eff, _ = gm.build_effects(1, s, nm, gm.price_moves(nm, [], {f: ([], "t") for f in sim.firm_ids}, {}))
+    ext = [e for e in eff if e["target"] == inp]
+    if expect is None:
+        assert not ext and s["rejected"]
+    else:
+        assert ext and ext[0]["value"] == pytest.approx(expect)
+
+
+def test_narrator_is_told_to_make_moves_interact():
+    from sim.dm import NARRATOR_SYSTEM
+    assert "how the moves affect each other" in NARRATOR_SYSTEM and "did nothing related" in NARRATOR_SYSTEM
+def test_rater_rates_this_months_step_not_the_vision():
+    from sim.rater import rater_system
+    assert "not the firm's long-term vision" in rater_system()
