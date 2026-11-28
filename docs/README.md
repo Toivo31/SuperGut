@@ -12,6 +12,7 @@ Start with the design documents; everything else supports them. Where a document
 | [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Being built (Slice 1) | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
 | [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 | [strategic_decision_simulation.pdf](strategic_decision_simulation.pdf) ([LaTeX source](strategic_decision_simulation.tex)) | Half-page note on the learned transition scorer: the scoring interface and the causal-scenario data pipeline. Proposal; no trained scorer or measured results yet | PDF in repo only |
+| [project-calm.md](project-calm.md) | Project CALM, the experimental learned scorer (30M head on a Qwen3-8B encoder): weights, MLX inference on Apple Silicon (`mac_inference/`), the opt-in simulation bridge. Scores are uncalibrated for market outcomes | Repo only |
 
 ## Case data
 
