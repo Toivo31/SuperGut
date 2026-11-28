@@ -58,6 +58,10 @@ Use `"firm_id": "*"` to set every firm's move at once. The reply lists `accepted
 
 Enable the move form only when `accepts` contains `"move"` (at `moves` and `review`).
 
+### Round-by-round mode ("Run next round" button)
+
+Start the run with `"pause_every": ["moves"]` in `POST /runs`. It then stops before the firms decide in every round. The "Run next round" button is `POST /runs/<id>/resume`. Before pressing it the user can post moves or shocks, or post nothing so the LLMs decide. To stop after each round's results instead, use `"pause_every": ["round_end"]`.
+
 ## 5. Inject an outside event (shock)
 
 At any pause point:
