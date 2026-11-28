@@ -81,12 +81,12 @@ JSON: one entry per round: `{round, chosen_scenario, scenarios: [...]}`. Each sc
 - `rejected`: effects the validator dropped, with a reason
 - `probability` from the decision model, `chosen` (true for the applied one; null for every scenario in `ev` mode)
 - `impact_preview` per firm: `delta_npv_horizon` (EUR m change in discounted profit over `horizon_months`, 120 by default), `delta_profit_from_x` (EUR m per month), `one_off_money`
-- newer prompt versions add `kind` (quiet | falls_short | rival_reaction | external | upside), `firms` and `cause`.
+- the DM narrator (dm.enabled) adds `driver` (moves | rival_reaction | outside_event | none, where none is the quiet scenario), `event_type`, `cause`, `mechanism` and an outcome tag per firm (success | success_with_cost | partial | failure). The legacy flow leaves these null.
 
-CSV: one row per round × scenario with `title`, `kind`, `probability`, `chosen`, `n_effects`, `n_rejected`, `narrative`, `delta_npv_<firm>`.
+CSV: one row per round × scenario with `title`, `driver`, `probability`, `chosen`, `n_effects`, `n_rejected`, `narrative`, `delta_npv_<firm>`.
 
 ### rounds.json (the story timeline), one entry per round
-`round`, `moves` (firm → move text), `scenario_ids`, `probabilities`, `chosen_scenario`, `chosen_title`, `chosen_narrative`, `apply_mode`, `decision_model_id`, `decision_model_fallback_used`, `probability_warning`, `applied_effects`, `x_override`, `critic_violations`, `profit_total` and `npv_cumulative` per firm, `llm_calls`, `llm_fallbacks`, `llm_cost_usd_cumulative`.
+`round`, `moves` (firm → move text), `scenario_ids`, `probabilities`, `chosen_scenario`, `chosen_title`, `chosen_narrative`, `apply_mode`, `decision_model_id`, `decision_model_fallback_used`, `probability_warning`, `applied_effects`, `x_override`, `critic_violations` (reserved: always null, no critic is built yet), `profit_total` and `npv_cumulative` per firm, `llm_calls`, `llm_fallbacks`, `llm_cost_usd_cumulative`.
 
 ### effects_applied.csv
 Every effect that actually changed the simulation: `round`, `scenario_id`, `target`, `op`, `value`, `firm_id`, `market_id`, `note`, `clipped`, `spend_after_cash_gate` (investments: the amount a firm could afford).

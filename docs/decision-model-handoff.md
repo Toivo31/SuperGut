@@ -86,7 +86,7 @@ About 14 KB per round with 3 firms and 5 scenarios. Money is EUR million per mon
 | Scenario field | Meaning |
 | --- | --- |
 | `scenario_id` | Key for `probabilities` |
-| `title`, `narrative` | Generator text; from prompt v1 also `kind` (quiet, falls_short, external, reaction, upside, other), `firms`, `cause` |
+| `title`, `narrative` | Generator text; with the DM on also `driver` (moves, rival_reaction, outside_event, none = quiet), `event_type`, `cause`, `mechanism` and an outcome tag per firm |
 | `effects[]` | `{firm_id, market_id, target, op, value, note}`; `mul` 0.95 = 5% lower. Targets: the inputs, `invest_capacity` / `invest_knowledge` (EUR m, pay off after 1 / 12 months), `customer_base`, `wildcard` (one-off money), exogenous targets |
 | `rejected[]` | Effects the code refused, with reasons |
 | `impact_preview[f]` | Code-only: `delta_profit_from_x`, `one_off_money` (includes investment outlays), `wildcard_share`, `high_wildcard_share`, `horizon_months` (120), `delta_npv_horizon` |

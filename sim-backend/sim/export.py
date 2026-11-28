@@ -200,7 +200,7 @@ def export_run(run_dir, status="complete", out_name="export"):
             item["chosen"] = (sid == chosen) if chosen is not None else None
             item["impact_preview"] = _short_preview(s.get("impact_preview"))
             rs.append(item)
-            flat = {"round": t, "scenario_id": sid, "title": s.get("title"), "kind": s.get("kind"),
+            flat = {"round": t, "scenario_id": sid, "title": s.get("title"), "driver": s.get("driver"),
                     "probability": probs.get(sid), "chosen": item["chosen"],
                     "n_effects": len(s.get("effects", [])), "n_rejected": len(s.get("rejected", [])),
                     "narrative": s.get("narrative")}
