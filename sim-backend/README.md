@@ -31,16 +31,17 @@ or serve it over HTTP and set `strategy.decision_model = "http"` and `decision_m
 LLM key: set `OPENROUTER_API_KEY`, or put the key in a file `.openrouter_key` here (git-ignored). Without a key, use `--mock`.
 
 
-## Human controls (pause, manual moves, UI API)
+## Human controls (pause, manual moves, shocks, UI API)
 
 Off by default. Spec: [docs/control-protocol.md](../docs/control-protocol.md).
 
 ```bash
-python run.py --mock --dm --rounds 12 --interventions plan.json      # planned moves
+python run.py --mock --dm --rounds 12 --interventions plan.json      # planned moves and shocks
 python run.py --mock --dm --rounds 12 --pause-at 6:moves             # stop before round 6's moves
 python run.py --mock --dm --rounds 12 --control                      # pause any time with ctl.py
 python ctl.py runs/<id> pause | status | view | list | resume
 python ctl.py runs/<id> move F1 "Open a US assembly line" --budget 20
+python ctl.py runs/<id> shock tariff_pct set 15 --firm F1 --headline "US duty on EU separators"
 python serve.py --port 8765                                          # HTTP API for a UI
 ```
 
