@@ -541,7 +541,7 @@ function drawCity(canvas,market,previous,onFirmHover) {
     if(!width||!height)return;
     const ratio=Math.min(devicePixelRatio||1,2);
     if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);}ctx.setTransform(ratio,0,0,ratio,0,0);
-    const scale=Math.min(width/22,height/13);
+    const scale=Math.min(width/27,height/15.5);
     const c=Math.cos(cityAngle),s=Math.sin(cityAngle);
     const depth=(x,y)=>x*s+y*c;
     function point(x,y,z){
@@ -553,7 +553,7 @@ function drawCity(canvas,market,previous,onFirmHover) {
     function line(a,b,color,lw=1){
       ctx.beginPath();ctx.moveTo(...point(...a));ctx.lineTo(...point(...b));ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();
     }
-    const left=-7,right=7,back=-7,front=7;
+    const left=-8,right=8,back=-8,front=8;
     // Street spacing varies by block, with wider avenues framing downtown.
     const streetX=x=>x+.22*Math.sin(x*.83);
     const streetY=y=>y+.24*Math.sin(y*.67);
@@ -690,35 +690,28 @@ function drawCity(canvas,market,previous,onFirmHover) {
         labels.push([i,...point(x,y,h)]);
       }
     }
-    const fogTime=motion?Math.min(1,Math.max(0,(lastFrame-started-650)/8200)):1;
+    const fogTime=motion?Math.min(1,Math.max(0,(lastFrame-started-500)/8500)):1;
     const fogReveal=fogTime*fogTime*(3-2*fogTime);
-    const fogEdges=[];
-    for(let t=back+.2,n=0;t<front;t+=1.35,n++){
-      fogEdges.push([westEdge-.18,streetY(t),n],[eastEdge+.18,streetY(t),n+11]);
-      fogEdges.push([streetX(t),northEdge-.18,n+23],[streetX(t),southEdge+.18,n+34]);
-    }
+    const cityCorners=[[westEdge,northEdge,0],[eastEdge,northEdge,0],[eastEdge,southEdge,0],[westEdge,southEdge,0]].map(p=>point(...p));
+    const cityRadius=Math.max(...cityCorners.map(([x,y])=>Math.hypot(x-width/2,y-height*.61)));
+    const boxRadius=Math.max(...[[0,0],[width,0],[width,height],[0,height]].map(([x,y])=>Math.hypot(x-width/2,y-height*.61)));
+    // Keep the city clear while one continuous fog field expands from its perimeter.
     ctx.save();
-    for(const [x,y,index] of fogEdges){
-      const [fx,fy]=point(x,y,.18+.12*Math.sin(index*2.1));
-      const drift=motion?Math.sin(lastFrame/1100+index)*scale*.08:0;
-      const radius=scale*(.82+.62*fogReveal)+Math.sin(index*1.7)*scale*.08;
-      const gradient=ctx.createRadialGradient(fx+drift,fy,radius*.08,fx+drift,fy,radius);
-      const centerAlpha=.11+.34*fogReveal;
-      gradient.addColorStop(0,`rgba(255,255,255,${centerAlpha})`);
-      gradient.addColorStop(.42,`rgba(255,255,255,${centerAlpha*.76})`);
-      gradient.addColorStop(1,'rgba(255,255,255,0)');
-      ctx.fillStyle=gradient;
-      ctx.fillRect(fx+drift-radius,fy-radius,radius*2,radius*2);
-    }
-    const cloudRadius=scale*(.7+8.8*fogReveal);
-    const cloudAlpha=.10+.34*fogReveal;
-    const cloud=ctx.createRadialGradient(width/2,height*.61,cloudRadius*.04,width/2,height*.61,cloudRadius);
-    cloud.addColorStop(0,`rgba(255,255,255,${cloudAlpha*.62})`);
-    cloud.addColorStop(.48,`rgba(255,255,255,${cloudAlpha})`);
-    cloud.addColorStop(.82,`rgba(255,255,255,${cloudAlpha*.82})`);
-    cloud.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=cloud;
-    ctx.fillRect(width/2-cloudRadius,height*.61-cloudRadius,cloudRadius*2,cloudRadius*2);
+    ctx.beginPath();
+    ctx.rect(0,0,width,height);
+    ctx.moveTo(...cityCorners[0]);
+    cityCorners.slice(1).forEach(p=>ctx.lineTo(...p));
+    ctx.closePath();
+    ctx.clip('evenodd');
+    const cloudRadius=cityRadius+(boxRadius*1.04-cityRadius)*fogReveal;
+    const cloudField=ctx.createRadialGradient(width/2,height*.61,cityRadius*.94,width/2,height*.61,Math.max(cityRadius*.95,cloudRadius));
+    cloudField.addColorStop(0,'rgba(255,255,255,0)');
+    cloudField.addColorStop(.12,`rgba(255,255,255,${.035*fogReveal})`);
+    cloudField.addColorStop(.48,`rgba(255,255,255,${.12*fogReveal})`);
+    cloudField.addColorStop(.84,`rgba(255,255,255,${.24*fogReveal})`);
+    cloudField.addColorStop(1,`rgba(255,255,255,${.3*fogReveal})`);
+    ctx.fillStyle=cloudField;
+    ctx.fillRect(0,0,width,height);
     ctx.restore();
     towerLabels=labels;
     for(const [i,x,y] of labels){ctx.fillStyle='#272727';ctx.fillRect(x-13,y-22,26,18);ctx.fillStyle=colors[i];ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillText(['1','2','3'][i],x,y-9);}
@@ -890,7 +883,7 @@ function renderTimeline() {
       if(companyPanel.isConnected&&companyRound===round)companyPanel.innerHTML=companySummary(record);
     }).catch(()=>{}).finally(()=>pendingSummaries.delete(round));
   }
-  city.innerHTML='<header class="panel-head"><h3>Tower height represents monthly profit</h3><span class="indicator">Drag to rotate</span><button class="button center-city" type="button">Reset view</button></header><canvas tabindex="0" aria-label="Square 3D city with softly gathering white clouds around its edges. Drag horizontally or use the left and right arrow keys to rotate. Press Home to reset the view. Tower heights amplify monthly profit changes around the starting level. A dashed outline marks the previous roof." style="width:100%;height:clamp(230px,37vw,390px);display:block;touch-action:none;cursor:grab"></canvas><div class="tower-key" aria-label="Tower colors">'+names.map((name,i)=>'<button type="button" style="--firm:'+colors[i]+'">'+esc(name)+'</button>').join('')+'</div><div class="detail"><strong>Demand by firm</strong><p></p></div>';
+  city.innerHTML='<header class="panel-head"><h3>Tower height represents monthly profit</h3><span class="indicator">Drag to rotate</span><button class="button center-city" type="button">Reset view</button></header><canvas tabindex="0" aria-label="Square 3D city with white fog spreading outward from the map edges across the surrounding black canvas. The buildings and streets remain clear. Drag horizontally or use the left and right arrow keys to rotate. Press Home to reset the view. Tower heights amplify monthly profit changes around the starting level. A dashed outline marks the previous roof." style="width:100%;height:clamp(230px,37vw,390px);display:block;touch-action:none;cursor:grab"></canvas><div class="tower-key" aria-label="Tower colors">'+names.map((name,i)=>'<button type="button" style="--firm:'+colors[i]+'">'+esc(name)+'</button>').join('')+'</div><div class="detail"><strong>Demand by firm</strong><p></p></div>';
   const last=log.at(-1);
   city.insertAdjacentHTML('afterbegin','<div class="city-tools"><label>Replay month <input type="range" min="0" max="'+log.length+
     '" step="1" value="'+log.length+'" aria-label="Replay month"'+(!last?' disabled':'')+'><output></output></label>'+
