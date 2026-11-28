@@ -1,0 +1,505 @@
+{
+ "run_id": "mock12",
+ "calibration": {
+  "sigma": 3.3185545280025077,
+  "sigma_source": "calibrated to data margin",
+  "E0": 576.4,
+  "A0": 6.334384671101838,
+  "p0": 1.462795176578813,
+  "q0": 19.702006447275995,
+  "K0": 32.83667741212666,
+  "c0": 1.0,
+  "appeal0": 1.0,
+  "access0": 0.9,
+  "R0": 97.88174149349905,
+  "rd_spend0": 1.3167,
+  "B0": 1278.7253807615184,
+  "F0_per_market": 11.868120000000001,
+  "service_rate": 0.005591505500377232,
+  "capex_per_unit": 6.0,
+  "base_gross_margin": 0.31600150962407625,
+  "base_equipment_revenue_per_market": 28.82,
+  "nash_check": {
+   "nash_price": 1.4627951751850694,
+   "nash_share": 0.050000000131142724,
+   "rel_error_price": 9.52794750296645e-10,
+   "solver": {
+    "converged": true,
+    "iterations": 35,
+    "max_rel_change": 6.355940010177926e-10
+   }
+  }
+ },
+ "rounds": 12,
+ "npv": {
+  "F1": 30.71982519755184,
+  "F2": 50.12968168557966,
+  "F3": 42.152565438551974
+ },
+ "llm_cost_usd": 0.0,
+ "llm_calls": 60,
+ "llm_fallbacks": 0,
+ "exogenous_log": [
+  {
+   "round": 1,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 0.97,
+   "note": "mock"
+  },
+  {
+   "round": 3,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 0.97,
+   "note": "mock"
+  },
+  {
+   "round": 4,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 0.97,
+   "note": "mock"
+  },
+  {
+   "round": 6,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 0.97,
+   "note": "mock"
+  },
+  {
+   "round": 7,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 0.97,
+   "note": "mock"
+  },
+  {
+   "round": 8,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 0.97,
+   "note": "mock"
+  },
+  {
+   "round": 12,
+   "market": "M1",
+   "variable": "expenditure",
+   "firm_id": null,
+   "op": "mul",
+   "value": 0.97,
+   "note": "mock"
+  }
+ ],
+ "timeseries": [
+  {
+   "round": 1,
+   "firm_id": "F1",
+   "price_M1": 1.4627951751850694,
+   "share_M1": 0.050000000131142724,
+   "profit": 4.718218512083111,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.3882185120831,
+   "move": "F1 invests 5 in new capacity.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 1,
+   "firm_id": "F2",
+   "price_M1": 1.4627951834362947,
+   "share_M1": 0.04999999947722631,
+   "profit": 4.718218506198602,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821850619863,
+   "move": "F2 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 1,
+   "firm_id": "F3",
+   "price_M1": 1.4627951763358151,
+   "share_M1": 0.05000000003994518,
+   "profit": 4.718218511262438,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821851126247,
+   "move": "F3 runs a marketing push.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 2,
+   "firm_id": "F1",
+   "price_M1": 1.4609602347147153,
+   "share_M1": 0.050123811108476815,
+   "profit": 4.478657393894291,
+   "wildcard": 7.490970546674116,
+   "cash_after": 140.8668759059774,
+   "move": "F1 invests 5 in new capacity.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 2,
+   "firm_id": "F2",
+   "price_M1": 1.4609602255108056,
+   "share_M1": 0.05012381183628193,
+   "profit": 4.478657397481344,
+   "wildcard": 7.490970544597241,
+   "cash_after": 140.86687590367998,
+   "move": "F2 launches a cost-cutting programme.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 2,
+   "firm_id": "F3",
+   "price_M1": 1.4609602265587336,
+   "share_M1": 0.050123811756654646,
+   "profit": 4.47865739919047,
+   "wildcard": 7.4909705463844665,
+   "cash_after": 140.86687591045293,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 3,
+   "firm_id": "F1",
+   "price_M1": 1.4609456761804265,
+   "share_M1": 0.05002410835932704,
+   "profit": -0.508837074749831,
+   "wildcard": 2.4995259532279377,
+   "cash_after": 140.35803883122756,
+   "move": "F1 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 3,
+   "firm_id": "F2",
+   "price_M1": 1.43746826198274,
+   "share_M1": 0.05193884035338596,
+   "profit": 4.903962209925736,
+   "wildcard": 7.499525953430431,
+   "cash_after": 145.77083811360572,
+   "move": "F2 invests 5 in new capacity.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 3,
+   "firm_id": "F3",
+   "price_M1": 1.4609456762581776,
+   "share_M1": 0.05002410835673968,
+   "profit": 3.4911629275437175,
+   "wildcard": 6.49952595494665,
+   "cash_after": 144.35803883799665,
+   "move": "F3 launches a cost-cutting programme.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 4,
+   "firm_id": "F1",
+   "price_M1": 1.4583916324655217,
+   "share_M1": 0.0501963103394669,
+   "profit": 4.242611619348342,
+   "wildcard": 7.495705166455618,
+   "cash_after": 144.6006504505759,
+   "move": "F1 launches a cost-cutting programme.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 4,
+   "firm_id": "F2",
+   "price_M1": 1.4351577312576063,
+   "share_M1": 0.05211358215015621,
+   "profit": 4.665648466071128,
+   "wildcard": 7.51517891307376,
+   "cash_after": 150.43648657967685,
+   "move": "F2 invests 5 in new capacity.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 4,
+   "firm_id": "F3",
+   "price_M1": 1.459443997103758,
+   "share_M1": 0.05011242976185314,
+   "profit": 4.250474768076351,
+   "wildcard": 7.505705168142469,
+   "cash_after": 148.608513606073,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 5,
+   "firm_id": "F1",
+   "price_M1": 1.4574291826533432,
+   "share_M1": 0.05024709236811218,
+   "profit": 4.007955457353873,
+   "wildcard": 7.501376295069058,
+   "cash_after": 148.60860590792976,
+   "move": "F1 runs a marketing push.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 5,
+   "firm_id": "F2",
+   "price_M1": 1.43326233209288,
+   "share_M1": 0.05225885298052559,
+   "profit": 4.430823348559851,
+   "wildcard": 7.52759956086668,
+   "cash_after": 154.8673099282367,
+   "move": "F2 launches a cost-cutting programme.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 5,
+   "firm_id": "F3",
+   "price_M1": 1.4582512900386746,
+   "share_M1": 0.050180908012386304,
+   "profit": 4.0160315186457805,
+   "wildcard": 7.511144553128416,
+   "cash_after": 152.62454512471876,
+   "move": "F3 launches a cost-cutting programme.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 6,
+   "firm_id": "F1",
+   "price_M1": 1.4574962098770867,
+   "share_M1": 0.05022874137129399,
+   "profit": 4.028729536007335,
+   "wildcard": 7.503804942516473,
+   "cash_after": 152.6373354439371,
+   "move": "F1 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 6,
+   "firm_id": "F2",
+   "price_M1": 1.4334105602463878,
+   "share_M1": 0.05224537646647865,
+   "profit": 4.46117223146263,
+   "wildcard": 7.536802653446454,
+   "cash_after": 159.32848215969932,
+   "move": "F2 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 6,
+   "firm_id": "F3",
+   "price_M1": 1.4583270694178367,
+   "share_M1": 0.05016148749905467,
+   "profit": 4.036548088619411,
+   "wildcard": 7.51340470066465,
+   "cash_after": 156.66109321333818,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 7,
+   "firm_id": "F1",
+   "price_M1": 1.4567234044331958,
+   "share_M1": 0.05026327757665852,
+   "profit": 3.7968413170307684,
+   "wildcard": 7.506612858347676,
+   "cash_after": 156.4341767609679,
+   "move": "F1 runs a marketing push.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 7,
+   "firm_id": "F2",
+   "price_M1": 1.4318410459879634,
+   "share_M1": 0.05236230556422123,
+   "profit": 4.2286928916121695,
+   "wildcard": 7.5463383948657885,
+   "cash_after": 163.5571750513115,
+   "move": "F2 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 7,
+   "firm_id": "F3",
+   "price_M1": 1.457366580061104,
+   "share_M1": 0.05021053097636557,
+   "profit": 3.8048436681334046,
+   "wildcard": 7.51604313907805,
+   "cash_after": 160.46593688147158,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 8,
+   "firm_id": "F1",
+   "price_M1": 1.4561190064107392,
+   "share_M1": 0.050282493972482946,
+   "profit": 3.5677201855936778,
+   "wildcard": 7.506241269131514,
+   "cash_after": 160.00189694656157,
+   "move": "F1 launches a cost-cutting programme.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 8,
+   "firm_id": "F2",
+   "price_M1": 1.4305796272453444,
+   "share_M1": 0.0524514652036075,
+   "profit": 3.998683208621043,
+   "wildcard": 7.552673452129235,
+   "cash_after": 167.55585825993253,
+   "move": "F2 invests 5 in new capacity.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 8,
+   "firm_id": "F3",
+   "price_M1": 1.456612725458489,
+   "share_M1": 0.05024135939191306,
+   "profit": 3.575876916167436,
+   "wildcard": 7.515552348015975,
+   "cash_after": 164.041813797639,
+   "move": "F3 launches a cost-cutting programme.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 9,
+   "firm_id": "F1",
+   "price_M1": 1.4556482298361804,
+   "share_M1": 0.050288755567764944,
+   "profit": 3.3413198053525193,
+   "wildcard": 7.50276790616757,
+   "cash_after": 163.3432167519141,
+   "move": "F1 runs a marketing push.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 9,
+   "firm_id": "F2",
+   "price_M1": 1.4295767769413597,
+   "share_M1": 0.052516375119459155,
+   "profit": 3.7711217928705745,
+   "wildcard": 7.555841485334008,
+   "cash_after": 171.32698005280312,
+   "move": "F2 invests 5 in new capacity.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 9,
+   "firm_id": "F3",
+   "price_M1": 1.456024552756661,
+   "share_M1": 0.05025678039465342,
+   "profit": 3.3496066975330594,
+   "wildcard": 7.511998739716732,
+   "cash_after": 167.39142049517207,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "chosen_scenario": "s1"
+  },
+  {
+   "round": 10,
+   "firm_id": "F1",
+   "price_M1": 1.4556665260099644,
+   "share_M1": 0.05026038161707951,
+   "profit": 3.3496563399897443,
+   "wildcard": 7.49627742077096,
+   "cash_after": 166.69287309190383,
+   "move": "F1 invests 5 in new capacity.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 10,
+   "firm_id": "F2",
+   "price_M1": 1.4296376836169793,
+   "share_M1": 0.05249532538081823,
+   "profit": 3.788531520479725,
+   "wildcard": 7.555890368703635,
+   "cash_after": 175.11551157328284,
+   "move": "F2 launches a cost-cutting programme.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 10,
+   "firm_id": "F3",
+   "price_M1": 1.4560466775569818,
+   "share_M1": 0.05022796342002911,
+   "profit": 3.357860139137375,
+   "wildcard": 7.505457782605588,
+   "cash_after": 170.74928063430946,
+   "move": "F3 invests 5 in new capacity.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 11,
+   "firm_id": "F1",
+   "price_M1": 1.4556049385934287,
+   "share_M1": 0.050128799309513555,
+   "profit": -1.6583460805415742,
+   "wildcard": 2.4902150792278155,
+   "cash_after": 165.03452701136226,
+   "move": "F1 runs a marketing push.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 11,
+   "firm_id": "F2",
+   "price_M1": 1.4047414307120372,
+   "share_M1": 0.05454182101428885,
+   "profit": 4.170679937556193,
+   "wildcard": 7.556330639796356,
+   "cash_after": 179.28619151083905,
+   "move": "F2 invests 5 in new capacity.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 11,
+   "firm_id": "F3",
+   "price_M1": 1.4559816302601931,
+   "share_M1": 0.050096584985400566,
+   "profit": 2.349789663546077,
+   "wildcard": 6.499344580950951,
+   "cash_after": 173.09907029785555,
+   "move": "F3 invests 5 in new capacity.",
+   "chosen_scenario": "s2"
+  },
+  {
+   "round": 12,
+   "firm_id": "F1",
+   "price_M1": 1.4552308474242408,
+   "share_M1": 0.050024674535667814,
+   "profit": -1.6777674730580632,
+   "wildcard": 2.471844178714827,
+   "cash_after": 163.3567595383042,
+   "move": "F1 invests 5 in new capacity.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 12,
+   "firm_id": "F2",
+   "price_M1": 1.3819737388274926,
+   "share_M1": 0.05652386595369378,
+   "profit": 4.576145229154964,
+   "wildcard": 7.563913279941765,
+   "cash_after": 183.86233673999402,
+   "move": "F2 runs a marketing push.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 12,
+   "firm_id": "F3",
+   "price_M1": 1.4559185314498047,
+   "share_M1": 0.04996761120963985,
+   "profit": 2.3397525166768585,
+   "wildcard": 6.490924208593066,
+   "cash_after": 175.43882281453241,
+   "move": "F3 launches a cost-cutting programme.",
+   "chosen_scenario": "s3"
+  }
+ ]
+}

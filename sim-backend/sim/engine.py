@@ -40,8 +40,12 @@ class Simulation:
         self.rng = np.random.default_rng(cfg["seed"])
         self.run_id = run_id or dt.datetime.utcnow().strftime("run_%Y%m%dT%H%M%S")
         self.out_dir = os.path.join(cfg["output_dir"], self.run_id)
-        self.llm = LLMClient(cfg["llm"], mock_fn=agents.mock_fn_factory(np.random.default_rng(cfg["seed"])))
-        self.dm = decision_model or make_decision_model(cfg["strategy"], cfg["seed"])
+        self.llm = LLMClient(cfg["llm"], mock_fn=agents.mock_fn_factory(np.random.default_rng(cfg["seed"]), cfg["seed"]))
+        if decision_model is not None:
+            self.dm, self.dm_fallback = decision_model, make_decision_model(
+                {**cfg["strategy"], "decision_model_enabled": False}, cfg["seed"])[1]
+        else:
+            self.dm, self.dm_fallback = make_decision_model(cfg["strategy"], cfg["seed"])
         self.firm_ids = [f"F{i + 1}" for i in range(cfg["n_firms"])]
         self.market_ids = [m["market_id"] for m in cfg["markets"]]
         self.history = []
@@ -152,13 +156,13 @@ class Simulation:
         K = [xs[f][m]["capacity"] for f in self.firm_ids]
         return {"c": c, "w": w, "K": K, "E": e["expenditure"], "A0": e["outside_option_weight"]}
 
-    def solve_all(self, xs, p_start=None):
+    def solve_all(self, xs, p_start=None, tol=None):
         cc, sv = self.cfg["capacity_curve"], self.cfg["solver"]
         out = {}
         for m in self.market_ids:
             inp = self.market_inputs(m, xs)
             res = solve_market(inp, self.cal["sigma"], cc["kappa"], cc["rho"], damping=sv["damping"],
-                               tol=sv["tol"], max_iter=sv["max_iter"], upper_mult=sv["price_upper_mult"],
+                               tol=tol or sv["tol"], max_iter=sv["max_iter"], upper_mult=sv["price_upper_mult"],
                                p_start=(p_start or {}).get(m))
             res["effective_unit_cost"] = inp["c"]
             res["demand_weight"] = inp["w"]
@@ -213,7 +217,8 @@ class Simulation:
     def step(self):
         t = self.state["round"] + 1
         self.state["round"] = t
-        rec = {"round": t, "run_id": self.run_id}
+        rec = {"round": t, "run_id": self.run_id,
+               "exogenous": copy.deepcopy(self.state["exogenous"])}   # market conditions during this round
 
         # 1-2: x, prices, profits
         xs = {f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids}
@@ -283,8 +288,14 @@ class Simulation:
         request = {"schema_version": self.cfg["schema_version"], "run_id": self.run_id, "round": t,
                    "state": full, "strategic_moves": moves, "scenarios": scenarios,
                    "apply_mode": S["apply_mode"]}
-        response = self.dm.evaluate(request)
-        probs, warn = validate_response(response, request)
+        try:
+            response = self.dm.evaluate(request)
+            probs, warn = validate_response(response, request)
+        except Exception as e:  # noqa: BLE001 - the decision model must never stop the simulation
+            response = self.dm_fallback.evaluate(request)
+            probs, _ = validate_response(response, request)
+            warn = f"decision model failed ({type(e).__name__}: {str(e)[:200]}); used fallback {self.dm_fallback.model_id}"
+            response["fallback_used"] = True
 
         # 8: apply
         effects, chosen = combine(scenarios, probs, S["apply_mode"], self.rng)
@@ -300,12 +311,27 @@ class Simulation:
                    chosen_scenario=chosen, applied=applied,
                    x_next={f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids},
                    exogenous_next=copy.deepcopy(self.state["exogenous"]),
-                   llm_calls=[{k: v for k, v in c.items() if k != "raw"} | {"raw": c.get("raw", "")[:1500]}
+                   llm_calls=[{k: v for k, v in c.items() if k not in ("raw", "system", "user", "parsed")}
+                              | {"raw": c.get("raw", "")[:1500]}
                               for c in self.llm.calls[-(len(self.firm_ids) + 2):]],
                    llm_cost_usd_cumulative=self.llm.cost_usd)
         self.history.append(rec)
         self._save_round(t, rec, request)
+        # full prompts and replies of this round's LLM calls, for auditing and prompt tuning
+        with open(os.path.join(self.out_dir, f"llm_calls_round_{t:03d}.json"), "w") as fh:
+            json.dump(self.llm.calls[-(len(self.firm_ids) + 2):], fh, indent=1, default=float)
+        self._export("running")
         return rec
+
+    def _export(self, status):
+        """Refresh the demo output folder (<run>/export/); never stops the simulation."""
+        if not self.cfg.get("export", True):
+            return
+        try:
+            from .export import export_run
+            export_run(self.out_dir, status=status)
+        except Exception as e:  # noqa: BLE001
+            print(f"warning: export failed: {type(e).__name__}: {e}")
 
     def _update_stocks(self, t, mk, profit):
         st, cal = self.cfg["stocks"], self.cal
@@ -402,7 +428,7 @@ class Simulation:
                 self._grow_exogenous()
                 xs = {f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids}
                 wild = {f: self.wildcard_now(f, tt)["total"] for f in self.firm_ids}
-                mk = self.solve_all(xs, p_start)
+                mk = self.solve_all(xs, p_start, tol=self.cfg["solver"].get("projection_tol", 1e-6))
                 p_start = {m: mk[m]["prices"] for m in self.market_ids}
                 profit = {}
                 for i, f in enumerate(self.firm_ids):
@@ -499,10 +525,13 @@ class Simulation:
         os.makedirs(self.out_dir, exist_ok=True)
         with open(os.path.join(self.out_dir, "config.json"), "w") as fh:
             cfg = copy.deepcopy(self.cfg)
+            if cfg.get("llm", {}).get("api_key"):
+                cfg["llm"]["api_key"] = "<redacted>"     # never write the key to output files
             json.dump(cfg, fh, indent=1)
         for _ in range(rounds or self.cfg["rounds"]):
             self.step()
         s = self.summary()
         with open(os.path.join(self.out_dir, "summary.json"), "w") as fh:
             json.dump(s, fh, indent=1, default=float)
+        self._export("complete")
         return s

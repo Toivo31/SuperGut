@@ -1,0 +1,13 @@
+round,scenario_id,target,op,value,firm_id,market_id,note,clipped
+1,s4,appeal,mul,1.02,F2,M1,"F2 marketing raises appeal, partly offset by price response",False
+1,s4,appeal,mul,1.015,F3,M1,"F3 marketing raises appeal, partly offset by price response",False
+1,s4,appeal,mul,1.005,F1,M1,small marketing push,False
+2,s3,marginal_cost,mul,0.99,F1,M1,similar modest cost improvements at all three firms,False
+2,s3,marginal_cost,mul,0.99,F2,M1,similar modest cost improvements at all three firms,False
+2,s3,marginal_cost,mul,0.99,F3,M1,similar modest cost improvements at all three firms,False
+2,s3,appeal,mul,1.005,F1,M1,similar modest appeal improvements at all three firms,False
+2,s3,appeal,mul,1.005,F2,M1,similar modest appeal improvements at all three firms,False
+2,s3,appeal,mul,1.005,F3,M1,similar modest appeal improvements at all three firms,False
+3,s5,customer_base,mul,1.003,F1,M1,"All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",False
+3,s5,customer_base,mul,1.003,F2,M1,"All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",False
+3,s5,customer_base,mul,1.003,F3,M1,"All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",False

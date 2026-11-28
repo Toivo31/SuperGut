@@ -1,0 +1,185 @@
+[
+ {
+  "round": 1,
+  "moves": {
+   "F1": "Reduce marginal cost in M1 through process improvement.",
+   "F2": "Invest 20M in R&D for M1 to improve appeal",
+   "F3": "Hire skilled workforce to increase M1 capacity by 10% (\u20ac50k investment)."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Market Growth Outpaces Firms' Actions",
+  "chosen_narrative": "M1's market grows at 3% annually, outpacing all firms' actions. Despite their strategic moves, all firms' revenues and profits increase due to market growth, but their market shares remain largely unchanged.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 1.03,
+    "firm_id": null,
+    "market_id": "M1",
+    "note": "M1's market grows at 3% annually",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.718218512083111,
+   "F2": 4.718218506198602,
+   "F3": 4.718218511262438
+  },
+  "npv_cumulative": {
+   "F1": 4.688055422338421,
+   "F2": 4.688055416491531,
+   "F3": 4.688055421522995
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.00026925
+ },
+ {
+  "round": 2,
+  "moves": {
+   "F1": "Allocate \u20ac20m to R&D for M1 to enhance appeal and differentiate our products.",
+   "F2": "Invest 10M in M1 marketing push to boost customer base and market access.",
+   "F3": "Reinvest in R&D to improve 'appeal' in M1 (\u20ac50k, increases profit via higher price)"
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Market Growth Outpaces Investment",
+  "chosen_narrative": "The market for M1 grows at a rate of 3% per year. All firms' investments in R&D and marketing pay off, but the market's growth outpaces their increased capacity and knowledge. All firms see increased revenue and profits.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 1.03,
+    "firm_id": null,
+    "market_id": "M1",
+    "note": "Market for M1 grows at 3% per year.",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 5.026091076691201,
+   "F2": 5.02609106274622,
+   "F3": 5.026091065523306
+  },
+  "npv_cumulative": {
+   "F1": 9.650089335772893,
+   "F2": 9.650089316158752,
+   "F3": 9.650089323931907
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.000541322
+ },
+ {
+  "round": 3,
+  "moves": {
+   "F1": "Invest \u20ac50k in M1's customer base expansion, improving market access.",
+   "F2": "Invest 10M in M1 customer acquisition to increase market access and challenge F3's dominance.",
+   "F3": "Invest 10M in M1 marketing push to boost customer base and market access."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "mostly status quo",
+  "chosen_narrative": "Despite the strategic moves, the market dynamics remain largely unchanged. All firms experience minor improvements in market access, but the increased competition offsets any significant impact on profits.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.02,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "Minimal market access improvement.",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.02,
+    "firm_id": "F2",
+    "market_id": "M1",
+    "note": "Minimal market access improvement.",
+    "clipped": false
+   },
+   {
+    "target": "market_access",
+    "op": "mul",
+    "value": 1.02,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "Minimal market access improvement.",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 5.348037777531018,
+   "F2": 5.348037768731134,
+   "F3": 5.348037777682576
+  },
+  "npv_cumulative": {
+   "F1": 14.896213044980385,
+   "F2": 14.896213016734055,
+   "F3": 14.896213033288069
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.000825812
+ }
+]

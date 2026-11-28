@@ -1,0 +1,48 @@
+# Documentation index
+
+Start with the design documents; everything else supports them. Where a document has an online Claude Doc, that is the editable master and the Markdown file here is a snapshot kept in step with it.
+
+## Design (current)
+
+| Document | What it answers | Online master |
+| --- | --- | --- |
+| [technical-spec.md](technical-spec.md) | How the backend works: decision-model interface, round loop, equations, stocks, parameters, outputs, open issues | [Simulation backend: technical spec](https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg) |
+| [decision-model-handoff.md](decision-model-handoff.md) | For the decision-model builder: exact inputs and outputs, how to plug in (Python class, HTTP, off), errors and fallback | [Decision model handoff](https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf) |
+| [output-protocol.md](output-protocol.md) | For the demo builder: the run output folder (`runs/<run_id>/export/`), every file and field, units, timing, suggested visuals | [Simulation output protocol](https://claude.ai/artifact/8ZwjuQ2tv8f6EQb9fyvKAZ) |
+| [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Being built (Slice 1) | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
+| [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
+| [strategic_decision_simulation.pdf](strategic_decision_simulation.pdf) ([LaTeX source](strategic_decision_simulation.tex)) | Half-page note on the learned transition scorer: the scoring interface and the causal-scenario data pipeline. Proposal; no trained scorer or measured results yet | PDF in repo only |
+
+## Case data
+
+| Document | What it answers | Online master |
+| --- | --- | --- |
+| [vireon-dataset-guide.md](vireon-dataset-guide.md) | The Vireon case in one minute, its hidden traps, which files matter for the sim, inconsistencies, full file map. The CSVs themselves are in the project files (`vireon-data/`), not in this repo | [Vireon dataset guide](https://claude.ai/artifact/WKVkt7aj8VST6i8DdMrvo5) |
+
+## Testing and evaluation
+
+| Document | What it answers |
+| --- | --- |
+| [testing/shock-tests.md](testing/shock-tests.md) | 8 shocks with predictions committed before running, results, and the re-check of the misses |
+| [testing/llm-run-review.md](testing/llm-run-review.md) | First live LLM runs (mistral-nemo, then Sonnet): what went into and out of each call, problems found, prompt tuning plan ([online](https://claude.ai/artifact/TYREm4uCsZoKa6udvJkn2R)) |
+
+Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-backend/examples/).
+
+## Research (literature reviews the design rests on)
+
+| Report | Used for | Notes |
+| --- | --- | --- |
+| [research/Firm stock variables for price sim.md](research/Firm%20stock%20variables%20for%20price%20sim.md) | The four stocks (capacity, knowledge, customer base, cash), their decay and lags | [notes](research/notes/Firm%20stock%20variables%20for%20price%20sim/) |
+| [research/Prompt engineering for simulation LLMs.md](research/Prompt%20engineering%20for%20simulation%20LLMs.md) | Prompt design, coverage rules for the scenario generator, evaluation harness | [notes](research/notes/Prompt%20engineering%20for%20simulation%20LLMs/) |
+| [research/Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md) | "Price the effects, not the moves": code-priced effects and the game-master design, plus a 12-step testing roadmap for the DM; its build spec is [dm-spec.md](dm-spec.md) | [notes](research/notes/Pricing%20strategic%20moves%20and%20stocks/) |
+
+## Ideation (proposals, not built)
+
+| Document | What it answers | Online master |
+| --- | --- | --- |
+| [research/ideation/Gaming, calibration, borrowing and RL.md](research/ideation/Gaming,%20calibration,%20borrowing%20and%20RL.md) | Is judge-gaming a problem without RL; exploit table and defences; strategy-layer calibration; credit line, covenant and default rules | [online](https://claude.ai/artifact/TYLU8nnrSojVPEwrCCRrCw) |
+| [research/ideation/Should we train our firms with RL.md](research/ideation/Should%20we%20train%20our%20firms%20with%20RL.md) | Whether and how to use RL: three routes, benefits, risks, time and cost, verdict and gates | [online](https://claude.ai/artifact/S9tUEY74piDHnUy2S69PxE) |
+
+## Archive (superseded, kept for history)
+
+See [archive/README.md](archive/README.md).

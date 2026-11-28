@@ -1,0 +1,362 @@
+{
+ "schema_version": "0.1",
+ "run_id": "mock12",
+ "round": 8,
+ "state": {
+  "round": 8,
+  "firm_ids": [
+   "F1",
+   "F2",
+   "F3"
+  ],
+  "market_ids": [
+   "M1"
+  ],
+  "exogenous": {
+   "M1": {
+    "growth_pct_yr": 3.0,
+    "input_cost_index": 1.0,
+    "fx_usd_per_eur": 1.16,
+    "interest_rate_pct_yr": 3.0,
+    "tariff_pct": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "fx_exposure": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "outside_option_weight": 6.334384671101838,
+    "name": "Single equipment market",
+    "expenditure": 503.5829580476465
+   }
+  },
+  "markets": {
+   "M1": {
+    "prices": [
+     1.4561190064107392,
+     1.4305796272453444,
+     1.456612725458489
+    ],
+    "quantities": [
+     17.389654926002187,
+     18.46360978313857,
+     17.369539574048922
+    ],
+    "shares": [
+     0.050282493972482946,
+     0.0524514652036075,
+     0.05024135939191306
+    ],
+    "revenue": [
+     25.321407052675923,
+     26.413664001165866,
+     25.300692378914484
+    ],
+    "gross_profit": [
+     7.929598916462165,
+     8.314129756491809,
+     7.928444568151463
+    ],
+    "utilisation": [
+     0.5169146195289199,
+     0.5622861762597186,
+     0.528967634454828
+    ],
+    "outside_share": 0.8470246814319965
+   }
+  },
+  "firms": {
+   "F1": {
+    "firm_id": "F1",
+    "cash": 160.0,
+    "stocks": {
+     "capacity": {
+      "M1": 33.634
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1270.3
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 33.6413,
+      "market_access": 0.8987,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.5062
+     }
+    },
+    "last_profit": 3.568,
+    "utilisation": {
+     "M1": 0.517
+    },
+    "profit_breakdown": {
+     "gross_profit": 7.929598916462165,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.506241269131514,
+     "wildcard_parts": {
+      "service_income": 7.115155827229094,
+      "interest": 0.39108544190241973,
+      "one_offs": []
+     },
+     "total": 3.5677201855936778,
+     "discounted": 3.3892865010211732
+    },
+    "npv_to_date": 27.523209185120983
+   },
+   "F2": {
+    "firm_id": "F2",
+    "cash": 167.56,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1276.4
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 0.98,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.8998,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.5527
+     }
+    },
+    "last_profit": 3.999,
+    "utilisation": {
+     "M1": 0.562
+    },
+    "profit_breakdown": {
+     "gross_profit": 8.314129756491809,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.552673452129235,
+     "wildcard_parts": {
+      "service_income": 7.143780514500956,
+      "interest": 0.4088929376282788,
+      "one_offs": []
+     },
+     "total": 3.998683208621043,
+     "discounted": 3.7986956139566566
+    },
+    "npv_to_date": 34.893125649113685
+   },
+   "F3": {
+    "firm_id": "F3",
+    "cash": 164.04,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1270.1
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.8987,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.5156
+     }
+    },
+    "last_profit": 3.576,
+    "utilisation": {
+     "M1": 0.529
+    },
+    "profit_breakdown": {
+     "gross_profit": 7.928444568151463,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.515552348015975,
+     "wildcard_parts": {
+      "service_income": 7.114387505812296,
+      "interest": 0.40116484220367893,
+      "one_offs": []
+     },
+     "total": 3.575876916167436,
+     "discounted": 3.3970352860682005
+    },
+    "npv_to_date": 31.485392219172144
+   }
+  },
+  "parameters": {
+   "sigma": 3.3185545280025077,
+   "discount_rate_yr": 0.08,
+   "round_length": "month"
+  }
+ },
+ "strategic_moves": {
+  "F1": {
+   "move": "F1 launches a cost-cutting programme.",
+   "rationale": "mock"
+  },
+  "F2": {
+   "move": "F2 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  "F3": {
+   "move": "F3 launches a cost-cutting programme.",
+   "rationale": "mock"
+  }
+ },
+ "scenarios": [
+  {
+   "title": "Status quo",
+   "narrative": "Moves have little effect.",
+   "scenario_id": "s1",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  },
+  {
+   "title": "Moves succeed",
+   "narrative": "Firms execute well.",
+   "scenario_id": "s2",
+   "effects": [
+    {
+     "target": "invest_capacity",
+     "op": "add",
+     "value": 5.0,
+     "firm_id": "F1",
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.98,
+     "firm_id": "F2",
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    },
+    {
+     "target": "wildcard",
+     "op": "add",
+     "value": -1.0,
+     "firm_id": "F3",
+     "market_id": "all",
+     "note": "one-off legal settlement payment",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.016919967243101297,
+     "one_off_money": -5.0,
+     "wildcard_share": 0.9966274193422305,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -7.766758141452613
+    },
+    "F2": {
+     "delta_profit_from_x": 0.3720546346646074,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 63.26408429798204
+    },
+    "F3": {
+     "delta_profit_from_x": -0.016900270576787335,
+     "one_off_money": -1.0,
+     "wildcard_share": 0.9833806017504534,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -3.825627027647954
+    }
+   }
+  },
+  {
+   "title": "Demand dip",
+   "narrative": "Customers delay orders.",
+   "scenario_id": "s3",
+   "effects": [
+    {
+     "target": "expenditure",
+     "op": "mul",
+     "value": 0.97,
+     "firm_id": null,
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.23829933422036476,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -38.24234287818081
+    },
+    "F2": {
+     "delta_profit_from_x": -0.2487381839256848,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -38.682401767027045
+    },
+    "F3": {
+     "delta_profit_from_x": -0.23804856480512981,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -37.96300958185003
+    }
+   }
+  }
+ ],
+ "apply_mode": "sample"
+}

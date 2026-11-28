@@ -103,3 +103,39 @@ def test_long_run_preview(tmp_path):
     eff = [{"target": "marginal_cost", "op": "mul", "value": 0.98, "firm_id": "F1", "market_id": "all"}]
     p1 = sim.impact_preview(1, eff, base)
     assert p1["F1"]["delta_npv_horizon"] > 0 > p1["F2"]["delta_npv_horizon"]
+
+
+def test_api_key_never_written_to_outputs(tmp_path):
+    from sim import Simulation, load_config
+    secret = "sk-or-test-secret-do-not-write"
+    sim = Simulation(load_config(None, {"llm": {"mock": True, "api_key": secret}, "output_dir": str(tmp_path)}),
+                     run_id="k")
+    sim.run(1)
+    for p in tmp_path.rglob("*.json"):
+        assert secret not in p.read_text(), p.name
+    assert list(tmp_path.rglob("llm_calls_round_001.json"))
+
+
+def test_decision_model_toggle_and_fallback(tmp_path):
+    from sim import Simulation, load_config
+    # off: fallback (uniform) is used even though "random" is configured
+    sim = Simulation(load_config(None, {"llm": {"mock": True}, "output_dir": str(tmp_path / "a"),
+                                        "strategy": {"decision_model": "random", "decision_model_enabled": False}}),
+                     run_id="off")
+    rec = sim.step()
+    assert rec["decision_response"]["model_id"] == "uniform-stub"
+    # python plug-in
+    sim = Simulation(load_config(None, {"llm": {"mock": True}, "output_dir": str(tmp_path / "b"),
+                                        "strategy": {"decision_model": "python:examples.decision_model.my_model:MyDecisionModel"}}),
+                     run_id="py")
+    rec = sim.step()
+    assert rec["decision_response"]["model_id"] == "my-model-v0"
+    # a broken model falls back instead of stopping the run
+    class Broken:
+        model_id = "broken"
+        def evaluate(self, request):
+            return {"probabilities": {"nope": 1.0}}
+    sim = Simulation(load_config(None, {"llm": {"mock": True}, "output_dir": str(tmp_path / "c")}), run_id="br",
+                     decision_model=Broken())
+    rec = sim.step()
+    assert rec["decision_response"].get("fallback_used") and "failed" in rec["probability_warning"]

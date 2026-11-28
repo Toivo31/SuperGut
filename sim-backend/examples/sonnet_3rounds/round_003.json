@@ -1,0 +1,595 @@
+{
+ "round": 3,
+ "run_id": "sonnet_3rounds",
+ "x": {
+  "F1": {
+   "M1": {
+    "marginal_cost": 0.99,
+    "appeal": 1.0100249999999997,
+    "capacity": 32.83667741212666,
+    "market_access": 0.9000194648944995,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 7.503440099119683
+   }
+  },
+  "F2": {
+   "M1": {
+    "marginal_cost": 0.99,
+    "appeal": 1.0251,
+    "capacity": 32.83667741212666,
+    "market_access": 0.9000680719959758,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 7.505062014879098
+   }
+  },
+  "F3": {
+   "M1": {
+    "marginal_cost": 0.99,
+    "appeal": 1.0200749999999998,
+    "capacity": 32.83667741212666,
+    "market_access": 0.900052000717514,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 7.504524923040693
+   }
+  }
+ },
+ "markets": {
+  "M1": {
+   "prices": [
+    1.4522064970649713,
+    1.453920414473998,
+    1.4533385915640373
+   ],
+   "quantities": [
+    20.381732765389817,
+    20.606237807962447,
+    20.53211477285976
+   ],
+   "shares": [
+    0.051098243187836616,
+    0.051722062227258454,
+    0.05151538851663067
+   ],
+   "revenue": [
+    29.598484743341096,
+    29.959829814502527,
+    29.84011476581917
+   ],
+   "variable_cost": [
+    20.193485938432648,
+    20.41773994752117,
+    20.343675511031815
+   ],
+   "gross_profit": [
+    9.404998804908448,
+    9.542089866981357,
+    9.496439254787354
+   ],
+   "utilisation": [
+    0.6207002160901576,
+    0.6275372367714803,
+    0.6252799123116276
+   ],
+   "outside_share": 0.8456643060682743,
+   "solver": {
+    "converged": true,
+    "iterations": 239,
+    "max_rel_change": 4.2335523095016844e-10
+   },
+   "effective_unit_cost": [
+    0.99,
+    0.99,
+    0.99
+   ],
+   "demand_weight": [
+    0.9090421600300665,
+    0.9226597806030747,
+    0.918120544631918
+   ]
+  }
+ },
+ "profit": {
+  "F1": {
+   "gross_profit": 9.404998804908448,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 7.503440099119683,
+   "wildcard_parts": {
+    "service_income": 7.150515472249557,
+    "interest": 0.3529246268701258,
+    "one_offs": []
+   },
+   "total": 5.04031890402813,
+   "discounted": 4.944268833604988
+  },
+  "F2": {
+   "gross_profit": 9.542089866981357,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 7.505062014879098,
+   "wildcard_parts": {
+    "service_income": 7.151802806374447,
+    "interest": 0.3532592085046508,
+    "one_offs": []
+   },
+   "total": 5.179031881860453,
+   "discounted": 5.080338448677318
+  },
+  "F3": {
+   "gross_profit": 9.496439254787354,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 7.504524923040693,
+   "wildcard_parts": {
+    "service_income": 7.151377148865313,
+    "interest": 0.35314777417537924,
+    "one_offs": []
+   },
+   "total": 5.132844177828046,
+   "discounted": 5.035030913600381
+  }
+ },
+ "stocks_after_update": {
+  "F1": {
+   "capacity": {
+    "M1": 32.83667741212666
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1279.495875137115
+   },
+   "cash": 146.21016965207846
+  },
+  "F2": {
+   "capacity": {
+    "M1": 32.83667741212666
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1279.9470632221758
+   },
+   "cash": 146.48271528372078
+  },
+  "F3": {
+   "capacity": {
+    "M1": 32.83667741212666
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1279.7979873544225
+   },
+   "cash": 146.39195384797975
+  }
+ },
+ "moves": {
+  "F1": {
+   "move": "Invest about EUR 10M in a further R&D and process-efficiency tranche to cut marginal cost and lift appeal, plus a EUR 3M marketing push in M1. Add no capacity (62% utilised). Keep roughly EUR 130M cash as a reserve.",
+   "rationale": "Margins are thin (price 1.45 vs cost 0.99), so cost and appeal gains compound, while idle capacity makes expansion unwarranted."
+  },
+  "F2": {
+   "move": "Invest EUR 15M in a further R&D and process tranche to lower marginal cost and lift appeal, and add a EUR 4M marketing push in M1 to grow the customer base. Add no capacity (63% utilised). Keep about EUR 120M cash as a buffer.",
+   "rationale": "Margins over cost are thin (price 1.45 vs cost 0.99) and capacity is slack, so cost cuts and demand-building raise discounted profit more than capacity does."
+  },
+  "F3": {
+   "move": "Invest about EUR 10M in process R&D to cut marginal cost further and EUR 3M in targeted marketing in M1 to build customer base and appeal. Add no capacity (62% utilised). Keep over EUR 120M cash as a reserve.",
+   "rationale": "With prices near 1.45 against a marginal cost of 0.99, lower cost and higher appeal raise margin and share, and spare capacity makes new capacity unnecessary."
+  }
+ },
+ "scenarios": [
+  {
+   "title": "Mostly status quo, small gains",
+   "narrative": "All three firms spend on R&D and marketing, but knowledge and appeal respond with a lag and the effects are small within one month. Prices stay near 1.45 and shares near 5% each, with the outside option still taking about 84%. Profits stay around 5 per firm, a bit lower after the extra spending.",
+   "scenario_id": "s1",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  },
+  {
+   "title": "F2 edges ahead on appeal",
+   "narrative": "F2's larger EUR 15M R&D tranche and EUR 4M marketing give it the biggest appeal and customer-base gain. It takes a little share from F1 and F3 and its utilisation rises slightly above 63%. Its cash falls the most, to about 120M, but it stays well funded, and rivals' margins are only slightly squeezed.",
+   "scenario_id": "s2",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.01,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "F2's larger R&D tranche and marketing give it the biggest appeal gain",
+     "clipped": false
+    },
+    {
+     "target": "customer_base",
+     "op": "mul",
+     "value": 1.005,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "F2's EUR 4M marketing push grows its customer base slightly more than rivals'",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.004516530344528036,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -0.5474043183297681
+    },
+    "F2": {
+     "delta_profit_from_x": 0.10203981087550318,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 15.162706650293785
+    },
+    "F3": {
+     "delta_profit_from_x": -0.004552572776749031,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -0.5479927980118191
+    }
+   }
+  },
+  {
+   "title": "Cost cuts passed into lower prices",
+   "narrative": "Lower marginal cost from the R&D tranches lets firms trim prices to win share from the outside option. With sigma around 3.3 this raises volumes a little, and utilisation moves toward 65%. Because all three do the same, the price cuts offset each other. Unit margins narrow slightly and gross profit gains are modest.",
+   "scenario_id": "s3",
+   "effects": [
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.99,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "R&D and process tranches at all three firms lower unit cost by about 1%, which they pass into slightly lower prices",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.99,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "R&D and process tranches at all three firms lower unit cost by about 1%, which they pass into slightly lower prices",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.99,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "R&D and process tranches at all three firms lower unit cost by about 1%, which they pass into slightly lower prices",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.18741633154468929,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 29.778313706090557
+    },
+    "F2": {
+     "delta_profit_from_x": 0.18932839252910583,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 29.680345404034483
+    },
+    "F3": {
+     "delta_profit_from_x": 0.18869905369716733,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 29.713533274873043
+    }
+   }
+  },
+  {
+   "title": "Spending outpaces payoff",
+   "narrative": "The R&D benefits are delayed or smaller than hoped, while the marketing and R&D outlays hit this month's profit. Reported profit drops below recent levels for all three, and F2 falls furthest. Demand barely moves, since growth is only 3% a year and the outside option is still large. Cash buffers remain ample, so nobody is under financial pressure.",
+   "scenario_id": "s4",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  },
+  {
+   "title": "Marketing mostly cancels out",
+   "narrative": "Because all three firms push marketing at the same time, the customer-base gains largely offset each other. The combined effort lifts total inside-market share only slightly at the expense of the outside option. Shares stay almost equal, and the spending mainly raises costs without changing relative positions.",
+   "scenario_id": "s5",
+   "effects": [
+    {
+     "target": "customer_base",
+     "op": "mul",
+     "value": 1.003,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+     "clipped": false
+    },
+    {
+     "target": "customer_base",
+     "op": "mul",
+     "value": 1.003,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+     "clipped": false
+    },
+    {
+     "target": "customer_base",
+     "op": "mul",
+     "value": 1.003,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.007172699127586668,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 1.5994175087082567
+    },
+    "F2": {
+     "delta_profit_from_x": 0.00725817501513859,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 1.5983458931457335
+    },
+    "F3": {
+     "delta_profit_from_x": 0.007229892670309823,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 1.5987104360459625
+    }
+   }
+  }
+ ],
+ "decision_request_file": "decision_round_003_request.json",
+ "decision_response": {
+  "schema_version": "0.1",
+  "round": 3,
+  "model_id": "uniform-stub",
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  }
+ },
+ "probabilities": {
+  "s1": 0.2,
+  "s2": 0.2,
+  "s3": 0.2,
+  "s4": 0.2,
+  "s5": 0.2
+ },
+ "probability_warning": null,
+ "chosen_scenario": "s5",
+ "applied": {
+  "effects": [
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 1.003,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 1.003,
+    "firm_id": "F2",
+    "market_id": "M1",
+    "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 1.003,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+    "clipped": false
+   }
+  ]
+ },
+ "x_next": {
+  "F1": {
+   "M1": {
+    "marginal_cost": 0.99,
+    "appeal": 1.0100249999999997,
+    "capacity": 32.83667741212666,
+    "market_access": 0.9009719510416456,
+    "fixed_cost": 11.868120000000001
+   }
+  },
+  "F2": {
+   "M1": {
+    "marginal_cost": 0.99,
+    "appeal": 1.0251,
+    "capacity": 32.83667741212666,
+    "market_access": 0.9010672520869719,
+    "fixed_cost": 11.868120000000001
+   }
+  },
+  "F3": {
+   "M1": {
+    "marginal_cost": 0.99,
+    "appeal": 1.0200749999999998,
+    "capacity": 32.83667741212666,
+    "market_access": 0.901035766521076,
+    "fixed_cost": 11.868120000000001
+   }
+  }
+ },
+ "exogenous_next": {
+  "M1": {
+   "growth_pct_yr": 3.0,
+   "input_cost_index": 1.0,
+   "fx_usd_per_eur": 1.16,
+   "interest_rate_pct_yr": 3.0,
+   "tariff_pct": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "fx_exposure": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "outside_option_weight": 6.334384671101838,
+   "name": "Single equipment market",
+   "expenditure": 580.6752001726854,
+   "fx_base": 1.16
+  }
+ },
+ "llm_calls": [
+  {
+   "role": "firm:F1",
+   "model": "anthropic/claude-sonnet-5.5",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 0.003644,
+   "prompt_tokens": 1037,
+   "completion_tokens": 157,
+   "latency_s": 1.76,
+   "raw": "{\"move\": \"Invest about EUR 10M in a further R&D and process-efficiency tranche to cut marginal cost and lift appeal, plus a EUR 3M marketing push in M1. Add no capacity (62% utilised). Keep roughly EUR 130M cash as a reserve.\", \"rationale\": \"Margins are thin (price 1.45 vs cost 0.99), so cost and appeal gains compound, while idle capacity makes expansion unwarranted.\"}"
+  },
+  {
+   "role": "firm:F2",
+   "model": "anthropic/claude-sonnet-5.5",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 0.003718,
+   "prompt_tokens": 1039,
+   "completion_tokens": 164,
+   "latency_s": 1.92,
+   "raw": "{\"move\": \"Invest EUR 15M in a further R&D and process tranche to lower marginal cost and lift appeal, and add a EUR 4M marketing push in M1 to grow the customer base. Add no capacity (63% utilised). Keep about EUR 120M cash as a buffer.\", \"rationale\": \"Margins over cost are thin (price 1.45 vs cost 0.99) and capacity is slack, so cost cuts and demand-building raise discounted profit more than capacity does.\"}"
+  },
+  {
+   "role": "firm:F3",
+   "model": "anthropic/claude-sonnet-5.5",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 0.003628,
+   "prompt_tokens": 1039,
+   "completion_tokens": 155,
+   "latency_s": 2.12,
+   "raw": "{\"move\": \"Invest about EUR 10M in process R&D to cut marginal cost further and EUR 3M in targeted marketing in M1 to build customer base and appeal. Add no capacity (62% utilised). Keep over EUR 120M cash as a reserve.\", \"rationale\": \"With prices near 1.45 against a marginal cost of 0.99, lower cost and higher appeal raise margin and share, and spare capacity makes new capacity unnecessary.\"}"
+  },
+  {
+   "role": "generator",
+   "model": "anthropic/claude-sonnet-5.5",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 0.012016,
+   "prompt_tokens": 2768,
+   "completion_tokens": 648,
+   "latency_s": 6.23,
+   "raw": "{\"scenarios\":[{\"title\":\"Mostly status quo, small gains\",\"narrative\":\"All three firms spend on R&D and marketing, but knowledge and appeal respond with a lag and the effects are small within one month. Prices stay near 1.45 and shares near 5% each, with the outside option still taking about 84%. Profits stay around 5 per firm, a bit lower after the extra spending.\"},{\"title\":\"F2 edges ahead on appeal\",\"narrative\":\"F2's larger EUR 15M R&D tranche and EUR 4M marketing give it the biggest appeal and customer-base gain. It takes a little share from F1 and F3 and its utilisation rises slightly above 63%. Its cash falls the most, to about 120M, but it stays well funded, and rivals' margins are only slightly squeezed.\"},{\"title\":\"Cost cuts passed into lower prices\",\"narrative\":\"Lower marginal cost from the R&D tranches lets firms trim prices to win share from the outside option. With sigma around 3.3 this raises volumes a little, and utilisation moves toward 65%. Because all three do the same, the price cuts offset each other. Unit margins narrow slightly and gross profit gains are modest.\"},{\"title\":\"Spending outpaces payoff\",\"narrative\":\"The R&D benefits are delayed or smaller than hoped, while the marketing and R&D outlays hit this month's profit. Reported profit drops below recent levels for all three, and F2 falls furthest. Demand barely moves, since growth is only 3% a year and the outside option is still large. Cash buffers remain ample, so nobody is under financial pressure.\""
+  },
+  {
+   "role": "evaluator",
+   "model": "anthropic/claude-sonnet-5.5",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 0.01735,
+   "prompt_tokens": 4435,
+   "completion_tokens": 848,
+   "latency_s": 6.31,
+   "raw": "{\"scenarios\":[{\"scenario_id\":\"s1\",\"effects\":[]},{\"scenario_id\":\"s2\",\"effects\":[{\"firm_id\":\"F2\",\"market_id\":\"M1\",\"target\":\"appeal\",\"op\":\"mul\",\"value\":1.01,\"note\":\"F2's larger R&D tranche and marketing give it the biggest appeal gain\"},{\"firm_id\":\"F2\",\"market_id\":\"M1\",\"target\":\"customer_base\",\"op\":\"mul\",\"value\":1.005,\"note\":\"F2's EUR 4M marketing push grows its customer base slightly more than rivals'\"}]},{\"scenario_id\":\"s3\",\"effects\":[{\"firm_id\":\"all\",\"market_id\":\"M1\",\"target\":\"marginal_cost\",\"op\":\"mul\",\"value\":0.99,\"note\":\"R&D and process tranches at all three firms lower unit cost by about 1%, which they pass into slightly lower prices\"}]},{\"scenario_id\":\"s4\",\"effects\":[]},{\"scenario_id\":\"s5\",\"effects\":[{\"firm_id\":\"all\",\"market_id\":\"M1\",\"target\":\"customer_base\",\"op\":\"mul\",\"value\":1.003,\"note\":\"All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other\"}]}]}"
+  }
+ ],
+ "llm_cost_usd_cumulative": 0.146478
+}

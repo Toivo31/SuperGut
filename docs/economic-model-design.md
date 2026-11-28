@@ -37,7 +37,7 @@ s_i = w_i p_i^(1-sigma) / (A0 + sum_j w_j p_j^(1-sigma)),   q_i = s_i E / p_i,  
 | Differentiated products | Identical homogeneous Bertrand firms price at cost, but Vireon earns 31.6% gross margin. Differentiation is the standard way to get positive margins with price setting | Homogeneous goods |
 | CES shares | Standard in trade work on tariffs, where import demand is CES across sources (Armington). The 2018 US tariff studies use it and estimate substitution elasticities ([Fajgelbaum et al.](https://www.nber.org/papers/w25638.pdf)). It needs two parameters: sigma and the outside weight | Logit. Its market-size and outside-good parameters cannot be identified from 24 data points ([Berry 1994](https://ideas.repec.org/a/rje/randje/v25y1994isummerp242-262.html)). Linear demand needs an intercept per firm |
 | Outside option A0 | Lets the whole market shrink when all firms raise prices, so a joint price rise is not free. Calibrated so each firm has a 5% share and 85% of spending goes elsewhere | No outside good. Total sales would then be fixed and prices would only reshuffle shares |
-| sigma calibrated to the margin | With s = 5% and a soft capacity cost, matching the 31.6% margin gives sigma = 4.16. That is close to the ~3 from the earlier spec, which ignored capacity costs | Taking sigma from the literature: published estimates for equipment vary too widely to pin it down |
+| sigma calibrated to the margin | With s = 5% and a soft capacity cost, matching the 31.6% margin gives sigma = 3.32 at the calibrated 60% utilisation. That is close to the ~3 from the earlier spec | Taking sigma from the literature: published estimates for equipment vary too widely to pin it down |
 | Soft capacity cap | Marginal cost rises steeply near capacity: mc = c(1 + kappa u^rho) with rho = 10. This follows Besanko et al. (2010), who use the same form with a Bertrand game and show it keeps a pure-strategy equilibrium. It also reflects Kreps and Scheinkman: capacity committed first, then price competition ([Kreps & Scheinkman 1983](https://ideas.repec.org/a/rje/bellje/v14y1983iautumnp326-337.html)) | A hard cap, which can break the existence of a price equilibrium |
 
 The solver iterates best responses until no firm wants to change its price, which defines a Nash equilibrium. In the symmetric base case it matches the analytic markup formula to 4e-11.
@@ -77,20 +77,49 @@ Scenario effects are immediate: one-month money, or a permanent change to x from
 | Stock | Delay | Decay | Source |
 | --- | --- | --- | --- |
 | Capacity | 1 month after payment (close to immediate) | 10%/yr | lit: build lag as in Dosi et al. (2008); depreciation as for equipment |
-| Knowledge (R&D) | 18 months, with a random success factor (mean 1, sd 0.3) | 15%/yr | lit: R&D pays off after 1 to 2.5 years ([Hall, Mairesse & Mohnen 2010](https://nber.org/system/files/working_papers/w15622/w15622.pdf)) |
+| Knowledge (R&D) | 12 months, with a random success factor (mean 1, sd 0.3) | 15%/yr | lit: R&D pays off after 1 to 2.5 years ([Hall, Mairesse & Mohnen 2010](https://nber.org/system/files/working_papers/w15622/w15622.pdf)) |
 | Customer base | None: built by units sold each month | 17%/yr churn | lit and data: Vireon renewals fell from 94% to 84% |
 
 The outlay is paid as one-off money next month, and the stock grows when the pipeline item arrives. Every month the stocks are mapped to x again, so the payoff reaches prices automatically.
 
-**The long-run preview.** For each scenario, the code runs the market forward 36 months with no LLM calls, once with the scenario and once without. It reports the difference in each firm's discounted profit. This lets the decision model see both the cost and the later benefit of an investment. Results from the calibrated base state:
+**The long-run preview.** For each scenario, the code runs the market forward 120 months with no LLM calls, once with the scenario and once without. It reports the difference in each firm's discounted profit. This lets the decision model see both the cost and the later benefit of an investment. Results from the calibrated base state:
 
-| Scenario effect on firm F1 | Next-month profit change | 36-month discounted profit change |
+| Scenario effect on firm F1 | Next-month profit change | 120-month discounted profit change |
 | --- | --- | --- |
-| Marginal cost -2%, permanent | +EUR 0.39M | +EUR 14.4M (rivals -0.16M each) |
-| Invest EUR 20M in capacity | -EUR 20M | -EUR 8.8M (rivals -0.9M each) |
-| Invest EUR 20M in R&D | -EUR 20M | -EUR 18.6M (most of the payoff comes after month 36) |
+| Marginal cost -2%, permanent | +EUR 0.39M | +EUR 64.4M (rivals -2.3M each) |
+| Invest EUR 20M in capacity | -EUR 20M | -EUR 15.9M (rivals -0.8M each) |
+| Invest EUR 20M in R&D | -EUR 20M | +EUR 9.8M (rivals -1.3M each); over 36 months it would show -12.0M |
 
-**Open choice:** the 18-month R&D lag comes from the literature, but in a 12- to 36-month run it makes R&D close to useless. It is a set parameter (`knowledge_lag_rounds`). Shortening it to around 6 months would make R&D a live strategic option in the demo, at the cost of realism. The preview also ignores value beyond 36 months; adding a terminal value for the stocks is a possible later step.
+**Decided (2026-11-28): calibrate R&D to its measured return, 12-month lag, 120-month preview.** The investigation showed the lag matters little; the elasticity of cost and appeal to knowledge decides whether R&D pays. The elasticity is now set so that R&D earns about 20%/yr, the low end of the 20 to 30% private returns in Hall, Mairesse & Mohnen (2010), and the lag is 12 months, the low end of their 1 to 2.5 years. The preview runs 120 months so that the R&D payoff is visible to the decision model; over 36 months an R&D investment would always look like a loss. Utilisation was recalibrated at the same time from 80% to 60%, because 80% gave a tariff pass-through of 0.30 against Vireon's roughly 0.9. Both choices are checked by automated tests (`tests/test_economics.py`, `tests/test_shocks.py`).
+
+**The cash ledger.** Cash is the fourth stock, but it is an account, not a productive asset, so it does not depreciate: money does not wear out, it earns interest. Each month the code does one booking, and a test checks that end cash always equals start cash plus the sum of profits.
+
+```
+cash(t+1) = cash(t) + gross profit(t) - fixed cost(t) + service income(t) + interest(t) + one-offs(t)
+```
+
+| Item | Direction | How it is set |
+| --- | --- | --- |
+| Start balance | | 3 months of total revenue, about EUR 132M per firm (set parameter) |
+| Gross profit from equipment sales | adds | From the Nash prices and volumes of the month |
+| Fixed cost | draws | Calibrated to a 10% operating margin; includes maintenance capex and base R&D |
+| Service income | adds | 0.0056 per customer in the base per month, about EUR 7.2M at the start |
+| Interest | adds | 3%/yr on positive cash only |
+| Investment outlays (capacity, R&D) | draws | Booked as a one-off payment the month after the move, the stock arrives after its lag |
+| Other one-offs (wildcard) | either | Fines, settlements, subsidies, contract fees; named cause, cap a quarter of monthly revenue |
+
+**When cash runs low.** Only one rule acts: the cash gate scales an investment down to the cash left after payments already due that month (`cash_gate = scale_down`), and the round record logs the amount actually spent. There is no borrowing, no interest charged on negative cash and no bankruptcy: losses or fines can push cash below zero and the firm carries on. The firm LLM sees its cash and is told to respect it, and the scenario generator is told to judge feasibility from cash. Cash also counts toward the score, since the objective is discounted profit, which is the same as discounted cash flow here.
+
+**How much each stock matters today.** An honest review after the tests and the first live run: the mechanics of all four stocks work as designed, but two are close to decorative at the current calibration, and in the live run the LLM evaluator bypassed the investment stocks entirely.
+
+| Stock | What feeds it | What it changes | Effect size now | In the live run | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| Capacity | invest_capacity, 1-month lag, 10%/yr decay | Soft capacity cost (marginal cost rises near full use) | Small: at 60% use, +5% capacity lowers price 0.2% and a EUR 10M build loses about 0.02 per month; matters only if demand grows a lot or capacity is cut (-20% raises price 1.9%) | Never used; the evaluator gave a free capacity x1.1 instead | **Underused** |
+| Knowledge (R&D) | invest_knowledge, 12-month lag, 15%/yr decay | Marginal cost and appeal, elasticity 0.08 each | Real but late: EUR 10M lifts monthly profit about 0.20 from month 16 (about 24%/yr); nothing shows in runs of 12 rounds or fewer | Never used; free appeal x1.05 to x1.1 instead (the same appeal through R&D would cost about EUR 225M) | **Underused (bypassed)** |
+| Customer base | Units sold each month, 17%/yr churn, customer_base effects | Market access (elasticity 0.3) and service income | Moderate and slow: losing 20% of customers cuts share 5.5% and service income 20%, a quarter recovered in 24 months | Used once (x0.8 in one scenario); marketing moves went to free access multipliers | Works, lightly used |
+| Cash | Profits and one-offs | Gates investment; earns interest | Rarely binds: start cash EUR 132M is above the investment cap (2 months of equipment revenue, about EUR 58M) and profits are positive | Investments were never booked, so cash never moved except through profit | **Underused as a constraint** |
+
+**What would make the stocks matter.** (1) The biggest fix is in code: when a firm's move spends money, convert the scenario's free multipliers for that firm into invest_capacity or invest_knowledge with the stated amount, so the cash and the lags apply. (2) Give the firm prompt a price list of moves and their lags. (3) Optional realism: borrowing at a spread over the interest rate and a distress rule below zero cash, so cash becomes a real constraint. Details and the evidence are in [testing/llm-run-review.md](testing/llm-run-review.md) ([Claude Doc](https://claude.ai/artifact/TYREm4uCsZoKa6udvJkn2R)).
 
 ## Strategy layer economics
 
@@ -115,18 +144,18 @@ The base state is 3 identical firms, each a copy of Vireon's equipment business,
 | Equipment revenue per firm | EUR 28.82M a month | data | Vireon pumps and separators, Dec 2025 to Nov 2026 |
 | Equipment gross margin | 31.6% | data | same |
 | Service gross profit | EUR 7.15M a month | data | Vireon lifecycle service line |
-| Elasticity sigma | 4.16 | calibrated | chosen so the Nash margin equals 31.6% |
+| Elasticity sigma | 3.32 | calibrated | chosen so the Nash margin equals 31.6% |
 | Capacity curve kappa, rho | 1.0, 10 | lit | Besanko et al. (2010) |
 | Capacity depreciation | 10%/yr | lit | equipment depreciation |
-| Knowledge depreciation, lag | 15%/yr, 18 months | lit | Hall, Mairesse & Mohnen (2010) |
-| Knowledge elasticity | 0.04 on cost, 0.04 on appeal | lit | 0.08 R&D output elasticity, split between the two |
+| Knowledge depreciation, lag | 15%/yr, 12 months | lit | Hall, Mairesse & Mohnen (2010) |
+| Knowledge elasticity | 0.08 on cost, 0.08 on appeal | calibrated | a total of 0.16 gives a private return on R&D of about 20%/yr, inside the 20 to 30% literature range (Hall, Mairesse & Mohnen 2010); the shock test measures 24%/yr gross |
 | Customer churn | 17%/yr | lit + data | Vireon renewal decline (no peer-reviewed B2B churn rate found) |
 | Market growth | 3%/yr | data | Europe dosing-pump market |
 | Firms | 3 | **set parameter** | Tuomas |
 | Markets | 1 | **set parameter** | Tuomas: one market for now |
 | Share per firm | 5% | **set parameter** | Vireon is about 2-9% by region |
 | Fixed cost | EUR 11.87M a month | **set parameter** | gives a 10% operating margin; Vireon's opex is not in the data |
-| Starting utilisation | 80% | **set parameter** | typical spare capacity for made-to-order plants |
+| Starting utilisation | 60% | calibrated | 60% gives tariff pass-through 0.92, matching Vireon's 2025 behaviour (about 12% surcharge on about 13 pp extra duty, roughly 0.9); 80% gave only 0.30 |
 | Starting market access | 0.9 | **set parameter** | leaves room for access to grow |
 | Price of capacity | 6 months of unit cost per unit a month | **set parameter** | capacity worth about a third of annual revenue |
 | R&D intensity | 3% of revenue | **set parameter** | typical for industrial machinery |
@@ -135,7 +164,7 @@ The base state is 3 identical firms, each a copy of Vireon's equipment business,
 | Interest rate | 3%/yr | **set parameter** | |
 | Discount rate | 8%/yr | **set parameter** | Tuomas, arbitrary start |
 | Wildcard cap | 0.25 months of revenue | **set parameter** | keeps one-off money small |
-| Preview horizon | 36 months | **set parameter** | covers capacity payback and the start of R&D payback |
+| Preview horizon | 120 months | **set parameter** | covers capacity payback and the start of R&D payback |
 
 ## Limitations
 
@@ -160,4 +189,4 @@ The base state is 3 identical firms, each a copy of Vireon's equipment business,
 - [Hall, Mairesse & Mohnen 2010: returns to R&D](https://nber.org/system/files/working_papers/w15622/w15622.pdf)
 - [Green & Porter 1984: collusion under imperfect monitoring](https://econometricsociety.org/publications/econometrica/1984/01/01/noncooperative-collusion-under-imperfect-price-information)
 - [Dosi, Fagiolo & Roventini 2008: build lags in agent-based models](https://www.lem.sssup.it/WPLem/files/2008-21.pdf)
-- Full reviews: [research/Partial equilibrium model for firm sim.md](research/Partial%20equilibrium%20model%20for%20firm%20sim.md) and [research/Firm stock variables for price sim.md](research/Firm%20stock%20variables%20for%20price%20sim.md)
+- Full reviews: [archive/research/Partial equilibrium model for firm sim.md](archive/research/Partial%20equilibrium%20model%20for%20firm%20sim.md) (earlier Cournot recommendation, kept for its calibration review) and [research/Firm stock variables for price sim.md](research/Firm%20stock%20variables%20for%20price%20sim.md)

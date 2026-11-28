@@ -26,7 +26,8 @@ DEFAULT_CONFIG = {
         "rd_intensity": 0.03,                   # assumption: R&D spend / total revenue, inside fixed cost
         "cash_months_of_revenue": 3.0,          # assumption: starting cash = 3 months revenue
         "market_access": 0.9,                   # assumption: reaches 90% of the market, room to grow
-        "target_utilisation": 0.80,             # assumption: base output / capacity
+        "target_utilisation": 0.60,             # calibrated: gives ~0.9 tariff pass-through, matching Vireon's
+                                                # 12% surcharge on ~13 pp extra duty (2025 pumps); 0.8 gave 0.3
     },
 
     # --- demand and price game ---
@@ -40,7 +41,8 @@ DEFAULT_CONFIG = {
         "kappa": 1.0,      # lit (Besanko et al. 2010 style soft cap): mc = c (1 + kappa u^rho)
         "rho": 10.0,       # lit: steepness; near-flat below ~80% utilisation
     },
-    "solver": {"damping": 0.6, "tol": 1e-9, "max_iter": 300, "price_upper_mult": 20.0},
+    "solver": {"damping": 0.6, "tol": 1e-9, "max_iter": 300, "price_upper_mult": 20.0,
+               "projection_tol": 1e-6},   # looser tolerance for the long-run previews (speed)
 
     # --- markets and exogenous variables ---
     "markets": [
@@ -64,10 +66,10 @@ DEFAULT_CONFIG = {
         "capacity_build_lag_rounds": 1,       # lit: arrives one round after spend (K+S model)
         "capex_months_of_base_cost": 6.0,     # assumption: price of 1 unit/month of capacity = 6 x base mc
         "knowledge_depreciation_yr": 0.15,    # lit: 15%/yr convention (estimates 20-35%)
-        "knowledge_lag_rounds": 18,           # lit: 1-2.5 yrs, midpoint
+        "knowledge_lag_rounds": 12,           # lit: 1-2.5 yrs, lower end (decided 2026-11-28)
         "knowledge_noise_sd": 0.30,           # assumption: lognormal success noise on R&D spend
-        "knowledge_elasticity_mc": 0.04,      # lit: ~0.08 total, split between mc and appeal
-        "knowledge_elasticity_appeal": 0.04,
+        "knowledge_elasticity_mc": 0.08,      # calibrated: total 0.16 gives a ~20%/yr private return on R&D
+        "knowledge_elasticity_appeal": 0.08,  # (lit 20-30%, Hall-Mairesse-Mohnen 2010; elasticity range 0.01-0.25)
         "customer_churn_yr": 0.17,            # lit + data: 15-19%/yr; Vireon renewals 94->84%
         "customer_access_elasticity": 0.30,   # assumption: access = a0 (B/B0)^0.3, capped at 1
         "maintenance_investment": True,       # assumption: base capex/R&D replace depreciation (inside F)
@@ -80,15 +82,19 @@ DEFAULT_CONFIG = {
         "n_scenarios_min": 3,
         "n_scenarios_max": 6,
         "apply_mode": "sample",               # "sample" one scenario, or "ev" (continuous effects only)
-        "decision_model": "uniform",          # "uniform" | "random" | "http"
+        "decision_model_enabled": True,       # False = skip the decision model, use the fallback every round
+        "decision_model": "uniform",          # "uniform" | "random" | "http" | "python:module:ClassName"
         "decision_model_url": None,           # for "http": POST the request JSON here
+        "decision_model_timeout_s": 60,       # for "http"
+        "decision_model_fallback": "uniform", # used when disabled, and for any round where the model fails
         "move_max_words": 60,
         "limits": {"mul_min": 0.5, "mul_max": 2.0,
                    "wildcard_abs_max_months_revenue": 0.25,   # set parameter: one-off money cap, ~EUR 7M
                    "investment_max_months_revenue": 2.0,      # set parameter: one investment cap, ~EUR 58M
                    "wildcard_note_min_words": 3,               # a wildcard must name its cause
                    "flag_wildcard_share_above": 0.5},          # scenarios above this get a flag in the log
-        "preview_horizon_months": 36,          # long-run NPV preview per scenario (code only, no LLM)
+        "preview_horizon_months": 120,         # long-run NPV preview per scenario (code only, no LLM); long
+                                               # enough for R&D, whose payoff turns positive after ~5-10 yrs
     },
 
     # --- LLM ---
@@ -105,6 +111,7 @@ DEFAULT_CONFIG = {
         "mock": False,                        # True = canned outputs, no network, no cost
     },
     "output_dir": "runs",
+    "export": True,          # write the demo output folder <run>/export/ (docs/output-protocol.md)
 }
 
 

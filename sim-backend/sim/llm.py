@@ -47,10 +47,12 @@ class LLMClient:
         """Return (parsed_dict, meta). `validate(d)` returns a cleaned dict or raises.
         On repeated failure returns `fallback` with meta['fallback']=True."""
         meta = {"role": role, "model": self.cfg["model"], "ok": False, "fallback": False,
-                "attempts": 0, "cost_usd": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
+                "attempts": 0, "cost_usd": 0.0, "prompt_tokens": 0, "completion_tokens": 0,
+                "system": system, "user": user}
         if self.mock:
             meta.update(ok=True, model="mock")
             out = validate(self.mock_fn(role, user))
+            meta["parsed"] = out
             self.calls.append(meta)
             return out, meta
         if not self.cfg.get("api_key"):
@@ -75,6 +77,7 @@ class LLMClient:
                 meta["raw"] = text[:4000]
                 out = validate(self.parse_json(text))
                 meta["ok"] = True
+                meta["parsed"] = out
                 self.calls.append(meta)
                 return out, meta
             except Exception as e:  # noqa: BLE001 - any failure -> retry, then fallback
@@ -83,5 +86,7 @@ class LLMClient:
                     user + f"\n\nYour previous answer was invalid ({err[:200]}). Reply with valid JSON only, in the exact schema."}]
         meta["fallback"] = True
         meta["error"] = err
+        out = validate(fallback)
+        meta["parsed"] = out
         self.calls.append(meta)
-        return validate(fallback), meta
+        return out, meta

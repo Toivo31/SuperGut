@@ -10,7 +10,9 @@ Monthly loop: Nash prices (code) -> profits -> stocks -> firm LLM moves -> scena
 pip install numpy scipy requests jsonschema pytest
 python run.py --rounds 3          # live, OpenRouter mistral-nemo (~$0.0003 per round)
 python run.py --mock --rounds 3   # no network, no cost
-python -m pytest tests
+python -m pytest tests            # 29 tests, no LLM calls
+python sanity_checks.py           # print the single-shock table and tariff pass-through
+python tools/render_llm_log.py runs/<run_id>   # readable log of every LLM call
 ```
 
 - `sim/config.py`  every parameter with its source (data / lit / assumption)
@@ -21,8 +23,16 @@ python -m pytest tests
 - `sim/decision.py` decision-model interface + uniform/random/HTTP stubs
 - `schemas/`       JSON Schemas for the decision request and response
 - `examples/`      one real round, request, response and summary from a live run
-- `runs/<run_id>/` output of each run
+- `runs/<run_id>/` output of each run; `runs/<run_id>/export/` is the demo-facing part
+- `sim/export.py`  the output protocol writer
 
 Plug in the trained decision model: subclass `DecisionModel` with `evaluate(request) -> response`,
 or serve it over HTTP and set `strategy.decision_model = "http"` and `decision_model_url`.
 LLM key: set `OPENROUTER_API_KEY`, or put the key in a file `.openrouter_key` here (git-ignored). Without a key, use `--mock`.
+
+
+## Outputs
+
+No UI: each run writes `runs/<run_id>/` with config.json (key redacted), round_NNN.json, decision_round_NNN_request.json, llm_calls_round_NNN.json (full prompts and replies) and summary.json. A real 3-round example is in `examples/live_3rounds/`.
+
+**For the demo / visuals:** each run also writes `runs/<run_id>/export/`, a versioned set of tidy files (manifest.json, timeseries.csv/.json, markets, decisions by firm and round, scenarios with probabilities and the chosen one, applied effects, all LLM calls). It is refreshed after every round, and `runs/index.json` lists all runs. Field-by-field spec: [docs/output-protocol.md](../docs/output-protocol.md). Rebuild for an old run: `python tools/export_run.py runs/<run_id>`.

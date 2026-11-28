@@ -1,0 +1,651 @@
+[
+ {
+  "round": 1,
+  "moves": {
+   "F1": "F1 invests 5 in new capacity.",
+   "F2": "F2 spends 3 on R&D for a better pump.",
+   "F3": "F3 runs a marketing push."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Demand dip",
+  "chosen_narrative": "Customers delay orders.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.97,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.718218512083111,
+   "F2": 4.718218506198602,
+   "F3": 4.718218511262438
+  },
+  "npv_cumulative": {
+   "F1": 4.688055422338421,
+   "F2": 4.688055416491531,
+   "F3": 4.688055421522995
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 2,
+  "moves": {
+   "F1": "F1 invests 5 in new capacity.",
+   "F2": "F2 launches a cost-cutting programme.",
+   "F3": "F3 spends 3 on R&D for a better pump."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s2",
+  "chosen_title": "Moves succeed",
+  "chosen_narrative": "Firms execute well.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "invest_capacity",
+    "op": "add",
+    "value": 5.0,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false,
+    "spend_after_cash_gate": 5.0
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.98,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   },
+   {
+    "target": "wildcard",
+    "op": "add",
+    "value": -1.0,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "one-off legal settlement payment",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.478657393894291,
+   "F2": 4.478657397481344,
+   "F3": 4.47865739919047
+  },
+  "npv_cumulative": {
+   "F1": 9.109632655234016,
+   "F2": 9.109632652928465,
+   "F3": 9.109632659647271
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 3,
+  "moves": {
+   "F1": "F1 spends 3 on R&D for a better pump.",
+   "F2": "F2 invests 5 in new capacity.",
+   "F3": "F3 launches a cost-cutting programme."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Demand dip",
+  "chosen_narrative": "Customers delay orders.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.97,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -0.508837074749831,
+   "F2": 4.903962209925736,
+   "F3": 3.4911629275437175
+  },
+  "npv_cumulative": {
+   "F1": 8.610492156791008,
+   "F2": 13.920143253028609,
+   "F3": 12.534266771964386
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 4,
+  "moves": {
+   "F1": "F1 launches a cost-cutting programme.",
+   "F2": "F2 invests 5 in new capacity.",
+   "F3": "F3 spends 3 on R&D for a better pump."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Demand dip",
+  "chosen_narrative": "Customers delay orders.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.97,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.242611619348342,
+   "F2": 4.665648466071128,
+   "F3": 4.250474768076351
+  },
+  "npv_cumulative": {
+   "F1": 12.745649367231863,
+   "F2": 18.46762287804782,
+   "F3": 16.677087977858207
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 5,
+  "moves": {
+   "F1": "F1 runs a marketing push.",
+   "F2": "F2 launches a cost-cutting programme.",
+   "F3": "F3 launches a cost-cutting programme."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s1",
+  "chosen_title": "Status quo",
+  "chosen_narrative": "Moves have little effect.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.007955457353873,
+   "F2": 4.430823348559851,
+   "F3": 4.0160315186457805
+  },
+  "npv_cumulative": {
+   "F1": 16.62712015109399,
+   "F2": 22.758616517793442,
+   "F3": 20.566379955415414
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 6,
+  "moves": {
+   "F1": "F1 spends 3 on R&D for a better pump.",
+   "F2": "F2 spends 3 on R&D for a better pump.",
+   "F3": "F3 spends 3 on R&D for a better pump."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Demand dip",
+  "chosen_narrative": "Customers delay orders.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.97,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.028729536007335,
+   "F2": 4.46117223146263,
+   "F3": 4.036548088619411
+  },
+  "npv_cumulative": {
+   "F1": 20.503766954604043,
+   "F2": 27.051381499020497,
+   "F3": 24.450550164684223
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 7,
+  "moves": {
+   "F1": "F1 runs a marketing push.",
+   "F2": "F2 spends 3 on R&D for a better pump.",
+   "F3": "F3 spends 3 on R&D for a better pump."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Demand dip",
+  "chosen_narrative": "Customers delay orders.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.97,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 3.7968413170307684,
+   "F2": 4.2286928916121695,
+   "F3": 3.8048436681334046
+  },
+  "npv_cumulative": {
+   "F1": 24.13392268409981,
+   "F2": 31.09443003515703,
+   "F3": 28.088356933103945
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 8,
+  "moves": {
+   "F1": "F1 launches a cost-cutting programme.",
+   "F2": "F2 invests 5 in new capacity.",
+   "F3": "F3 launches a cost-cutting programme."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Demand dip",
+  "chosen_narrative": "Customers delay orders.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.97,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 3.5677201855936778,
+   "F2": 3.998683208621043,
+   "F3": 3.575876916167436
+  },
+  "npv_cumulative": {
+   "F1": 27.523209185120983,
+   "F2": 34.893125649113685,
+   "F3": 31.485392219172144
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 9,
+  "moves": {
+   "F1": "F1 runs a marketing push.",
+   "F2": "F2 invests 5 in new capacity.",
+   "F3": "F3 spends 3 on R&D for a better pump."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s1",
+  "chosen_title": "Status quo",
+  "chosen_narrative": "Moves have little effect.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 3.3413198053525193,
+   "F2": 3.7711217928705745,
+   "F3": 3.3496066975330594
+  },
+  "npv_cumulative": {
+   "F1": 30.67712595483093,
+   "F2": 38.45273830399942,
+   "F3": 34.647131098030435
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 10,
+  "moves": {
+   "F1": "F1 invests 5 in new capacity.",
+   "F2": "F2 launches a cost-cutting programme.",
+   "F3": "F3 invests 5 in new capacity."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s2",
+  "chosen_title": "Moves succeed",
+  "chosen_narrative": "Firms execute well.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "invest_capacity",
+    "op": "add",
+    "value": 5.0,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false,
+    "spend_after_cash_gate": 5.0
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.98,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   },
+   {
+    "target": "wildcard",
+    "op": "add",
+    "value": -1.0,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "one-off legal settlement payment",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 3.3496563399897443,
+   "F2": 3.788531520479725,
+   "F3": 3.357860139137375
+  },
+  "npv_cumulative": {
+   "F1": 33.81869871812096,
+   "F2": 42.00592293834949,
+   "F3": 37.796398033301635
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 11,
+  "moves": {
+   "F1": "F1 runs a marketing push.",
+   "F2": "F2 invests 5 in new capacity.",
+   "F3": "F3 invests 5 in new capacity."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s2",
+  "chosen_title": "Moves succeed",
+  "chosen_narrative": "Firms execute well.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "invest_capacity",
+    "op": "add",
+    "value": 5.0,
+    "firm_id": "F1",
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false,
+    "spend_after_cash_gate": 5.0
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.98,
+    "firm_id": "F2",
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   },
+   {
+    "target": "wildcard",
+    "op": "add",
+    "value": -1.0,
+    "firm_id": "F3",
+    "market_id": "all",
+    "note": "one-off legal settlement payment",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -1.6583460805415742,
+   "F2": 4.170679937556193,
+   "F3": 2.349789663546077
+  },
+  "npv_cumulative": {
+   "F1": 32.27331359853153,
+   "F2": 45.89251017710284,
+   "F3": 39.98612792311044
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ },
+ {
+  "round": 12,
+  "moves": {
+   "F1": "F1 invests 5 in new capacity.",
+   "F2": "F2 runs a marketing push.",
+   "F3": "F3 launches a cost-cutting programme."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Demand dip",
+  "chosen_narrative": "Customers delay orders.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.97,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": -1.6777674730580632,
+   "F2": 4.576145229154964,
+   "F3": 2.3397525166768585
+  },
+  "npv_cumulative": {
+   "F1": 30.71982519755184,
+   "F2": 50.12968168557966,
+   "F3": 42.152565438551974
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.0
+ }
+]

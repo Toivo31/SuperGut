@@ -1,0 +1,622 @@
+{
+ "schema_version": "0.1",
+ "run_id": "demo_12rounds",
+ "round": 1,
+ "state": {
+  "round": 1,
+  "firm_ids": [
+   "F1",
+   "F2",
+   "F3"
+  ],
+  "market_ids": [
+   "M1"
+  ],
+  "exogenous": {
+   "M1": {
+    "growth_pct_yr": 3.0,
+    "input_cost_index": 1.0,
+    "fx_usd_per_eur": 1.16,
+    "interest_rate_pct_yr": 3.0,
+    "tariff_pct": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "fx_exposure": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "outside_option_weight": 6.334384671101838,
+    "name": "Single equipment market",
+    "expenditure": 576.4
+   }
+  },
+  "markets": {
+   "M1": {
+    "prices": [
+     1.4627951751850694,
+     1.4627951834362947,
+     1.4627951763358151
+    ],
+    "quantities": [
+     19.702006517723458,
+     19.70200614892055,
+     19.702006466288875
+    ],
+    "shares": [
+     0.050000000131142724,
+     0.04999999947722631,
+     0.05000000003994518
+    ],
+    "revenue": [
+     28.820000075590666,
+     28.81999969867324,
+     28.820000023024406
+    ],
+    "gross_profit": [
+     9.107163512083112,
+     9.107163506198603,
+     9.107163511262439
+    ],
+    "utilisation": [
+     0.6000000021453894,
+     0.5999999909139575,
+     0.6000000005790135
+    ],
+    "outside_share": 0.8500000003516858
+   }
+  },
+  "firms": {
+   "F1": {
+    "firm_id": "F1",
+    "cash": 136.39,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1278.7
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.9,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.4792
+     }
+    },
+    "last_profit": 4.718,
+    "utilisation": {
+     "M1": 0.6
+    },
+    "profit_breakdown": {
+     "gross_profit": 9.107163512083112,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.479175000000001,
+     "wildcard_parts": {
+      "service_income": 7.15,
+      "interest": 0.32917500000000005,
+      "one_offs": []
+     },
+     "total": 4.718218512083111,
+     "discounted": 4.688055422338421
+    },
+    "npv_to_date": 4.688055422338421
+   },
+   "F2": {
+    "firm_id": "F2",
+    "cash": 136.39,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1278.7
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.9,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.4792
+     }
+    },
+    "last_profit": 4.718,
+    "utilisation": {
+     "M1": 0.6
+    },
+    "profit_breakdown": {
+     "gross_profit": 9.107163506198603,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.479175000000001,
+     "wildcard_parts": {
+      "service_income": 7.15,
+      "interest": 0.32917500000000005,
+      "one_offs": []
+     },
+     "total": 4.718218506198602,
+     "discounted": 4.688055416491531
+    },
+    "npv_to_date": 4.688055416491531
+   },
+   "F3": {
+    "firm_id": "F3",
+    "cash": 136.39,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1278.7
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.9,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.4792
+     }
+    },
+    "last_profit": 4.718,
+    "utilisation": {
+     "M1": 0.6
+    },
+    "profit_breakdown": {
+     "gross_profit": 9.107163511262439,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.479175000000001,
+     "wildcard_parts": {
+      "service_income": 7.15,
+      "interest": 0.32917500000000005,
+      "one_offs": []
+     },
+     "total": 4.718218511262438,
+     "discounted": 4.688055421522995
+    },
+    "npv_to_date": 4.688055421522995
+   }
+  },
+  "parameters": {
+   "sigma": 3.3185545280025077,
+   "discount_rate_yr": 0.08,
+   "round_length": "month"
+  }
+ },
+ "strategic_moves": {
+  "F1": {
+   "move": "Invest in R&D to improve product appeal in M1.",
+   "rationale": "Increasing appeal will likely raise prices in the Nash equilibrium."
+  },
+  "F2": {
+   "move": "Invest EUR 10M in R&D to increase knowledge in M1. Targeting higher appeal to boost sales.",
+   "rationale": "Increasing appeal will allow us to charge higher prices and capture more market share."
+  },
+  "F3": {
+   "move": "Invest 20 EUR million in R&D for market M1 to increase knowledge and appeal.",
+   "rationale": "Increase competitive advantage by improving appeal and knowledge while utilising low capacity."
+  }
+ },
+ "scenarios": [
+  {
+   "title": "Increased Appeal and Competition",
+   "narrative": "F1, F2, and F3 all successfully increase their appeal in M1, leading to a more competitive market. Prices rise, but firms' market shares remain largely unchanged. F2 and F3's significant investments in R&D deplete their cash, forcing them to seek external financing.",
+   "scenario_id": "s1",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.1,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Successful R&D increases appeal.",
+     "clipped": false
+    },
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.2,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Substantial R&D investment pays off.",
+     "clipped": false
+    },
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.05,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "Some success in R&D.",
+     "clipped": false
+    },
+    {
+     "target": "fixed_cost",
+     "op": "mul",
+     "value": 1.2,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Increased competition requires higher fixed costs.",
+     "clipped": false
+    },
+    {
+     "target": "fixed_cost",
+     "op": "mul",
+     "value": 1.5,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Cash depletion forces external financing and higher fixed costs.",
+     "clipped": false
+    },
+    {
+     "target": "fixed_cost",
+     "op": "mul",
+     "value": 1.3,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "External financing and higher fixed costs due to increased competition.",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -1.624526290215897,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -118.7664622145092
+    },
+    "F2": {
+     "delta_profit_from_x": -4.328126202480938,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -343.43171310766587
+    },
+    "F3": {
+     "delta_profit_from_x": -3.2470424988438307,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -292.79266124265524
+    }
+   }
+  },
+  {
+   "title": "R&D Success for F2, Stagnation for Others",
+   "narrative": "F2's substantial R&D investment pays off, significantly increasing its appeal and market share in M1. F1's and F3's R&D efforts yield lesser results, causing them to lose market share to F2. F1 and F3 struggle to maintain cash flow due to increased competition.",
+   "scenario_id": "s2",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.03,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Minimal R&D impact on appeal.",
+     "clipped": false
+    },
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.25,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Significant R&D success increases appeal.",
+     "clipped": false
+    },
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.02,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "Limited R&D success in appeal.",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Loss in market share due to increased competition.",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "Loss in market share due to increased competition.",
+     "clipped": false
+    },
+    {
+     "target": "wildcard",
+     "op": "add",
+     "value": -5.0,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "One-off contract fee due to successful R&D.",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.25519329121516776,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -36.34672948677576
+    },
+    "F2": {
+     "delta_profit_from_x": 2.0995284433435053,
+     "one_off_money": -5.0,
+     "wildcard_share": 0.70427212735347,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": 279.06649997378634
+    },
+    "F3": {
+     "delta_profit_from_x": -0.3398619829960019,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -48.91727417899199
+    }
+   }
+  },
+  {
+   "title": "R&D Failure and Cash Strains",
+   "narrative": "F1's, F2's, and F3's R&D investments fail to deliver expected results, leading to a drop in their appeal and market share. The firms struggle to maintain profitability, and their cash reserves dwindle. They must consider cost-cutting measures or alternative funding sources.",
+   "scenario_id": "s3",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 0.98,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "R&D failure slightly reduces appeal.",
+     "clipped": false
+    },
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "R&D failure significantly reduces appeal.",
+     "clipped": false
+    },
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 0.97,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "R&D failure slightly reduces appeal.",
+     "clipped": false
+    },
+    {
+     "target": "fixed_cost",
+     "op": "mul",
+     "value": 1.15,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Cost-cutting measures required due to profitability drop.",
+     "clipped": false
+    },
+    {
+     "target": "wildcard",
+     "op": "add",
+     "value": 2.5,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Subsidy received to mitigate R&D failure impact.",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -1.9200224341907433,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -190.39632276756447
+    },
+    "F2": {
+     "delta_profit_from_x": -0.4102115194359648,
+     "one_off_money": 2.5,
+     "wildcard_share": 0.8590440877934986,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -57.70519869211785
+    },
+    "F3": {
+     "delta_profit_from_x": -0.2298196700475792,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -33.95948202044235
+    }
+   }
+  },
+  {
+   "title": "Market Growth and Status Quo",
+   "narrative": "M1's growth rate picks up, increasing demand and prices. F1, F2, and F3 maintain their market shares and profitability, but their R&D investments have mixed results. F2's and F3's substantial investments impact their cash flow, while F1's more conservative approach allows it to maintain its cash reserves.",
+   "scenario_id": "s4",
+   "effects": [
+    {
+     "target": "growth_pct_yr",
+     "op": "add",
+     "value": 1.5,
+     "firm_id": null,
+     "market_id": "M1",
+     "note": "Market growth rate increases.",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "mul",
+     "value": 1.02,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Market growth maintains market share.",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "mul",
+     "value": 1.03,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Market growth maintains market share.",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "mul",
+     "value": 1.05,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "Market growth maintains market share.",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.1394035456610041,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 102.58518658468233
+    },
+    "F2": {
+     "delta_profit_from_x": 0.2280643159823157,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 115.44622596155284
+    },
+    "F3": {
+     "delta_profit_from_x": 0.4049157185292458,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 140.84799874610894
+    }
+   }
+  },
+  {
+   "title": " Outside Event: Trade Tariffs",
+   "narrative": "A sudden increase in trade tariffs for F2 and F3 due to geopolitical tensions raises their marginal costs in M1. Prices increase, but F2's and F3's profitability drops. F1, with no tariffs, gains market share. All firms review and adjust their strategic plans in response to this external shock.",
+   "scenario_id": "s5",
+   "effects": [
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 1.1,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Trade tariffs increase marginal cost.",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 1.1,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "Trade tariffs increase marginal cost.",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "mul",
+     "value": 1.05,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Gains market share due to increased competition.",
+     "clipped": false
+    },
+    {
+     "target": "wildcard",
+     "op": "add",
+     "value": -3.0,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Fine due to non-compliance with new trade regulations.",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.5989445409147081,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 86.20636922621884
+    },
+    "F2": {
+     "delta_profit_from_x": -1.668209460307633,
+     "one_off_money": -3.0,
+     "wildcard_share": 0.6426446853998495,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -297.684148880872
+    },
+    "F3": {
+     "delta_profit_from_x": -1.6682094603095265,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -293.99759841782634
+    }
+   }
+  }
+ ],
+ "apply_mode": "sample"
+}

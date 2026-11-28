@@ -1,0 +1,1610 @@
+[
+ {
+  "round": 1,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -5.263210859849551,
+      "delta_profit_from_x": -0.01678006896358042,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 64.0687937700718,
+      "delta_profit_from_x": 0.40428498354663844,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.648724997331442,
+      "delta_profit_from_x": -0.016780074368870856,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -40.88738557884278,
+      "delta_profit_from_x": -0.2731419822263632,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -40.88737763157917,
+      "delta_profit_from_x": -0.2731419827054715,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -40.88736925392277,
+      "delta_profit_from_x": -0.27314197708488663,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 2,
+  "chosen_scenario": "s2",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -5.917983107660461,
+      "delta_profit_from_x": -0.017070714856068037,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 64.21905192702013,
+      "delta_profit_from_x": 0.3949236176540083,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.749311097224904,
+      "delta_profit_from_x": -0.017070719144360424,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -40.419045366226555,
+      "delta_profit_from_x": -0.265660580060743,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -40.41903623380324,
+      "delta_profit_from_x": -0.2656605846429123,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -40.41902768431464,
+      "delta_profit_from_x": -0.2656605903410423,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 3,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -5.916216648842237,
+      "delta_profit_from_x": -0.015981389829839543,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 62.82611684454628,
+      "delta_profit_from_x": 0.407801052198419,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.454678067891791,
+      "delta_profit_from_x": -0.015934985539384883,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -41.113885646284984,
+      "delta_profit_from_x": -0.2669702756003609,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -40.436526258504614,
+      "delta_profit_from_x": -0.27637226519424374,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -40.56556455003249,
+      "delta_profit_from_x": -0.2662598858550176,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 4,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -6.482803594470397,
+      "delta_profit_from_x": -0.01637648707228223,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 63.096043626893106,
+      "delta_profit_from_x": 0.3989149657105493,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.555643716198233,
+      "delta_profit_from_x": -0.016338160407908475,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -40.49881011745458,
+      "delta_profit_from_x": -0.2593804930807302,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -40.07376186690442,
+      "delta_profit_from_x": -0.26917098344299717,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -40.019538259092315,
+      "delta_profit_from_x": -0.25882698392682,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 5,
+  "chosen_scenario": "s1",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -6.987674164828832,
+      "delta_profit_from_x": -0.01666860408671411,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 63.27693821005539,
+      "delta_profit_from_x": 0.38982397016206605,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.6548094358294065,
+      "delta_profit_from_x": -0.01663756194730226,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -39.80018064828613,
+      "delta_profit_from_x": -0.2519765722960834,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -39.65805463274114,
+      "delta_profit_from_x": -0.26205719872579536,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -39.391240317896916,
+      "delta_profit_from_x": -0.2515505765445667,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 6,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -6.945666882661953,
+      "delta_profit_from_x": -0.016642455760496944,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 63.26641662335862,
+      "delta_profit_from_x": 0.39061777215686533,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.6462666778970174,
+      "delta_profit_from_x": -0.016611027407620327,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -39.85944605293997,
+      "delta_profit_from_x": -0.2525423940597733,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -39.696665987201186,
+      "delta_profit_from_x": -0.2626665456112356,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -39.44844019527096,
+      "delta_profit_from_x": -0.252109119734218,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 7,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -7.390250121481529,
+      "delta_profit_from_x": -0.016835292995668993,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 63.33874885912974,
+      "delta_profit_from_x": 0.3813864268095415,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.74049112392197,
+      "delta_profit_from_x": -0.016810212532959667,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -39.08760070309182,
+      "delta_profit_from_x": -0.24532090101477522,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -39.22415525776478,
+      "delta_profit_from_x": -0.2556459989906621,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -38.744624947805335,
+      "delta_profit_from_x": -0.24499005543222907,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 8,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -7.766758141452613,
+      "delta_profit_from_x": -0.016919967243101297,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 63.26408429798204,
+      "delta_profit_from_x": 0.3720546346646074,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.825627027647954,
+      "delta_profit_from_x": -0.016900270576787335,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -38.24234287818081,
+      "delta_profit_from_x": -0.23829933422036476,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -38.682401767027045,
+      "delta_profit_from_x": -0.2487381839256848,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -37.96300958185003,
+      "delta_profit_from_x": -0.23804856480512981,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 9,
+  "chosen_scenario": "s1",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -8.075659307758713,
+      "delta_profit_from_x": -0.01690295912479911,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 63.017670189910234,
+      "delta_profit_from_x": 0.36267761953877553,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.8980248090966256,
+      "delta_profit_from_x": -0.016887648131287847,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -37.334583315534644,
+      "delta_profit_from_x": -0.23147671245818202,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -38.0676250061382,
+      "delta_profit_from_x": -0.24195307947318767,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -37.112412304738314,
+      "delta_profit_from_x": -0.23128756289771957,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 10,
+  "chosen_scenario": "s2",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -8.052126943492112,
+      "delta_profit_from_x": -0.0168978702549758,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 63.049790173966414,
+      "delta_profit_from_x": 0.3633993583845303,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.8923546252923416,
+      "delta_profit_from_x": -0.016882384562819652,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -37.40839800933696,
+      "delta_profit_from_x": -0.23193163593800037,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -38.12245957847523,
+      "delta_profit_from_x": -0.2424649484063366,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -37.18400470781461,
+      "delta_profit_from_x": -0.23173960356983514,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 11,
+  "chosen_scenario": "s2",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -7.9089244150928835,
+      "delta_profit_from_x": -0.016381674838978455,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 62.416214000746095,
+      "delta_profit_from_x": 0.3769868634279874,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.6394096168305623,
+      "delta_profit_from_x": -0.016354784866209116,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -37.75497734366576,
+      "delta_profit_from_x": -0.23239317431348994,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -38.62764967129567,
+      "delta_profit_from_x": -0.25304275873168436,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -37.31914896290181,
+      "delta_profit_from_x": -0.2320500178205407,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 12,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "Status quo",
+    "narrative": "Moves have little effect.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Moves succeed",
+    "narrative": "Firms execute well.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_capacity",
+      "op": "add",
+      "value": 5.0,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -1.0,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "one-off legal settlement payment",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -7.716395695743756,
+      "delta_profit_from_x": -0.015372214226029968,
+      "one_off_money": -5.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 61.069184267331934,
+      "delta_profit_from_x": 0.3894241286590905,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -3.3582332070706684,
+      "delta_profit_from_x": -0.015338321220291107,
+      "one_off_money": -1.0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Demand dip",
+    "narrative": "Customers delay orders.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 0.97,
+      "firm_id": null,
+      "market_id": "all",
+      "note": "mock",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.3333333333333333,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -38.10990439517548,
+      "delta_profit_from_x": -0.23307233245943593,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -38.68101510925078,
+      "delta_profit_from_x": -0.2634719136907364,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -37.485255088518954,
+      "delta_profit_from_x": -0.23261105964830975,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,599 @@
+{
+ "round": 6,
+ "run_id": "demo_12rounds",
+ "exogenous": {
+  "M1": {
+   "growth_pct_yr": 4.5,
+   "input_cost_index": 1.0,
+   "fx_usd_per_eur": 1.16,
+   "interest_rate_pct_yr": 3.0,
+   "tariff_pct": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "fx_exposure": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "outside_option_weight": 6.334384671101838,
+   "name": "Single equipment market",
+   "expenditure": 557.715479326644,
+   "fx_base": 1.16
+  }
+ },
+ "x": {
+  "F1": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.98440392172482,
+    "market_access": 0.9979563957861437,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 8.934832892163259
+   }
+  },
+  "F2": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.98440392172482,
+    "market_access": 0.9561695006145693,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 7.5464479869894765
+   }
+  },
+  "F3": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.98440392172482,
+    "market_access": 1.0,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 8.250898423729463
+   }
+  }
+ },
+ "markets": {
+  "M1": {
+   "prices": [
+    1.4087210025928938,
+    1.402234215188714,
+    1.4090574338879345
+   ],
+   "quantities": [
+    23.262173128425044,
+    22.63212919002743,
+    23.291344754583996
+   ],
+   "shares": [
+    0.0587574006221399,
+    0.05690275254892246,
+    0.058845134639829356
+   ],
+   "revenue": [
+    32.7699118519644,
+    31.7355459128277,
+    32.81884247169333
+   ],
+   "variable_cost": [
+    22.133006614612352,
+    21.52561648720671,
+    22.16119081804535
+   ],
+   "gross_profit": [
+    10.63690523735205,
+    10.209929425620988,
+    10.657651653647982
+   ],
+   "utilisation": [
+    0.664929812166374,
+    0.6469205318079808,
+    0.6657636587633954
+   ],
+   "outside_share": 0.8254947121891083,
+   "solver": {
+    "converged": true,
+    "iterations": 60,
+    "max_rel_change": 8.536296707159903e-10
+   },
+   "effective_unit_cost": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "demand_weight": [
+    0.9979563957861437,
+    0.9561695006145693,
+    1.0
+   ]
+  }
+ },
+ "profit": {
+  "F1": {
+   "gross_profit": 10.63690523735205,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 8.934832892163259,
+   "wildcard_parts": {
+    "service_income": 8.55877432039903,
+    "interest": 0.37605857176422947,
+    "one_offs": []
+   },
+   "total": 7.7036181295153074,
+   "discounted": 7.412810001349574
+  },
+  "F2": {
+   "gross_profit": 10.209929425620988,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 7.5464479869894765,
+   "wildcard_parts": {
+    "service_income": 7.183991358557619,
+    "interest": 0.36245662843185794,
+    "one_offs": []
+   },
+   "total": 5.888257412610463,
+   "discounted": 5.665978337047434
+  },
+  "F3": {
+   "gross_profit": 10.657651653647982,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 8.250898423729463,
+   "wildcard_parts": {
+    "service_income": 7.879276854595776,
+    "interest": 0.3716215691336876,
+    "one_offs": []
+   },
+   "total": 7.040430077377444,
+   "discounted": 6.7746570006410085
+  }
+ },
+ "stocks_after_update": {
+  "F1": {
+   "capacity": {
+    "M1": 34.96562933214082
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1530.3526521302254
+   },
+   "cash": 158.1270468352071
+  },
+  "F2": {
+   "capacity": {
+    "M1": 34.96562933214082
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1287.6409461544429
+   },
+   "cash": 150.87090878535363
+  },
+  "F3": {
+   "capacity": {
+    "M1": 34.96562933214082
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1410.7310276397986
+   },
+   "cash": 155.68905773085248
+  }
+ },
+ "moves": {
+  "F1": {
+   "move": "Launch targeted marketing campaign in M1 (EUR 10M) to differentiate from F2/F3 and improve market access.",
+   "rationale": "To leverage F1's high customer base and boost sales in M1, differentiating from F2/F3's R&D focus."
+  },
+  "F2": {
+   "move": "Invest EUR 3M in M1's customer base to increase market access by 8% and boost sales.",
+   "rationale": "To counter competitors' moves and improve sales in high-growth market."
+  },
+  "F3": {
+   "move": "Invest EUR 5M in M1's customer base to increase market access and boost sales, following F2's strategy this round.",
+   "rationale": "Improve production utilization by increasing market access to match F2's move and capitalize on high prices."
+  }
+ },
+ "scenarios": [
+  {
+   "title": "Increased Competition",
+   "narrative": "F1's targeted marketing campaign successfully differentiates its products in M1, increasing its market share to 6.5%. F2 and F3 counter by investing in their customer bases, increasing their market access. F2's market share grows to 6.2%, while F3 maintains its share at 6.1%. Prices in M1 remain stable due to increased competition.",
+   "scenario_id": "s1",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.05,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Successful targeted marketing campaign differentiates products",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "mul",
+     "value": 1.08,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Increased investment in customer base",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "mul",
+     "value": 1.08,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "Following F2's strategy, increased investment in customer base",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.45893083316378025,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 58.86524866984416
+    },
+    "F2": {
+     "delta_profit_from_x": 0.3987976150441952,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 17.107975746276225
+    },
+    "F3": {
+     "delta_profit_from_x": -0.042351882458447676,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -2.892314674798513
+    }
+   }
+  },
+  {
+   "title": "Pricing Pressure",
+   "narrative": "F1's success in M1 puts pricing pressure on F2 and F3. Both firms decide to match F1's prices, leading to a slight decrease in overall prices in M1 to 1.395. Market shares remain relatively unchanged, with F1 at 6.4%, F2 at 6.1%, and F3 at 6.2%.",
+   "scenario_id": "s2",
+   "effects": [
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.995,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Pricing pressure from F1",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.995,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "Pricing pressure from F1",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.009187286717548204,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -0.7353456973645507
+    },
+    "F2": {
+     "delta_profit_from_x": 0.10374586727880697,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 14.828509952868558
+    },
+    "F3": {
+     "delta_profit_from_x": 0.10644830673388839,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 13.98990378161875
+    }
+   }
+  },
+  {
+   "title": "New Entrant",
+   "narrative": "A new entrant with superior technology enters M1, capturing 5% of the market share. F1, F2, and F3 maintain their shares but face increased competition. Prices in M1 decrease to 1.38 due to the new entrant's aggressive pricing strategy.",
+   "scenario_id": "s3",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "New entrant with superior technology",
+     "clipped": false
+    },
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "New entrant with superior technology",
+     "clipped": false
+    },
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "New entrant with superior technology",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.44189202400021443,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -58.02429891978056
+    },
+    "F2": {
+     "delta_profit_from_x": -0.42838049703383163,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -59.54974604362951
+    },
+    "F3": {
+     "delta_profit_from_x": -0.442559641365051,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -57.11113635284187
+    }
+   }
+  },
+  {
+   "title": "Market Growth Slows Down",
+   "narrative": "The growth rate in M1 slows down to 3% due to external economic factors. F1, F2, and F3 maintain their market shares, but their growth stagnates. Prices remain relatively stable at 1.40 due to the slowdown.",
+   "scenario_id": "s4",
+   "effects": [
+    {
+     "target": "growth_pct_yr",
+     "op": "add",
+     "value": -1.5,
+     "firm_id": null,
+     "market_id": "M1",
+     "note": "Market growth slows down",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -81.54087942680462
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -82.87963029736784
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -81.28878026175482
+    }
+   }
+  },
+  {
+   "title": "Mostly Status Quo",
+   "narrative": "F1's marketing campaign yields no significant results, and F2 and F3's investments in their customer bases have minimal impact. Market shares remain mostly unchanged, with F1 at 5.9%, F2 at 5.7%, and F3 at 5.8%. Prices in M1 remain stable at 1.40.",
+   "scenario_id": "s5",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  }
+ ],
+ "decision_request_file": "decision_round_006_request.json",
+ "decision_response": {
+  "schema_version": "0.1",
+  "round": 6,
+  "model_id": "uniform-stub",
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  }
+ },
+ "probabilities": {
+  "s1": 0.2,
+  "s2": 0.2,
+  "s3": 0.2,
+  "s4": 0.2,
+  "s5": 0.2
+ },
+ "probability_warning": null,
+ "chosen_scenario": "s5",
+ "applied": {
+  "effects": []
+ },
+ "x_next": {
+  "F1": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.96562933214082,
+    "market_access": 0.9978934602306596,
+    "fixed_cost": 11.868120000000001
+   }
+  },
+  "F2": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.96562933214082,
+    "market_access": 0.9568022915842458,
+    "fixed_cost": 11.868120000000001
+   }
+  },
+  "F3": {
+   "M1": {
+    "marginal_cost": 0.95,
+    "appeal": 1.0,
+    "capacity": 34.96562933214082,
+    "market_access": 1.0,
+    "fixed_cost": 11.868120000000001
+   }
+  }
+ },
+ "exogenous_next": {
+  "M1": {
+   "growth_pct_yr": 4.5,
+   "input_cost_index": 1.0,
+   "fx_usd_per_eur": 1.16,
+   "interest_rate_pct_yr": 3.0,
+   "tariff_pct": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "fx_exposure": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "outside_option_weight": 6.334384671101838,
+   "name": "Single equipment market",
+   "expenditure": 559.7649774128427,
+   "fx_base": 1.16
+  }
+ },
+ "llm_calls": [
+  {
+   "role": "firm:F2",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 2.277e-05,
+   "prompt_tokens": 711,
+   "completion_tokens": 48,
+   "latency_s": 2.12,
+   "raw": "{\"move\": \"Invest EUR 3M in M1's customer base to increase market access by 8% and boost sales.\", \"rationale\": \"To counter competitors' moves and improve sales in high-growth market.\"}"
+  },
+  {
+   "role": "firm:F1",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 2.251e-05,
+   "prompt_tokens": 710,
+   "completion_tokens": 64,
+   "latency_s": 2.16,
+   "raw": "{\"move\": \"Launch targeted marketing campaign in M1 (EUR 10M) to differentiate from F2/F3 and improve market access.\", \"rationale\": \"To leverage F1's high customer base and boost sales in M1, differentiating from F2/F3's R&D focus.\"}"
+  },
+  {
+   "role": "firm:F3",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 2.2243e-05,
+   "prompt_tokens": 707,
+   "completion_tokens": 58,
+   "latency_s": 2.87,
+   "raw": "{\"move\": \"Invest EUR 5M in M1's customer base to increase market access and boost sales, following F2's strategy this round.\", \"rationale\": \"Improve production utilization by increasing market access to match F2's move and capitalize on high prices.\"}"
+  },
+  {
+   "role": "generator",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 9.012e-05,
+   "prompt_tokens": 2544,
+   "completion_tokens": 460,
+   "latency_s": 12.79,
+   "raw": "{\n  \"scenarios\": [\n    {\n      \"title\": \"Increased Competition\",\n      \"narrative\": \"F1's targeted marketing campaign successfully differentiates its products in M1, increasing its market share to 6.5%. F2 and F3 counter by investing in their customer bases, increasing their market access. F2's market share grows to 6.2%, while F3 maintains its share at 6.1%. Prices in M1 remain stable due to increased competition.\"\n    },\n    {\n      \"title\": \"Pricing Pressure\",\n      \"narrative\": \"F1's success in M1 puts pricing pressure on F2 and F3. Both firms decide to match F1's prices, leading to a slight decrease in overall prices in M1 to 1.395. Market shares remain relatively unchanged, with F1 at 6.4%, F2 at 6.1%, and F3 at 6.2%.\"\n    },\n    {\n      \"title\": \"New Entrant\",\n      \"narrative\": \"A new entrant with superior technology enters M1, capturing 5% of the market share. F1, F2, and F3 maintain their shares but face increased competition. Prices in M1 decrease to 1.38 due to the new entrant's aggressive pricing strategy.\"\n    },\n    {\n      \"title\": \"Market Growth Slows Down\",\n      \"narrative\": \"The growth rate in M1 slows down to 3% due to external economic factors. F1, F2, and F3 maintain their market shares, but their growth stagnates. Prices remain relatively stable at 1.40 due to the slowdown.\"\n    },\n    {\n      \"title\": \"Mostly Status Quo\",\n      \"narrative\": \"F1's marketing campaign yields no significant results, and F2 and F3's investments in their customer bases have"
+  },
+  {
+   "role": "evaluator",
+   "model": "mistralai/mistral-nemo",
+   "ok": true,
+   "fallback": false,
+   "attempts": 1,
+   "cost_usd": 0.00012651,
+   "prompt_tokens": 3667,
+   "completion_tokens": 550,
+   "latency_s": 9.55,
+   "raw": "{\n  \"scenarios\": [\n    {\n      \"scenario_id\": \"s1\",\n      \"effects\": [\n        {\n          \"firm_id\": \"F1\",\n          \"market_id\": \"M1\",\n          \"target\": \"appeal\",\n          \"op\": \"mul\",\n          \"value\": 1.05,\n          \"note\": \"Successful targeted marketing campaign differentiates products\"\n        },\n        {\n          \"firm_id\": \"F2\",\n          \"market_id\": \"M1\",\n          \"target\": \"market_access\",\n          \"op\": \"mul\",\n          \"value\": 1.08,\n          \"note\": \"Increased investment in customer base\"\n        },\n        {\n          \"firm_id\": \"F3\",\n          \"market_id\": \"M1\",\n          \"target\": \"market_access\",\n          \"op\": \"mul\",\n          \"value\": 1.08,\n          \"note\": \"Following F2's strategy, increased investment in customer base\"\n        }\n      ]\n    },\n    {\n      \"scenario_id\": \"s2\",\n      \"effects\": [\n        {\n          \"firm_id\": \"F2\",\n          \"market_id\": \"M1\",\n          \"target\": \"marginal_cost\",\n          \"op\": \"mul\",\n          \"value\": 0.995,\n          \"note\": \"Pricing pressure from F1\"\n        },\n        {\n          \"firm_id\": \"F3\",\n          \"market_id\": \"M1\",\n          \"target\": \"marginal_cost\",\n          \"op\": \"mul\",\n          \"value\": 0.995,\n          \"note\": \"Pricing pressure from F1\"\n        }\n      ]\n    },\n    {\n      \"scenario_id\": \"s3\",\n      \"effects\": [\n        {\n          \"firm_id\": \"all\",\n          \"market_id\": \"M1\",\n          \"target\": \"appeal\",\n          \"op\": \"mul\",\n          \"value\": 0.95,\n          \"note\": \"New entrant wi"
+  }
+ ],
+ "llm_cost_usd_cumulative": 0.004013775
+}

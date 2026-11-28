@@ -1,0 +1,53 @@
+[
+ {
+  "round": 1,
+  "market_id": "M1",
+  "market_name": "Single equipment market",
+  "expenditure": 577.8215578967558,
+  "outside_share": 0.8500000003516858,
+  "growth_pct_yr": 3.0,
+  "input_cost_index": 1.0,
+  "fx_usd_per_eur": 1.16,
+  "interest_rate_pct_yr": 3.0,
+  "avg_price": 1.4627951783190594,
+  "total_revenue": 86.4599997972883,
+  "solver_converged": true,
+  "tariff_pct_F1": 0.0,
+  "tariff_pct_F2": 0.0,
+  "tariff_pct_F3": 0.0
+ },
+ {
+  "round": 2,
+  "market_id": "M1",
+  "market_name": "Single equipment market",
+  "expenditure": 577.8215578967558,
+  "outside_share": 0.8485637665721918,
+  "growth_pct_yr": 3.0,
+  "input_cost_index": 1.0,
+  "fx_usd_per_eur": 1.16,
+  "interest_rate_pct_yr": 3.0,
+  "avg_price": 1.4640730195810554,
+  "total_revenue": 87.5031203212729,
+  "solver_converged": true,
+  "tariff_pct_F1": 0.0,
+  "tariff_pct_F2": 0.0,
+  "tariff_pct_F3": 0.0
+ },
+ {
+  "round": 3,
+  "market_id": "M1",
+  "market_name": "Single equipment market",
+  "expenditure": 579.2466217387821,
+  "outside_share": 0.8456643060682743,
+  "growth_pct_yr": 3.0,
+  "input_cost_index": 1.0,
+  "fx_usd_per_eur": 1.16,
+  "interest_rate_pct_yr": 3.0,
+  "avg_price": 1.4531587565656412,
+  "total_revenue": 89.3984293236628,
+  "solver_converged": true,
+  "tariff_pct_F1": 0.0,
+  "tariff_pct_F2": 0.0,
+  "tariff_pct_F3": 0.0
+ }
+]

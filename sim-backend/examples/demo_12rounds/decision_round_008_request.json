@@ -1,0 +1,541 @@
+{
+ "schema_version": "0.1",
+ "run_id": "demo_12rounds",
+ "round": 8,
+ "state": {
+  "round": 8,
+  "firm_ids": [
+   "F1",
+   "F2",
+   "F3"
+  ],
+  "market_ids": [
+   "M1"
+  ],
+  "exogenous": {
+   "M1": {
+    "growth_pct_yr": 4.5,
+    "input_cost_index": 1.0,
+    "fx_usd_per_eur": 1.16,
+    "interest_rate_pct_yr": 3.0,
+    "tariff_pct": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "fx_exposure": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "outside_option_weight": 6.334384671101838,
+    "name": "Single equipment market",
+    "expenditure": 561.8220070138747
+   }
+  },
+  "markets": {
+   "M1": {
+    "prices": [
+     1.410007130845158,
+     1.4035124201768316,
+     1.4103735295908952
+    ],
+    "quantities": [
+     23.366989923713955,
+     22.767024425005644,
+     23.397347756181436
+    ],
+    "shares": [
+     0.058644236088121,
+     0.05687531131220992,
+     0.058735684124129175
+    ],
+    "revenue": [
+     32.947622418823634,
+     31.95380155096471,
+     32.998999937951226
+    ],
+    "gross_profit": [
+     10.712935743798795,
+     10.298051469449948,
+     10.734954828138132
+    ],
+    "utilisation": [
+     0.6686404358411341,
+     0.6514725766579171,
+     0.6695091174470454
+    ],
+    "outside_share": 0.8257447684755399
+   }
+  },
+  "firms": {
+   "F1": {
+    "firm_id": "F1",
+    "cash": 173.7,
+    "stocks": {
+     "capacity": {
+      "M1": 34.929
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1529.9
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 0.95,
+      "appeal": 1.0,
+      "capacity": 34.947,
+      "market_access": 0.9978,
+      "fixed_cost": 11.8681,
+      "wildcard": 8.9702
+     }
+    },
+    "last_profit": 7.815,
+    "utilisation": {
+     "M1": 0.669
+    },
+    "profit_breakdown": {
+     "gross_profit": 10.712935743798795,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 8.97021280692809,
+     "wildcard_parts": {
+      "service_income": 8.555497744531067,
+      "interest": 0.414715062397024,
+      "one_offs": []
+     },
+     "total": 7.815028550726884,
+     "discounted": 7.424172691297013
+    },
+    "npv_to_date": 40.68016243276598
+   },
+   "F2": {
+    "firm_id": "F2",
+    "cash": 162.87,
+    "stocks": {
+     "capacity": {
+      "M1": 34.929
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1293.4
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 0.95,
+      "appeal": 1.0,
+      "capacity": 34.947,
+      "market_access": 0.9574,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.6079
+     }
+    },
+    "last_profit": 6.038,
+    "utilisation": {
+     "M1": 0.651
+    },
+    "profit_breakdown": {
+     "gross_profit": 10.298051469449948,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.6079298793319055,
+     "wildcard_parts": {
+      "service_income": 7.215845611556468,
+      "interest": 0.39208426777543715,
+      "one_offs": []
+     },
+     "total": 6.037861348781853,
+     "discounted": 5.735887597658827
+    },
+    "npv_to_date": 30.225706983066125
+   },
+   "F3": {
+    "firm_id": "F3",
+    "cash": 169.97,
+    "stocks": {
+     "capacity": {
+      "M1": 34.929
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1414.0
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 0.95,
+      "appeal": 1.0,
+      "capacity": 34.947,
+      "market_access": 1.0,
+      "fixed_cost": 11.8681,
+      "wildcard": 8.3041
+     }
+    },
+    "last_profit": 7.171,
+    "utilisation": {
+     "M1": 0.67
+    },
+    "profit_breakdown": {
+     "gross_profit": 10.734954828138132,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 8.30409152976103,
+     "wildcard_parts": {
+      "service_income": 7.897105243465387,
+      "interest": 0.40698628629564165,
+      "one_offs": []
+     },
+     "total": 7.170926357899161,
+     "discounted": 6.812284215220833
+    },
+    "npv_to_date": 37.07869953278576
+   }
+  },
+  "parameters": {
+   "sigma": 3.3185545280025077,
+   "discount_rate_yr": 0.08,
+   "round_length": "month"
+  }
+ },
+ "strategic_moves": {
+  "F1": {
+   "move": "Launch targeted marketing campaign in M1, emphasizing new product feature and spending EUR 5M to increase customer base by 10% and boost sales.",
+   "rationale": "Exploit developed unique product feature and improved market access to increase profit and market share."
+  },
+  "F2": {
+   "move": "Invest EUR 3M in M1's customer base to differentiate from F3 and improve market access, while maintaining R&D for competitive advantage.",
+   "rationale": "Diversify strategy to maintain market share and prepare for potential product differentiation."
+  },
+  "F3": {
+   "move": "Invest EUR 5M in R&D to increase knowledge by 10% and develop a unique product feature targeting F2/F3's appeal gap in M1.",
+   "rationale": "Increase competitive advantage and market share in M1."
+  }
+ },
+ "scenarios": [
+  {
+   "title": "Marketing Campaign Success",
+   "narrative": "F1's marketing campaign significantly increases demand in M1. F2 responds by increasing its customer base investment to EUR 5M to keep up. F3 focuses on R&D, revealing a new product feature that captures a portion of F1 and F2's customers. Market growth and increased competition lead to higher prices and revenues for all firms.",
+   "scenario_id": "s1",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.1,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Increased demand due to successful marketing campaign",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "add",
+     "value": 0.05,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Increased investment in customer base to keep up with F1",
+     "clipped": false
+    },
+    {
+     "target": "expenditure",
+     "op": "mul",
+     "value": 1.05,
+     "firm_id": null,
+     "market_id": "M1",
+     "note": "Market growth leads to increased market size",
+     "clipped": false
+    }
+   ],
+   "rejected": [
+    {
+     "effect": {
+      "firm_id": "F3",
+      "market_id": "M1",
+      "target": "knowledge",
+      "op": "add",
+      "value": 10.0,
+      "note": "R&D success increases knowledge, leading to a new product feature"
+     },
+     "reason": "unknown target 'knowledge'"
+    }
+   ],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 1.5014361824449907,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 184.82769210136757
+    },
+    "F2": {
+     "delta_profit_from_x": 0.9019857185892235,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 80.96873602116045
+    },
+    "F3": {
+     "delta_profit_from_x": 0.47177495839777706,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 62.08154945421529
+    }
+   }
+  },
+  {
+   "title": "Marketing Campaign Flops",
+   "narrative": "F1's marketing campaign fails to resonate with consumers, leading to a decrease in market share. F2 and F3 maintain their strategies, focusing on improving their customer bases and developing new product features. F1 struggles to maintain profitability, while F2 and F3 see steady growth.",
+   "scenario_id": "s2",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 0.9,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Marketing campaign fails to resonate, decreasing appeal",
+     "clipped": false
+    },
+    {
+     "target": "market_access",
+     "op": "add",
+     "value": 0.05,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Focus on improving customer base",
+     "clipped": false
+    }
+   ],
+   "rejected": [
+    {
+     "effect": {
+      "firm_id": "F3",
+      "market_id": "M1",
+      "target": "knowledge",
+      "op": "add",
+      "value": 5.0,
+      "note": "Steady R&D progress increases knowledge and appeal"
+     },
+     "reason": "unknown target 'knowledge'"
+    }
+   ],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -1.0059987639099717,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -129.5880476068379
+    },
+    "F2": {
+     "delta_profit_from_x": 0.45944307688134245,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 22.807597551394224
+    },
+    "F3": {
+     "delta_profit_from_x": 0.029232316618941212,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 3.920391756690151
+    }
+   }
+  },
+  {
+   "title": "R&D Breakthrough",
+   "narrative": "F3's R&D efforts result in a groundbreaking product feature that significantly improves its appeal in M1. F1 and F2 scramble to match F3's innovation, leading to increased investment in R&D and a technological arms race among the firms. Market growth is driven by technological advancements, benefiting all firms.",
+   "scenario_id": "s3",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.2,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "R&D breakthrough significantly improves appeal",
+     "clipped": false
+    },
+    {
+     "target": "invest_knowledge",
+     "op": "add",
+     "value": 3.0,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Increased R&D investment to match F3's innovation",
+     "clipped": false
+    },
+    {
+     "target": "invest_knowledge",
+     "op": "add",
+     "value": 3.0,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "Increased R&D investment to match F3's innovation",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.07855743674464932,
+     "one_off_money": -3.0,
+     "wildcard_share": 0.9744823871703631,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -6.420966186648116
+    },
+    "F2": {
+     "delta_profit_from_x": -0.07632298400073978,
+     "one_off_money": -3.0,
+     "wildcard_share": 0.9751901915378592,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -6.4373771253028735
+    },
+    "F3": {
+     "delta_profit_from_x": 1.88256309827376,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 225.5436107869092
+    }
+   }
+  },
+  {
+   "title": "Market Slowdown",
+   "narrative": "Exogenous factors cause a temporary slowdown in M1's growth rate. F1's marketing campaign struggles to gain traction in the stagnant market, while F2 and F3 focus on consolidating their customer bases and cutting costs to weather the downturn. All firms see reduced profits, but maintain their market shares.",
+   "scenario_id": "s4",
+   "effects": [
+    {
+     "target": "growth_pct_yr",
+     "op": "add",
+     "value": -2.0,
+     "firm_id": null,
+     "market_id": "M1",
+     "note": "Exogenous factors cause temporary slowdown in market growth",
+     "clipped": false
+    },
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Marketing campaign struggles to gain traction in stagnant market",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.49034017372700234,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -170.47820800249804
+    },
+    "F2": {
+     "delta_profit_from_x": 0.02278688497411352,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -107.77608597976541
+    },
+    "F3": {
+     "delta_profit_from_x": 0.02348459148181803,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -105.8193476877733
+    }
+   }
+  },
+  {
+   "title": "Mostly Status Quo",
+   "narrative": "F1's marketing campaign has a modest impact on demand, while F2 and F3 maintain their strategies. The market grows at a steady rate, and all firms see slight increases in profits. However, the increased competition leads to a small decrease in market prices.",
+   "scenario_id": "s5",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.03,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "Modest impact of marketing campaign on demand",
+     "clipped": false
+    },
+    {
+     "target": "expenditure",
+     "op": "mul",
+     "value": 1.02,
+     "firm_id": null,
+     "market_id": "M1",
+     "note": "Steady market growth leads to increased market size",
+     "clipped": false
+    }
+   ],
+   "rejected": [
+    {
+     "effect": {
+      "firm_id": "all",
+      "market_id": "M1",
+      "target": "prices",
+      "op": "mul",
+      "value": 0.98,
+      "note": "Increased competition leads to slight decrease in market prices"
+     },
+     "reason": "unknown target 'prices'"
+    }
+   ],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.5074901373150702,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 63.3228015079485
+    },
+    "F2": {
+     "delta_profit_from_x": 0.1939873037022899,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 26.56305974878137
+    },
+    "F3": {
+     "delta_profit_from_x": 0.1998467540428308,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 25.635231002593173
+    }
+   }
+  }
+ ],
+ "apply_mode": "sample"
+}

@@ -55,15 +55,42 @@ class HTTPDecisionModel(DecisionModel):
         return r.json()
 
 
-def make_decision_model(strategy_cfg, seed):
-    kind = strategy_cfg["decision_model"]
+class PythonDecisionModel(DecisionModel):
+    """Loads the friend's class from "python:package.module:ClassName" and calls its evaluate(request)."""
+
+    def __init__(self, spec, seed=0):
+        import importlib
+        mod, cls = spec.split(":", 2)[1:]
+        obj = getattr(importlib.import_module(mod), cls)
+        try:
+            self.inner = obj(seed=seed)
+        except TypeError:
+            self.inner = obj()
+        self.model_id = getattr(self.inner, "model_id", cls)
+
+    def evaluate(self, request):
+        return self.inner.evaluate(request)
+
+
+def _build(kind, strategy_cfg, seed):
     if kind == "uniform":
         return UniformStub()
     if kind == "random":
         return RandomStub(seed)
     if kind == "http":
-        return HTTPDecisionModel(strategy_cfg["decision_model_url"])
+        return HTTPDecisionModel(strategy_cfg["decision_model_url"], strategy_cfg.get("decision_model_timeout_s", 60))
+    if kind.startswith("python:"):
+        return PythonDecisionModel(kind, seed)
     raise ValueError(f"unknown decision_model {kind!r}")
+
+
+def make_decision_model(strategy_cfg, seed):
+    """Returns (model, fallback). With decision_model_enabled False the fallback is used every round.
+    The fallback also answers any round where the real model raises, times out or returns an invalid reply."""
+    fallback = _build(strategy_cfg.get("decision_model_fallback", "uniform"), strategy_cfg, seed)
+    if not strategy_cfg.get("decision_model_enabled", True):
+        return fallback, fallback
+    return _build(strategy_cfg["decision_model"], strategy_cfg, seed), fallback
 
 
 def validate_response(resp, request):

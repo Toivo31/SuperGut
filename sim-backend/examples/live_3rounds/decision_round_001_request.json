@@ -1,0 +1,504 @@
+{
+ "schema_version": "0.1",
+ "run_id": "live_3rounds",
+ "round": 1,
+ "state": {
+  "round": 1,
+  "firm_ids": [
+   "F1",
+   "F2",
+   "F3"
+  ],
+  "market_ids": [
+   "M1"
+  ],
+  "exogenous": {
+   "M1": {
+    "growth_pct_yr": 3.0,
+    "input_cost_index": 1.0,
+    "fx_usd_per_eur": 1.16,
+    "interest_rate_pct_yr": 3.0,
+    "tariff_pct": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "fx_exposure": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "outside_option_weight": 6.334384671101838,
+    "name": "Single equipment market",
+    "expenditure": 576.4
+   }
+  },
+  "markets": {
+   "M1": {
+    "prices": [
+     1.4627951751850694,
+     1.4627951834362947,
+     1.4627951763358151
+    ],
+    "quantities": [
+     19.702006517723458,
+     19.70200614892055,
+     19.702006466288875
+    ],
+    "shares": [
+     0.050000000131142724,
+     0.04999999947722631,
+     0.05000000003994518
+    ],
+    "revenue": [
+     28.820000075590666,
+     28.81999969867324,
+     28.820000023024406
+    ],
+    "gross_profit": [
+     9.107163512083112,
+     9.107163506198603,
+     9.107163511262439
+    ],
+    "utilisation": [
+     0.6000000021453894,
+     0.5999999909139575,
+     0.6000000005790135
+    ],
+    "outside_share": 0.8500000003516858
+   }
+  },
+  "firms": {
+   "F1": {
+    "firm_id": "F1",
+    "cash": 136.39,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1278.7
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.9,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.4792
+     }
+    },
+    "last_profit": 4.718,
+    "utilisation": {
+     "M1": 0.6
+    },
+    "profit_breakdown": {
+     "gross_profit": 9.107163512083112,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.479175000000001,
+     "wildcard_parts": {
+      "service_income": 7.15,
+      "interest": 0.32917500000000005,
+      "one_offs": []
+     },
+     "total": 4.718218512083111,
+     "discounted": 4.688055422338421
+    },
+    "npv_to_date": 4.688055422338421
+   },
+   "F2": {
+    "firm_id": "F2",
+    "cash": 136.39,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1278.7
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.9,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.4792
+     }
+    },
+    "last_profit": 4.718,
+    "utilisation": {
+     "M1": 0.6
+    },
+    "profit_breakdown": {
+     "gross_profit": 9.107163506198603,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.479175000000001,
+     "wildcard_parts": {
+      "service_income": 7.15,
+      "interest": 0.32917500000000005,
+      "one_offs": []
+     },
+     "total": 4.718218506198602,
+     "discounted": 4.688055416491531
+    },
+    "npv_to_date": 4.688055416491531
+   },
+   "F3": {
+    "firm_id": "F3",
+    "cash": 136.39,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1278.7
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.9,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.4792
+     }
+    },
+    "last_profit": 4.718,
+    "utilisation": {
+     "M1": 0.6
+    },
+    "profit_breakdown": {
+     "gross_profit": 9.107163511262439,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.479175000000001,
+     "wildcard_parts": {
+      "service_income": 7.15,
+      "interest": 0.32917500000000005,
+      "one_offs": []
+     },
+     "total": 4.718218511262438,
+     "discounted": 4.688055421522995
+    },
+    "npv_to_date": 4.688055421522995
+   }
+  },
+  "parameters": {
+   "sigma": 3.3185545280025077,
+   "discount_rate_yr": 0.08,
+   "round_length": "month"
+  }
+ },
+ "strategic_moves": {
+  "F1": {
+   "move": "Reduce marginal cost in M1 through process improvement.",
+   "rationale": "Increase profit by lowering production cost."
+  },
+  "F2": {
+   "move": "Invest 20M in R&D for M1 to improve appeal",
+   "rationale": "Increase product differentiation to capture more market share."
+  },
+  "F3": {
+   "move": "Hire skilled workforce to increase M1 capacity by 10% (\u20ac50k investment).",
+   "rationale": "Boost production, leverage current high demand and price (\u20ac1.4628)."
+  }
+ },
+ "scenarios": [
+  {
+   "title": "F2's Investment Bears Fruit",
+   "narrative": "F2 successfully invests in R&D, increasing its appeal in M1. Its customers switch from F1 and F3, increasing its market share. However, F2's utilisation increases, leading to a rise in marginal cost. F1 and F3 react by maintaining their prices, leading to a status quo in revenue.",
+   "scenario_id": "s1",
+   "effects": [
+    {
+     "target": "appeal",
+     "op": "mul",
+     "value": 1.1,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "F2's successful R&D investment increases its product appeal",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 1.05,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "F2's increased utilisation due to higher demand causes marginal cost to rise",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 1.0,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "F1 maintains its marginal cost",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 1.0,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "F3 maintains its marginal cost",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.005121362483048841,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.6036961734224633
+    },
+    "F2": {
+     "delta_profit_from_x": -0.14740136051905495,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -39.77185118020077
+    },
+    "F3": {
+     "delta_profit_from_x": 0.005121362634142201,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.6037118738867093
+    }
+   }
+  },
+  {
+   "title": "F3's Capacity Expansion Pays Off",
+   "narrative": "F3's capacity expansion allows it to increase production, causing a dip in M1's price. F1 and F2 react by lowering their prices to maintain market share. Despite the lower prices, their revenues increase due to higher sales volumes.",
+   "scenario_id": "s2",
+   "effects": [
+    {
+     "target": "capacity",
+     "op": "mul",
+     "value": 1.1,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "F3's capacity expansion allows it to increase production",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 1.0,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "F1 and F2 maintain their marginal costs",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 1.0,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "F1 and F2 maintain their marginal costs",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 1.0,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "F1 and F2 maintain their marginal costs",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.003499528766162996,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -1.4086488500073528
+    },
+    "F2": {
+     "delta_profit_from_x": -0.0034995285923287156,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -1.4086495537034125
+    },
+    "F3": {
+     "delta_profit_from_x": 0.006994363167997619,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 15.448775900345254
+    }
+   }
+  },
+  {
+   "title": "F1's Cost Reduction Triggers Price War",
+   "narrative": "F1's reduction in marginal cost allows it to lower its price without sacrificing profit. F2 and F3 follow suit, leading to a price war in M1. All firms' revenues decrease, but their market shares remain stable.",
+   "scenario_id": "s3",
+   "effects": [
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F1",
+     "market_id": "M1",
+     "note": "F1's reduction in marginal cost allows it to lower its price",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F2",
+     "market_id": "M1",
+     "note": "F2 follows F1's price reduction",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.95,
+     "firm_id": "F3",
+     "market_id": "M1",
+     "note": "F3 also reduces its price to maintain market share",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.9603662424651205,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 150.27853446456925
+    },
+    "F2": {
+     "delta_profit_from_x": 0.960366241834226,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 150.2784851856112
+    },
+    "F3": {
+     "delta_profit_from_x": 0.9603662425058417,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 150.2784381643313
+    }
+   }
+  },
+  {
+   "title": "Market Growth Outpaces Firms' Actions",
+   "narrative": "M1's market grows at 3% annually, outpacing all firms' actions. Despite their strategic moves, all firms' revenues and profits increase due to market growth, but their market shares remain largely unchanged.",
+   "scenario_id": "s4",
+   "effects": [
+    {
+     "target": "expenditure",
+     "op": "mul",
+     "value": 1.03,
+     "firm_id": null,
+     "market_id": "M1",
+     "note": "M1's market grows at 3% annually",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.2729736953960078,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 40.09514814696229
+    },
+    "F2": {
+     "delta_profit_from_x": 0.2729736947230599,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 40.095138779483705
+    },
+    "F3": {
+     "delta_profit_from_x": 0.27297369578696973,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 40.09513179290343
+    }
+   }
+  },
+  {
+   "title": "Mostly Status Quo",
+   "narrative": "Due to fierce competition and market conditions, the strategic moves have limited impact. Prices, revenues, and market shares remain largely unchanged. All firms enjoy a modest increase in profits due to market growth.",
+   "scenario_id": "s5",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  }
+ ],
+ "apply_mode": "sample"
+}

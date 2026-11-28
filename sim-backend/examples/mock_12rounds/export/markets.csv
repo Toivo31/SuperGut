@@ -1,0 +1,13 @@
+round,market_id,market_name,expenditure,outside_share,growth_pct_yr,input_cost_index,fx_usd_per_eur,interest_rate_pct_yr,avg_price,total_revenue,solver_converged,tariff_pct_F1,tariff_pct_F2,tariff_pct_F3
+1,M1,Single equipment market,576.4,0.85,3.0,1.0,1.16,3.0,1.46279518,86.4599998,True,0.0,0.0,0.0
+2,M1,Single equipment market,560.48691116,0.84962857,3.0,1.0,1.16,3.0,1.46096023,84.28122096,True,0.0,0.0,0.0
+3,M1,Single equipment market,561.86922309,0.84801294,3.0,1.0,1.16,3.0,1.45292269,85.39684967,True,0.0,0.0,0.0
+4,M1,Single equipment market,546.35729584,0.84757768,3.0,1.0,1.16,3.0,1.45079389,83.27704781,True,0.0,0.0,0.0
+5,M1,Single equipment market,531.27361752,0.84731315,3.0,1.0,1.16,3.0,1.44942798,81.11849693,True,0.0,0.0,0.0
+6,M1,Single equipment market,532.58388158,0.84736439,3.0,1.0,1.16,3.0,1.44952502,81.29126316,False,0.0,0.0,0.0
+7,M1,Single equipment market,517.8804558,0.84716389,3.0,1.0,1.16,3.0,1.4484099,79.15083644,True,0.0,0.0,0.0
+8,M1,Single equipment market,503.58295805,0.84702468,3.0,1.0,1.16,3.0,1.44752433,77.03576343,True,0.0,0.0,0.0
+9,M1,Single equipment market,489.68018159,0.84693809,3.0,1.0,1.16,3.0,1.44682654,74.95138441,True,0.0,0.0,0.0
+10,M1,Single equipment market,490.88786502,0.84701633,3.0,1.0,1.16,3.0,1.44685971,75.09782735,True,0.0,0.0,0.0
+11,M1,Single equipment market,492.09852692,0.84523279,3.0,1.0,1.16,3.0,1.43780196,76.16071375,True,0.0,0.0,0.0
+12,M1,Single equipment market,493.31217465,0.84348385,3.0,1.0,1.16,3.0,1.42899449,77.21132316,True,0.0,0.0,0.0

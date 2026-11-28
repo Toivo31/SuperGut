@@ -1,6 +1,7 @@
 """The three LLM roles: firm strategist, scenario generator (dungeon master), effect evaluator.
 Each has a system prompt, a validator for its JSON output and a fallback."""
 import json
+import zlib
 
 from .effects import ALL_TARGETS, MONEY_TARGETS, STOCK_TARGETS, TARGET_DOC, X_TARGETS, validate_effect
 
@@ -125,13 +126,16 @@ def make_eval_validator(scenarios, firm_ids, market_ids, limits, rev):
 
 
 # ---------------------------------------------------------------- mock outputs (no network)
-def mock_fn_factory(rng):
+def mock_fn_factory(rng, seed=0):
     def mock(role, user):
         if role.startswith("firm"):
             fid = role.split(":")[1]
             opts = [f"{fid} invests 5 in new capacity.", f"{fid} launches a cost-cutting programme.",
                     f"{fid} spends 3 on R&D for a better pump.", f"{fid} runs a marketing push."]
-            return {"move": opts[int(rng.integers(len(opts)))], "rationale": "mock"}
+            # firm calls run in parallel threads, so a shared RNG would make the choice depend on thread
+            # order; derive it from the call's own content instead (deterministic for a given seed and state)
+            k = zlib.crc32((role + user).encode()) ^ int(seed)
+            return {"move": opts[k % len(opts)], "rationale": "mock"}
         if role == "generator":
             return {"scenarios": [{"title": "Status quo", "narrative": "Moves have little effect."},
                                   {"title": "Moves succeed", "narrative": "Firms execute well."},

@@ -1,0 +1,188 @@
+{
+ "F1": [
+  {
+   "round": 1,
+   "move": "Invest in R&D to improve product appeal in M1.",
+   "rationale": "Increasing appeal will likely raise prices in the Nash equilibrium."
+  },
+  {
+   "round": 2,
+   "move": "Launch targeted marketing campaign in M1 to boost customer base.",
+   "rationale": "Increase market share by appealing to new customers while competitors focus on R&D."
+  },
+  {
+   "round": 3,
+   "move": "Increase marketing spend by EUR 5M in M1 to further boost customer base and market access.",
+   "rationale": "To leverage our current Nash equilibrium price and increase market share in the growing M1 market."
+  },
+  {
+   "round": 4,
+   "move": "Invest EUR 7M in R&D for M1 to improve appeal and match competitors' efforts.",
+   "rationale": "Boost our product's attractiveness to increase market share and profits in the growing M1 market."
+  },
+  {
+   "round": 5,
+   "move": "Launch targeted marketing campaign (EUR 10M) in M1 to leverage F1\u2019s high customer base and improve market access, differentiating from F2/F3\u2019s R&D focus.",
+   "rationale": "Boost market access and appeal via customer engagement to outperform competitors\u2019 R&D investments in M1."
+  },
+  {
+   "round": 6,
+   "move": "Launch targeted marketing campaign in M1 (EUR 10M) to differentiate from F2/F3 and improve market access.",
+   "rationale": "To leverage F1's high customer base and boost sales in M1, differentiating from F2/F3's R&D focus."
+  },
+  {
+   "round": 7,
+   "move": "Invest EUR 15M in R&D to increase knowledge by 10% and develop a unique product feature targeting F2/F3's appeal gap in M1.",
+   "rationale": "Leverage F2/F3\u2019s pricing parity and F1\u2019s higher marginal cost to differentiate via superior product appeal, improving long-term profitability."
+  },
+  {
+   "round": 8,
+   "move": "Launch targeted marketing campaign in M1, emphasizing new product feature and spending EUR 5M to increase customer base by 10% and boost sales.",
+   "rationale": "Exploit developed unique product feature and improved market access to increase profit and market share."
+  },
+  {
+   "round": 9,
+   "move": "Invest EUR 3M in M1's R&D to enhance product appeal and maintain competitive edge.",
+   "rationale": "Given F2's focus on market access and F3's R&D, increasing our product's appeal will help maintain our market share and profitability."
+  },
+  {
+   "round": 10,
+   "move": "Invest EUR 2M in M1's customer base to diversify and boost reach by 5%, as F2 and F3 focus on R&D, to maintain sales and profits.",
+   "rationale": "Diversifying customer base while competitors invest in R&D maintains market share and profits."
+  },
+  {
+   "round": 11,
+   "move": "Invest EUR 1.5M in M1's customer base to further boost reach by 10%, consolidating our market position while competitors focus on R&D.",
+   "rationale": "Increase customer base to maintain market share and profitability."
+  },
+  {
+   "round": 12,
+   "move": "Launch a targeted marketing campaign in M1, invest EUR 0.5M to increase appeal by 5% and attract more price-sensitive customers.",
+   "rationale": "Counter F3's customer base boost while preserving cash for future R&D."
+  }
+ ],
+ "F2": [
+  {
+   "round": 1,
+   "move": "Invest EUR 10M in R&D to increase knowledge in M1. Targeting higher appeal to boost sales.",
+   "rationale": "Increasing appeal will allow us to charge higher prices and capture more market share."
+  },
+  {
+   "round": 2,
+   "move": "Invest EUR 15M in R&D to increase knowledge in M1, focusing on maintaining our competitive appeal.",
+   "rationale": "To keep pace with competitors' R&D investments and sustain our market share."
+  },
+  {
+   "round": 3,
+   "move": "Invest EUR 10M in R&D, focusing on increasing knowledge to maintain competitive appeal in M1.",
+   "rationale": "To keep up with F1's and F3's marketing pushes, we need to maintain our competitive edge through innovation."
+  },
+  {
+   "round": 4,
+   "move": "Invest EUR 5M in M1's customer base to increase market access and boost sales.",
+   "rationale": "Targeting increased market share by expanding customer base in our most profitable market."
+  },
+  {
+   "round": 5,
+   "move": "Invest EUR 5M in M1's customer base to increase market access and boost sales, improving our production utilization.",
+   "rationale": "To better utilise our existing capacity and increase sales in M1, where competition is high but potential is significant."
+  },
+  {
+   "round": 6,
+   "move": "Invest EUR 3M in M1's customer base to increase market access by 8% and boost sales.",
+   "rationale": "To counter competitors' moves and improve sales in high-growth market."
+  },
+  {
+   "round": 7,
+   "move": "Invest EUR 2M in M1's customer base to improve market access and boost sales, different from F3's strategy.",
+   "rationale": "Increase our competitive advantage in M1 by enhancing customer base while avoiding direct competition with F3."
+  },
+  {
+   "round": 8,
+   "move": "Invest EUR 3M in M1's customer base to differentiate from F3 and improve market access, while maintaining R&D for competitive advantage.",
+   "rationale": "Diversify strategy to maintain market share and prepare for potential product differentiation."
+  },
+  {
+   "round": 9,
+   "move": "Invest EUR 2M in targeted R&D for M1, focusing on enhancing appeal to differentiate from F3 and maintain competitive advantage.",
+   "rationale": "Given F3's focus on R&D and our current appeal, investing in R&D will help maintain our market share and profitability."
+  },
+  {
+   "round": 10,
+   "move": "Increase marketing spend by EUR 1M in M1 to boost appeal and customer base, differentiating from F3.",
+   "rationale": "While F1 and F3 focus on R&D, enhancing appeal through marketing will attract customers and differentiate F2 from F3."
+  },
+  {
+   "round": 11,
+   "move": "Increase R&D spend by EUR 2M to improve product appeal and differentiate from F1 and F3.",
+   "rationale": "Boost our competitive advantage by increasing appeal, as competitors focus on market reach."
+  },
+  {
+   "round": 12,
+   "move": "Invest EUR 1M in M1's customer base, boost appeal by 5%, improving market share while competitors focus on capacity.",
+   "rationale": "Increase customer base to secure market share and drive future growth."
+  }
+ ],
+ "F3": [
+  {
+   "round": 1,
+   "move": "Invest 20 EUR million in R&D for market M1 to increase knowledge and appeal.",
+   "rationale": "Increase competitive advantage by improving appeal and knowledge while utilising low capacity."
+  },
+  {
+   "round": 2,
+   "move": "Increase marketing spend by EUR 5M in M1 to boost customer base and market access.",
+   "rationale": "F2 and F1 are investing heavily in R&D, so differentiation is key to maintain market share."
+  },
+  {
+   "round": 3,
+   "move": "Invest EUR 10M in R&D for M1, focusing on increasing appeal.",
+   "rationale": "Increase appeal to differentiate our offer, following competitor's R&D investment and price drop."
+  },
+  {
+   "round": 4,
+   "move": "Invest EUR 7M in R&D for M1, focusing on increasing appeal.",
+   "rationale": "Boost appeal to increase market share and future profit in growing M1 market."
+  },
+  {
+   "round": 5,
+   "move": "Invest EUR 3M in M1's customer base to increase market access by 10% and boost sales.",
+   "rationale": "Improve market access to better compete with rivals and utilise our R&D investment."
+  },
+  {
+   "round": 6,
+   "move": "Invest EUR 5M in M1's customer base to increase market access and boost sales, following F2's strategy this round.",
+   "rationale": "Improve production utilization by increasing market access to match F2's move and capitalize on high prices."
+  },
+  {
+   "round": 7,
+   "move": "Invest EUR 5M in M1's customer base, following F2's strategy from last round, to boost sales and market share.",
+   "rationale": "Increase market access to compete effectively with F1 and F2."
+  },
+  {
+   "round": 8,
+   "move": "Invest EUR 5M in R&D to increase knowledge by 10% and develop a unique product feature targeting F2/F3's appeal gap in M1.",
+   "rationale": "Increase competitive advantage and market share in M1."
+  },
+  {
+   "round": 9,
+   "move": "Invest EUR 3M in M1's customer base to boost appeal and market access by 10%, complementing our R&D efforts.",
+   "rationale": "Increase market share in M1 to better compete with F2 and make the most of our R&D investments."
+  },
+  {
+   "round": 10,
+   "move": "Invest EUR 2M in M1's customer base to boost appeal by 15%, differentiate from competitors and increase market share.",
+   "rationale": "Increasing appeal will drive demand and profits, as our competitors focus on R&D."
+  },
+  {
+   "round": 11,
+   "move": "Invest EUR 1M in M1's customer base to boost appeal by 10%, maintaining competitive advantage as F1 and F2 focus on customer base.",
+   "rationale": "Capitalise on F3's higher appeal and utilisation to maximise profits."
+  },
+  {
+   "round": 12,
+   "move": "Invest EUR 1M in M1's customer base, boosting appeal by 15% to maintain competitive advantage as F1 and F2 focus on customer base and R&D.",
+   "rationale": "Increase customer base to drive future sales and maintain market share."
+  }
+ ]
+}
