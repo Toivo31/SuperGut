@@ -8,7 +8,7 @@ Start with the two design documents; everything else supports them. The online C
 | --- | --- | --- |
 | [technical-spec.md](technical-spec.md) | How the backend works: decision-model interface, round loop, equations, stocks, parameters, outputs, open issues | [Simulation backend: technical spec](https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg) |
 | [decision-model-handoff.md](decision-model-handoff.md) | For the decision-model builder: exact inputs and outputs, how to plug in (Python class, HTTP, off), errors and fallback | [Decision model handoff](https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf) |
-| [output-protocol.md](output-protocol.md) | For the demo builder: the run output folder (`runs/<run_id>/export/`), every file and field, units, timing, suggested visuals | [Simulation output protocol](OUTPUT_DOC_URL) |
+| [output-protocol.md](output-protocol.md) | For the demo builder: the run output folder (`runs/<run_id>/export/`), every file and field, units, timing, suggested visuals | [Simulation output protocol](https://claude.ai/artifact/8ZwjuQ2tv8f6EQb9fyvKAZ) |
 | [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 
 ## Testing and evaluation
