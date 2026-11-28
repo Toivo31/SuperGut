@@ -14,6 +14,7 @@ sys.path.insert(0, str(BACKEND))
 
 from sim import Simulation, load_config
 from sim.config import apply_model_choice, deep_update
+import market_setup as ms
 
 CALM = "python:examples.decision_model.project_calm:ProjectCALM"
 HOST, PORT = "127.0.0.1", 8766
@@ -38,12 +39,13 @@ class AgentFailure(Exception):
 
 class PlayerSimulation(Simulation):
     def step_with_move(self, move, mode, budget=None):
+        """One round. move=None is an auto round: the F1 agent decides, like the other firms."""
         original = self.llm.call_json
         prior = copy.deepcopy(self.state), copy.deepcopy(self.rng.bit_generator.state)
         self.cfg["strategy"]["apply_mode"] = mode
 
         def with_player(role, system, user, validator, fallback):
-            if role == "firm:F1":
+            if role == "firm:F1" and move is not None:
                 # With the DM on, the player's move is priced like any firm's: budget from the field, else from the text
                 return validator({"move": move, "rationale": "Player decision",
                                   "budget_eur_m": budget if budget is not None else ""}), {}
@@ -58,7 +60,8 @@ class PlayerSimulation(Simulation):
         self.llm.call_json = with_player
         count = len(self.history)
         try:
-            return self.step()
+            with ms.patched_params(getattr(self, "ui_params", {})):
+                return self.step()
         except Exception:
             self.state, self.rng.bit_generator.state = prior
             del self.history[count:]
@@ -77,13 +80,16 @@ def set_models(sim, models):
     apply_model_choice(sim.llm.cfg, firm, judge)
 
 
-def get_session(session, mock, models=None):
+def get_session(session, mock, models=None, setup=None):
     if session in sessions:
         return sessions[session]
     directory = RUNS / ("ui_" + session)
     if (directory / "checkpoint.pkl").exists():   # resume after a server restart
         sim = Simulation.resume(str(directory))
         sim.__class__ = PlayerSimulation
+        saved_setup = directory / "ui_setup.json"
+        sim.ui_setup = ms.clean_setup(json.loads(saved_setup.read_text())) if saved_setup.exists() else ms.clean_setup({})
+        sim.ui_params = ms.param_overrides(sim.ui_setup)
         completed = {}
         for path in sorted(directory.glob("ui_response_*.json")):
             saved = json.loads(path.read_text())
@@ -93,11 +99,16 @@ def get_session(session, mock, models=None):
     else:
         if any(directory.glob("round_*.json")):
             raise ValueError("This run was made before the dungeon master was wired in. Start a new run.")
+        clean = ms.clean_setup(setup)
         overrides = json.loads(DM_CONFIG.read_text())
         deep_update(overrides, {"output_dir": str(RUNS), "export": False,
-                                "llm": {"mock": mock, "max_tokens": 6000}, "strategy": {"decision_model": CALM}})
-        sim = PlayerSimulation(load_config(None, overrides), run_id="ui_" + session)
+                                "llm": {"mock": mock, "max_tokens": 6000}, "strategy": {"decision_model": CALM},
+                                "control": {"enabled": True}})   # no pauses: the control inbox only carries UI shocks
+        cfg = ms.apply_setup_to_config(load_config(None, overrides), clean)
+        sim = PlayerSimulation(cfg, run_id="ui_" + session)
+        sim.ui_setup, sim.ui_params = clean, ms.param_overrides(clean)
         Path(sim.out_dir).mkdir(parents=True, exist_ok=True)
+        (Path(sim.out_dir) / "ui_setup.json").write_text(json.dumps(clean))
         completed = {}
     set_models(sim, models)
     sessions[session] = sim, completed
@@ -137,7 +148,8 @@ def brief_companies(sim, month, response):
 def advance(payload, mock):
     session = payload["session"]
     month = payload["round"]
-    move = payload["decision"].strip()
+    auto = payload.get("auto") is True
+    move = "__auto__" if auto else payload["decision"].strip()
     mode = payload["mode"]
     budget = payload.get("budget")
     if budget is not None and (type(budget) not in (int, float) or not 0 <= budget <= 1000):
@@ -145,9 +157,9 @@ def advance(payload, mock):
     if (not re.fullmatch(r"[a-f0-9-]{36}", session) or type(month) is not int or month < 1
             or not move or len(move.split()) > 60 or len(move) > 1000 or mode not in ("sample", "ev")):
         raise ValueError("Enter a decision of up to 60 words and 1,000 characters.")
-    sim, completed = get_session(session, mock, payload.get("models"))
+    sim, completed = get_session(session, mock, payload.get("models"), payload.get("setup"))
     set_models(sim, payload.get("models"))
-    if budget is None and month not in completed and payload.get("brief") is not True and payload.get("inspect") is not True:
+    if not auto and budget is None and month not in completed and payload.get("brief") is not True and payload.get("inspect") is not True:
         from sim.yardstick import parse_budget
         if parse_budget(None, move)[1] == "none":
             raise ValueError("Add a budget in EUR million (the Budget field, or e.g. '40M' in the text) so the "
@@ -167,7 +179,7 @@ def advance(payload, mock):
         return response
     if month != len(completed) + 1:
         raise ValueError("The requested month is out of sequence.")
-    rec = sim.step_with_move(move, mode, budget)
+    rec = sim.step_with_move(None if auto else move, mode, budget)
     response = round_response(sim, completed, rec, mode)
     completed[month] = (move, mode), response
     (Path(sim.out_dir) / f"ui_response_{month:03d}.json").write_text(
@@ -198,6 +210,7 @@ def round_response(sim, completed, rec, mode):
          "probability": rec["probabilities"][scenario["scenario_id"]], "moves": moves,
          "effects": [effect_view(e) for e in scenario.get("effects", [])],
          "rejected": len(scenario.get("rejected", [])),
+         "rows": ms.effect_rows(sim, rec, scenario.get("effects", [])),
          "preview": {firm: {"profit": p.get("delta_profit_from_x", 0) + p.get("one_off_money", 0),
                             "npv": p.get("delta_npv_horizon")}
                      for firm, p in (scenario.get("impact_preview") or {}).items()}}
@@ -228,7 +241,48 @@ def round_response(sim, completed, rec, mode):
     response["events"] = [event.get("text") for event in ((rec.get("events") or {}).get("fired") or [])]
     response["dmOff"] = not sim.dm_on
     response["models"] = {"firm": sim.llm.model_for("firm:F2"), "judge": sim.llm.model_for("dm_narrator")}
+    response["firms"], response["market"] = ms.firm_state(sim, rec)
+    response["decision"] = rec["moves"]["F1"]["move"]
+    response["moveSources"] = {f: m.get("source") for f, m in rec["moves"].items()}
+    response["shocks"] = [shock_view(r) for r in (sim.ctl.applied_in_round(month) if sim.ctl else [])
+                          if r.get("kind") in ("shock", "shock_end")]
+    response["setup"] = {"calibrated": sim.ui_setup.get("calibrate", False) if hasattr(sim, "ui_setup") else False,
+                         "eventsOff": sim.ui_setup.get("events_off", []) if hasattr(sim, "ui_setup") else []}
     return response
+
+
+def shock_view(r):
+    return {"id": r.get("id"), "kind": r.get("kind"), "target": r.get("target"), "firm": r.get("firm_id"),
+            "op": r.get("op"), "value": r.get("value"), "duration": r.get("duration_rounds"),
+            "headline": r.get("headline") or r.get("note") or "", "status": r.get("status"),
+            "reason": r.get("reason"), "before": r.get("before"), "after": r.get("after")}
+
+
+def queue_shock(payload, mock):
+    """Queue a manual shock for the start of the next round (through the control protocol's validation)."""
+    session = payload.get("session")
+    if not isinstance(session, str) or not re.fullmatch(r"[a-f0-9-]{36}", session):
+        raise ValueError("Unknown run.")
+    sim, completed = get_session(session, mock, payload.get("models"), payload.get("setup"))
+    if not sim.ctl:
+        raise ValueError("This run was started before shocks were wired in. Start a new run.")
+    if payload.get("cancel"):
+        errors = sim.ctl._accept({"kind": "cancel", "id": str(payload["cancel"])}, origin="live")
+    else:
+        shock = payload.get("shock")
+        if not isinstance(shock, dict):
+            raise ValueError("Missing shock.")
+        allowed = {"target", "op", "value", "firm_id", "duration_rounds", "headline"}
+        record = {k: v for k, v in shock.items() if k in allowed and v not in ("", None)}
+        record.update(kind="shock", at="round_start", market_id="all")
+        if len(str(record.get("headline", ""))) > 200:
+            raise ValueError("Keep the headline under 200 characters.")
+        errors = sim.ctl._accept(record, origin="live")
+    sim.ctl._save_log()
+    sim._checkpoint()
+    if errors:
+        raise ValueError("; ".join(errors))
+    return {"queued": [shock_view(r) for r in sim.ctl.queue], "nextRound": len(completed) + 1}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -247,6 +301,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/models":
             self.send_json(200, {"models": MODELS, "default": MODELS[0]["id"]})
             return
+        if self.path == "/api/setup":
+            self.send_json(200, ms.setup_defaults(json.loads(DM_CONFIG.read_text())))
+            return
         if self.path in ("/", "/MarketSimulation.html"):
             html = (ROOT / "MarketSimulation.html").read_bytes().replace(
                 b'<meta name="round-endpoint" content="">',
@@ -256,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "Page not found."})
 
     def do_POST(self):
-        if self.path != "/api/round":
+        if self.path not in ("/api/round", "/api/shock", "/api/calibrate"):
             self.send_json(404, {"error": "Endpoint not found."})
             return
         if (self.headers.get("Origin") != f"http://{HOST}:{PORT}"
@@ -265,11 +322,16 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 8192:
+            if not 0 < size <= 65536:
                 raise ValueError("Invalid request size.")
             payload = json.loads(self.rfile.read(size))
             with lock:
-                response = advance(payload, self.server.mock)
+                if self.path == "/api/shock":
+                    response = queue_shock(payload, self.server.mock)
+                elif self.path == "/api/calibrate":
+                    response = ms.rerun_calibration()
+                else:
+                    response = advance(payload, self.server.mock)
         except AgentFailure as error:
             self.send_json(502, {"error": str(error)})
             return
