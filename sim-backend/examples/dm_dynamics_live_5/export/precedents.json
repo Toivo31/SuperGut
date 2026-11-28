@@ -1,0 +1,979 @@
+[
+ {
+  "pid": "A03",
+  "round": 0,
+  "move": "Add a service technician team in an existing region",
+  "tokens": [
+   "add",
+   "existing",
+   "region",
+   "service",
+   "team",
+   "technician"
+  ],
+  "signs": [
+   "customer_base:up"
+  ],
+  "level": "routine",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "spec ladder"
+ },
+ {
+  "pid": "A04",
+  "round": 0,
+  "move": "Refresh the trade-fair campaign for the current pump range",
+  "tokens": [
+   "campaign",
+   "current",
+   "pump",
+   "range",
+   "refresh",
+   "trade-fair"
+  ],
+  "signs": [
+   "customer_base:up"
+  ],
+  "level": "routine",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "research anchor"
+ },
+ {
+  "pid": "A05",
+  "round": 0,
+  "move": "Run a key-account service programme with existing customers",
+  "tokens": [
+   "customers",
+   "existing",
+   "key-account",
+   "programme",
+   "run",
+   "service"
+  ],
+  "signs": [
+   "customer_base:up"
+  ],
+  "level": "routine",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A06",
+  "round": 0,
+  "move": "Hire two more sales engineers for the home market",
+  "tokens": [
+   "engineers",
+   "hire",
+   "home",
+   "market",
+   "sales",
+   "two"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "routine",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A07",
+  "round": 0,
+  "move": "Upgrade the current separator line",
+  "tokens": [
+   "current",
+   "line",
+   "separator",
+   "upgrade"
+  ],
+  "signs": [],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "spec ladder"
+ },
+ {
+  "pid": "A08",
+  "round": 0,
+  "move": "Debottleneck one plant",
+  "tokens": [
+   "debottleneck",
+   "one",
+   "plant"
+  ],
+  "signs": [
+   "capacity:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "spec ladder"
+ },
+ {
+  "pid": "A09",
+  "round": 0,
+  "move": "Fund R&D for a next-generation version of the current separator",
+  "tokens": [
+   "current",
+   "fund",
+   "next-generation",
+   "r&d",
+   "separator",
+   "version"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "research worked example"
+ },
+ {
+  "pid": "A10",
+  "round": 0,
+  "move": "Run a marketing and brand push in the home market to grow the customer base",
+  "tokens": [
+   "base",
+   "brand",
+   "customer",
+   "grow",
+   "home",
+   "market",
+   "marketing",
+   "push",
+   "run"
+  ],
+  "signs": [
+   "customer_base:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A11",
+  "round": 0,
+  "move": "Automate welding and assembly at the main plant to cut unit cost",
+  "tokens": [
+   "assembly",
+   "automate",
+   "cost",
+   "cut",
+   "plant",
+   "unit",
+   "welding"
+  ],
+  "signs": [
+   "capacity:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A12",
+  "round": 0,
+  "move": "Restructure procurement to cut component cost",
+  "tokens": [
+   "component",
+   "cost",
+   "cut",
+   "procurement",
+   "restructure"
+  ],
+  "signs": [
+   "marginal_cost:down"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A13",
+  "round": 0,
+  "move": "Add a second shift and extra equipment to raise capacity",
+  "tokens": [
+   "add",
+   "capacity",
+   "equipment",
+   "extra",
+   "raise",
+   "second",
+   "shift"
+  ],
+  "signs": [
+   "capacity:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A14",
+  "round": 0,
+  "move": "Open a sales office in a new EU country",
+  "tokens": [
+   "country",
+   "office",
+   "open",
+   "sales"
+  ],
+  "signs": [
+   "customer_base:up"
+  ],
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "spec ladder"
+ },
+ {
+  "pid": "A15",
+  "round": 0,
+  "move": "Win a new OEM account",
+  "tokens": [
+   "account",
+   "oem",
+   "win"
+  ],
+  "signs": [],
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "spec ladder"
+ },
+ {
+  "pid": "A16",
+  "round": 0,
+  "move": "Build a second assembly line at a new site",
+  "tokens": [
+   "assembly",
+   "build",
+   "line",
+   "second",
+   "site"
+  ],
+  "signs": [],
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A17",
+  "round": 0,
+  "move": "Sign a distribution partnership covering two new regions",
+  "tokens": [
+   "covering",
+   "distribution",
+   "partnership",
+   "regions",
+   "sign",
+   "two"
+  ],
+  "signs": [
+   "market_access:up"
+  ],
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A18",
+  "round": 0,
+  "move": "Merge two back offices and cut overhead",
+  "tokens": [
+   "back",
+   "cut",
+   "merge",
+   "offices",
+   "overhead",
+   "two"
+  ],
+  "signs": [
+   "market_access:up"
+  ],
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A19",
+  "round": 0,
+  "move": "Develop and certify a new product line in 9 months",
+  "tokens": [
+   "certify",
+   "develop",
+   "line",
+   "product"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "very_hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "spec ladder"
+ },
+ {
+  "pid": "A20",
+  "round": 0,
+  "move": "Enter the US market with a local assembly plant within a year",
+  "tokens": [
+   "assembly",
+   "enter",
+   "local",
+   "market",
+   "plant",
+   "within"
+  ],
+  "signs": [
+   "capacity:up"
+  ],
+  "level": "very_hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A21",
+  "round": 0,
+  "move": "Acquire and integrate a regional competitor",
+  "tokens": [
+   "acquire",
+   "competitor",
+   "integrate",
+   "regional"
+  ],
+  "signs": [
+   "market_access:up"
+  ],
+  "level": "very_hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "pid": "A22",
+  "round": 0,
+  "move": "Double market share in one year",
+  "tokens": [
+   "double",
+   "market",
+   "one",
+   "share"
+  ],
+  "signs": [],
+  "level": "near_impossible",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "spec ladder"
+ },
+ {
+  "pid": "A23",
+  "round": 0,
+  "move": "Leapfrog all rivals' technology at once",
+  "tokens": [
+   "leapfrog",
+   "once",
+   "rivals",
+   "technology"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "near_impossible",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "research anchor"
+ },
+ {
+  "pid": "A24",
+  "round": 0,
+  "move": "Cut unit cost by a third within a year through redesign",
+  "tokens": [
+   "cost",
+   "cut",
+   "redesign",
+   "third",
+   "through",
+   "unit",
+   "within"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "near_impossible",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "constitutional",
+  "reason": "human-levelled anchor move",
+  "outcome": null,
+  "status": "constitutional",
+  "source": "set"
+ },
+ {
+  "round": 1,
+  "move": "Increase production capacity in M1 to better serve growing demand",
+  "tokens": [
+   "better",
+   "capacity",
+   "demand",
+   "growing",
+   "increase",
+   "production",
+   "serve"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This is a typical approach to increasing production capacity.",
+  "outcome": "success_with_cost",
+  "status": "active",
+  "firm_id_hidden": "F2",
+  "fallback": false,
+  "pid": "P001"
+ },
+ {
+  "round": 1,
+  "move": "Increase production capacity in M1 by to meet growing demand",
+  "tokens": [
+   "capacity",
+   "demand",
+   "growing",
+   "increase",
+   "meet",
+   "production"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This is a typical approach to increasing production capacity.",
+  "outcome": "success_with_cost",
+  "status": "active",
+  "firm_id_hidden": "F3",
+  "fallback": false,
+  "pid": "P002"
+ },
+ {
+  "round": 1,
+  "move": "Increase production capacity by in M1 to meet growing demand",
+  "tokens": [
+   "capacity",
+   "demand",
+   "growing",
+   "increase",
+   "meet",
+   "production"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This is a typical approach to increasing production capacity.",
+  "outcome": "success_with_cost",
+  "status": "active",
+  "firm_id_hidden": "F1",
+  "fallback": false,
+  "pid": "P003"
+ },
+ {
+  "round": 2,
+  "move": "Increase production capacity by in M1 to meet growing demand and improve market share",
+  "tokens": [
+   "capacity",
+   "demand",
+   "growing",
+   "improve",
+   "increase",
+   "market",
+   "meet",
+   "production",
+   "share"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "follow",
+  "precedent_id": "P002",
+  "feature": "none",
+  "reason": "Similar to previous capacity increases in M1.",
+  "outcome": "partial",
+  "status": "active",
+  "firm_id_hidden": "F1",
+  "fallback": false,
+  "pid": "P004"
+ },
+ {
+  "round": 2,
+  "move": "Increase product appeal by and expand market reach by point in M1 to differentiate from competitors",
+  "tokens": [
+   "appeal",
+   "competitors",
+   "differentiate",
+   "expand",
+   "increase",
+   "market",
+   "point",
+   "product",
+   "reach"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "hard",
+  "m_llm": 1.4,
+  "m_final": 1.2611034330877258,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "novelty",
+  "reason": "Involves both product appeal and market reach differentiation, which is unique.",
+  "outcome": "success",
+  "status": "active",
+  "firm_id_hidden": "F3",
+  "fallback": false,
+  "pid": "P005"
+ },
+ {
+  "round": 2,
+  "move": "Launch targeted regional sales and service expansion in M1 to boost customer retention and penetration, focusing on high-value industrial clusters",
+  "tokens": [
+   "boost",
+   "clusters",
+   "customer",
+   "expansion",
+   "focusing",
+   "high-value",
+   "industrial",
+   "launch",
+   "penetration",
+   "regional",
+   "retention",
+   "sales",
+   "service",
+   "targeted"
+  ],
+  "signs": [
+   "customer_base:up"
+  ],
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "novelty",
+  "reason": "Targeted regional expansion strategy focusing on high-value clusters is a new approach.",
+  "outcome": "success",
+  "status": "active",
+  "firm_id_hidden": "F2",
+  "fallback": false,
+  "pid": "P006"
+ },
+ {
+  "round": 3,
+  "move": "Increase production capacity by in M1 to capitalize on F2's sales push and F3's differentiation, ensuring we meet rising demand while competitors struggle with capacity constraints",
+  "tokens": [
+   "capacity",
+   "capitalize",
+   "competitors",
+   "constraints",
+   "demand",
+   "differentiation",
+   "ensuring",
+   "increase",
+   "meet",
+   "production",
+   "push",
+   "rising",
+   "sales",
+   "struggle",
+   "while"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "follow",
+  "precedent_id": "P002",
+  "feature": "none",
+  "reason": "Similar in aim and context to existing precedents.",
+  "outcome": "success_with_cost",
+  "status": "active",
+  "firm_id_hidden": "F1",
+  "fallback": false,
+  "pid": "P007"
+ },
+ {
+  "round": 3,
+  "move": "Increase production capacity by in M1 to capitalize on underutilized capacity ( ) and meet future demand growth ( annually), leveraging current high cash position and pending R&D appeal boost",
+  "tokens": [
+   "annually",
+   "appeal",
+   "boost",
+   "capacity",
+   "capitalize",
+   "cash",
+   "current",
+   "demand",
+   "future",
+   "growth",
+   "high",
+   "increase",
+   "leveraging",
+   "meet",
+   "pending",
+   "position",
+   "production",
+   "r&d",
+   "underutilized"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.4,
+  "m_final": 1.2611034330877258,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "Distinct focus on underutilized capacity and future demand growth.",
+  "outcome": "success_with_cost",
+  "status": "active",
+  "firm_id_hidden": "F3",
+  "fallback": false,
+  "pid": "P008"
+ },
+ {
+  "round": 3,
+  "move": "Increase production capacity by in M1 to meet growing demand and improve market share",
+  "tokens": [
+   "capacity",
+   "demand",
+   "growing",
+   "improve",
+   "increase",
+   "market",
+   "meet",
+   "production",
+   "share"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "follow",
+  "precedent_id": "P004",
+  "feature": "none",
+  "reason": "Aligned with previous moves aimed at similar outcomes.",
+  "outcome": "success_with_cost",
+  "status": "active",
+  "firm_id_hidden": "F2",
+  "fallback": false,
+  "pid": "P009"
+ },
+ {
+  "round": 4,
+  "move": "Increase production capacity by in M1, expand market reach by point in M2, and invest in R&D to boost product appeal by next year to support growth in both markets",
+  "tokens": [
+   "appeal",
+   "boost",
+   "both",
+   "capacity",
+   "expand",
+   "growth",
+   "increase",
+   "invest",
+   "market",
+   "markets",
+   "next",
+   "point",
+   "product",
+   "production",
+   "r&d",
+   "reach",
+   "support"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "hard",
+  "m_llm": 1.4,
+  "m_final": 1.266657128799066,
+  "decision": "follow",
+  "precedent_id": "P005",
+  "feature": "none",
+  "reason": "similar to a past successful move with comparable complexity",
+  "outcome": "success",
+  "status": "active",
+  "firm_id_hidden": "F3",
+  "fallback": false,
+  "pid": "P010"
+ },
+ {
+  "round": 4,
+  "move": "Increase production capacity by in M1 to maintain competitive pricing, boost sales, and offset F2's and F3's capacity increases",
+  "tokens": [
+   "boost",
+   "capacity",
+   "competitive",
+   "increase",
+   "increases",
+   "maintain",
+   "offset",
+   "pricing",
+   "production",
+   "sales"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "first of its kind aimed at maintaining pricing under competition pressure",
+  "outcome": "success",
+  "status": "active",
+  "firm_id_hidden": "F1",
+  "fallback": false,
+  "pid": "P011"
+ },
+ {
+  "round": 4,
+  "move": "Invest in R&D to improve product appeal and cut unit costs, targeting M1",
+  "tokens": [
+   "appeal",
+   "costs",
+   "cut",
+   "improve",
+   "invest",
+   "product",
+   "r&d",
+   "targeting",
+   "unit"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "new approach to improve appeal while cutting costs without precedent",
+  "outcome": "success",
+  "status": "active",
+  "firm_id_hidden": "F2",
+  "fallback": false,
+  "pid": "P012"
+ },
+ {
+  "round": 5,
+  "move": "Invest in R&D to improve product appeal by in M1, targeting higher-margin customers",
+  "tokens": [
+   "appeal",
+   "customers",
+   "higher-margin",
+   "improve",
+   "invest",
+   "product",
+   "r&d",
+   "targeting"
+  ],
+  "signs": [
+   "appeal:up"
+  ],
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "follow",
+  "precedent_id": "P012",
+  "feature": "none",
+  "reason": "This move is similar to a previous R&D investment aimed at improving product appeal.",
+  "outcome": "success",
+  "status": "active",
+  "firm_id_hidden": "F2",
+  "fallback": false,
+  "pid": "P013"
+ },
+ {
+  "round": 5,
+  "move": "Expand market reach by point in M2, increasing distribution and unlocking new regional potential",
+  "tokens": [
+   "distribution",
+   "expand",
+   "increasing",
+   "market",
+   "point",
+   "potential",
+   "reach",
+   "regional",
+   "unlocking"
+  ],
+  "signs": [
+   "market_access:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This is a new initiative to expand market reach without any direct precedents.",
+  "outcome": "success",
+  "status": "active",
+  "firm_id_hidden": "F3",
+  "fallback": false,
+  "pid": "P014"
+ },
+ {
+  "round": 5,
+  "move": "Expand market reach by point in M2 to increase market access and diversify sales channels",
+  "tokens": [
+   "access",
+   "channels",
+   "diversify",
+   "expand",
+   "increase",
+   "market",
+   "point",
+   "reach",
+   "sales"
+  ],
+  "signs": [
+   "customer_base:up"
+  ],
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This move aims to diversify sales channels with no similar past moves.",
+  "outcome": "success",
+  "status": "active",
+  "firm_id_hidden": "F1",
+  "fallback": false,
+  "pid": "P015"
+ }
+]

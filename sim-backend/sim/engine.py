@@ -22,6 +22,7 @@ from . import control as ctlmod
 from . import shocks
 from .decision import make_decision_model, validate_response
 from .effects import EXO_TARGETS, X_TARGETS, combine
+from .events import EventPool
 from .config import load_config
 from .llm import LLMClient
 from .market import calibrate_symmetric, solve_market
@@ -66,6 +67,7 @@ class Simulation:
         self._calibrate()
         self._init_state()
         self.gm = dmmod.DungeonMaster(self) if self.dm_on else None
+        self.events = EventPool(self) if self.dm_on and cfg["dm"].get("dynamics", {}).get("events") else None
         cc = cfg.get("control") or {}
         self.ctl = (ctlmod.Controller(cc, self.out_dir, self.firm_ids, self.market_ids, self.dm_on,
                                       limits=cfg["strategy"]["limits"],
@@ -389,7 +391,8 @@ class Simulation:
         priced effects, decision model on schema 0.2, then the sampled scenario is applied."""
         S = self.cfg["strategy"]
         full = self.full_state(t)
-        out = self.gm.run(t, moves, pub)
+        ev = self.events.draw(t) if self.events else None
+        out = self.gm.run(t, moves, pub, events=ev)
         nm, scenarios, minfo = out["normalised"], out["scenarios"], out["moves"]
         rec["moves"] = {f: {"move": nm[f]["move"], "rationale": nm[f]["rationale"],
                             "budget_eur_m": nm[f]["budget_eur_m"], "budget_requested_eur_m": nm[f]["budget_requested_eur_m"],
@@ -401,9 +404,9 @@ class Simulation:
             s["impact_preview"] = self.impact_preview(t, s["effects"], baseline_npv)
         request = {"schema_version": "0.2", "run_id": self.run_id, "round": t, "state": full,
                    "strategic_moves": {f: {"move": m["move"], "rationale": m["rationale"]} for f, m in rec["moves"].items()},
-                   "scenarios": [{k: v for k, v in s.items() if k not in ("lines_llm",)} for s in scenarios],
+                   "scenarios": [{k: v for k, v in s.items() if k not in self._request_hidden_keys()} for s in scenarios],
                    "apply_mode": S["apply_mode"],
-                   "dm": {"moves": {f: _dm_move_view(minfo[f]) for f in self.firm_ids},
+                   "dm": {"moves": {f: _dm_move_view(minfo[f], self._dc_internal()) for f in self.firm_ids},
                           "firms": {f: {"headroom": minfo[f]["headroom"], "debt": 0.0,
                                         "open_projects": self._open_projects(f)} for f in self.firm_ids}}}
         try:
@@ -415,6 +418,10 @@ class Simulation:
             warn = f"decision model failed ({type(e).__name__}: {str(e)[:200]}); used fallback {self.dm_fallback.model_id}"
             response["fallback_used"] = True
         effects, chosen = combine(scenarios, probs, S["apply_mode"], self.rng)
+        self.gm.record_outcomes(t, chosen, minfo, scenarios)
+        if ev:
+            effects = list(effects) + ev["effects"]
+        effects, xcap = cap_log_multipliers(effects)
         applied = self.apply_effects(t, effects)
         if response.get("x_override"):   # decided: ignored with the DM on, it would create effects nobody paid for
             warn = ((warn + "; ") if warn else "") + "x_override ignored: the DM conserves money (dm.enabled)"
@@ -425,20 +432,34 @@ class Simulation:
         rec.update(scenarios=scenarios, decision_request_file=f"decision_round_{t:03d}_request.json",
                    decision_response=response, probabilities=probs, probability_warning=warn,
                    chosen_scenario=chosen, applied=applied,
-                   dm={"moves": minfo, "log": out["log"], "ledger": out["ledger"]},
+                   dm={"moves": minfo, "log": out["log"], "ledger": out["ledger"], "x_cap": xcap},
+                   events=ev,
                    x_next={f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids},
                    exogenous_next=copy.deepcopy(self.state["exogenous"]),
                    llm_calls=[{k: v for k, v in c.items() if k not in ("raw", "system", "user", "parsed")}
-                              | {"raw": c.get("raw", "")[:1500]} for c in self.llm.calls[-n_calls:]],
+                              | {"raw": c.get("raw", "")[:1500]} for c in self.llm.calls[self._n_calls0:]],
                    llm_cost_usd_cumulative=self.llm.cost_usd)
         if self.ctl:
             rec["interventions"] = self.ctl.applied_in_round(t)
         self.history.append(rec)
         self._save_round(t, rec, request)
         with open(os.path.join(self.out_dir, f"llm_calls_round_{t:03d}.json"), "w") as fh:
-            json.dump(self.llm.calls[-n_calls:], fh, indent=1, default=float)
+            json.dump(self.llm.calls[self._n_calls0:], fh, indent=1, default=float)
+        if self.gm.book or self.events:
+            from .params import used
+            if self.gm.book:
+                with open(os.path.join(self.out_dir, "precedents.json"), "w") as fh:
+                    json.dump(self.gm.book.records, fh, indent=1, default=float)
+            with open(os.path.join(self.out_dir, "parameters_used.json"), "w") as fh:
+                json.dump(used(), fh, indent=1, default=float)
         self._export("running")
         return rec
+
+    def _dc_internal(self):
+        return bool(self.gm and self.gm.rater_on)
+
+    def _request_hidden_keys(self):
+        return ("lines_llm", "code_prior") if self._dc_internal() else ("lines_llm",)
 
     # ------------------------------------------------------------ human controls (sim/control.py)
     def _ctl_apply(self, t, recs, at):
@@ -839,10 +860,40 @@ class Simulation:
         return s
 
 
-def _dm_move_view(mi):
-    """Per-move fields for the decision request (schema 0.2)."""
+def cap_log_multipliers(effects):
+    """Compose multiplicative input effects per (firm, input) in log space and clip the sum to the registry's
+    x_log_cap (research: one cap for all mechanisms; a binding cap flags double counting). Returns (effects, log)."""
+    from .params import P
+    lo, hi = P("x_log_cap")
+    tot = {}
+    for e in effects:
+        if e["target"] in X_TARGETS and e["op"] == "mul" and e["value"] > 0:
+            k = (e["firm_id"], e["target"])
+            tot[k] = tot.get(k, 0.0) + math.log(e["value"])
+    log, scale = [], {}
+    for k, v in tot.items():
+        if v < lo or v > hi:
+            scale[k] = (hi if v > hi else lo) / v
+            log.append({"firm_id": k[0], "input": k[1], "log_sum": v, "capped_to": hi if v > hi else lo})
+    if not scale:
+        return effects, log
+    out = []
+    for e in effects:
+        k = (e.get("firm_id"), e["target"])
+        if k in scale and e["op"] == "mul" and e["value"] > 0:
+            e = {**e, "value": math.exp(math.log(e["value"]) * scale[k]), "clipped": True}
+        out.append(e)
+    return out, log
+
+
+def _dm_move_view(mi, dc_internal=False):
+    """Per-move fields for the decision request (schema 0.2). With the rater on (decided 2026-11-28), the DM's
+    difficulty, odds and priors stay internal: the decision model sees the move, its aim and its stakes only."""
+    if dc_internal:
+        keep = ("paraphrase", "aim", "aim_source", "aim_list_value", "allotment", "budget_eur_m", "headroom")
+        return {k: mi.get(k) for k in keep}
     keep = ("paraphrase", "level", "m", "coverage", "aim", "aim_source", "aim_list_value", "list_budget", "u",
-            "allotment", "odds", "budget_eur_m", "headroom")
-    out = {k: mi[k] for k in keep}
+            "allotment", "odds", "budget_eur_m", "headroom", "price_multiplier")
+    out = {k: mi.get(k) for k in keep}
     out["modifiers"] = {k: v for k, v in mi["modifiers"].items() if k not in ("headroom",)}
     return out

@@ -1,0 +1,31 @@
+round,scenario_id,target,op,value,firm_id,market_id,input,note,clipped
+1,s5,dm_funded,add,31.72982249,F1,all,appeal,success_with_cost: code: budget at list price,False
+1,s5,dm_cash,add,-87.06468379,F1,all,,F1 move budget + overrun,False
+1,s5,dm_funded,add,31.72982249,F2,all,appeal,success_with_cost: code: budget at list price,False
+1,s5,dm_cash,add,-21.33805718,F2,all,,F2 move budget + overrun,False
+1,s5,dm_funded,add,31.72982249,F3,all,appeal,success_with_cost: code: budget at list price,False
+1,s5,dm_cash,add,-25.81609318,F3,all,,F3 move budget + overrun,False
+2,s3,dm_funded,add,9.85100322,F1,all,capacity,partial: increase production capacity,False
+2,s3,dm_cash,add,-19.7,F1,all,,F1 move budget,False
+2,s3,dm_funded,add,16.09528846,F2,all,customer_base,success: regional sales and service expansion,False
+2,s3,dm_cash,add,-6.3,F2,all,,F2 move budget,False
+2,s3,dm_funded,add,39.09892493,F3,all,appeal,success: increase product appeal,False
+2,s3,dm_cash,add,-19.3,F3,all,,F3 move budget,False
+3,s5,dm_funded,add,20.68710677,F1,all,capacity,success_with_cost: each firm carries out its plan,False
+3,s5,dm_cash,add,-31.05,F1,all,,F1 move budget,False
+3,s5,dm_funded,add,19.70200645,F2,all,capacity,success_with_cost: each firm carries out its plan,False
+3,s5,dm_cash,add,-19.7,F2,all,,F2 move budget,False
+3,s5,dm_funded,add,19.70200645,F3,all,capacity,success_with_cost: each firm carries out its plan,False
+3,s5,dm_cash,add,-19.7,F3,all,,F3 move budget,False
+4,s5,dm_funded,add,22.74720608,F1,all,capacity,success: successfully execute their strategies as intended,False
+4,s5,dm_cash,add,-12.44915407,F1,all,,F1 move budget,False
+4,s5,dm_funded,add,21.67220709,F2,all,capacity,success: successfully execute their strategies as intended,False
+4,s5,dm_cash,add,-17.1,F2,all,,F2 move budget,False
+4,s5,dm_funded,add,21.67220709,F3,all,capacity,success: successfully execute their strategies as intended,False
+4,s5,dm_cash,add,-30.2,F3,all,,F3 move budget,False
+5,s1,dm_funded,add,7.26236987,F1,all,market_access,success: F1 successfully expanded market reach in M2.,False
+5,s1,dm_cash,add,-4.50896586,F1,all,,F1 move budget,False
+5,s1,dm_funded,add,66.425,F2,all,appeal,success: Both F2 and F3 also benefited from the increased visibility of the market.,False
+5,s1,dm_cash,add,-26.0,F2,all,,F2 move budget,False
+5,s1,dm_funded,add,10.14710059,F3,all,market_access,success: Both F2 and F3 also benefited from the increased visibility of the market.,False
+5,s1,dm_cash,add,-6.3,F3,all,,F3 move budget,False

@@ -72,6 +72,30 @@ produce real market outcome probabilities. ANLI adaptation is entailment trainin
 do not treat an ANLI preview as an economic forecasting model. Activating this
 bridge is explicit; it does not change the simulator's default scorer or rulebook.
 
+## Check that CALM is really used
+
+The simulator never stops when the decision model fails. It uses the fallback
+(uniform, or code priors with the DM on) and logs a warning, so a run that
+finishes does not prove CALM was used. Check it from `sim-backend/`:
+
+```bash
+python tools/verify_calm.py --mock                                # no Mac: fake /predict server
+python tools/verify_calm.py --url http://127.0.0.1:8765/predict   # real service, 3 mock-LLM rounds
+python tools/verify_calm.py --run runs/<run_id>                    # a run you already made
+```
+
+It prints one line per round, `CALM` or `FALLBACK` with the warning, and exits 0
+only if every round was decided by CALM. By hand: in `runs/<id>/export/rounds.json`
+each round needs `decision_model_id` starting with `project-calm:`,
+`decision_model_fallback_used: false` and `probability_warning: null`.
+
+Common causes of a silent fallback:
+- service not running, or on another port (`PROJECT_CALM_URL`); the controls
+  `serve.py` also defaults to 8765, so run one of them on another port;
+- the context is over the bundle limit (2048 tokens for base-30m); the state is
+  about 1,000 tokens at the start with 3 firms, and the tool prints the estimate per round;
+- the `--decision python:examples.decision_model.project_calm:ProjectCALM` flag was left out.
+
 ## Context caching: what is actually reused
 
 There are two levels:

@@ -112,6 +112,9 @@ def band_odds(coverage, m, level, cfg_dm):
     if level == "no_roll":
         return {"success": 1.0, "success_with_cost": 0.0, "partial": 0.0, "failure": 0.0}
     c = min(max(coverage, 1e-6), cfg_dm["coverage_cap"])
+    if cfg_dm.get("odds_model") == "d20":   # D&D check: d20 + modifier vs DC (sim/rulebook.py)
+        from .rulebook import d20_bands, modifier_points
+        return d20_bands(level, modifier_points(math.log(c) + m - cfg_dm["reference_m"]))
     mu = math.log(c) + m - LEVEL_D[level] * cfg_dm["ladder_step_logit"]
     lo, mid, hi = cfg_dm["band_cuts"]
     pf = _F(lo, mu)
@@ -140,7 +143,7 @@ def uplift(level, cfg_dm):
     o_bar = p["success_with_cost"] * expected_overrun(cfg_dm, cfg_dm["uplift_overrun_class"])
     num = 1.0 + o_bar - cfg_dm["fail_forward_share"] * p["failure"]
     den = p["success"] + p["success_with_cost"] + cfg_dm["partial_share"] * p["partial"]
-    return min(num / den, cfg_dm["uplift_cap"])
+    return min(num / den, cfg_dm["uplift_cap"]) if den > 0 else cfg_dm["uplift_cap"]
 
 
 def draw_overrun(rng, cfg_dm, klass):

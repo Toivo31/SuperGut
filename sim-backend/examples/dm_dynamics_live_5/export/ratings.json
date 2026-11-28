@@ -1,0 +1,588 @@
+[
+ {
+  "round": 1,
+  "firm_id": "F1",
+  "label": "C",
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This is a typical approach to increasing production capacity.",
+  "pid": "P003",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 1.0000000000000024,
+  "odds": {
+   "success": 0.5000000000000007,
+   "success_with_cost": 0.09999999999999998,
+   "partial": 0.09999999999999998,
+   "failure": 0.2999999999999994
+  }
+ },
+ {
+  "round": 1,
+  "firm_id": "F2",
+  "label": "A",
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This is a typical approach to increasing production capacity.",
+  "pid": "P001",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 1.0000000000000024,
+  "odds": {
+   "success": 0.5000000000000007,
+   "success_with_cost": 0.09999999999999998,
+   "partial": 0.09999999999999998,
+   "failure": 0.2999999999999994
+  }
+ },
+ {
+  "round": 1,
+  "firm_id": "F3",
+  "label": "B",
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This is a typical approach to increasing production capacity.",
+  "pid": "P002",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 1.0000000000000024,
+  "odds": {
+   "success": 0.5000000000000007,
+   "success_with_cost": 0.09999999999999998,
+   "partial": 0.09999999999999998,
+   "failure": 0.2999999999999994
+  }
+ },
+ {
+  "round": 2,
+  "firm_id": "F1",
+  "label": "A",
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "follow",
+  "precedent_id": "P002",
+  "feature": "none",
+  "reason": "Similar to previous capacity increases in M1.",
+  "pid": "P004",
+  "precedents_shown": [
+   "P002",
+   "P003",
+   "P001"
+  ],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": 1.0,
+   "n_precedents": 3,
+   "decision_in": "follow",
+   "decision": "follow",
+   "weights": {
+    "llm": 0.3,
+    "precedent": 0.6
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 0.5306,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 1.6104868593012804,
+  "odds": {
+   "success": 0.5438063591909286,
+   "success_with_cost": 0.09999999999999998,
+   "partial": 0.09999999999999998,
+   "failure": 0.2561936408090715
+  }
+ },
+ {
+  "round": 2,
+  "firm_id": "F2",
+  "label": "C",
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "novelty",
+  "reason": "Targeted regional expansion strategy focusing on high-value clusters is a new approach.",
+  "pid": "P006",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 0.502977764423077,
+  "odds": {
+   "success": 0.07819767100530277,
+   "success_with_cost": 0.09999999999999999,
+   "partial": 0.10000000000000003,
+   "failure": 0.7218023289946972
+  }
+ },
+ {
+  "round": 2,
+  "firm_id": "F3",
+  "label": "B",
+  "level": "hard",
+  "m_llm": 1.4,
+  "m_final": 1.2611034330877258,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "novelty",
+  "reason": "Involves both product appeal and market reach differentiation, which is unique.",
+  "pid": "P005",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.4,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.235530565634849,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.2611034330877258
+  },
+  "blind_recheck": null,
+  "coverage": 0.174309936560407,
+  "odds": {
+   "success": 0.0,
+   "success_with_cost": 0.0,
+   "partial": 0.013269920074405039,
+   "failure": 0.9867300799255949
+  }
+ },
+ {
+  "round": 3,
+  "firm_id": "F1",
+  "label": "A",
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "follow",
+  "precedent_id": "P002",
+  "feature": "none",
+  "reason": "Similar in aim and context to existing precedents.",
+  "pid": "P007",
+  "precedents_shown": [
+   "P002",
+   "P003"
+  ],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": 1.0,
+   "n_precedents": 2,
+   "decision_in": "follow",
+   "decision": "follow",
+   "weights": {
+    "llm": 0.3,
+    "precedent": 0.6
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 2.4174820875660994,
+  "odds": {
+   "success": 0.0,
+   "success_with_cost": 0.0,
+   "partial": 0.06178193261293892,
+   "failure": 0.938218067387061
+  }
+ },
+ {
+  "round": 3,
+  "firm_id": "F2",
+  "label": "C",
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "follow",
+  "precedent_id": "P004",
+  "feature": "none",
+  "reason": "Aligned with previous moves aimed at similar outcomes.",
+  "pid": "P009",
+  "precedents_shown": [
+   "P004",
+   "P002",
+   "P003",
+   "P001"
+  ],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": 1.0,
+   "n_precedents": 4,
+   "decision_in": "follow",
+   "decision": "follow",
+   "weights": {
+    "llm": 0.3,
+    "precedent": 0.6
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 0.5306,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 1.6104868593012804,
+  "odds": {
+   "success": 0.6191341325912825,
+   "success_with_cost": 0.10000000000000009,
+   "partial": 0.09999999999999998,
+   "failure": 0.18086586740871746
+  }
+ },
+ {
+  "round": 3,
+  "firm_id": "F3",
+  "label": "B",
+  "level": "standard",
+  "m_llm": 1.4,
+  "m_final": 1.2611034330877258,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "Distinct focus on underutilized capacity and future demand growth.",
+  "pid": "P008",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.4,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.235530565634849,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.2611034330877258
+  },
+  "blind_recheck": null,
+  "coverage": 1.2770458132511093,
+  "odds": {
+   "success": 0.5611373630232384,
+   "success_with_cost": 0.10000000000000009,
+   "partial": 0.09999999999999998,
+   "failure": 0.23886263697676158
+  }
+ },
+ {
+  "round": 4,
+  "firm_id": "F1",
+  "label": "B",
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "first of its kind aimed at maintaining pricing under competition pressure",
+  "pid": "P011",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 1.3982022439112753,
+  "odds": {
+   "success": 0.0,
+   "success_with_cost": 0.0,
+   "partial": 0.0,
+   "failure": 1.0
+  }
+ },
+ {
+  "round": 4,
+  "firm_id": "F2",
+  "label": "C",
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "new approach to improve appeal while cutting costs without precedent",
+  "pid": "P012",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 2.015817371668658,
+  "odds": {
+   "success": 0.42525618916389496,
+   "success_with_cost": 0.09999999999999998,
+   "partial": 0.09999999999999998,
+   "failure": 0.3747438108361051
+  }
+ },
+ {
+  "round": 4,
+  "firm_id": "F3",
+  "label": "A",
+  "level": "hard",
+  "m_llm": 1.4,
+  "m_final": 1.266657128799066,
+  "decision": "follow",
+  "precedent_id": "P005",
+  "feature": "none",
+  "reason": "similar to a past successful move with comparable complexity",
+  "pid": "P010",
+  "precedents_shown": [
+   "P005"
+  ],
+  "audit": {
+   "m_llm": 1.4,
+   "m_precedent": 1.2611034330877258,
+   "n_precedents": 1,
+   "decision_in": "follow",
+   "decision": "follow",
+   "weights": {
+    "llm": 0.3,
+    "precedent": 0.6
+   },
+   "log_proposal": 0.2401339179496699,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.266657128799066
+  },
+  "blind_recheck": null,
+  "coverage": 2.81062525532997,
+  "odds": {
+   "success": 0.5083517423468458,
+   "success_with_cost": 0.09999999999999998,
+   "partial": 0.09999999999999998,
+   "failure": 0.2916482576531543
+  }
+ },
+ {
+  "round": 5,
+  "firm_id": "F1",
+  "label": "C",
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This move aims to diversify sales channels with no similar past moves.",
+  "pid": "P015",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 0.026293008433419723,
+  "odds": {
+   "success": 0.0,
+   "success_with_cost": 0.0,
+   "partial": 0.0,
+   "failure": 1.0
+  }
+ },
+ {
+  "round": 5,
+  "firm_id": "F2",
+  "label": "A",
+  "level": "hard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "follow",
+  "precedent_id": "P012",
+  "feature": "none",
+  "reason": "This move is similar to a previous R&D investment aimed at improving product appeal.",
+  "pid": "P013",
+  "precedents_shown": [
+   "P012"
+  ],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": 1.0,
+   "n_precedents": 1,
+   "decision_in": "follow",
+   "decision": "follow",
+   "weights": {
+    "llm": 0.3,
+    "precedent": 0.6
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 0.8076896983432704,
+  "odds": {
+   "success": 0.1966056672685262,
+   "success_with_cost": 0.1,
+   "partial": 0.09999999999999998,
+   "failure": 0.6033943327314738
+  }
+ },
+ {
+  "round": 5,
+  "firm_id": "F3",
+  "label": "B",
+  "level": "standard",
+  "m_llm": 1.0,
+  "m_final": 1.0,
+  "decision": "novel",
+  "precedent_id": null,
+  "feature": "none",
+  "reason": "This is a new initiative to expand market reach without any direct precedents.",
+  "pid": "P014",
+  "precedents_shown": [],
+  "audit": {
+   "m_llm": 1.0,
+   "m_precedent": null,
+   "n_precedents": 0,
+   "decision_in": "novel",
+   "decision": "novel",
+   "weights": {
+    "llm": 0.7,
+    "precedent": 0.0
+   },
+   "log_proposal": 0.0,
+   "band_half_width_log": 1.0986,
+   "clipped": false,
+   "joint_cap_bound": false,
+   "m_final": 1.0
+  },
+  "blind_recheck": null,
+  "coverage": 0.036733610080113194,
+  "odds": {
+   "success": 0.0,
+   "success_with_cost": 0.0,
+   "partial": 0.0,
+   "failure": 1.0
+  }
+ }
+]
