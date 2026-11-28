@@ -1,0 +1,627 @@
+"""Dungeon master, Slice 1 (docs/dm-spec.md section 11).
+
+The LLMs imagine and classify; code holds the dice, the money and the prices.
+  firm LLM     -> free-text move + budget (EUR M) + rationale
+  code         -> normalise: parse budget, cap at cash, mark no-roll, strip numbers and claims of ease
+  narrator LLM -> 3-6 scenarios: cause, driver, outcome tag per move, mechanism, narrative, title (no money)
+  code         -> die check (+ one re-ask, then code templates)
+  mapper LLM   -> per scenario: lines {firm, input, direction, size on a fixed scale, funded|external, quote}
+  code         -> aims from success scenarios, coverage, odds, allotments, overruns, priors, ledger checks
+Slice 1 has no rater: every roll move gets config dm.default_level (standard) and counts as in-domain.
+"""
+import copy
+import json
+import re
+import zlib
+
+import numpy as np
+
+from .yardstick import (INPUTS, SHORTFALL_TAGS, SIZE_SCALE, SUCCESS_TAGS, TAGS, Yardstick, band_odds,
+                        delivered_eur, draw_overrun, headroom, is_no_roll, parse_budget, scenario_priors,
+                        stock_modifier, strip_move, uplift)
+
+# ------------------------------------------------------------------ firm prompt (DM mode)
+FIRM_SYSTEM = """You are the CEO of firm {firm_id}, one of {n} similar industrial equipment makers (pumps and
+separators) selling in the same market. One round is one month. Your goal is to maximise your firm's
+discounted profit (discount rate {disc:.0%} a year).
+
+Each month you make ONE strategic move in plain words (at most {words} words) and give it a budget in EUR
+million. Any plausible business move is allowed: R&D, capacity, marketing, sales offices, partnerships,
+restructuring, service programmes, or holding course. You do not set prices; the market sets them.
+
+What money buys on average (list prices; ambitious or poorly funded moves can fall short, and every
+funded move can fail):
+{price_list}
+Your cash headroom is about EUR {headroom:.0f}M (cash minus one month of operating cost). Spending is paid
+next month. A budget under EUR {no_roll}M is treated as a small routine action.
+
+Reply with JSON only:
+{{"move": "<what you do, where, and why it should work>", "budget_eur_m": <number>, "rationale": "<one line>"}}"""
+
+
+def price_list_text(ys, f):
+    rows = [("capacity", 10, "+10% production capacity, arrives in about a month"),
+            ("appeal", 1, "+1% product appeal via R&D (also cuts unit cost about 1%), arrives after about 12 months"),
+            ("marginal_cost", 1, "-1% unit cost via restructuring, after about 12 months"),
+            ("fixed_cost", 1, "-1% fixed cost, after about 12 months"),
+            ("customer_base", 1, "+1% installed customer base via sales and service, in about a month"),
+            ("market_access", 1, "+1 point of market reach (distribution, new regions), after about 3 months")]
+    return "\n".join(f"- {txt}: about EUR {ys.price(f, inp, pct):.1f}M" for inp, pct, txt in rows)
+
+
+def validate_firm_dm(d, words=60):
+    move = str(d.get("move", "")).strip()
+    if not move:
+        raise ValueError("empty move")
+    w = move.split()
+    if len(w) > words * 1.5:
+        move = " ".join(w[: int(words * 1.5)])
+    b = d.get("budget_eur_m", d.get("budget"))
+    if b is None:
+        raise ValueError("missing budget_eur_m")
+    return {"move": move, "budget_raw": b, "rationale": str(d.get("rationale", ""))[:300]}
+
+
+FIRM_FALLBACK = {"move": "Hold course this month.", "budget_raw": 0, "rationale": "fallback"}
+
+# ------------------------------------------------------------------ narrator
+NARRATOR_SYSTEM = """You are the game master of a business strategy game about {n} industrial equipment makers
+in one market. One round is one month. Each firm has made a move. Imagine what happens next month.
+
+Write {kmin}-{kmax} different possible futures (scenarios). For each scenario, in this field order:
+- "cause": the concrete thing that drives this future (an action, a person, a supplier, a customer, a rule).
+- "driver": "moves" if it comes from the firms' own moves, "rival_reaction" if a firm reacts to another's move,
+  "outside_event" if something no firm chose happens, "none" for the quiet scenario.
+- "event_type": one word for the kind of driver: supplier, demand, regulation, labour, technology, logistics,
+  finance, rival, customer, or none.
+- "tags": for EVERY firm listed under ROLL MOVES, how its move turns out: "success", "success_with_cost"
+  (delivered but over budget or late), "partial" (only part delivered), or "failure" (not delivered; the money
+  is spent anyway).
+- "mechanism": one sentence on how the cause leads to the outcome.
+- "narrative": 2-3 sentences, concrete and plausible.
+- "title": 2-6 neutral words, written last.
+
+Rules you must follow:
+1. Every firm with a roll move needs at least one scenario where its move is "partial" or "failure", with a cause
+   tied to that firm, and at least one where it is "success" or "success_with_cost".
+2. At least one scenario is driven by something no firm chose (outside_event or rival_reaction). Avoid these
+   recent event types: {recent}.
+3. Exactly one scenario is quiet: driver "none", event_type "none", nothing new happens, moves play out as
+   planned (tag them "success").
+4. Never write money amounts, percentages or numbers of euros. You may say "over budget" or "scaled back".
+5. Never talk about prices, price cuts, price wars or market growth: the market sets those.
+6. Titles are neutral: no words like success, win, triumph, boom, breakthrough, disaster.
+
+Reply with JSON only: {{"scenarios": [{{"cause": "...", "driver": "...", "event_type": "...", "tags": {{"F1": "..."}},
+"mechanism": "...", "narrative": "...", "title": "..."}}]}}"""
+
+
+def narrator_user(public, moves_view, recent_reask=None):
+    txt = {"market_last_month": public, "moves": moves_view}
+    u = "Current situation and this month's moves:\n" + json.dumps(txt, indent=1)
+    if recent_reask:
+        u += "\n\nYour previous scenario set broke these rules; fix them and reply with the full set:\n- " + \
+             "\n- ".join(recent_reask)
+    return u
+
+
+SUCCESS_WORDS = re.compile(r"\b(success\w*|win|wins|winning|triumph\w*|boom\w*|breakthrough\w*|disaster\w*|"
+                           r"soar\w*|skyrocket\w*|victor\w*)\b", re.I)
+PRICE_WORDS = re.compile(r"\b(price[sd]?|pricing|price war|discount\w*|cheaper prices|market growth|"
+                         r"market (?:boom|expands|grows|shrinks))\b", re.I)
+MONEY_WORDS = re.compile(r"(€|\beur\b|\busd\b|\$|\b\d+(?:[.,]\d+)?\s*(?:m|mn|million|bn|billion|k|%|percent)\b)",
+                         re.I)
+DRIVERS = ("moves", "rival_reaction", "outside_event", "none")
+
+
+def validate_narrator(d, kmin, kmax, roll_firms):
+    sc = d.get("scenarios") if isinstance(d, dict) else None
+    if not isinstance(sc, list) or not sc:
+        raise ValueError("no scenarios")
+    out = []
+    for i, s in enumerate(sc[:kmax]):
+        if not isinstance(s, dict):
+            continue
+        tags = s.get("tags") if isinstance(s.get("tags"), dict) else {}
+        tags = {str(k): str(v).strip().lower() for k, v in tags.items()}
+        out.append({"scenario_id": f"s{len(out) + 1}",
+                    "cause": str(s.get("cause", ""))[:300], "driver": str(s.get("driver", "")).strip().lower(),
+                    "event_type": str(s.get("event_type", "")).strip().lower()[:30],
+                    "tags": {f: tags.get(f) for f in roll_firms},
+                    "mechanism": str(s.get("mechanism", ""))[:400], "narrative": str(s.get("narrative", ""))[:900],
+                    "title": str(s.get("title", ""))[:80], "source": "narrator"})
+    if len(out) < 1:
+        raise ValueError("no usable scenarios")
+    return {"scenarios": out}
+
+
+def die_check(scenarios, roll_firms, funded_firms, recent_types, kmin, kmax):
+    """Spec step 4. Returns a list of violations (empty = pass)."""
+    v = []
+    if not kmin <= len(scenarios) <= kmax:
+        v.append(f"need {kmin}-{kmax} scenarios, got {len(scenarios)}")
+    for s in scenarios:
+        for f in roll_firms:
+            if s["tags"].get(f) not in TAGS:
+                v.append(f"{s['scenario_id']}: missing or invalid tag for {f}")
+        if s["driver"] not in DRIVERS:
+            v.append(f"{s['scenario_id']}: driver must be one of {DRIVERS}")
+        if SUCCESS_WORDS.search(s["title"]):
+            v.append(f"{s['scenario_id']}: title uses a success/failure word")
+        text = " ".join([s["cause"], s["mechanism"], s["narrative"], s["title"]])
+        if PRICE_WORDS.search(text):
+            v.append(f"{s['scenario_id']}: talks about prices or market growth")
+        if MONEY_WORDS.search(text):
+            v.append(f"{s['scenario_id']}: contains a money amount or percentage")
+    for f in roll_firms:
+        short = [s for s in scenarios if s["tags"].get(f) in SHORTFALL_TAGS
+                 and f.lower() in (s["cause"] + " " + s["mechanism"] + " " + s["narrative"]).lower()]
+        if not short:
+            v.append(f"{f}: needs a partial or failure scenario with a cause tied to {f}")
+    for f in funded_firms:
+        if not any(s["tags"].get(f) in SUCCESS_TAGS for s in scenarios):
+            v.append(f"{f}: needs a success or success_with_cost scenario")
+    ext = [s for s in scenarios if s["driver"] in ("rival_reaction", "outside_event")]
+    if not ext:
+        v.append("needs a scenario driven by something no firm chose (outside_event or rival_reaction)")
+    elif all(s["event_type"] in recent_types for s in ext) and recent_types:
+        v.append(f"the outside/rival scenario repeats a recent event type ({', '.join(sorted(recent_types))})")
+    quiet = [s for s in scenarios if s["driver"] == "none"]
+    if len(quiet) != 1:
+        v.append(f"needs exactly one quiet scenario (driver none), got {len(quiet)}")
+    return v
+
+
+def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax):
+    """Code templates for whatever the die check still misses after the re-ask. Returns (scenarios, filled)."""
+    sc = [copy.deepcopy(s) for s in scenarios]
+    filled = []
+    for s in sc:   # repair fields code can fix without inventing content
+        for f in roll_firms:
+            if s["tags"].get(f) not in TAGS:
+                s["tags"][f] = "success" if s["driver"] == "none" else "partial"
+        if s["driver"] not in DRIVERS:
+            s["driver"] = "moves"
+        if SUCCESS_WORDS.search(s["title"]):
+            s["title"] = SUCCESS_WORDS.sub("", s["title"]).strip() or "Month ahead"
+        for k in ("cause", "mechanism", "narrative", "title"):
+            s[k] = MONEY_WORDS.sub("", s[k])
+            s[k] = PRICE_WORDS.sub("terms", s[k])
+    quiet = [s for s in sc if s["driver"] == "none"]
+    for s in quiet[1:]:
+        s["driver"] = "moves"
+    base_tags = lambda tag_for: {f: tag_for(f) for f in roll_firms}   # noqa: E731
+
+    def add(s):
+        s["scenario_id"] = "tmp"
+        sc.append(s)
+        filled.append(s["title"])
+
+    if not quiet:
+        add({"cause": "No new event; every firm carries out its plan.", "driver": "none", "event_type": "none",
+             "tags": base_tags(lambda f: "success"), "mechanism": "Moves play out as planned.",
+             "narrative": "A quiet month. Each firm carries out its plan and nothing outside changes.",
+             "title": "A quiet month", "source": "template"})
+    for f in funded_firms:
+        if not any(s["tags"].get(f) in SUCCESS_TAGS for s in sc):
+            add({"cause": f"{f}'s team delivers the planned work.", "driver": "moves", "event_type": "none",
+                 "tags": base_tags(lambda g: "success" if g == f else "success"),
+                 "mechanism": f"{f}'s move is delivered as planned.",
+                 "narrative": f"{f} completes its planned move on schedule.", "title": f"{f} delivers its plan",
+                 "source": "template"})
+    for f in roll_firms:
+        if not any(s["tags"].get(f) in SHORTFALL_TAGS and f.lower() in
+                   (s["cause"] + s["mechanism"] + s["narrative"]).lower() for s in sc):
+            add({"cause": f"{f}'s project team runs into execution problems.", "driver": "moves",
+                 "event_type": "none", "tags": base_tags(lambda g: "partial" if g == f else "success"),
+                 "mechanism": f"Key people at {f} are stretched, so only part of the move is delivered.",
+                 "narrative": f"{f}'s move is scaled back after execution problems; only part of it is delivered.",
+                 "title": f"{f} falls short", "source": "template"})
+    ext = [s for s in sc if s["driver"] in ("rival_reaction", "outside_event")]
+    if not ext or all(s["event_type"] in recent_types for s in ext) and recent_types:
+        kinds = [k for k in ("logistics", "supplier", "regulation", "labour") if k not in recent_types] or ["logistics"]
+        add({"cause": "A shipping disruption delays component deliveries to all firms.", "driver": "outside_event",
+             "event_type": kinds[0], "tags": base_tags(lambda g: "success_with_cost"),
+             "mechanism": "Late components slow every firm's projects and raise their cost.",
+             "narrative": "A shipping disruption delays components across the industry; projects go ahead late and "
+                          "over budget.", "title": "Component deliveries slip", "source": "template"})
+    # keep within kmax: drop narrator scenarios that add no required coverage, from the end
+    while len(sc) > kmax:
+        for i in range(len(sc) - 1, -1, -1):
+            trial = sc[:i] + sc[i + 1:]
+            if not die_check(_renum(trial), roll_firms, funded_firms, recent_types, 1, kmax + 99):
+                sc = trial
+                break
+        else:
+            sc = sc[:kmax]
+    return _renum(sc), filled
+
+
+def _renum(sc):
+    sc = [copy.deepcopy(s) for s in sc]
+    for i, s in enumerate(sc):
+        s["scenario_id"] = f"s{i + 1}"
+    return sc
+
+
+# ------------------------------------------------------------------ mapper
+MAPPER_SYSTEM = """You translate business scenarios into changes of a firm's inputs. Firms: {firms}.
+Inputs: capacity, appeal (how attractive the product is), marginal_cost (cost per unit), fixed_cost,
+market_access (share of the market the firm can reach), customer_base (installed customers), and
+wildcard (one-off money for the firm, only for a named outside cause such as a fine or a subsidy).
+
+For each scenario, list the changes it implies as lines:
+{{"firm_id": "F1", "input": "<input>", "direction": "up" or "down", "size_pct": one of [1, 2, 5, 10, 20],
+  "kind": "funded" or "external", "cause_quote": "<words from the narrative that cause it>"}}
+
+- "funded": an improvement to the acting firm's OWN inputs that its move pays for (R&D raises appeal; a new
+  plant raises capacity; a sales push raises customer_base; restructuring lowers marginal_cost or fixed_cost;
+  a distribution deal raises market_access). Only list funded lines in scenarios where that firm's move is
+  tagged success or success_with_cost, and size them to what the move aims to achieve.
+- "external": caused by a named outsider or event (a supplier fire lowers capacity; a regulation raises
+  marginal_cost; a rival's counter-offer lowers customer_base). Never for a firm's own move.
+- The quiet scenario has no external lines.
+- Never change prices, market size, market growth or tariffs. Never write euro amounts.
+- If a scenario implies no change, give it an empty list.
+
+Reply with JSON only: {{"scenarios": [{{"scenario_id": "s1", "lines": [ ... ]}}]}}"""
+
+
+def mapper_user(moves_view, scenarios):
+    sc = [{"scenario_id": s["scenario_id"], "driver": s["driver"], "tags": s["tags"], "cause": s["cause"],
+           "mechanism": s["mechanism"], "narrative": s["narrative"]} for s in scenarios]
+    return "Moves:\n" + json.dumps(moves_view, indent=1) + "\n\nScenarios:\n" + json.dumps(sc, indent=1)
+
+
+def make_mapper_validator(scenarios, firm_ids):
+    ids = {s["scenario_id"] for s in scenarios}
+
+    def v(d):
+        sc = d.get("scenarios") if isinstance(d, dict) else None
+        if not isinstance(sc, list):
+            raise ValueError("no scenarios list")
+        out = {sid: {"lines": [], "rejected": []} for sid in ids}
+        for s in sc:
+            sid = s.get("scenario_id") if isinstance(s, dict) else None
+            if sid not in ids:
+                continue
+            for ln in s.get("lines", []) or []:
+                clean, why = clean_line(ln, firm_ids)
+                (out[sid]["lines"].append(clean) if clean else out[sid]["rejected"].append({"line": ln, "reason": why}))
+        return out
+    return v
+
+
+def clean_line(ln, firm_ids):
+    if not isinstance(ln, dict):
+        return None, "not an object"
+    f = ln.get("firm_id")
+    inp = str(ln.get("input", "")).strip()
+    kind = str(ln.get("kind", "funded")).strip().lower()
+    dirn = str(ln.get("direction", "")).strip().lower()
+    if f not in firm_ids:
+        return None, f"unknown firm {f!r}"
+    if inp not in INPUTS + ["wildcard"]:
+        return None, f"input {inp!r} cannot be changed by a scenario (prices, market size and growth are code-owned)"
+    if kind not in ("funded", "external"):
+        return None, f"kind {kind!r}"
+    if dirn not in ("up", "down"):
+        return None, f"direction {dirn!r}"
+    try:
+        size = float(ln.get("size_pct"))
+    except (TypeError, ValueError):
+        return None, "size_pct missing"
+    size = min(SIZE_SCALE, key=lambda x: abs(x - size))          # snap to the fixed scale
+    if inp == "wildcard" and kind == "funded":
+        return None, "a funded move cannot create one-off money"
+    if kind == "funded" and improving(inp, dirn) is False:
+        return None, "funded lines must improve the firm's own input"
+    return {"firm_id": f, "input": inp, "direction": dirn, "size_pct": size, "kind": kind,
+            "cause_quote": str(ln.get("cause_quote", ""))[:200]}, None
+
+
+def improving(inp, dirn):
+    if inp in ("marginal_cost", "fixed_cost"):
+        return dirn == "down"
+    return dirn == "up"
+
+
+# ------------------------------------------------------------------ the DM round
+class DungeonMaster:
+    def __init__(self, sim):
+        self.sim = sim
+        self.cfg = sim.cfg["dm"]
+        self.ys = Yardstick(sim)
+        self.rng = np.random.default_rng(sim.cfg["seed"] + 7919)   # separate stream: legacy draws unchanged
+        self.recent_types = []        # [(round, event_type)]
+
+    # --- firm side
+    def firm_system(self, f):
+        S = self.sim.cfg["strategy"]
+        return FIRM_SYSTEM.format(firm_id=f, n=len(self.sim.firm_ids), disc=S["discount_rate_yr"],
+                                  words=S["move_max_words"], price_list=price_list_text(self.ys, f),
+                                  headroom=headroom(self.sim, f, self.cfg),
+                                  no_roll=self.cfg["no_roll_threshold_eur_m"])
+
+    def normalise(self, moves):
+        """Spec step 1. Adds budget_eur_m, budget_source, cash_capped, no_roll, stripped text."""
+        out = {}
+        for f, mv in moves.items():
+            b, src = parse_budget(mv.get("budget_raw"), mv.get("move", ""))
+            cash = self.sim.state["firms"][f]["stocks"]["cash"]
+            committed = -sum(w["amount"] for w in self.sim.state["firms"][f]["pending_wildcard"]
+                             if w["round"] == self.sim.state["round"] + 1 and w["amount"] < 0)
+            avail = max(cash - committed, 0.0)
+            capped = b > avail
+            b_eff = min(b, avail)
+            out[f] = {**mv, "budget_eur_m": b_eff, "budget_requested_eur_m": b, "budget_source": src,
+                      "cash_capped": capped, "no_roll": is_no_roll(mv.get("move", ""), b_eff, self.cfg),
+                      "move_stripped": strip_move(mv.get("move", ""))}
+        return out
+
+    # --- the round
+    def run(self, t, moves, public):
+        sim, C, S = self.sim, self.cfg, self.sim.cfg["strategy"]
+        llm = sim.llm
+        nm = self.normalise(moves)
+        roll = [f for f in sim.firm_ids if not nm[f]["no_roll"]]
+        funded = [f for f in sim.firm_ids if nm[f]["budget_eur_m"] > 0 and not nm[f]["no_roll"]]
+        recent = {e for r, e in self.recent_types if r >= t - C["recent_external_rounds"]} - {"none", ""}
+        moves_view = {f: {"move": nm[f]["move_stripped"], "needs_roll": not nm[f]["no_roll"]} for f in sim.firm_ids}
+        kmin, kmax = S["n_scenarios_min"], S["n_scenarios_max"]
+        sysmsg = NARRATOR_SYSTEM.format(n=len(sim.firm_ids), kmin=kmin, kmax=kmax,
+                                        recent=", ".join(sorted(recent)) or "none")
+        sysmsg += "\n\nROLL MOVES (need tags): " + (", ".join(roll) or "none")
+        log = {"reasks": 0, "die_check": [], "template_filled": []}
+        val = lambda d: validate_narrator(d, kmin, kmax, roll)   # noqa: E731
+        fb = {"scenarios": []}
+        gen, _ = llm.call_json("dm_narrator", sysmsg, narrator_user(public, moves_view), val, fb)
+        sc = gen["scenarios"]
+        viol = die_check(sc, roll, funded, recent, kmin, kmax)
+        log["die_check"].append(viol)
+        if viol and C["max_reasks"] > 0:
+            log["reasks"] = 1
+            gen2, _ = llm.call_json("dm_narrator", sysmsg, narrator_user(public, moves_view, viol), val, fb)
+            if gen2["scenarios"]:
+                v2 = die_check(gen2["scenarios"], roll, funded, recent, kmin, kmax)
+                log["die_check"].append(v2)
+                if len(v2) <= len(viol):
+                    sc, viol = gen2["scenarios"], v2
+        if viol:
+            sc, filled = template_fill(sc, roll, funded, recent, kmax)
+            log["template_filled"] = filled
+            log["die_check"].append(die_check(sc, roll, funded, recent, kmin, kmax))
+        for f in sim.firm_ids:           # no-roll moves always succeed
+            for s in sc:
+                if nm[f]["no_roll"]:
+                    s["tags"][f] = "success"
+        log["die_check_passed"] = not log["die_check"][-1]
+        for s in sc:
+            if s["driver"] in ("rival_reaction", "outside_event"):
+                self.recent_types.append((t, s["event_type"]))
+
+        # mapper
+        mv_map = {f: {"move": nm[f]["move_stripped"], "has_budget": nm[f]["budget_eur_m"] > 0} for f in sim.firm_ids}
+        mp, mmeta = llm.call_json("dm_mapper", MAPPER_SYSTEM.format(firms=", ".join(sim.firm_ids)),
+                                  mapper_user(mv_map, sc), make_mapper_validator(sc, sim.firm_ids),
+                                  {s["scenario_id"]: {"lines": [], "rejected": []} for s in sc})
+        for s in sc:
+            got = mp.get(s["scenario_id"], {"lines": [], "rejected": []})
+            s["lines_llm"], s["rejected"] = got["lines"], list(got["rejected"])
+
+        # price and weigh
+        move_info = self.price_moves(nm, sc)
+        for s in sc:
+            s["effects"], s["lines"] = self.build_effects(t, s, nm, move_info)
+        odds = {f: move_info[f]["odds"] for f in roll}
+        priors = scenario_priors(sc, odds) if roll else {s["scenario_id"]: 1 / len(sc) for s in sc}
+        for s in sc:
+            s["code_prior"] = priors[s["scenario_id"]]
+        ledger = self.ledger_checks(sc, nm, move_info)
+        return {"normalised": nm, "scenarios": sc, "moves": move_info, "log": log, "ledger": ledger}
+
+    def price_moves(self, nm, sc):
+        C = self.cfg
+        info = {}
+        for f, mv in nm.items():
+            B = mv["budget_eur_m"]
+            level = "no_roll" if mv["no_roll"] else C["default_level"]
+            aim, src = self.aim_for(f, sc, mv)
+            aim_list_value = sum(self.ys.price(f, ln["input"], ln["size_pct"]) for ln in aim)
+            u = uplift(level, C)
+            L = aim_list_value / u if aim_list_value > 0 else 0.0
+            c = B / L if L > 0 else 0.0
+            b_fin = min(B, C["coverage_cap"] * L) if L > 0 else B   # beyond the coverage cap neither term moves
+            mod = stock_modifier(self.sim, f, [ln["input"] for ln in aim], C, b_fin)
+            odds = band_odds(c, mod["m"], level, C)
+            V = min(aim_list_value, u * B) if aim_list_value > 0 else 0.0
+            info[f] = {"firm_id": f, "paraphrase": mv["move_stripped"], "level": level, "modifiers": mod,
+                       "m": mod["m"], "budget_eur_m": B, "aim": aim, "aim_source": src,
+                       "aim_list_value": aim_list_value, "u": u, "list_budget": L, "coverage": c,
+                       "allotment": V, "odds": odds, "headroom": mod["headroom"]}
+        return info
+
+    def aim_for(self, f, sc, mv):
+        """The move's aim = funded lines for f in its clean-success scenario (the most ambitious one if several;
+        success_with_cost if no clean success). Fallback: what the budget buys at list price (coverage 1)."""
+        best = []
+        for tag in SUCCESS_TAGS:
+            cands = []
+            for s in sc:
+                if s["tags"].get(f) == tag:
+                    lines = [ln for ln in s["lines_llm"] if ln["kind"] == "funded" and ln["firm_id"] == f]
+                    if lines:
+                        cands.append(lines)
+            if cands:
+                best = max(cands, key=lambda ls: sum(self.ys.price(f, ln["input"], ln["size_pct"]) for ln in ls))
+                break
+        best = _merge_lines(best)
+        if best:
+            return best, "mapper"
+        if mv["budget_eur_m"] <= 0:
+            return [], "none"
+        inp = guess_input(mv["move"])
+        u = uplift("no_roll" if mv["no_roll"] else self.cfg["default_level"], self.cfg)
+        pct = _solve_pct(lambda p: self.ys.price(f, inp, p), u * mv["budget_eur_m"]) if inp else 0
+        if not inp or pct <= 0:
+            return [], "none"
+        return [{"firm_id": f, "input": inp, "direction": "down" if inp in ("marginal_cost", "fixed_cost") else "up",
+                 "size_pct": pct, "kind": "funded", "cause_quote": "code: budget at list price"}], "code_heuristic"
+
+    def build_effects(self, t, s, nm, info):
+        """Engine effects for one scenario: funded lines resized by code, cash bookings, external lines."""
+        C, effects, lines = self.cfg, [], []
+        for f in self.sim.firm_ids:
+            mi, B = info[f], nm[f]["budget_eur_m"]
+            tag = s["tags"].get(f, "success")
+            if B > 0 and mi["aim"]:
+                total = delivered_eur(tag, mi["allotment"], B, C)
+                share = total / mi["allotment"] if mi["allotment"] > 0 else 0.0
+                for ln in mi["aim"]:
+                    w = self.ys.price(f, ln["input"], ln["size_pct"]) / mi["aim_list_value"]
+                    eur = mi["allotment"] * share * w
+                    lines.append({**ln, "kind": "funded", "tag": tag, "share": share, "eur_m": eur})
+                    effects.append({"target": "dm_funded", "op": "add", "value": eur, "firm_id": f,
+                                    "market_id": "all", "input": ln["input"], "note": f"{tag}: {ln['cause_quote']}"[:200],
+                                    "clipped": False})
+                spend = B
+                if tag == "success_with_cost":
+                    M = draw_overrun(self.rng, C, "plant" if all(ln["input"] == "capacity" for ln in mi["aim"]) else "novel")
+                    extra = max(0.0, M * min(mi["list_budget"], B) - B)
+                    s.setdefault("overrun", {})[f] = {"multiplier": M, "extra_eur_m": extra}
+                    spend += extra
+                effects.append({"target": "dm_cash", "op": "add", "value": -spend, "firm_id": f, "market_id": "all",
+                                "note": f"{f} move budget" + (" + overrun" if spend > B else ""), "clipped": False})
+        # external lines from the mapper (quiet scenario: none)
+        for ln in s["lines_llm"]:
+            if ln["kind"] != "external":
+                continue
+            if s["driver"] == "none":
+                s["rejected"].append({"line": ln, "reason": "quiet scenario has no external effects"})
+                continue
+            if ln["input"] not in C["external_targets"] + ["customer_base"]:
+                s["rejected"].append({"line": ln, "reason": "external input not allowed"})
+                continue
+            pct = min(ln["size_pct"], C["external_max_pct"])
+            sign = 1 if ln["direction"] == "up" else -1
+            if ln["input"] == "wildcard":
+                rev = self.sim.cfg["base_firm"]["equipment_revenue_per_month"]
+                amt = sign * min(pct / 100 * rev, self.sim.cfg["strategy"]["limits"]["wildcard_abs_max_months_revenue"] * rev)
+                effects.append({"target": "wildcard", "op": "add", "value": amt, "firm_id": ln["firm_id"],
+                                "market_id": "all", "note": f"external: {ln['cause_quote'] or s['cause']}"[:200],
+                                "clipped": pct < ln["size_pct"]})
+            else:
+                effects.append({"target": ln["input"], "op": "mul", "value": 1 + sign * pct / 100,
+                                "firm_id": ln["firm_id"], "market_id": "all",
+                                "note": f"external: {ln['cause_quote'] or s['cause']}"[:200], "clipped": pct < ln["size_pct"]})
+            lines.append({**ln, "size_pct": pct})
+        return effects, lines
+
+    def ledger_checks(self, sc, nm, info):
+        """Spec criterion 2: funded effects equal allotments x band share; quiet scenario has no external
+        effects; nothing touches prices, growth or market size; units valid."""
+        res = []
+        for s in sc:
+            errs = []
+            for f in self.sim.firm_ids:
+                got = sum(e["value"] for e in s["effects"] if e["target"] == "dm_funded" and e["firm_id"] == f)
+                want = delivered_eur(s["tags"].get(f, "success"), info[f]["allotment"], nm[f]["budget_eur_m"], self.cfg) \
+                    if nm[f]["budget_eur_m"] > 0 and info[f]["aim"] else 0.0
+                if abs(got - want) > 1e-9 * max(1.0, want):
+                    errs.append(f"{f}: funded {got:.4f} != allotment share {want:.4f}")
+            if s["driver"] == "none" and any(e["target"] not in ("dm_funded", "dm_cash") for e in s["effects"]):
+                errs.append("quiet scenario has external effects")
+            for e in s["effects"]:
+                if e["target"] in ("expenditure", "growth_pct_yr", "outside_option_weight", "tariff_pct"):
+                    errs.append(f"touches {e['target']}")
+                if not np.isfinite(e["value"]):
+                    errs.append("non-finite value")
+                if e["target"] == "dm_funded" and e["value"] < 0:
+                    errs.append("negative funded effect")
+            res.append({"scenario_id": s["scenario_id"], "ok": not errs, "errors": errs})
+        return res
+
+
+def _merge_lines(lines):
+    """One line per (input): a scenario that says '+5% appeal' twice aims at +5%, not +10%."""
+    out = {}
+    for ln in lines:
+        k = ln["input"]
+        if k not in out or ln["size_pct"] > out[k]["size_pct"]:
+            out[k] = ln
+    return list(out.values())
+
+
+def _solve_pct(price_fn, eur, hi=200.0):
+    lo = 0.0
+    if eur <= 0:
+        return 0.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if price_fn(mid) < eur:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+_GUESS = [("appeal", r"r&d|research|develop|innovat|product|design|engineer|technolog|prototype"),
+          ("capacity", r"capacity|plant|factory|production line|expand production|manufactur|debottleneck"),
+          ("customer_base", r"marketing|campaign|sales|customer|service|brand|loyalty|advertis"),
+          ("market_access", r"distribut|region|countr|office|export|partner|channel|new market|dealer"),
+          ("marginal_cost", r"cost|efficien|lean|automat|restructur|procure|supplier"),
+          ("fixed_cost", r"overhead|headcount|admin")]
+
+
+def guess_input(text):
+    t = text.lower()
+    for inp, pat in _GUESS:
+        if re.search(pat, t):
+            return inp
+    return None
+
+
+# ------------------------------------------------------------------ mock LLM for DM roles
+def mock_dm(role, user, seed=0):
+    if role.startswith("firm"):
+        fid = role.split(":")[1]
+        opts = [(f"{fid} invests in new capacity at its main plant.", 20),
+                (f"{fid} funds R&D for a next-generation separator.", 20),
+                (f"{fid} runs a sales and service push with key accounts.", 8),
+                (f"{fid} holds course this month.", 0)]
+        k = zlib.crc32((role + user).encode()) ^ int(seed)
+        m, b = opts[k % len(opts)]
+        return {"move": m, "budget_eur_m": b, "rationale": "mock"}
+    if role == "dm_narrator":
+        # the roll list is in the system prompt; the mock reads it from the moves view instead
+        d = json.loads(user.split("\n", 1)[1].split("\n\nYour previous")[0])
+        firms = [f for f, v in d["moves"].items() if v["needs_roll"]]
+        sc = [{"cause": "Nothing new happens.", "driver": "none", "event_type": "none",
+               "tags": {f: "success" for f in firms}, "mechanism": "Plans proceed.",
+               "narrative": "A quiet month; plans proceed.", "title": "Quiet month"}]
+        for f in firms:
+            sc.append({"cause": f"{f}'s project team loses two engineers.", "driver": "moves", "event_type": "labour",
+                       "tags": {g: ("failure" if g == f else "success") for g in firms},
+                       "mechanism": f"{f} cannot staff the project.", "narrative": f"{f}'s project stalls.",
+                       "title": f"{f} project stalls"})
+        sc.append({"cause": "A port strike delays components.", "driver": "outside_event", "event_type": "logistics",
+                   "tags": {f: "success_with_cost" for f in firms}, "mechanism": "Late parts.",
+                   "narrative": "Projects finish late and over budget.", "title": "Port strike"})
+        return {"scenarios": sc[:6]}
+    if role == "dm_mapper":
+        moves = json.loads(user.split("Moves:\n", 1)[1].split("\n\nScenarios:\n")[0])
+        scen = json.loads(user.split("\n\nScenarios:\n", 1)[1])
+        out = []
+        for s in scen:
+            lines = []
+            for f, tag in s["tags"].items():
+                if tag in SUCCESS_TAGS and moves.get(f, {}).get("has_budget"):
+                    inp = guess_input(moves[f]["move"]) or "customer_base"
+                    lines.append({"firm_id": f, "input": inp, "direction": "down" if inp in ("marginal_cost", "fixed_cost") else "up",
+                                  "size_pct": 5, "kind": "funded", "cause_quote": "mock"})
+            if s["driver"] == "outside_event":
+                lines.append({"firm_id": list(moves)[0], "input": "capacity", "direction": "down", "size_pct": 2,
+                              "kind": "external", "cause_quote": "port strike"})
+            out.append({"scenario_id": s["scenario_id"], "lines": lines})
+        return {"scenarios": out}
+    raise ValueError(role)

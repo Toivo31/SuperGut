@@ -14,7 +14,10 @@
  ],
  "properties": {
   "schema_version": {
-   "const": "0.1"
+   "enum": [
+    "0.1",
+    "0.2"
+   ]
   },
   "run_id": {
    "type": "string"
@@ -310,6 +313,10 @@
      }
     }
    }
+  },
+  "dm": {
+   "type": "object",
+   "description": "Schema 0.2 (DM on): per move paraphrase, level, modifiers, coverage, aim, list budget, allotment, band odds; per firm headroom, debt, open projects. Additive."
   }
  }
 }
