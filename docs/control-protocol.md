@@ -227,6 +227,8 @@ For the demo, "same history, but the tariff hits in round 6" is the strongest us
 
 This touches `engine.py` and `run.py`, which the backend thread is changing on `dm-slice1`, so the build should start from `dm-slice1` after it merges.
 
+Notes from the backend thread (2026-11-28): with the DM on, `step()` hands over to `_step_dm()` after collecting moves, so the `review` point and human-move substitution sit between move collection and `self.gm.run`; human moves are passed to the DM as `budget_raw` (EUR M), the key `validate_firm_dm` produces from `budget_eur_m`; any pause or inbox state kept on the `Simulation` must be picklable, because `run()` checkpoints after every round; `move_source` goes next to the new `dm_*` fields in the decisions export, and `sim/report.py` can show interventions as a row in its month grid. This thread owns the control hooks in the engine.
+
 ## 12. Open questions for Tuomas
 
 1. Pause mode default: `wait` (live demo) or `exit` (checkpoint and resume)? Recommended: `wait`, with `exit` available.
