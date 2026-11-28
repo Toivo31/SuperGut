@@ -1,0 +1,428 @@
+{
+ "F1": [
+  {
+   "round": 1,
+   "move": "Increase production capacity by 10% in M1 to meet growing demand.",
+   "rationale": "Capitalise on market growth and improve utilisation.",
+   "budget_eur_m": 19.7,
+   "budget_requested_eur_m": 19.7,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "standard",
+   "dm_coverage": 1.0000000000000024,
+   "dm_allotment_eur_m": 31.72982248520703,
+   "dm_aim": [
+    {
+     "firm_id": "F1",
+     "input": "appeal",
+     "direction": "up",
+     "size_pct": 2.271674110204091,
+     "kind": "funded",
+     "cause_quote": "code: budget at list price"
+    }
+   ],
+   "dm_odds_success": 0.5000000000000007,
+   "dm_odds_success_with_cost": 0.09999999999999998,
+   "dm_odds_partial": 0.09999999999999998,
+   "dm_odds_failure": 0.2999999999999994,
+   "dm_outcome": "success_with_cost"
+  },
+  {
+   "round": 2,
+   "move": "Increase production capacity by 10% in M1 to meet growing demand and improve market share.",
+   "rationale": "Growing demand in M1 and equal market share with competitors.",
+   "budget_eur_m": 19.7,
+   "budget_requested_eur_m": 19.7,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "standard",
+   "dm_coverage": 1.6104868593012804,
+   "dm_allotment_eur_m": 19.702006447276,
+   "dm_aim": [
+    {
+     "firm_id": "F1",
+     "input": "capacity",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "increase production capacity"
+    }
+   ],
+   "dm_odds_success": 0.5438063591909286,
+   "dm_odds_success_with_cost": 0.09999999999999998,
+   "dm_odds_partial": 0.09999999999999998,
+   "dm_odds_failure": 0.2561936408090715,
+   "dm_outcome": "partial"
+  },
+  {
+   "round": 3,
+   "move": "Increase production capacity by 15% in M1 to capitalize on F2's sales push and F3's differentiation, ensuring we meet rising demand while competitors struggle with capacity constraints.",
+   "rationale": "Seize market share growth opportunity by outproducing competitors during their transition periods.",
+   "budget_eur_m": 31.05,
+   "budget_requested_eur_m": 31.05,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "standard",
+   "dm_coverage": 2.4174820875660994,
+   "dm_allotment_eur_m": 20.687106769639797,
+   "dm_aim": [
+    {
+     "firm_id": "F1",
+     "input": "capacity",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "each firm carries out its plan"
+    }
+   ],
+   "dm_odds_success": 0.0,
+   "dm_odds_success_with_cost": 0.0,
+   "dm_odds_partial": 0.06178193261293892,
+   "dm_odds_failure": 0.938218067387061,
+   "dm_outcome": "success_with_cost"
+  },
+  {
+   "round": 4,
+   "move": "Increase production capacity by 10% in M1 to maintain competitive pricing, boost sales, and offset F2's and F3's capacity increases.",
+   "rationale": "Capacity increase to maintain market share and pricing power in response to competitors' moves.",
+   "budget_eur_m": 12.449154072728799,
+   "budget_requested_eur_m": 22.7,
+   "budget_source": "field",
+   "cash_capped": 1.0,
+   "no_roll": false,
+   "dm_level": "hard",
+   "dm_coverage": 1.3982022439112753,
+   "dm_allotment_eur_m": 22.747206082834328,
+   "dm_aim": [
+    {
+     "firm_id": "F1",
+     "input": "capacity",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "successfully execute their strategies as intended"
+    }
+   ],
+   "dm_odds_success": 0.0,
+   "dm_odds_success_with_cost": 0.0,
+   "dm_odds_partial": 0.0,
+   "dm_odds_failure": 1.0,
+   "dm_outcome": "success"
+  },
+  {
+   "round": 5,
+   "move": "Expand market reach by 1 point in M2 to increase market access and diversify sales channels.",
+   "rationale": "F3 has gained a significant advantage by expanding into M2, we must follow suit to stay competitive.",
+   "budget_eur_m": 4.5089658606046585,
+   "budget_requested_eur_m": 6.3,
+   "budget_source": "field",
+   "cash_capped": 1.0,
+   "no_roll": false,
+   "dm_level": "standard",
+   "dm_coverage": 0.026293008433419723,
+   "dm_allotment_eur_m": 7.262369865423599,
+   "dm_aim": [
+    {
+     "firm_id": "F1",
+     "input": "market_access",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "F1 successfully expanded market reach in M2."
+    }
+   ],
+   "dm_odds_success": 0.0,
+   "dm_odds_success_with_cost": 0.0,
+   "dm_odds_partial": 0.0,
+   "dm_odds_failure": 1.0,
+   "dm_outcome": "success"
+  }
+ ],
+ "F2": [
+  {
+   "round": 1,
+   "move": "Increase production capacity in M1 to better serve growing demand.",
+   "rationale": "Increase capacity to meet growing demand in M1 and improve utilisation.",
+   "budget_eur_m": 19.7,
+   "budget_requested_eur_m": 19.7,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "standard",
+   "dm_coverage": 1.0000000000000024,
+   "dm_allotment_eur_m": 31.72982248520703,
+   "dm_aim": [
+    {
+     "firm_id": "F2",
+     "input": "appeal",
+     "direction": "up",
+     "size_pct": 2.271674110204091,
+     "kind": "funded",
+     "cause_quote": "code: budget at list price"
+    }
+   ],
+   "dm_odds_success": 0.5000000000000007,
+   "dm_odds_success_with_cost": 0.09999999999999998,
+   "dm_odds_partial": 0.09999999999999998,
+   "dm_odds_failure": 0.2999999999999994,
+   "dm_outcome": "success_with_cost"
+  },
+  {
+   "round": 2,
+   "move": "Launch targeted regional sales and service expansion in M1 to boost customer retention and penetration, focusing on high-value industrial clusters.",
+   "rationale": "Increase customer base (+1%) and market reach to counterbalance capacity underutilisation and negative profit, while leveraging pipeline knowledge.",
+   "budget_eur_m": 6.3,
+   "budget_requested_eur_m": 6.3,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "hard",
+   "dm_coverage": 0.502977764423077,
+   "dm_allotment_eur_m": 16.095288461538463,
+   "dm_aim": [
+    {
+     "firm_id": "F2",
+     "input": "customer_base",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "regional sales and service expansion"
+    }
+   ],
+   "dm_odds_success": 0.07819767100530277,
+   "dm_odds_success_with_cost": 0.09999999999999999,
+   "dm_odds_partial": 0.10000000000000003,
+   "dm_odds_failure": 0.7218023289946972,
+   "dm_outcome": "success"
+  },
+  {
+   "round": 3,
+   "move": "Increase production capacity by 10% in M1 to meet growing demand and improve market share.",
+   "rationale": "Improve utilisation and profitability in M1, where demand is growing at 3% per year.",
+   "budget_eur_m": 19.7,
+   "budget_requested_eur_m": 19.7,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "standard",
+   "dm_coverage": 1.6104868593012804,
+   "dm_allotment_eur_m": 19.702006447276,
+   "dm_aim": [
+    {
+     "firm_id": "F2",
+     "input": "capacity",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "each firm carries out its plan"
+    }
+   ],
+   "dm_odds_success": 0.6191341325912825,
+   "dm_odds_success_with_cost": 0.10000000000000009,
+   "dm_odds_partial": 0.09999999999999998,
+   "dm_odds_failure": 0.18086586740871746,
+   "dm_outcome": "success_with_cost"
+  },
+  {
+   "round": 4,
+   "move": "Invest in R&D to improve product appeal and cut unit costs, targeting M1.",
+   "rationale": "Increase appeal to capture more market share and reduce unit costs to improve profitability, as competitors focus on capacity.",
+   "budget_eur_m": 17.1,
+   "budget_requested_eur_m": 17.1,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "hard",
+   "dm_coverage": 2.015817371668658,
+   "dm_allotment_eur_m": 21.6722070920036,
+   "dm_aim": [
+    {
+     "firm_id": "F2",
+     "input": "capacity",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "successfully execute their strategies as intended"
+    }
+   ],
+   "dm_odds_success": 0.42525618916389496,
+   "dm_odds_success_with_cost": 0.09999999999999998,
+   "dm_odds_partial": 0.09999999999999998,
+   "dm_odds_failure": 0.3747438108361051,
+   "dm_outcome": "success"
+  },
+  {
+   "round": 5,
+   "move": "Invest in R&D to improve product appeal by 2% in M1, targeting higher-margin customers.",
+   "rationale": "Boost our competitive advantage, increase sales, and offset F3's product appeal improvements.",
+   "budget_eur_m": 26.0,
+   "budget_requested_eur_m": 26.0,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "hard",
+   "dm_coverage": 0.8076896983432704,
+   "dm_allotment_eur_m": 66.425,
+   "dm_aim": [
+    {
+     "firm_id": "F2",
+     "input": "appeal",
+     "direction": "up",
+     "size_pct": 5,
+     "kind": "funded",
+     "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market."
+    }
+   ],
+   "dm_odds_success": 0.1966056672685262,
+   "dm_odds_success_with_cost": 0.1,
+   "dm_odds_partial": 0.09999999999999998,
+   "dm_odds_failure": 0.6033943327314738,
+   "dm_outcome": "success"
+  }
+ ],
+ "F3": [
+  {
+   "round": 1,
+   "move": "Increase production capacity in M1 by 10% to meet growing demand.",
+   "rationale": "Capacity utilisation is low, and market growth is 3% annually.",
+   "budget_eur_m": 19.7,
+   "budget_requested_eur_m": 19.7,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "standard",
+   "dm_coverage": 1.0000000000000024,
+   "dm_allotment_eur_m": 31.72982248520703,
+   "dm_aim": [
+    {
+     "firm_id": "F3",
+     "input": "appeal",
+     "direction": "up",
+     "size_pct": 2.271674110204091,
+     "kind": "funded",
+     "cause_quote": "code: budget at list price"
+    }
+   ],
+   "dm_odds_success": 0.5000000000000007,
+   "dm_odds_success_with_cost": 0.09999999999999998,
+   "dm_odds_partial": 0.09999999999999998,
+   "dm_odds_failure": 0.2999999999999994,
+   "dm_outcome": "success_with_cost"
+  },
+  {
+   "round": 2,
+   "move": "Increase product appeal by 1% and expand market reach by 1 point in M1 to differentiate from competitors.",
+   "rationale": "Improve product appeal will increase market share and expanding reach will tap into new markets.",
+   "budget_eur_m": 19.3,
+   "budget_requested_eur_m": 19.3,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "hard",
+   "dm_coverage": 0.174309936560407,
+   "dm_allotment_eur_m": 39.09892493180492,
+   "dm_aim": [
+    {
+     "firm_id": "F3",
+     "input": "appeal",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "increase product appeal"
+    }
+   ],
+   "dm_odds_success": 0.0,
+   "dm_odds_success_with_cost": 0.0,
+   "dm_odds_partial": 0.013269920074405039,
+   "dm_odds_failure": 0.9867300799255949,
+   "dm_outcome": "success"
+  },
+  {
+   "round": 3,
+   "move": "Increase production capacity by 10% in M1 to capitalize on underutilized capacity (60%) and meet future demand growth (3% annually), leveraging current high cash position and pending R&D appeal boost.",
+   "rationale": "Maximize utilization and scale before competitors adjust, ensuring profitability post-R&D appeal enhancement.",
+   "budget_eur_m": 19.7,
+   "budget_requested_eur_m": 19.7,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "standard",
+   "dm_coverage": 1.2770458132511093,
+   "dm_allotment_eur_m": 19.702006447276,
+   "dm_aim": [
+    {
+     "firm_id": "F3",
+     "input": "capacity",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "each firm carries out its plan"
+    }
+   ],
+   "dm_odds_success": 0.5611373630232384,
+   "dm_odds_success_with_cost": 0.10000000000000009,
+   "dm_odds_partial": 0.09999999999999998,
+   "dm_odds_failure": 0.23886263697676158,
+   "dm_outcome": "success_with_cost"
+  },
+  {
+   "round": 4,
+   "move": "Increase production capacity by 10% in M1, expand market reach by 1 point in M2, and invest in R&D to boost product appeal by 1% next year to support growth in both markets.",
+   "rationale": "Capitalize on underutilized capacity, increase market presence, and improve product competitiveness to maximize long-term profits and market share.",
+   "budget_eur_m": 30.2,
+   "budget_requested_eur_m": 30.2,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "hard",
+   "dm_coverage": 2.81062525532997,
+   "dm_allotment_eur_m": 21.6722070920036,
+   "dm_aim": [
+    {
+     "firm_id": "F3",
+     "input": "capacity",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "successfully execute their strategies as intended"
+    }
+   ],
+   "dm_odds_success": 0.5083517423468458,
+   "dm_odds_success_with_cost": 0.09999999999999998,
+   "dm_odds_partial": 0.09999999999999998,
+   "dm_odds_failure": 0.2916482576531543,
+   "dm_outcome": "success"
+  },
+  {
+   "round": 5,
+   "move": "Expand market reach by 1 point in M2, increasing distribution and unlocking new regional potential.",
+   "rationale": "Diversify sales and reduce dependency on M1 while competitors focus on established markets.",
+   "budget_eur_m": 6.3,
+   "budget_requested_eur_m": 6.3,
+   "budget_source": "field",
+   "cash_capped": 0.0,
+   "no_roll": false,
+   "dm_level": "standard",
+   "dm_coverage": 0.036733610080113194,
+   "dm_allotment_eur_m": 10.147100591715978,
+   "dm_aim": [
+    {
+     "firm_id": "F3",
+     "input": "market_access",
+     "direction": "up",
+     "size_pct": 10,
+     "kind": "funded",
+     "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market."
+    }
+   ],
+   "dm_odds_success": 0.0,
+   "dm_odds_success_with_cost": 0.0,
+   "dm_odds_partial": 0.0,
+   "dm_odds_failure": 1.0,
+   "dm_outcome": "success"
+  }
+ ]
+}

@@ -8,9 +8,13 @@ The LLMs imagine and classify; code holds the dice, the money and the prices.
   mapper LLM   -> per scenario: lines {firm, input, direction, size on a fixed scale, funded|external, quote}
   code         -> aims from success scenarios, coverage, odds, allotments, overruns, priors, ledger checks
 Slice 1 has no rater: every roll move gets config dm.default_level (standard) and counts as in-domain.
+Tier 1 dynamics (dm.dynamics, research 'Nonlinear dynamics for the DM'):
+  rater LLM    -> level + price multiplier from a menu, blind to budget and firm; code bounds it (sim/precedents.py)
+  event pool   -> outside events drawn in code (sim/events.py); outside scenarios narrate them, with no effects
 """
 import copy
 import json
+import math
 import re
 import zlib
 
@@ -19,6 +23,11 @@ import numpy as np
 from .yardstick import (INPUTS, SHORTFALL_TAGS, SIZE_SCALE, SUCCESS_TAGS, TAGS, Yardstick, band_odds,
                         delivered_eur, draw_overrun, headroom, is_no_roll, parse_budget, scenario_priors,
                         stock_modifier, strip_move, uplift)
+from .params import P
+from .precedents import PrecedentBook, signs_of, tokens
+from .precedents import combine as pcombine
+from .rater import make_rater_validator, mock_rater, rater_system, rater_user
+from .rulebook import modifier_points, scenario_mix
 
 # ------------------------------------------------------------------ firm prompt (DM mode)
 FIRM_SYSTEM = """You are the CEO of firm {firm_id}, one of {n} similar industrial equipment makers (pumps and
@@ -95,6 +104,64 @@ Rules you must follow:
 
 Reply with JSON only: {{"scenarios": [{{"cause": "...", "driver": "...", "event_type": "...", "tags": {{"F1": "..."}},
 "mechanism": "...", "narrative": "...", "title": "..."}}]}}"""
+
+
+def events_text(ev):
+    """Narrator context: this month's outside events are facts decided by the game, plus the likeliest risks."""
+    fired = [e["text"] for e in ev.get("fired", [])]
+    lines = ["OUTSIDE EVENTS THIS MONTH (facts, already decided by the game; do not change or add to them):"]
+    lines += [f"- {x}" for x in fired] or ["- none"]
+    hz = [f"{h['event_id'].replace('_', ' ')} at {h['firm_id']}" for h in ev.get("hazards", [])]
+    if hz:
+        lines.append("Risks in the air (may be mentioned as worries, not as happening): " + "; ".join(hz))
+    lines.append("An outside_event scenario must tell the story of these facts or risks. It changes no numbers: the "
+                 "game applies event effects itself.")
+    return "\n".join(lines)
+
+
+def guessed_aim(move):
+    inp = guess_input(move or "")
+    return [{"input": inp, "direction": "down" if inp in ("marginal_cost", "fixed_cost") else "up"}] if inp else []
+
+
+def collisions(guessed, roll):
+    """Groups of firms whose moves aim at the same input this month (e.g. everyone expanding market access)."""
+    by = {}
+    for f in roll:
+        for a in guessed.get(f, []):
+            by.setdefault(a["input"], []).append(f)
+    return {k: v for k, v in by.items() if len(v) > 1}
+
+
+def scenario_plan_dc(roll, k, mix, coll):
+    """Tier 1 plan: the rater's DC sets how many scenarios show each move working (D&D check, sim/rulebook.py).
+    Every move keeps at least one success scenario and one shortfall scenario."""
+    lines = [f"PLAN: write exactly {k} scenarios. One is quiet (driver \"none\", every roll move \"success\"). "
+             "One is driven by something no firm chose (outside_event or rival_reaction).",
+             "Each move has a difficulty set by the referee. Tag it success or success_with_cost in EXACTLY the number "
+             "of scenarios given (the quiet one counts), and partial or failure in the rest, with a cause tied to that firm:"]
+    for f in roll:
+        mx = mix[f]
+        lines.append(f"- {f}: {mx['level'].replace('_', ' ')} (DC {mx['dc']}): works in {mx['success_like']} of {k}, "
+                     f"falls short in {mx['shortfall']}.")
+    if coll:
+        groups = "; ".join(f"{', '.join(v)} all aim at {i.replace('_', ' ')}" for i, v in coll.items())
+        lines.append(f"INTERACTIONS: {groups}. At least one scenario must show these moves colliding: competing for the "
+                     "same customers, distributors, engineers or suppliers, so costs rise, timelines slip or one firm "
+                     "gets there first. Use driver \"rival_reaction\" or \"moves\" and name the firms.")
+    else:
+        lines.append("Moves affect each other: where one firm's move changes another's chances, show it.")
+    return "\n".join(lines)
+
+
+def mix_check(scenarios, mix):
+    """Soft check: each move's number of working scenarios is within one of the DC target. Re-asked, never templated."""
+    v = []
+    for f, mx in mix.items():
+        got = sum(1 for s in scenarios if s["tags"].get(f) in SUCCESS_TAGS)
+        if abs(got - mx["success_like"]) > 1:
+            v.append(f"DC mix: {f} works in {got} scenarios, the plan says {mx['success_like']}")
+    return v
 
 
 def scenario_plan(roll, kmax):
@@ -388,6 +455,11 @@ class DungeonMaster:
         self.ys = Yardstick(sim)
         self.rng = np.random.default_rng(sim.cfg["seed"] + 7919)   # separate stream: legacy draws unchanged
         self.recent_types = []        # [(round, event_type)]
+        dyn = self.cfg.get("dynamics", {})
+        self.rater_on, self.events_on = bool(dyn.get("rater")), bool(dyn.get("events"))
+        self.book = PrecedentBook(sim) if self.rater_on else None
+        self.rate_rng = np.random.default_rng(sim.cfg["seed"] + 15485863)   # own stream for labels and re-checks
+        self.ratings_log = []
 
     # --- firm side
     def firm_system(self, f):
@@ -414,7 +486,7 @@ class DungeonMaster:
         return out
 
     # --- the round
-    def run(self, t, moves, public):
+    def run(self, t, moves, public, events=None):
         sim, C, S = self.sim, self.cfg, self.sim.cfg["strategy"]
         llm = sim.llm
         nm = self.normalise(moves)
@@ -426,19 +498,32 @@ class DungeonMaster:
         sysmsg = NARRATOR_SYSTEM.format(n=len(sim.firm_ids), kmin=kmin, kmax=kmax,
                                         recent=", ".join(sorted(recent)) or "none")
         sysmsg += "\n\nROLL MOVES (need tags): " + (", ".join(roll) or "none")
-        sysmsg += "\n\n" + scenario_plan(roll, kmax)
-        log = {"reasks": 0, "die_check": [], "template_filled": []}
+        guessed = {f: guessed_aim(nm[f]["move"]) for f in sim.firm_ids}
+        ratings, mix = {}, {}
+        if self.rater_on:   # the DC is set before the story: it shapes how many scenarios of each outcome exist
+            ratings = self.rate(t, nm, guessed)
+            for f in roll:
+                lvl = ratings[f]["level"] if f in ratings else C["default_level"]
+                m = stock_modifier(sim, f, [a["input"] for a in guessed[f]], C, nm[f]["budget_eur_m"])["m"]
+                mix[f] = {"level": lvl, "dc": P("dc_table").get(lvl), "modifier_points": modifier_points(m - C["reference_m"]),
+                          **scenario_mix(lvl, modifier_points(m - C["reference_m"]), kmax)}
+            sysmsg += "\n\n" + scenario_plan_dc(roll, kmax, mix, collisions(guessed, roll))
+        else:
+            sysmsg += "\n\n" + scenario_plan(roll, kmax)
+        if self.events_on and events is not None:
+            sysmsg += "\n\n" + events_text(events)
+        log = {"reasks": 0, "die_check": [], "template_filled": [], "dc_mix": mix}
         val = lambda d: validate_narrator(d, kmin, kmax, roll)   # noqa: E731
         fb = {"scenarios": [], "_fallback": True}
         gen, _ = llm.call_json("dm_narrator", sysmsg, narrator_user(public, moves_view), val, fb)
         sc = gen["scenarios"]
-        viol = die_check(sc, roll, funded, recent, kmin, kmax)
+        viol = die_check(sc, roll, funded, recent, kmin, kmax) + mix_check(sc, mix)
         log["die_check"].append(viol)
         if viol and C["max_reasks"] > 0:
             log["reasks"] = 1
             gen2, _ = llm.call_json("dm_narrator", sysmsg, narrator_user(public, moves_view, viol), val, fb)
             if gen2["scenarios"]:
-                v2 = die_check(gen2["scenarios"], roll, funded, recent, kmin, kmax)
+                v2 = die_check(gen2["scenarios"], roll, funded, recent, kmin, kmax) + mix_check(gen2["scenarios"], mix)
                 log["die_check"].append(v2)
                 if len(v2) <= len(viol):
                     sc, viol = gen2["scenarios"], v2
@@ -450,7 +535,10 @@ class DungeonMaster:
             for s in sc:
                 if nm[f]["no_roll"]:
                     s["tags"][f] = "success"
-        log["die_check_passed"] = not log["die_check"][-1]
+        log["die_check_passed"] = not [v for v in log["die_check"][-1] if not v.startswith("DC mix")]
+        log["dc_mix_result"] = {f: {"target": mx["success_like"],
+                                    "got": sum(1 for s in sc if s["tags"].get(f) in SUCCESS_TAGS)}
+                                for f, mx in mix.items()}
         for s in sc:
             if s["driver"] in ("rival_reaction", "outside_event"):
                 self.recent_types.append((t, s["event_type"]))
@@ -464,8 +552,9 @@ class DungeonMaster:
             got = mp.get(s["scenario_id"], {"lines": [], "rejected": []})
             s["lines_llm"], s["rejected"] = got["lines"], list(got["rejected"])
 
-        # price and weigh
-        move_info = self.price_moves(nm, sc)
+        # price the aims the mapper found, with the rating set before the story
+        aims = {f: self.aim_for(f, sc, nm[f]) for f in sim.firm_ids}
+        move_info = self.price_moves(nm, sc, aims, ratings)
         for s in sc:
             s["effects"], s["lines"] = self.build_effects(t, s, nm, move_info)
         odds = {f: move_info[f]["odds"] for f in roll}
@@ -475,22 +564,25 @@ class DungeonMaster:
         ledger = self.ledger_checks(sc, nm, move_info)
         return {"normalised": nm, "scenarios": sc, "moves": move_info, "log": log, "ledger": ledger}
 
-    def price_moves(self, nm, sc):
-        C = self.cfg
+    def price_moves(self, nm, sc, aims=None, ratings=None):
+        C, ratings = self.cfg, ratings or {}
         info = {}
         for f, mv in nm.items():
             B = mv["budget_eur_m"]
-            level = "no_roll" if mv["no_roll"] else C["default_level"]
-            aim, src = self.aim_for(f, sc, mv)
+            rt = ratings.get(f)
+            level = "no_roll" if mv["no_roll"] else (rt["level"] if rt else C["default_level"])
+            mult = rt["m_final"] if rt else 1.0          # price multiplier on the list price (1 = yardstick)
+            aim, src = aims[f] if aims else self.aim_for(f, sc, mv)
             aim_list_value = sum(self.ys.price(f, ln["input"], ln["size_pct"]) for ln in aim)
             u = uplift(level, C)
-            L = aim_list_value / u if aim_list_value > 0 else 0.0
+            L = aim_list_value * mult / u if aim_list_value > 0 else 0.0
             c = B / L if L > 0 else 0.0
             b_fin = min(B, C["coverage_cap"] * L) if L > 0 else B   # beyond the coverage cap neither term moves
             mod = stock_modifier(self.sim, f, [ln["input"] for ln in aim], C, b_fin)
             odds = band_odds(c, mod["m"], level, C)
-            V = min(aim_list_value, u * B) if aim_list_value > 0 else 0.0
+            V = min(aim_list_value, u * B / mult) if aim_list_value > 0 else 0.0   # list-value euros delivered
             info[f] = {"firm_id": f, "paraphrase": mv["move_stripped"], "level": level, "modifiers": mod,
+                       "price_multiplier": mult, "rating": rt,
                        "m": mod["m"], "budget_eur_m": B, "aim": aim, "aim_source": src,
                        "aim_list_value": aim_list_value, "u": u, "list_budget": L, "coverage": c,
                        "allotment": V, "odds": odds, "headroom": mod["headroom"]}
@@ -554,6 +646,9 @@ class DungeonMaster:
             if s["driver"] == "none":
                 s["rejected"].append({"line": ln, "reason": "quiet scenario has no external effects"})
                 continue
+            if self.events_on and s["driver"] == "outside_event":
+                s["rejected"].append({"line": ln, "reason": "outside effects come only from the event pool"})
+                continue
             if ln["input"] not in C["external_targets"] + ["customer_base"]:
                 s["rejected"].append({"line": ln, "reason": "external input not allowed"})
                 continue
@@ -572,6 +667,69 @@ class DungeonMaster:
             lines.append({**ln, "size_pct": pct})
         return effects, lines
 
+    def rate(self, t, nm, aims):
+        """Rater LLM call (blind: labels, paraphrases, no budgets), then code bounds each multiplier."""
+        from .yardstick import LEVEL_D
+        firms = [f for f in self.sim.firm_ids if not nm[f]["no_roll"]]
+        if not firms:
+            return {}
+        order = list(self.rate_rng.permutation(firms))
+        labels = {f: "ABCDEFGHIJ"[i] for i, f in enumerate(order)}
+        items = {}
+        for f in order:
+            aim = aims[f]
+            items[labels[f]] = {"move": nm[f]["move_stripped"], "aim": aim,
+                                "similar": sum(1 for g in firms if g != f and aims[g] and aims[f]
+                                               and aims[g][0]["input"] == aims[f][0]["input"]),
+                                "precedents": self.book.retrieve(nm[f]["move_stripped"], aim, t)}
+        lab = [labels[f] for f in order]
+        fb = {k: {"level": self.cfg["default_level"], "multiplier": 1.0, "decision": "novel", "precedent_id": None,
+                  "feature": "none", "reason": "fallback"} for k in lab}
+        got, meta = self.sim.llm.call_json("dm_rater", rater_system(), rater_user(items), make_rater_validator(lab), fb)
+        d0 = LEVEL_D[self.cfg["default_level"]]
+        out, recheck = {}, []
+        for f in order:
+            k, r, it = labels[f], got[labels[f]], items[labels[f]]
+            shift = abs(LEVEL_D[r["level"]] - d0) * self.cfg["ladder_step_logit"]
+            m_final, audit = pcombine(r["multiplier"], r["decision"], it["precedents"], shift)
+            rec = {"round": t, "move": it["move"], "tokens": tokens(it["move"]), "signs": signs_of(it["aim"]),
+                   "level": r["level"], "m_llm": r["multiplier"], "m_final": m_final, "decision": audit["decision"],
+                   "precedent_id": r["precedent_id"], "feature": r["feature"], "reason": r["reason"],
+                   "outcome": None, "status": "active", "firm_id_hidden": f,
+                   "fallback": bool(meta.get("fallback"))}
+            pid = self.book.add(rec) if not meta.get("fallback") else None
+            out[f] = {**r, "label": k, "m_final": m_final, "audit": audit, "pid": pid,
+                      "precedents_shown": [p["pid"] for p in it["precedents"]]}
+            if pid and self.rate_rng.random() < P("blind_reprice_share"):
+                recheck.append(f)
+        if recheck:   # blind re-price without precedents before the ruling counts as case law
+            sub = {labels[f]: {**items[labels[f]], "precedents": []} for f in recheck}
+            lab2 = [labels[f] for f in recheck]
+            g2, m2 = self.sim.llm.call_json("dm_rater", rater_system(), rater_user(sub), make_rater_validator(lab2),
+                                            {k: fb[k] for k in lab2})
+            for f in recheck:
+                if m2.get("fallback"):
+                    continue
+                dev = abs(math.log(g2[labels[f]]["multiplier"]) - math.log(out[f]["multiplier"]))
+                ok = dev <= P("follow_tolerance_log")
+                for rr in self.book.records:
+                    if rr["pid"] == out[f]["pid"]:
+                        rr["status"] = "active" if ok else "unverified"
+                        rr["blind_recheck"] = {"multiplier": g2[labels[f]]["multiplier"], "log_dev": dev}
+                out[f]["blind_recheck"] = {"multiplier": g2[labels[f]]["multiplier"], "log_dev": dev, "kept": ok}
+        self.ratings_log.append({"round": t, "ratings": {f: {k: v for k, v in o.items()} for f, o in out.items()}})
+        return out
+
+    def record_outcomes(self, t, chosen, move_info, scenarios):
+        """Write the drawn tag into each firm's precedent, so later rulings see how similar moves went."""
+        sc = next((s for s in scenarios if s["scenario_id"] == chosen), None)
+        if not self.book or not sc:
+            return
+        for f, mi in move_info.items():
+            rt = mi.get("rating")
+            if rt and rt.get("pid"):
+                self.book.set_outcome(rt["pid"], sc.get("tags", {}).get(f))
+
     def ledger_checks(self, sc, nm, info):
         """Spec criterion 2: funded effects equal allotments x band share; quiet scenario has no external
         effects; nothing touches prices, growth or market size; units valid."""
@@ -584,7 +742,8 @@ class DungeonMaster:
                     if nm[f]["budget_eur_m"] > 0 and info[f]["aim"] else 0.0
                 if abs(got - want) > 1e-9 * max(1.0, want):
                     errs.append(f"{f}: funded {got:.4f} != allotment share {want:.4f}")
-            if s["driver"] == "none" and any(e["target"] not in ("dm_funded", "dm_cash") for e in s["effects"]):
+            if (s["driver"] == "none" or (self.events_on and s["driver"] == "outside_event")) and \
+                    any(e["target"] not in ("dm_funded", "dm_cash") for e in s["effects"]):
                 errs.append("quiet scenario has external effects")
             for e in s["effects"]:
                 if e["target"] in ("expenditure", "growth_pct_yr", "outside_option_weight", "tariff_pct"):
@@ -663,6 +822,8 @@ def mock_dm(role, user, seed=0):
                    "tags": {f: "success_with_cost" for f in firms}, "mechanism": "Late parts.",
                    "narrative": "Projects finish late and over budget.", "title": "Port strike"})
         return {"scenarios": sc[:6]}
+    if role == "dm_rater":
+        return mock_rater(user)
     if role == "dm_mapper":
         moves = json.loads(user.split("Moves:\n", 1)[1].split("\n\nScenarios:\n")[0])
         scen = json.loads(user.split("\n\nScenarios:\n", 1)[1])
