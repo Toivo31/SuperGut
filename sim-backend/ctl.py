@@ -16,6 +16,7 @@ import os
 import sys
 
 from sim import control as C
+from sim import shocks as S
 
 
 def main(argv=None):
@@ -36,7 +37,7 @@ def main(argv=None):
     m.add_argument("--round", type=int)
     m.add_argument("--at", choices=["moves", "review"])
     s = sub.add_parser("shock")
-    s.add_argument("target", choices=C.EXO_SHOCK_TARGETS + C.FIRM_SHOCK_TARGETS)
+    s.add_argument("target", choices=S.EXO_SHOCK_TARGETS + S.FIRM_SHOCK_TARGETS)
     s.add_argument("op", choices=["set", "add", "mul"])
     s.add_argument("value", type=float)
     s.add_argument("--firm", help="F1, ... or all (needed for tariff_pct and firm inputs)")

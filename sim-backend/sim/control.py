@@ -23,9 +23,6 @@ import os
 import time
 
 POINTS = ["round_start", "moves", "review", "round_end"]
-EXO_SHOCK_TARGETS = ["tariff_pct", "input_cost_index", "fx_usd_per_eur", "interest_rate_pct_yr",
-                     "growth_pct_yr", "expenditure"]
-FIRM_SHOCK_TARGETS = ["marginal_cost", "appeal", "capacity", "market_access", "fixed_cost", "wildcard"]
 ACCEPTS = {"round_start": ["shock"], "moves": ["move", "shock"], "review": ["move", "shock"], "round_end": ["shock"]}
 PROTOCOL, PROTOCOL_VERSION = "supergut-sim-control", "1.0"
 ENGINE_FIELDS = ("status", "reason", "origin", "applied_round", "applied_at", "before", "after", "source",
@@ -104,51 +101,9 @@ def validate_record(rec, firm_ids, market_ids, dm_on=True, limits=None, revenue=
             errs.append("budget_eur_m must be a number (EUR million)")
         r.update(move=mv, budget_eur_m=b if not isinstance(b, str) else 0.0,
                  rationale=str(r.get("rationale", "set by a human"))[:300], skip_llm=bool(r.get("skip_llm", True)))
-    else:
-        tg = r.get("target")
-        if tg not in EXO_SHOCK_TARGETS + FIRM_SHOCK_TARGETS:
-            errs.append(f"target must be one of {EXO_SHOCK_TARGETS + FIRM_SHOCK_TARGETS}")
-        op = r.get("op", "set")
-        if op not in ("set", "add", "mul"):
-            errs.append("op must be set, add or mul")
-        r["op"] = op
-        try:
-            r["value"] = float(r.get("value"))
-        except (TypeError, ValueError):
-            errs.append("value must be a number")
-        m = r.get("market_id", "all")
-        if m != "all" and m not in market_ids:
-            errs.append(f"unknown market_id {m!r}; markets are {market_ids} or 'all'")
-        r["market_id"] = m
-        if tg in FIRM_SHOCK_TARGETS and fid in (None,):
-            errs.append(f"a {tg} shock needs a firm_id (or '*')")
-        if tg == "tariff_pct" and fid is None:
-            fid = "*"
-        if tg in EXO_SHOCK_TARGETS and tg != "tariff_pct":
-            fid = None   # a market-wide variable: one record, not one per firm
-        d = r.get("duration_rounds")
-        if d is not None:
-            try:
-                d = int(d)
-                if d < 1:
-                    errs.append("duration_rounds must be >= 1 or null")
-            except (TypeError, ValueError):
-                errs.append("duration_rounds must be an integer or null")
-            if tg in FIRM_SHOCK_TARGETS:
-                errs.append("firm-input shocks are permanent, like outside events; duration_rounds is only for exogenous targets")
-        r["duration_rounds"] = d
-        if tg == "wildcard" and not errs:
-            note = str(r.get("note") or r.get("headline") or "")
-            lim = limits or {}
-            if len(note.split()) < lim.get("wildcard_note_min_words", 3):
-                errs.append("a wildcard shock needs a note or headline naming its cause (3+ words)")
-            cap = lim.get("wildcard_abs_max_months_revenue", 0.25) * (revenue or 0)
-            if revenue and abs(r["value"]) > cap + 1e-9:
-                errs.append(f"wildcard above the cap of EUR {cap:.1f}M (0.25 months of revenue)")
-            if op != "add":
-                errs.append("a wildcard shock is one-off money: use op 'add'")
-        if not errs and tg in ("input_cost_index", "fx_usd_per_eur") and op == "set" and r["value"] <= 0:
-            errs.append(f"{tg} must stay above 0")
+    else:   # kind == "shock": validated in sim/shocks.py
+        from .shocks import validate_shock
+        fid = validate_shock(r, fid, errs, market_ids, limits, revenue)
     if errs:
         return [], errs
     r["firm_id"] = fid

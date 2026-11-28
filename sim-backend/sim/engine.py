@@ -19,6 +19,7 @@ from scipy.optimize import brentq
 from . import agents
 from . import dm as dmmod
 from . import control as ctlmod
+from . import shocks
 from .decision import make_decision_model, validate_response
 from .effects import EXO_TARGETS, X_TARGETS, combine
 from .config import load_config
@@ -250,7 +251,7 @@ class Simulation:
         self.state["round"] = t
         n_calls0 = self._n_calls0 = len(self.llm.calls)   # this round's LLM calls are self.llm.calls[n_calls0:]
         if self.ctl:   # control point 1: undo expired temporary shocks, then shocks that hit this round's prices
-            self._undo_temps(t)
+            shocks.undo_temps(self, t)
             self._ctl_apply(t, self.ctl.point(self, t, "round_start"), "round_start")
         rec = {"round": t, "run_id": self.run_id,
                "exogenous": copy.deepcopy(self.state["exogenous"])}   # market conditions during this round
@@ -458,82 +459,21 @@ class Simulation:
                     moves[r["firm_id"]] = mv
                     self.ctl.done(r, "applied", result={"move": mv["move"], "budget_raw": mv["budget_raw"]})
                 else:
-                    before, after = self.apply_shock(t, at, r)
+                    before, after = shocks.apply_shock(self, t, at, r)
                     self.ctl.done(r, "applied", before=before, after=after)
             except Exception as e:  # noqa: BLE001 - bad input never stops the run
                 self.ctl.done(r, "rejected", f"{type(e).__name__}: {e}")
         return moves
 
-    def apply_shock(self, t, at, r):
-        """A human shock. Exogenous targets change the market state; firm inputs become permanent modifiers
-        (like a scenario's outside event, without the DM's cap); a wildcard is one-off money. Returns
-        (before, after). No random numbers are drawn."""
-        tg, op, v, f = r["target"], r["op"], float(r["value"]), r.get("firm_id")
-        mkts = self.market_ids if r.get("market_id", "all") == "all" else [r["market_id"]]
-        new = (lambda cur: v) if op == "set" else (lambda cur: cur + v) if op == "add" else (lambda cur: cur * v)
-        before, after = {}, {}
-        note = f"human shock: {r.get('headline') or r.get('note') or r.get('id')}"[:200]
-        if tg in ctlmod.EXO_SHOCK_TARGETS:
-            for m in mkts:
-                e = self.state["exogenous"][m]
-                if tg == "tariff_pct":
-                    cur = e["tariff_pct"][f]
-                    e["tariff_pct"][f] = max(new(cur), 0.0)
-                    b_, a_ = cur, e["tariff_pct"][f]
-                else:
-                    cur = e[tg]
-                    e[tg] = new(cur)
-                    b_, a_ = cur, e[tg]
-                before[m], after[m] = b_, a_
-                self.state["exogenous_log"].append({"round": t, "market": m, "variable": tg, "firm_id": f,
-                                                    "op": op, "value": v, "note": note})
-                if r.get("duration_rounds"):
-                    self.ctl.temps.append({"until_round": t + r["duration_rounds"] + (0 if at == "round_start" else 1),
-                                           "market": m, "target": tg, "firm_id": f, "delta": a_ - b_,
-                                           "id": r.get("id")})
-        elif tg == "wildcard":
-            due = t if at == "round_start" else t + 1
-            self.state["firms"][f]["pending_wildcard"].append({"round": due, "amount": v, "label": note})
-            before, after = {"due_round": due}, {"amount": v}
-        else:
-            for m in mkts:
-                cur = self.compute_x(f, m)[tg]
-                if op == "set":
-                    self.state["firms"][f]["modifiers"][m][tg]["add"] += v - cur
-                else:
-                    self.apply_effects(t, [{"target": tg, "op": op, "value": v, "firm_id": f, "market_id": m,
-                                            "note": note}])
-                before[m], after[m] = cur, self.compute_x(f, m)[tg]
-        if r.get("headline"):
-            self.ctl.news.append({"round": t if at in ("round_start", "moves", "review") else t + 1,
-                                  "headline": str(r["headline"])[:200]})
-        return before, after
-
-    def _undo_temps(self, t):
-        for x in [x for x in self.ctl.temps if x["until_round"] <= t]:
-            e = self.state["exogenous"][x["market"]]
-            if x["target"] == "tariff_pct":
-                e["tariff_pct"][x["firm_id"]] = max(e["tariff_pct"][x["firm_id"]] - x["delta"], 0.0)
-            else:
-                e[x["target"]] -= x["delta"]
-            self.state["exogenous_log"].append({"round": t, "market": x["market"], "variable": x["target"],
-                                                "firm_id": x["firm_id"], "op": "add", "value": -x["delta"],
-                                                "note": f"temporary human shock {x.get('id')} ended"})
-            self.ctl.temps.remove(x)
-            self.ctl.log.append({"id": f"{x.get('id')}:end", "kind": "shock_end", "target": x["target"],
-                                 "firm_id": x["firm_id"], "market_id": x["market"], "status": "applied",
-                                 "applied_round": t, "applied_at": "round_start", "source": "human",
-                                 "origin": "auto", "after": {x["market"]: -x["delta"]}})
-
     def control_view(self, t, at, extra=None):
         """What a human needs at a pause: the public view, every firm's private view and, at review, the LLM moves."""
         v = {"round": t, "at": at, "accepts": ctlmod.ACCEPTS[at], "firm_ids": self.firm_ids,
              "market_ids": self.market_ids, "dm_enabled": self.dm_on,
-             "exogenous": {m: {k: e[k] for k in ctlmod.EXO_SHOCK_TARGETS} for m, e in self.state["exogenous"].items()},
+             "exogenous": {m: {k: e[k] for k in shocks.EXO_SHOCK_TARGETS} for m, e in self.state["exogenous"].items()},
              "limits": {"move_max_words": self.cfg["strategy"]["move_max_words"],
                         "wildcard_max_eur_m": self.cfg["strategy"]["limits"]["wildcard_abs_max_months_revenue"]
                         * self.cfg["base_firm"]["equipment_revenue_per_month"]},
-             "shock_targets": {"exogenous": ctlmod.EXO_SHOCK_TARGETS, "firm_inputs": ctlmod.FIRM_SHOCK_TARGETS},
+             "shock_targets": {"exogenous": shocks.EXO_SHOCK_TARGETS, "firm_inputs": shocks.FIRM_SHOCK_TARGETS},
              "queued": self.ctl.queue if self.ctl else []}
         if self.state["last_results"] is not None:
             v["public"] = self.public_view(t)
