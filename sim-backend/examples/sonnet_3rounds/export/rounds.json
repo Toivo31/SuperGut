@@ -1,0 +1,248 @@
+[
+ {
+  "round": 1,
+  "moves": {
+   "F1": "Invest about 15M in R&D and process improvements to cut marginal cost and raise product appeal, while running a modest 3M marketing push to build share. Capacity is only 60% utilised, so no expansion yet.",
+   "F2": "Run a EUR 10m marketing and brand push in M1 to raise appeal and grow the customer base. Capacity utilisation is only 60%, so extra demand fills idle capacity. Add no capacity. Keep the remaining cash as a buffer.",
+   "F3": "Spend about EUR 8M on a targeted marketing and product-appeal campaign in M1 to raise appeal and build the customer base. Capacity is only 60% utilised, so I add none. Keep the remaining cash as a reserve."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s4",
+  "chosen_title": "Price response erodes gains",
+  "chosen_narrative": "Seeing F2 and F3 raise appeal, F1 or another firm trims prices to defend share. With sigma near 3.3 and spare capacity, this lowers margins from about 46% and offsets part of the marketing gain. Total inside-market volume rises slightly, but profits fall for all three, leaving shares close to where they started.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.02,
+    "firm_id": "F2",
+    "market_id": "M1",
+    "note": "F2 marketing raises appeal, partly offset by price response",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.015,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "F3 marketing raises appeal, partly offset by price response",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.005,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "small marketing push",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.718218512083111,
+   "F2": 4.718218506198602,
+   "F3": 4.718218511262438
+  },
+  "npv_cumulative": {
+   "F1": 4.688055422338421,
+   "F2": 4.688055416491531,
+   "F3": 4.688055421522995
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.060961999999999995
+ },
+ {
+  "round": 2,
+  "moves": {
+   "F1": "Spend about EUR 12M on a second R&D and process-efficiency tranche to lower marginal cost and raise product appeal, plus a EUR 4M targeted marketing push in M1 to build customer base. Add no capacity (60% utilised). Keep roughly EUR 125M cash as a reserve.",
+   "F2": "Invest EUR 20m in R&D and process improvements to cut marginal cost, and add a EUR 5m marketing push to lift appeal and customer base. Capacity is only 61% utilised, so add none. Keep about EUR 115m as a cash buffer.",
+   "F3": "Invest about EUR 12M in process R&D to cut marginal cost, plus a EUR 4M marketing push to lift appeal and customer base in M1. Capacity is only about 61% utilised, so add none. Keep over EUR 120M in cash as a reserve."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s3",
+  "chosen_title": "Symmetric race with margin erosion",
+  "chosen_narrative": "All three firms get similar cost and appeal improvements and some of the gain is passed on through slightly lower prices. Because the products are close substitutes (sigma about 3.3), the price cuts offset each other. Shares among the three stay nearly even, per-unit margins are only modestly better, and the outside option takes little or no share.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.99,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "similar modest cost improvements at all three firms",
+    "clipped": false
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.99,
+    "firm_id": "F2",
+    "market_id": "M1",
+    "note": "similar modest cost improvements at all three firms",
+    "clipped": false
+   },
+   {
+    "target": "marginal_cost",
+    "op": "mul",
+    "value": 0.99,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "similar modest cost improvements at all three firms",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.005,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "similar modest appeal improvements at all three firms",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.005,
+    "firm_id": "F2",
+    "market_id": "M1",
+    "note": "similar modest appeal improvements at all three firms",
+    "clipped": false
+   },
+   {
+    "target": "appeal",
+    "op": "mul",
+    "value": 1.005,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "similar modest appeal improvements at all three firms",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 4.781632235967222,
+   "F2": 4.915464895661708,
+   "F3": 4.870891158889239
+  },
+  "npv_cumulative": {
+   "F1": 9.408746105098727,
+   "F2": 9.540873071484572,
+   "F3": 9.49686742875943
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.106122
+ },
+ {
+  "round": 3,
+  "moves": {
+   "F1": "Invest about EUR 10M in a further R&D and process-efficiency tranche to cut marginal cost and lift appeal, plus a EUR 3M marketing push in M1. Add no capacity (62% utilised). Keep roughly EUR 130M cash as a reserve.",
+   "F2": "Invest EUR 15M in a further R&D and process tranche to lower marginal cost and lift appeal, and add a EUR 4M marketing push in M1 to grow the customer base. Add no capacity (63% utilised). Keep about EUR 120M cash as a buffer.",
+   "F3": "Invest about EUR 10M in process R&D to cut marginal cost further and EUR 3M in targeted marketing in M1 to build customer base and appeal. Add no capacity (62% utilised). Keep over EUR 120M cash as a reserve."
+  },
+  "scenario_ids": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "probabilities": {
+   "s1": 0.2,
+   "s2": 0.2,
+   "s3": 0.2,
+   "s4": 0.2,
+   "s5": 0.2
+  },
+  "chosen_scenario": "s5",
+  "chosen_title": "Marketing mostly cancels out",
+  "chosen_narrative": "Because all three firms push marketing at the same time, the customer-base gains largely offset each other. The combined effort lifts total inside-market share only slightly at the expense of the outside option. Shares stay almost equal, and the spending mainly raises costs without changing relative positions.",
+  "apply_mode": "sample",
+  "decision_model_id": "uniform-stub",
+  "decision_model_fallback_used": false,
+  "probability_warning": null,
+  "applied_effects": [
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 1.003,
+    "firm_id": "F1",
+    "market_id": "M1",
+    "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 1.003,
+    "firm_id": "F2",
+    "market_id": "M1",
+    "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+    "clipped": false
+   },
+   {
+    "target": "customer_base",
+    "op": "mul",
+    "value": 1.003,
+    "firm_id": "F3",
+    "market_id": "M1",
+    "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+    "clipped": false
+   }
+  ],
+  "x_override": null,
+  "critic_violations": null,
+  "profit_total": {
+   "F1": 5.04031890402813,
+   "F2": 5.179031881860453,
+   "F3": 5.132844177828046
+  },
+  "npv_cumulative": {
+   "F1": 14.353014938703716,
+   "F2": 14.62121152016189,
+   "F3": 14.53189834235981
+  },
+  "llm_calls": 5,
+  "llm_fallbacks": 0,
+  "llm_cost_usd_cumulative": 0.146478
+ }
+]

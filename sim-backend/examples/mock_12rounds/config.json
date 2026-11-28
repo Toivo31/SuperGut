@@ -1,0 +1,101 @@
+{
+ "schema_version": "0.1",
+ "seed": 42,
+ "n_firms": 3,
+ "rounds": 12,
+ "round_length": "month",
+ "base_firm": {
+  "equipment_revenue_per_month": 28.82,
+  "equipment_gross_margin": 0.316,
+  "service_gross_profit_per_month": 7.15,
+  "operating_margin_target": 0.1,
+  "total_revenue_per_month": 43.89,
+  "rd_intensity": 0.03,
+  "cash_months_of_revenue": 3.0,
+  "market_access": 0.9,
+  "target_utilisation": 0.6
+ },
+ "demand": {
+  "form": "CES with outside option",
+  "share_per_firm": 0.05,
+  "sigma": null,
+  "sigma_bounds": [
+   1.2,
+   12.0
+  ]
+ },
+ "capacity_curve": {
+  "kappa": 1.0,
+  "rho": 10.0
+ },
+ "solver": {
+  "damping": 0.6,
+  "tol": 1e-09,
+  "max_iter": 300,
+  "price_upper_mult": 20.0,
+  "projection_tol": 1e-06
+ },
+ "markets": [
+  {
+   "market_id": "M1",
+   "name": "Single equipment market",
+   "growth_pct_yr": 3.0,
+   "input_cost_index": 1.0,
+   "fx_usd_per_eur": 1.16,
+   "interest_rate_pct_yr": 3.0,
+   "tariff_pct": {},
+   "fx_exposure": {},
+   "outside_option_weight": null,
+   "expenditure_per_month": null
+  }
+ ],
+ "stocks": {
+  "capacity_depreciation_yr": 0.1,
+  "capacity_build_lag_rounds": 1,
+  "capex_months_of_base_cost": 6.0,
+  "knowledge_depreciation_yr": 0.15,
+  "knowledge_lag_rounds": 12,
+  "knowledge_noise_sd": 0.3,
+  "knowledge_elasticity_mc": 0.08,
+  "knowledge_elasticity_appeal": 0.08,
+  "customer_churn_yr": 0.17,
+  "customer_access_elasticity": 0.3,
+  "maintenance_investment": true,
+  "cash_gate": "scale_down"
+ },
+ "strategy": {
+  "discount_rate_yr": 0.08,
+  "n_scenarios_min": 3,
+  "n_scenarios_max": 6,
+  "apply_mode": "sample",
+  "decision_model_enabled": true,
+  "decision_model": "uniform",
+  "decision_model_url": null,
+  "decision_model_timeout_s": 60,
+  "decision_model_fallback": "uniform",
+  "move_max_words": 60,
+  "limits": {
+   "mul_min": 0.5,
+   "mul_max": 2.0,
+   "wildcard_abs_max_months_revenue": 0.25,
+   "investment_max_months_revenue": 2.0,
+   "wildcard_note_min_words": 3,
+   "flag_wildcard_share_above": 0.5
+  },
+  "preview_horizon_months": 120
+ },
+ "llm": {
+  "provider": "openrouter",
+  "base_url": "https://openrouter.ai/api/v1/chat/completions",
+  "model": "mistralai/mistral-nemo",
+  "api_key": "<redacted>",
+  "temperature": 0.7,
+  "max_tokens": 900,
+  "timeout_s": 60,
+  "retries": 1,
+  "budget_usd_per_run": 0.1,
+  "mock": true
+ },
+ "output_dir": "runs",
+ "export": true
+}

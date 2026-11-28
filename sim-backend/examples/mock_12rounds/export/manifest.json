@@ -1,0 +1,67 @@
+{
+ "protocol": "supergut-sim-output",
+ "protocol_version": "1.0",
+ "run_id": "mock12",
+ "status": "complete",
+ "exported_at": "2026-11-28T15:24:17+00:00",
+ "rounds_completed": 12,
+ "rounds_planned": 12,
+ "round_length": "month",
+ "firms": [
+  "F1",
+  "F2",
+  "F3"
+ ],
+ "markets": [
+  "M1"
+ ],
+ "market_names": {
+  "M1": "Single equipment market"
+ },
+ "apply_mode": "sample",
+ "decision_model": "uniform",
+ "decision_model_enabled": true,
+ "llm_model": null,
+ "llm_mock": true,
+ "llm_cost_usd": 0.0,
+ "final_npv": {
+  "F1": 30.71982519755184,
+  "F2": 50.12968168557966,
+  "F3": 42.152565438551974
+ },
+ "calibration": {
+  "sigma": 3.3185545280025077,
+  "p0": 1.462795176578813,
+  "q0": 19.702006447275995,
+  "K0": 32.83667741212666,
+  "E0": 576.4
+ },
+ "units": {
+  "money": "EUR million per month (stocks such as cash: EUR million)",
+  "price": "index; 1.0 = start-state unit cost, so price/marginal_cost is the markup",
+  "quantity": "index units per month (revenue = price x quantity, EUR million)",
+  "share": "fraction of the market including the outside option (0-1)",
+  "capacity": "index units per month (same unit as quantity)",
+  "knowledge": "R&D knowledge stock, EUR million of accumulated effective R&D",
+  "customer_base": "installed-base index (drives service income and loyalty)",
+  "utilisation": "quantity / capacity",
+  "round": "one month; round 1 is the first simulated month",
+  "probability": "decision model probability of a scenario (0-1, sums to 1 per round)",
+  "delta_npv_horizon": "EUR million, change in discounted profit over the preview horizon vs no scenario"
+ },
+ "files": {
+  "timeseries.csv": "one row per round x firm x market: price, quantity, share, profit parts, x inputs, stocks, cumulative NPV",
+  "timeseries.json": "same rows as timeseries.csv, as a JSON array",
+  "markets.csv": "one row per round x market: market size, outside share, exogenous variables, average price",
+  "markets.json": "same rows as markets.csv, as a JSON array",
+  "decisions.json": "firm moves grouped by firm id, then a list ordered by round",
+  "decisions.csv": "firm moves, one row per round x firm",
+  "scenarios.json": "per round: all scenarios with narrative, effects, rejected effects, probability, chosen flag, impact preview",
+  "scenarios.csv": "one row per round x scenario: title, probability, chosen, effect counts, NPV preview per firm",
+  "rounds.json": "per round timeline: moves, probabilities, chosen scenario, applied effects, warnings, LLM cost",
+  "effects_applied.csv": "every effect applied to the simulation, one row each",
+  "llm_calls.json": "every LLM call with full system/user prompts, raw reply, parsed output, tokens, cost",
+  "config.json": "run configuration (API key redacted)"
+ },
+ "timing_note": "Round t: prices and profits use x at the start of t; stocks are after round t's profit and investment arrivals; the chosen scenario's effects are applied at the end of t and first show in round t+1."
+}

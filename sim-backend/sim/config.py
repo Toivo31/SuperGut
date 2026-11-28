@@ -111,6 +111,7 @@ DEFAULT_CONFIG = {
         "mock": False,                        # True = canned outputs, no network, no cost
     },
     "output_dir": "runs",
+    "export": True,          # write the demo output folder <run>/export/ (docs/output-protocol.md)
 }
 
 

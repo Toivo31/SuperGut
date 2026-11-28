@@ -1,0 +1,6 @@
+round,scenario_id,target,op,value,firm_id,market_id,note,clipped
+1,s4,expenditure,mul,1.03,,M1,M1's market grows at 3% annually,False
+2,s3,expenditure,mul,1.03,,M1,Market for M1 grows at 3% per year.,False
+3,s5,market_access,mul,1.02,F1,M1,Minimal market access improvement.,False
+3,s5,market_access,mul,1.02,F2,M1,Minimal market access improvement.,False
+3,s5,market_access,mul,1.02,F3,M1,Minimal market access improvement.,False

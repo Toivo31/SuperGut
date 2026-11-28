@@ -1,0 +1,17 @@
+round,scenario_id,target,op,value,firm_id,market_id,note,clipped,spend_after_cash_gate
+1,s3,expenditure,mul,0.97,,all,mock,False,
+2,s2,invest_capacity,add,5.0,F1,all,mock,False,5.0
+2,s2,marginal_cost,mul,0.98,F2,all,mock,False,
+2,s2,wildcard,add,-1.0,F3,all,one-off legal settlement payment,False,
+3,s3,expenditure,mul,0.97,,all,mock,False,
+4,s3,expenditure,mul,0.97,,all,mock,False,
+6,s3,expenditure,mul,0.97,,all,mock,False,
+7,s3,expenditure,mul,0.97,,all,mock,False,
+8,s3,expenditure,mul,0.97,,all,mock,False,
+10,s2,invest_capacity,add,5.0,F1,all,mock,False,5.0
+10,s2,marginal_cost,mul,0.98,F2,all,mock,False,
+10,s2,wildcard,add,-1.0,F3,all,one-off legal settlement payment,False,
+11,s2,invest_capacity,add,5.0,F1,all,mock,False,5.0
+11,s2,marginal_cost,mul,0.98,F2,all,mock,False,
+11,s2,wildcard,add,-1.0,F3,all,one-off legal settlement payment,False,
+12,s3,expenditure,mul,0.97,,all,mock,False,

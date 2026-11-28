@@ -1,0 +1,37 @@
+round,scenario_id,title,kind,probability,chosen,n_effects,n_rejected,narrative,delta_npv_F1,delta_npv_F2,delta_npv_F3
+1,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+1,s2,Moves succeed,,0.33333333,False,3,0,Firms execute well.,-5.26321086,64.06879377,-3.648725
+1,s3,Demand dip,,0.33333333,True,1,0,Customers delay orders.,-40.88738558,-40.88737763,-40.88736925
+2,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+2,s2,Moves succeed,,0.33333333,True,3,0,Firms execute well.,-5.91798311,64.21905193,-3.7493111
+2,s3,Demand dip,,0.33333333,False,1,0,Customers delay orders.,-40.41904537,-40.41903623,-40.41902768
+3,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+3,s2,Moves succeed,,0.33333333,False,3,0,Firms execute well.,-5.91621665,62.82611684,-3.45467807
+3,s3,Demand dip,,0.33333333,True,1,0,Customers delay orders.,-41.11388565,-40.43652626,-40.56556455
+4,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+4,s2,Moves succeed,,0.33333333,False,3,0,Firms execute well.,-6.48280359,63.09604363,-3.55564372
+4,s3,Demand dip,,0.33333333,True,1,0,Customers delay orders.,-40.49881012,-40.07376187,-40.01953826
+5,s1,Status quo,,0.33333333,True,0,0,Moves have little effect.,0.0,0.0,0.0
+5,s2,Moves succeed,,0.33333333,False,3,0,Firms execute well.,-6.98767416,63.27693821,-3.65480944
+5,s3,Demand dip,,0.33333333,False,1,0,Customers delay orders.,-39.80018065,-39.65805463,-39.39124032
+6,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+6,s2,Moves succeed,,0.33333333,False,3,0,Firms execute well.,-6.94566688,63.26641662,-3.64626668
+6,s3,Demand dip,,0.33333333,True,1,0,Customers delay orders.,-39.85944605,-39.69666599,-39.4484402
+7,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+7,s2,Moves succeed,,0.33333333,False,3,0,Firms execute well.,-7.39025012,63.33874886,-3.74049112
+7,s3,Demand dip,,0.33333333,True,1,0,Customers delay orders.,-39.0876007,-39.22415526,-38.74462495
+8,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+8,s2,Moves succeed,,0.33333333,False,3,0,Firms execute well.,-7.76675814,63.2640843,-3.82562703
+8,s3,Demand dip,,0.33333333,True,1,0,Customers delay orders.,-38.24234288,-38.68240177,-37.96300958
+9,s1,Status quo,,0.33333333,True,0,0,Moves have little effect.,0.0,0.0,0.0
+9,s2,Moves succeed,,0.33333333,False,3,0,Firms execute well.,-8.07565931,63.01767019,-3.89802481
+9,s3,Demand dip,,0.33333333,False,1,0,Customers delay orders.,-37.33458332,-38.06762501,-37.1124123
+10,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+10,s2,Moves succeed,,0.33333333,True,3,0,Firms execute well.,-8.05212694,63.04979017,-3.89235463
+10,s3,Demand dip,,0.33333333,False,1,0,Customers delay orders.,-37.40839801,-38.12245958,-37.18400471
+11,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+11,s2,Moves succeed,,0.33333333,True,3,0,Firms execute well.,-7.90892442,62.416214,-3.63940962
+11,s3,Demand dip,,0.33333333,False,1,0,Customers delay orders.,-37.75497734,-38.62764967,-37.31914896
+12,s1,Status quo,,0.33333333,False,0,0,Moves have little effect.,0.0,0.0,0.0
+12,s2,Moves succeed,,0.33333333,False,3,0,Firms execute well.,-7.7163957,61.06918427,-3.35823321
+12,s3,Demand dip,,0.33333333,True,1,0,Customers delay orders.,-38.1099044,-38.68101511,-37.48525509

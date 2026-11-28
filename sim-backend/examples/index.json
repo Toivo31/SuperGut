@@ -1,0 +1,48 @@
+{
+ "protocol": "supergut-sim-output",
+ "protocol_version": "1.0",
+ "runs": [
+  {
+   "folder": "mock_12rounds",
+   "run_id": "mock12",
+   "status": "complete",
+   "exported_at": "2026-11-28T15:24:17+00:00",
+   "rounds_completed": 12,
+   "firms": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "llm_model": null,
+   "manifest": "mock_12rounds/export/manifest.json"
+  },
+  {
+   "folder": "sonnet_3rounds",
+   "run_id": "sonnet_3rounds",
+   "status": "complete",
+   "exported_at": "2026-11-28T15:24:17+00:00",
+   "rounds_completed": 3,
+   "firms": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "llm_model": "anthropic/claude-sonnet-5.5",
+   "manifest": "sonnet_3rounds/export/manifest.json"
+  },
+  {
+   "folder": "live_3rounds",
+   "run_id": "live_3rounds",
+   "status": "complete",
+   "exported_at": "2026-11-28T15:24:17+00:00",
+   "rounds_completed": 3,
+   "firms": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "llm_model": "mistralai/mistral-nemo",
+   "manifest": "live_3rounds/export/manifest.json"
+  }
+ ]
+}

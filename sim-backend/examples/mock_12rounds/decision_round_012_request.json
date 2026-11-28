@@ -1,0 +1,374 @@
+{
+ "schema_version": "0.1",
+ "run_id": "mock12",
+ "round": 12,
+ "state": {
+  "round": 12,
+  "firm_ids": [
+   "F1",
+   "F2",
+   "F3"
+  ],
+  "market_ids": [
+   "M1"
+  ],
+  "exogenous": {
+   "M1": {
+    "growth_pct_yr": 3.0,
+    "input_cost_index": 1.0,
+    "fx_usd_per_eur": 1.16,
+    "interest_rate_pct_yr": 3.0,
+    "tariff_pct": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "fx_exposure": {
+     "F1": 0.0,
+     "F2": 0.0,
+     "F3": 0.0
+    },
+    "outside_option_weight": 6.334384671101838,
+    "name": "Single equipment market",
+    "expenditure": 493.3121746456704
+   }
+  },
+  "markets": {
+   "M1": {
+    "prices": [
+     1.4552308474242408,
+     1.3819737388274926,
+     1.4559185314498047
+    ],
+    "quantities": [
+     16.957983693660605,
+     20.176874892466905,
+     16.930638916403304
+    ],
+    "shares": [
+     0.050024674535667814,
+     0.05652386595369378,
+     0.04996761120963985
+    ],
+    "revenue": [
+     24.67778098113218,
+     27.883911232997054,
+     24.64963094767681
+    ],
+    "gross_profit": [
+     7.718508348227111,
+     8.8803519492132,
+     7.7169483080837935
+    ],
+    "utilisation": [
+     0.4922946225223205,
+     0.6144615254226525,
+     0.5156014630807555
+    ],
+    "outside_share": 0.8434838483009985
+   }
+  },
+  "firms": {
+   "F1": {
+    "firm_id": "F1",
+    "cash": 163.36,
+    "stocks": {
+     "capacity": {
+      "M1": 35.266
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1260.0
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 34.4468,
+      "market_access": 0.8966,
+      "fixed_cost": 11.8681,
+      "wildcard": 2.4718
+     }
+    },
+    "last_profit": -1.678,
+    "utilisation": {
+     "M1": 0.492
+    },
+    "profit_breakdown": {
+     "gross_profit": 7.718508348227111,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 2.471844178714827,
+     "wildcard_parts": {
+      "service_income": 7.059257861186421,
+      "interest": 0.41258631752840563,
+      "one_offs": [
+       {
+        "round": 12,
+        "amount": -5.0,
+        "label": "invest_capacity"
+       }
+      ]
+     },
+     "total": -1.6777674730580632,
+     "discounted": -1.5534884009796888
+    },
+    "npv_to_date": 30.71982519755184
+   },
+   "F2": {
+    "firm_id": "F2",
+    "cash": 183.86,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1273.2
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 0.9412,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.8987,
+      "fixed_cost": 11.8681,
+      "wildcard": 7.5639
+     }
+    },
+    "last_profit": 4.576,
+    "utilisation": {
+     "M1": 0.614
+    },
+    "profit_breakdown": {
+     "gross_profit": 8.8803519492132,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 7.563913279941765,
+     "wildcard_parts": {
+      "service_income": 7.115697801164668,
+      "interest": 0.4482154787770976,
+      "one_offs": []
+     },
+     "total": 4.576145229154964,
+     "discounted": 4.23717150847682
+    },
+    "npv_to_date": 50.12968168557966
+   },
+   "F3": {
+    "firm_id": "F3",
+    "cash": 175.44,
+    "stocks": {
+     "capacity": {
+      "M1": 32.837
+     },
+     "knowledge": 97.88,
+     "customer_base": {
+      "M1": 1259.8
+     },
+     "capacity_in_pipeline": 0,
+     "knowledge_in_pipeline": 0
+    },
+    "x": {
+     "M1": {
+      "marginal_cost": 1.0,
+      "appeal": 1.0,
+      "capacity": 32.8367,
+      "market_access": 0.8965,
+      "fixed_cost": 11.8681,
+      "wildcard": 6.4909
+     }
+    },
+    "last_profit": 2.34,
+    "utilisation": {
+     "M1": 0.516
+    },
+    "profit_breakdown": {
+     "gross_profit": 7.7169483080837935,
+     "fixed_cost": 11.868120000000001,
+     "wildcard": 6.490924208593066,
+     "wildcard_parts": {
+      "service_income": 7.058176532848427,
+      "interest": 0.4327476757446389,
+      "one_offs": [
+       {
+        "round": 12,
+        "amount": -1.0,
+        "label": "one-off legal settlement payment"
+       }
+      ]
+     },
+     "total": 2.3397525166768585,
+     "discounted": 2.1664375154415363
+    },
+    "npv_to_date": 42.152565438551974
+   }
+  },
+  "parameters": {
+   "sigma": 3.3185545280025077,
+   "discount_rate_yr": 0.08,
+   "round_length": "month"
+  }
+ },
+ "strategic_moves": {
+  "F1": {
+   "move": "F1 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  "F2": {
+   "move": "F2 runs a marketing push.",
+   "rationale": "mock"
+  },
+  "F3": {
+   "move": "F3 launches a cost-cutting programme.",
+   "rationale": "mock"
+  }
+ },
+ "scenarios": [
+  {
+   "title": "Status quo",
+   "narrative": "Moves have little effect.",
+   "scenario_id": "s1",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  },
+  {
+   "title": "Moves succeed",
+   "narrative": "Firms execute well.",
+   "scenario_id": "s2",
+   "effects": [
+    {
+     "target": "invest_capacity",
+     "op": "add",
+     "value": 5.0,
+     "firm_id": "F1",
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.98,
+     "firm_id": "F2",
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    },
+    {
+     "target": "wildcard",
+     "op": "add",
+     "value": -1.0,
+     "firm_id": "F3",
+     "market_id": "all",
+     "note": "one-off legal settlement payment",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.015372214226029968,
+     "one_off_money": -5.0,
+     "wildcard_share": 0.9969349803824277,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -7.716395695743756
+    },
+    "F2": {
+     "delta_profit_from_x": 0.3894241286590905,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 61.069184267331934
+    },
+    "F3": {
+     "delta_profit_from_x": -0.015338321220291107,
+     "one_off_money": -1.0,
+     "wildcard_share": 0.9848933888343182,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -3.3582332070706684
+    }
+   }
+  },
+  {
+   "title": "Demand dip",
+   "narrative": "Customers delay orders.",
+   "scenario_id": "s3",
+   "effects": [
+    {
+     "target": "expenditure",
+     "op": "mul",
+     "value": 0.97,
+     "firm_id": null,
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.23307233245943593,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -38.10990439517548
+    },
+    "F2": {
+     "delta_profit_from_x": -0.2634719136907364,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -38.68101510925078
+    },
+    "F3": {
+     "delta_profit_from_x": -0.23261105964830975,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -37.485255088518954
+    }
+   }
+  }
+ ],
+ "apply_mode": "sample"
+}

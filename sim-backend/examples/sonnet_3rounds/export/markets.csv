@@ -1,0 +1,4 @@
+round,market_id,market_name,expenditure,outside_share,growth_pct_yr,input_cost_index,fx_usd_per_eur,interest_rate_pct_yr,avg_price,total_revenue,solver_converged,tariff_pct_F1,tariff_pct_F2,tariff_pct_F3
+1,M1,Single equipment market,577.8215579,0.85,3.0,1.0,1.16,3.0,1.46279518,86.4599998,True,0.0,0.0,0.0
+2,M1,Single equipment market,577.8215579,0.84856377,3.0,1.0,1.16,3.0,1.46407302,87.50312032,True,0.0,0.0,0.0
+3,M1,Single equipment market,579.24662174,0.84566431,3.0,1.0,1.16,3.0,1.45315876,89.39842932,True,0.0,0.0,0.0

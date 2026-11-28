@@ -1,0 +1,188 @@
+{
+ "F1": [
+  {
+   "round": 1,
+   "move": "F1 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 2,
+   "move": "F1 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 3,
+   "move": "F1 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 4,
+   "move": "F1 launches a cost-cutting programme.",
+   "rationale": "mock"
+  },
+  {
+   "round": 5,
+   "move": "F1 runs a marketing push.",
+   "rationale": "mock"
+  },
+  {
+   "round": 6,
+   "move": "F1 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 7,
+   "move": "F1 runs a marketing push.",
+   "rationale": "mock"
+  },
+  {
+   "round": 8,
+   "move": "F1 launches a cost-cutting programme.",
+   "rationale": "mock"
+  },
+  {
+   "round": 9,
+   "move": "F1 runs a marketing push.",
+   "rationale": "mock"
+  },
+  {
+   "round": 10,
+   "move": "F1 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 11,
+   "move": "F1 runs a marketing push.",
+   "rationale": "mock"
+  },
+  {
+   "round": 12,
+   "move": "F1 invests 5 in new capacity.",
+   "rationale": "mock"
+  }
+ ],
+ "F2": [
+  {
+   "round": 1,
+   "move": "F2 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 2,
+   "move": "F2 launches a cost-cutting programme.",
+   "rationale": "mock"
+  },
+  {
+   "round": 3,
+   "move": "F2 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 4,
+   "move": "F2 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 5,
+   "move": "F2 launches a cost-cutting programme.",
+   "rationale": "mock"
+  },
+  {
+   "round": 6,
+   "move": "F2 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 7,
+   "move": "F2 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 8,
+   "move": "F2 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 9,
+   "move": "F2 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 10,
+   "move": "F2 launches a cost-cutting programme.",
+   "rationale": "mock"
+  },
+  {
+   "round": 11,
+   "move": "F2 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 12,
+   "move": "F2 runs a marketing push.",
+   "rationale": "mock"
+  }
+ ],
+ "F3": [
+  {
+   "round": 1,
+   "move": "F3 runs a marketing push.",
+   "rationale": "mock"
+  },
+  {
+   "round": 2,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 3,
+   "move": "F3 launches a cost-cutting programme.",
+   "rationale": "mock"
+  },
+  {
+   "round": 4,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 5,
+   "move": "F3 launches a cost-cutting programme.",
+   "rationale": "mock"
+  },
+  {
+   "round": 6,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 7,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 8,
+   "move": "F3 launches a cost-cutting programme.",
+   "rationale": "mock"
+  },
+  {
+   "round": 9,
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  {
+   "round": 10,
+   "move": "F3 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 11,
+   "move": "F3 invests 5 in new capacity.",
+   "rationale": "mock"
+  },
+  {
+   "round": 12,
+   "move": "F3 launches a cost-cutting programme.",
+   "rationale": "mock"
+  }
+ ]
+}

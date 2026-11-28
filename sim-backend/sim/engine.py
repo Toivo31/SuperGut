@@ -217,7 +217,8 @@ class Simulation:
     def step(self):
         t = self.state["round"] + 1
         self.state["round"] = t
-        rec = {"round": t, "run_id": self.run_id}
+        rec = {"round": t, "run_id": self.run_id,
+               "exogenous": copy.deepcopy(self.state["exogenous"])}   # market conditions during this round
 
         # 1-2: x, prices, profits
         xs = {f: {m: self.compute_x(f, m) for m in self.market_ids} for f in self.firm_ids}
@@ -319,7 +320,18 @@ class Simulation:
         # full prompts and replies of this round's LLM calls, for auditing and prompt tuning
         with open(os.path.join(self.out_dir, f"llm_calls_round_{t:03d}.json"), "w") as fh:
             json.dump(self.llm.calls[-(len(self.firm_ids) + 2):], fh, indent=1, default=float)
+        self._export("running")
         return rec
+
+    def _export(self, status):
+        """Refresh the demo output folder (<run>/export/); never stops the simulation."""
+        if not self.cfg.get("export", True):
+            return
+        try:
+            from .export import export_run
+            export_run(self.out_dir, status=status)
+        except Exception as e:  # noqa: BLE001
+            print(f"warning: export failed: {type(e).__name__}: {e}")
 
     def _update_stocks(self, t, mk, profit):
         st, cal = self.cfg["stocks"], self.cal
@@ -521,4 +533,5 @@ class Simulation:
         s = self.summary()
         with open(os.path.join(self.out_dir, "summary.json"), "w") as fh:
             json.dump(s, fh, indent=1, default=float)
+        self._export("complete")
         return s

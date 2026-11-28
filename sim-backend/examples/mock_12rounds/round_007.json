@@ -1,0 +1,485 @@
+{
+ "round": 7,
+ "run_id": "mock12",
+ "exogenous": {
+  "M1": {
+   "growth_pct_yr": 3.0,
+   "input_cost_index": 1.0,
+   "fx_usd_per_eur": 1.16,
+   "interest_rate_pct_yr": 3.0,
+   "tariff_pct": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "fx_exposure": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "outside_option_weight": 6.334384671101838,
+   "name": "Single equipment market",
+   "expenditure": 517.8804557951196,
+   "fx_base": 1.16
+  }
+ },
+ "x": {
+  "F1": {
+   "M1": {
+    "marginal_cost": 1.0,
+    "appeal": 1.0,
+    "capacity": 33.648347200814406,
+    "market_access": 0.8990555253659913,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 7.506612858347676
+   }
+  },
+  "F2": {
+   "M1": {
+    "marginal_cost": 0.98,
+    "appeal": 1.0,
+    "capacity": 32.83667741212666,
+    "market_access": 0.8999251173686039,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 7.5463383948657885
+   }
+  },
+  "F3": {
+   "M1": {
+    "marginal_cost": 1.0,
+    "appeal": 1.0,
+    "capacity": 32.83667741212666,
+    "market_access": 0.8990317096155668,
+    "fixed_cost": 11.868120000000001,
+    "wildcard": 7.51604313907805
+   }
+  }
+ },
+ "markets": {
+  "M1": {
+   "prices": [
+    1.4567234044331958,
+    1.4318410459879634,
+    1.457366580061104
+   ],
+   "quantities": [
+    17.869122595229275,
+    18.93884432777336,
+    17.842492769845816
+   ],
+   "shares": [
+    0.05026327757665852,
+    0.05236230556422123,
+    0.05021053097636557
+   ],
+   "revenue": [
+    26.03036910115653,
+    27.117414672082216,
+    26.00305266775517
+   ],
+   "variable_cost": [
+    17.872020642473437,
+    18.566940175335834,
+    17.846132138699815
+   ],
+   "gross_profit": [
+    8.158348458683093,
+    8.550474496746382,
+    8.156920529055355
+   ],
+   "utilisation": [
+    0.53105498729509,
+    0.5767588507837033,
+    0.5433708333491909
+   ],
+   "outside_share": 0.8471638858827547,
+   "solver": {
+    "converged": true,
+    "iterations": 69,
+    "max_rel_change": 8.826156486044652e-10
+   },
+   "effective_unit_cost": [
+    1.0,
+    0.98,
+    1.0
+   ],
+   "demand_weight": [
+    0.8990555253659913,
+    0.8999251173686039,
+    0.8990317096155668
+   ]
+  }
+ },
+ "profit": {
+  "F1": {
+   "gross_profit": 8.158348458683093,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 7.506612858347676,
+   "wildcard_parts": {
+    "service_income": 7.125019519737833,
+    "interest": 0.3815933386098428,
+    "one_offs": []
+   },
+   "total": 3.7968413170307684,
+   "discounted": 3.630155729495769
+  },
+  "F2": {
+   "gross_profit": 8.550474496746382,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 7.5463383948657885,
+   "wildcard_parts": {
+    "service_income": 7.1480171894665405,
+    "interest": 0.3983212053992483,
+    "one_offs": []
+   },
+   "total": 4.2286928916121695,
+   "discounted": 4.043048536136531
+  },
+  "F3": {
+   "gross_profit": 8.156920529055355,
+   "fixed_cost": 11.868120000000001,
+   "wildcard": 7.51604313907805,
+   "wildcard_parts": {
+    "service_income": 7.1243904060447045,
+    "interest": 0.39165273303334547,
+    "one_offs": []
+   },
+   "total": 3.8048436681334046,
+   "discounted": 3.637806768419721
+  }
+ },
+ "stocks_after_update": {
+  "F1": {
+   "capacity": {
+    "M1": 33.64125189929801
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1272.4937544546935
+   },
+   "cash": 156.4341767609679
+  },
+  "F2": {
+   "capacity": {
+    "M1": 32.83667741212666
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1277.6130711163567
+   },
+   "cash": 163.5571750513115
+  },
+  "F3": {
+   "capacity": {
+    "M1": 32.83667741212666
+   },
+   "capacity_pipeline": [],
+   "knowledge": 97.88174149349905,
+   "knowledge_pipeline": [],
+   "customer_base": {
+    "M1": 1272.3563457699045
+   },
+   "cash": 160.46593688147158
+  }
+ },
+ "moves": {
+  "F1": {
+   "move": "F1 runs a marketing push.",
+   "rationale": "mock"
+  },
+  "F2": {
+   "move": "F2 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  },
+  "F3": {
+   "move": "F3 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
+  }
+ },
+ "scenarios": [
+  {
+   "title": "Status quo",
+   "narrative": "Moves have little effect.",
+   "scenario_id": "s1",
+   "effects": [],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F2": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    },
+    "F3": {
+     "delta_profit_from_x": 0.0,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 0.0
+    }
+   }
+  },
+  {
+   "title": "Moves succeed",
+   "narrative": "Firms execute well.",
+   "scenario_id": "s2",
+   "effects": [
+    {
+     "target": "invest_capacity",
+     "op": "add",
+     "value": 5.0,
+     "firm_id": "F1",
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    },
+    {
+     "target": "marginal_cost",
+     "op": "mul",
+     "value": 0.98,
+     "firm_id": "F2",
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    },
+    {
+     "target": "wildcard",
+     "op": "add",
+     "value": -1.0,
+     "firm_id": "F3",
+     "market_id": "all",
+     "note": "one-off legal settlement payment",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.016835292995668993,
+     "one_off_money": -5.0,
+     "wildcard_share": 0.9966442404399495,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -7.390250121481529
+    },
+    "F2": {
+     "delta_profit_from_x": 0.3813864268095415,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": 63.33874885912974
+    },
+    "F3": {
+     "delta_profit_from_x": -0.016810212532959667,
+     "one_off_money": -1.0,
+     "wildcard_share": 0.983467698961162,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -3.74049112392197
+    }
+   }
+  },
+  {
+   "title": "Demand dip",
+   "narrative": "Customers delay orders.",
+   "scenario_id": "s3",
+   "effects": [
+    {
+     "target": "expenditure",
+     "op": "mul",
+     "value": 0.97,
+     "firm_id": null,
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.24532090101477522,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -39.08760070309182
+    },
+    "F2": {
+     "delta_profit_from_x": -0.2556459989906621,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -39.22415525776478
+    },
+    "F3": {
+     "delta_profit_from_x": -0.24499005543222907,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -38.744624947805335
+    }
+   }
+  }
+ ],
+ "decision_request_file": "decision_round_007_request.json",
+ "decision_response": {
+  "schema_version": "0.1",
+  "round": 7,
+  "model_id": "uniform-stub",
+  "probabilities": {
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
+  }
+ },
+ "probabilities": {
+  "s1": 0.3333333333333333,
+  "s2": 0.3333333333333333,
+  "s3": 0.3333333333333333
+ },
+ "probability_warning": null,
+ "chosen_scenario": "s3",
+ "applied": {
+  "effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.97,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   }
+  ]
+ },
+ "x_next": {
+  "F1": {
+   "M1": {
+    "marginal_cost": 1.0,
+    "appeal": 1.0,
+    "capacity": 33.64125189929801,
+    "market_access": 0.8986819555495008,
+    "fixed_cost": 11.868120000000001
+   }
+  },
+  "F2": {
+   "M1": {
+    "marginal_cost": 0.98,
+    "appeal": 1.0,
+    "capacity": 32.83667741212666,
+    "market_access": 0.8997650667708388,
+    "fixed_cost": 11.868120000000001
+   }
+  },
+  "F3": {
+   "M1": {
+    "marginal_cost": 1.0,
+    "appeal": 1.0,
+    "capacity": 32.83667741212666,
+    "market_access": 0.8986528415269355,
+    "fixed_cost": 11.868120000000001
+   }
+  }
+ },
+ "exogenous_next": {
+  "M1": {
+   "growth_pct_yr": 3.0,
+   "input_cost_index": 1.0,
+   "fx_usd_per_eur": 1.16,
+   "interest_rate_pct_yr": 3.0,
+   "tariff_pct": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "fx_exposure": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "outside_option_weight": 6.334384671101838,
+   "name": "Single equipment market",
+   "expenditure": 503.5829580476465,
+   "fx_base": 1.16
+  }
+ },
+ "llm_calls": [
+  {
+   "role": "firm:F1",
+   "model": "mock",
+   "ok": true,
+   "fallback": false,
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
+  },
+  {
+   "role": "firm:F2",
+   "model": "mock",
+   "ok": true,
+   "fallback": false,
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
+  },
+  {
+   "role": "firm:F3",
+   "model": "mock",
+   "ok": true,
+   "fallback": false,
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
+  },
+  {
+   "role": "generator",
+   "model": "mock",
+   "ok": true,
+   "fallback": false,
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
+  },
+  {
+   "role": "evaluator",
+   "model": "mock",
+   "ok": true,
+   "fallback": false,
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
+  }
+ ],
+ "llm_cost_usd_cumulative": 0.0
+}

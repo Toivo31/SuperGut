@@ -1,0 +1,10 @@
+firm_id,round,move,rationale
+F1,1,Reduce marginal cost in M1 through process improvement.,Increase profit by lowering production cost.
+F2,1,Invest 20M in R&D for M1 to improve appeal,Increase product differentiation to capture more market share.
+F3,1,Hire skilled workforce to increase M1 capacity by 10% (€50k investment).,"Boost production, leverage current high demand and price (€1.4628)."
+F1,2,Allocate €20m to R&D for M1 to enhance appeal and differentiate our products.,Increase product differentiation to gain market share and mitigate price sensitivity.
+F2,2,Invest 10M in M1 marketing push to boost customer base and market access.,Increase sales volume and market share to capitalize on current high prices.
+F3,2,"Reinvest in R&D to improve 'appeal' in M1 (€50k, increases profit via higher price)",Improve our product's appeal to gain market share and increase profit.
+F1,3,"Invest €50k in M1's customer base expansion, improving market access.","Boosting customer base will increase market access, leading to higher sales and profit."
+F2,3,Invest 10M in M1 customer acquisition to increase market access and challenge F3's dominance.,Boosting customer base will drive sales growth and help capture market share from F3.
+F3,3,Invest 10M in M1 marketing push to boost customer base and market access.,Increase market access to compete with F2's marketing efforts and capture more share in the growing M1 market.

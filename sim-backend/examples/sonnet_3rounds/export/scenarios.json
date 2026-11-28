@@ -1,0 +1,914 @@
+[
+ {
+  "round": 1,
+  "chosen_scenario": "s4",
+  "scenarios": [
+   {
+    "title": "Marketing race, F2 gains most",
+    "narrative": "F2's EUR 10m brand push is the largest marketing spend, followed by F3's 8M and F1's 3M. Appeal and customer base rise for all three, with F2 gaining a few share points from the outside option and from F1 and F3. Idle capacity (40%) absorbs the extra volume, so no one is capacity constrained. Gross profit rises modestly, but month-one profits fall because the spending is expensed and the payoff comes later.",
+    "scenario_id": "s1",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "EUR 10m brand push, largest campaign",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.025,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "EUR 8m marketing campaign",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "EUR 3m marketing push",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "brand push grows customer base",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "campaign grows customer base",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "small push grows customer base",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -7.205,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2 EUR 10m marketing spend expensed in month one",
+      "clipped": true
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -7.205,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3 EUR 8m marketing spend expensed in month one",
+      "clipped": true
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -3.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1 EUR 3m marketing spend expensed in month one",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 10.9036179132205,
+      "delta_profit_from_x": 0.08380029367503283,
+      "one_off_money": -3.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 42.409206678071655,
+      "delta_profit_from_x": 0.31577864970102354,
+      "one_off_money": -7.205,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 30.499386284185903,
+      "delta_profit_from_x": 0.24434248432362438,
+      "one_off_money": -7.205,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "F1's R&D pays off slowly",
+    "narrative": "F1's roughly 15M of R&D and process spend sits in the knowledge pipeline and has not yet lowered marginal cost or raised appeal. F1 therefore shows a large one-off cost and weaker profit this month, while its 3M marketing push gives only a small share gain. F2 and F3 take the early advantage. F1 keeps about 120M of cash, so it faces no liquidity strain.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "invest_knowledge",
+      "op": "add",
+      "value": 15.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1 R&D and process improvement spend, payoff delayed",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -3.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1 EUR 3m marketing spend",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.005,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "small share gain from marketing push",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2 marketing early advantage",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.015,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3 marketing early advantage",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 8.471918242788092,
+      "delta_profit_from_x": 0.02907344177862825,
+      "one_off_money": -18.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 22.653165639879944,
+      "delta_profit_from_x": 0.1626258436727035,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 16.259359420780925,
+      "delta_profit_from_x": 0.11814490243871134,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Mostly status quo",
+    "narrative": "Marketing has weak short-run effects in a market where the outside option holds about 85% share and the three firms are symmetric. Prices stay near 1.46 and each firm holds a share near 5%, with only slight shifts. Cash falls by the amount spent and profits dip, but market structure barely changes and demand grows about 0.25% for the month.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.003,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "weak short-run marketing effect",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.005,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "weak short-run marketing effect",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.004,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "weak short-run marketing effect",
+      "clipped": false
+     },
+     {
+      "target": "expenditure",
+      "op": "mul",
+      "value": 1.0025,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "demand grows about 0.25% for the month",
+      "clipped": false
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -7.205,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2 marketing spend reduces cash",
+      "clipped": true
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -7.205,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3 marketing spend reduces cash",
+      "clipped": true
+     },
+     {
+      "target": "wildcard",
+      "op": "add",
+      "value": -3.0,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1 marketing spend reduces cash",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 2.9389521623505743,
+      "delta_profit_from_x": 0.04491503114660844,
+      "one_off_money": -3.0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.3595483483583166,
+      "delta_profit_from_x": 0.0628028707565349,
+      "one_off_money": -7.205,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -0.9338445277256824,
+      "delta_profit_from_x": 0.05385966587170188,
+      "one_off_money": -7.205,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Price response erodes gains",
+    "narrative": "Seeing F2 and F3 raise appeal, F1 or another firm trims prices to defend share. With sigma near 3.3 and spare capacity, this lowers margins from about 46% and offsets part of the marketing gain. Total inside-market volume rises slightly, but profits fall for all three, leaving shares close to where they started.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.02,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2 marketing raises appeal, partly offset by price response",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.015,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "F3 marketing raises appeal, partly offset by price response",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.005,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "small marketing push",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 4.3639662356597455,
+      "delta_profit_from_x": 0.02907344177862825,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 23.626069138001412,
+      "delta_profit_from_x": 0.1626258436727035,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 17.231684345951976,
+      "delta_profit_from_x": 0.11814490243871134,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Market expansion lifts all firms",
+    "narrative": "Combined marketing of about 21M raises awareness and pulls some buyers from the outside option into the inside market. All three firms see higher volumes and utilisation above 60%, with F2 and F3 benefiting most from their larger campaigns. Cash reserves stay ample, and any capacity pressure remains distant.",
+    "scenario_id": "s5",
+    "effects": [
+     {
+      "target": "outside_option_weight",
+      "op": "mul",
+      "value": 0.98,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "awareness pulls buyers from outside option",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.03,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "largest campaign",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.025,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "second largest campaign",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "small marketing push",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 32.59873413208629,
+      "delta_profit_from_x": 0.22281165642194622,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 58.18830885194154,
+      "delta_profit_from_x": 0.4030742983147775,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 51.83133532429815,
+      "delta_profit_from_x": 0.35807168303161063,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 2,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "title": "Mostly status quo: investments still in the pipeline",
+    "narrative": "All three firms spend on R&D and marketing, but knowledge and appeal stocks build with a lag, so next month's marginal costs and appeal barely change. Prices stay near 1.46, shares stay near 5% each, and utilisation stays around 60%. Profits dip slightly because the spending is expensed and cash falls by EUR 16-25M per firm.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "F2 pulls ahead",
+    "narrative": "F2's larger EUR 20M R&D and EUR 5M marketing outlay gives it the biggest early gain in appeal and customer base. It gains a small amount of share, and its marginal cost starts to fall, which lets it hold price or trim it a little. F1 and F3 lose a little volume, but all firms have idle capacity, so no one is constrained.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2's larger R&D and marketing outlay gives it the biggest early appeal gain",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.99,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2's marginal cost starts to fall from the EUR 20M process R&D",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2's EUR 5M marketing push builds its customer base",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -1.6624113450463938,
+      "delta_profit_from_x": -0.013400554776637819,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 50.01439015970482,
+      "delta_profit_from_x": 0.3177095547489337,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -1.6650424860670228,
+      "delta_profit_from_x": -0.013512221915643607,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Symmetric race with margin erosion",
+    "narrative": "All three firms get similar cost and appeal improvements and some of the gain is passed on through slightly lower prices. Because the products are close substitutes (sigma about 3.3), the price cuts offset each other. Shares among the three stay nearly even, per-unit margins are only modestly better, and the outside option takes little or no share.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.99,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "similar modest cost improvements at all three firms",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.99,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "similar modest cost improvements at all three firms",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.99,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "similar modest cost improvements at all three firms",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.005,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "similar modest appeal improvements at all three firms",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.005,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "similar modest appeal improvements at all three firms",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.005,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "similar modest appeal improvements at all three firms",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 35.697859392861915,
+      "delta_profit_from_x": 0.22294368847720847,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 35.634788369031526,
+      "delta_profit_from_x": 0.22543406087119422,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 35.657086291466385,
+      "delta_profit_from_x": 0.22461252285075517,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Marketing lifts the whole market",
+    "narrative": "Together the three marketing pushes (EUR 4M, 5M and 4M) raise awareness of equipment in general and pull a few buyers from the outside option, which holds 85% of the market. Total volume rises by a few percent and utilisation moves to about 62-64%. The shares of F1, F2 and F3 rise together, and the extra volume is easily absorbed by idle capacity.",
+    "scenario_id": "s4",
+    "effects": [
+     {
+      "target": "outside_option_weight",
+      "op": "mul",
+      "value": 0.993,
+      "firm_id": null,
+      "market_id": "M1",
+      "note": "combined marketing raises awareness of equipment and pulls a few buyers from the outside option",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 8.015513145710429,
+      "delta_profit_from_x": 0.054932276522897894,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 8.034832877422332,
+      "delta_profit_from_x": 0.055613620274684195,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 8.02868126895919,
+      "delta_profit_from_x": 0.055388017819630875,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Execution shortfall at one firm",
+    "narrative": "One firm, most likely F1 or F3 with the smaller EUR 12M R&D budget, sees weaker returns from its process spending. Its cost reduction is smaller or slower than planned, so it holds price and loses a little share to the better-executing rivals. All three firms remain liquid, with cash above EUR 115M, so the setback only affects relative position and not solvency.",
+    "scenario_id": "s5",
+    "effects": [
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1's process spending delivers a smaller cost reduction than planned",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.995,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "F1 gets weaker returns from its R&D and marketing, so it loses a little share",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -38.36814643928176,
+      "delta_profit_from_x": -0.23753125528283192,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 1.424699013241593,
+      "delta_profit_from_x": 0.01073655262995743,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 1.4236745346275939,
+      "delta_profit_from_x": 0.010692870611471506,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 3,
+  "chosen_scenario": "s5",
+  "scenarios": [
+   {
+    "title": "Mostly status quo, small gains",
+    "narrative": "All three firms spend on R&D and marketing, but knowledge and appeal respond with a lag and the effects are small within one month. Prices stay near 1.45 and shares near 5% each, with the outside option still taking about 84%. Profits stay around 5 per firm, a bit lower after the extra spending.",
+    "scenario_id": "s1",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "F2 edges ahead on appeal",
+    "narrative": "F2's larger EUR 15M R&D tranche and EUR 4M marketing give it the biggest appeal and customer-base gain. It takes a little share from F1 and F3 and its utilisation rises slightly above 63%. Its cash falls the most, to about 120M, but it stays well funded, and rivals' margins are only slightly squeezed.",
+    "scenario_id": "s2",
+    "effects": [
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 1.01,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2's larger R&D tranche and marketing give it the biggest appeal gain",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.005,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "F2's EUR 4M marketing push grows its customer base slightly more than rivals'",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -0.5474043183297681,
+      "delta_profit_from_x": -0.004516530344528036,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 15.162706650293785,
+      "delta_profit_from_x": 0.10203981087550318,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -0.5479927980118191,
+      "delta_profit_from_x": -0.004552572776749031,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Cost cuts passed into lower prices",
+    "narrative": "Lower marginal cost from the R&D tranches lets firms trim prices to win share from the outside option. With sigma around 3.3 this raises volumes a little, and utilisation moves toward 65%. Because all three do the same, the price cuts offset each other. Unit margins narrow slightly and gross profit gains are modest.",
+    "scenario_id": "s3",
+    "effects": [
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.99,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "R&D and process tranches at all three firms lower unit cost by about 1%, which they pass into slightly lower prices",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.99,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "R&D and process tranches at all three firms lower unit cost by about 1%, which they pass into slightly lower prices",
+      "clipped": false
+     },
+     {
+      "target": "marginal_cost",
+      "op": "mul",
+      "value": 0.99,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "R&D and process tranches at all three firms lower unit cost by about 1%, which they pass into slightly lower prices",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 29.778313706090557,
+      "delta_profit_from_x": 0.18741633154468929,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 29.680345404034483,
+      "delta_profit_from_x": 0.18932839252910583,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 29.713533274873043,
+      "delta_profit_from_x": 0.18869905369716733,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Spending outpaces payoff",
+    "narrative": "The R&D benefits are delayed or smaller than hoped, while the marketing and R&D outlays hit this month's profit. Reported profit drops below recent levels for all three, and F2 falls furthest. Demand barely moves, since growth is only 3% a year and the outside option is still large. Cash buffers remain ample, so nobody is under financial pressure.",
+    "scenario_id": "s4",
+    "effects": [],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 0.0,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "title": "Marketing mostly cancels out",
+    "narrative": "Because all three firms push marketing at the same time, the customer-base gains largely offset each other. The combined effort lifts total inside-market share only slightly at the expense of the outside option. Shares stay almost equal, and the spending mainly raises costs without changing relative positions.",
+    "scenario_id": "s5",
+    "effects": [
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.003,
+      "firm_id": "F1",
+      "market_id": "M1",
+      "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.003,
+      "firm_id": "F2",
+      "market_id": "M1",
+      "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+      "clipped": false
+     },
+     {
+      "target": "customer_base",
+      "op": "mul",
+      "value": 1.003,
+      "firm_id": "F3",
+      "market_id": "M1",
+      "note": "All three firms' marketing pushes lift the customer base only slightly, and the gains largely offset each other",
+      "clipped": false
+     }
+    ],
+    "rejected": [],
+    "missing_from_llm": false,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 1.5994175087082567,
+      "delta_profit_from_x": 0.007172699127586668,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 1.5983458931457335,
+      "delta_profit_from_x": 0.00725817501513859,
+      "one_off_money": 0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 1.5987104360459625,
+      "delta_profit_from_x": 0.007229892670309823,
+      "one_off_money": 0,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ }
+]

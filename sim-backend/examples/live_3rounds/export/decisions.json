@@ -1,0 +1,53 @@
+{
+ "F1": [
+  {
+   "round": 1,
+   "move": "Reduce marginal cost in M1 through process improvement.",
+   "rationale": "Increase profit by lowering production cost."
+  },
+  {
+   "round": 2,
+   "move": "Allocate \u20ac20m to R&D for M1 to enhance appeal and differentiate our products.",
+   "rationale": "Increase product differentiation to gain market share and mitigate price sensitivity."
+  },
+  {
+   "round": 3,
+   "move": "Invest \u20ac50k in M1's customer base expansion, improving market access.",
+   "rationale": "Boosting customer base will increase market access, leading to higher sales and profit."
+  }
+ ],
+ "F2": [
+  {
+   "round": 1,
+   "move": "Invest 20M in R&D for M1 to improve appeal",
+   "rationale": "Increase product differentiation to capture more market share."
+  },
+  {
+   "round": 2,
+   "move": "Invest 10M in M1 marketing push to boost customer base and market access.",
+   "rationale": "Increase sales volume and market share to capitalize on current high prices."
+  },
+  {
+   "round": 3,
+   "move": "Invest 10M in M1 customer acquisition to increase market access and challenge F3's dominance.",
+   "rationale": "Boosting customer base will drive sales growth and help capture market share from F3."
+  }
+ ],
+ "F3": [
+  {
+   "round": 1,
+   "move": "Hire skilled workforce to increase M1 capacity by 10% (\u20ac50k investment).",
+   "rationale": "Boost production, leverage current high demand and price (\u20ac1.4628)."
+  },
+  {
+   "round": 2,
+   "move": "Reinvest in R&D to improve 'appeal' in M1 (\u20ac50k, increases profit via higher price)",
+   "rationale": "Improve our product's appeal to gain market share and increase profit."
+  },
+  {
+   "round": 3,
+   "move": "Invest 10M in M1 marketing push to boost customer base and market access.",
+   "rationale": "Increase market access to compete with F2's marketing efforts and capture more share in the growing M1 market."
+  }
+ ]
+}
