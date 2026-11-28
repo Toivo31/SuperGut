@@ -40,7 +40,7 @@ class Simulation:
         self.rng = np.random.default_rng(cfg["seed"])
         self.run_id = run_id or dt.datetime.utcnow().strftime("run_%Y%m%dT%H%M%S")
         self.out_dir = os.path.join(cfg["output_dir"], self.run_id)
-        self.llm = LLMClient(cfg["llm"], mock_fn=agents.mock_fn_factory(np.random.default_rng(cfg["seed"])))
+        self.llm = LLMClient(cfg["llm"], mock_fn=agents.mock_fn_factory(np.random.default_rng(cfg["seed"]), cfg["seed"]))
         self.dm = decision_model or make_decision_model(cfg["strategy"], cfg["seed"])
         self.firm_ids = [f"F{i + 1}" for i in range(cfg["n_firms"])]
         self.market_ids = [m["market_id"] for m in cfg["markets"]]

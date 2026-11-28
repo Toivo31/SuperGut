@@ -50,6 +50,12 @@ Run on 2026-11-28 with `python -m pytest sim-backend/tests/test_shocks.py` (8 te
 
 **Note on H.** The predicted third assumed new sales stay at the baseline level while the base rebuilds. But a smaller base also lowers market access and therefore sales, which slows the rebuild to about a quarter of the gap in 24 months. This is the intended feedback (customer base drives access, access drives sales), just stronger than the back-of-envelope estimate.
 
+**Re-check of the two misses (2026-11-28, 14:45).** Both are now explained exactly by hand formulas, so neither points to a code error.
+
+- *H, customer recovery.* The gap g to the steady-state base closes as g' = (1 - d + 0.3 (1 - s) d) g, because a smaller base lowers access (elasticity 0.3) and therefore new sales. With churn d = 1.54%/month and share s = 5%, that closes 1 - 0.98896^24 = 23.3% of the gap in 24 months. The simulation gave 24.3%; the remaining 1 point comes from the gap shrinking (the formula is a linearisation). My prediction of about a third (31%) left out that feedback.
+- *C, R&D price effect, and D.* The predictions assumed the 0.9 pass-through measured for tariffs. Cost pass-through in this model is asymmetric: about 0.91 for a 10% cost increase but about 0.72 for a 5% cost cut. A cut raises volume and pushes utilisation up the convex capacity curve (u^10), and the higher share raises the markup, so prices fall less than costs; an increase moves the other way, into the flat part of the curve. For the small R&D shock the slope is about 0.8, so -0.78% x 0.8 + 0.05% appeal premium = -0.57%, exactly the result. Prices that rise faster than they fall are a documented pattern in real markets (Peltzman 2000, from memory, not re-checked here), so this is a feature, but it is worth knowing when reading results.
+- *Found during the re-check:* the "same seed, same run" test failed once when run together with the shock tests. Cause: in mock mode the three firm calls run in parallel threads and drew from one shared random generator, so which firm got which canned move depended on thread timing. Fixed by deriving the mock choice from the call's own content; the test then passed 3 times in a row. Live LLM runs were not affected (they do not use that generator).
+
 **Note on C.** 10 EUR M of R&D raises monthly profit by about 0.20 from month 16, a gross return of about 24%/yr before the knowledge depreciates. That matches the 20%/yr private return the elasticity was calibrated to.
 
 ## What these tests do and don't prove

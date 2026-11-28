@@ -1,0 +1,144 @@
+{
+ "run_id": "sonnet_3rounds",
+ "calibration": {
+  "sigma": 3.3185545280025077,
+  "sigma_source": "calibrated to data margin",
+  "E0": 576.4,
+  "A0": 6.334384671101838,
+  "p0": 1.462795176578813,
+  "q0": 19.702006447275995,
+  "K0": 32.83667741212666,
+  "c0": 1.0,
+  "appeal0": 1.0,
+  "access0": 0.9,
+  "R0": 97.88174149349905,
+  "rd_spend0": 1.3167,
+  "B0": 1278.7253807615184,
+  "F0_per_market": 11.868120000000001,
+  "service_rate": 0.005591505500377232,
+  "capex_per_unit": 6.0,
+  "base_gross_margin": 0.31600150962407625,
+  "base_equipment_revenue_per_market": 28.82,
+  "nash_check": {
+   "nash_price": 1.4627951751850694,
+   "nash_share": 0.050000000131142724,
+   "rel_error_price": 9.52794750296645e-10,
+   "solver": {
+    "converged": true,
+    "iterations": 35,
+    "max_rel_change": 6.355940010177926e-10
+   }
+  }
+ },
+ "rounds": 3,
+ "npv": {
+  "F1": 14.353014938703716,
+  "F2": 14.62121152016189,
+  "F3": 14.53189834235981
+ },
+ "llm_cost_usd": 0.146478,
+ "llm_calls": 15,
+ "llm_fallbacks": 0,
+ "exogenous_log": [],
+ "timeseries": [
+  {
+   "round": 1,
+   "firm_id": "F1",
+   "price_M1": 1.4627951751850694,
+   "share_M1": 0.050000000131142724,
+   "profit": 4.718218512083111,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.3882185120831,
+   "move": "Invest about 15M in R&D and process improvements to cut marginal cost and raise product appeal, while running a modest 3M marketing push to build share. Capacity is only 60% utilised, so no expansion yet.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 1,
+   "firm_id": "F2",
+   "price_M1": 1.4627951834362947,
+   "share_M1": 0.04999999947722631,
+   "profit": 4.718218506198602,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821850619863,
+   "move": "Run a EUR 10m marketing and brand push in M1 to raise appeal and grow the customer base. Capacity utilisation is only 60%, so extra demand fills idle capacity. Add no capacity. Keep the remaining cash as a buffer.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 1,
+   "firm_id": "F3",
+   "price_M1": 1.4627951763358151,
+   "share_M1": 0.05000000003994518,
+   "profit": 4.718218511262438,
+   "wildcard": 7.479175000000001,
+   "cash_after": 136.38821851126247,
+   "move": "Spend about EUR 8M on a targeted marketing and product-appeal campaign in M1 to raise appeal and build the customer base. Capacity is only 60% utilised, so I add none. Keep the remaining cash as a reserve.",
+   "chosen_scenario": "s4"
+  },
+  {
+   "round": 2,
+   "firm_id": "F1",
+   "price_M1": 1.463276352813093,
+   "share_M1": 0.05012685460620858,
+   "profit": 4.781632235967222,
+   "wildcard": 7.490970546674116,
+   "cash_after": 141.16985074805032,
+   "move": "Spend about EUR 12M on a second R&D and process-efficiency tranche to lower marginal cost and raise product appeal, plus a EUR 4M targeted marketing push in M1 to build customer base. Add no capacity (60% utilised). Keep roughly EUR 125M cash as a reserve.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 2,
+   "firm_id": "F2",
+   "price_M1": 1.4647105379021348,
+   "share_M1": 0.050759592945840475,
+   "profit": 4.915464895661708,
+   "wildcard": 7.490970544597241,
+   "cash_after": 141.30368340186033,
+   "move": "Invest EUR 20m in R&D and process improvements to cut marginal cost, and add a EUR 5m marketing push to lift appeal and customer base. Capacity is only 61% utilised, so add none. Keep about EUR 115m as a cash buffer.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 2,
+   "firm_id": "F3",
+   "price_M1": 1.4642228565910942,
+   "share_M1": 0.05054978587575913,
+   "profit": 4.870891158889239,
+   "wildcard": 7.4909705463844665,
+   "cash_after": 141.2591096701517,
+   "move": "Invest about EUR 12M in process R&D to cut marginal cost, plus a EUR 4M marketing push to lift appeal and customer base in M1. Capacity is only about 61% utilised, so add none. Keep over EUR 120M in cash as a reserve.",
+   "chosen_scenario": "s3"
+  },
+  {
+   "round": 3,
+   "firm_id": "F1",
+   "price_M1": 1.4522064970649713,
+   "share_M1": 0.051098243187836616,
+   "profit": 5.04031890402813,
+   "wildcard": 7.503440099119683,
+   "cash_after": 146.21016965207846,
+   "move": "Invest about EUR 10M in a further R&D and process-efficiency tranche to cut marginal cost and lift appeal, plus a EUR 3M marketing push in M1. Add no capacity (62% utilised). Keep roughly EUR 130M cash as a reserve.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 3,
+   "firm_id": "F2",
+   "price_M1": 1.453920414473998,
+   "share_M1": 0.051722062227258454,
+   "profit": 5.179031881860453,
+   "wildcard": 7.505062014879098,
+   "cash_after": 146.48271528372078,
+   "move": "Invest EUR 15M in a further R&D and process tranche to lower marginal cost and lift appeal, and add a EUR 4M marketing push in M1 to grow the customer base. Add no capacity (63% utilised). Keep about EUR 120M cash as a buffer.",
+   "chosen_scenario": "s5"
+  },
+  {
+   "round": 3,
+   "firm_id": "F3",
+   "price_M1": 1.4533385915640373,
+   "share_M1": 0.05151538851663067,
+   "profit": 5.132844177828046,
+   "wildcard": 7.504524923040693,
+   "cash_after": 146.39195384797975,
+   "move": "Invest about EUR 10M in process R&D to cut marginal cost further and EUR 3M in targeted marketing in M1 to build customer base and appeal. Add no capacity (62% utilised). Keep over EUR 120M cash as a reserve.",
+   "chosen_scenario": "s5"
+  }
+ ]
+}
