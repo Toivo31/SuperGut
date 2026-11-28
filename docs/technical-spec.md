@@ -9,7 +9,7 @@ The backend runs the full monthly loop end to end: 3 identical firms, Nash price
 - **Code:** `sim-backend/` (Python 3, numpy, scipy, requests). Run `python run.py --rounds 3`.
 - **Price layer:** Bertrand-Nash with CES demand and an outside option, solved by iterated best responses. Calibrated to Vireon's equipment revenue (EUR 28.8M a month) and gross margin (31.6%).
 - **Strategy layer:** firm LLMs write free-text moves; a game-master LLM writes 3-6 scenarios; an evaluator LLM maps them to effects on x, stocks, the wildcard or exogenous variables. This legacy flow is the default.
-- **Dungeon master (DM), Slice 1, behind `dm.enabled`:** firms add a budget, a narrator LLM tags each move's outcome, a mapper LLM names the inputs, and code prices every effect, sets the odds and computes a prior per scenario. It is built on branch `dm-slice1` and lands with its pull request; build spec in [dm-spec.md](dm-spec.md).
+- **Dungeon master (DM), behind `dm.enabled`, on main:** firms add a budget, a narrator LLM tags each move's outcome, a mapper LLM names the inputs, and code prices every effect and sets the odds. Tier 1 (the live setup, `configs/dm_dynamics.json`) adds a rater LLM for the difficulty class, a precedent book, the d20 rulebook and an outside-event pool, and keeps the DM's odds out of the decision request. How it works now: [dm-overview.md](dm-overview.md). Original build spec: [dm-spec.md](dm-spec.md). Every setting: [config-reference.md](config-reference.md).
 - **Decision-model interface:** we send one JSON request per round (state + scenarios); the model returns scenario probabilities, and optionally x values. Schema 0.1 with the DM off, 0.2 (additive: code odds and priors) with it on. JSON Schemas are in `sim-backend/schemas/`.
 - **Output:** clean JSON per round plus a summary time series, ready for the demo page.
 
@@ -29,7 +29,7 @@ Once per round the sim calls `evaluate(request) -> response`. In code this is th
 | `strategic_moves` | each firm's free-text move this round and its one-line rationale |
 | `scenarios[]` | `scenario_id`, title, narrative, validated `effects[]`, rejected effects, and `impact_preview` per firm |
 | `apply_mode` | `sample` or `ev` |
-| `dm`, `scenarios[].code_prior`, `scenarios[].tags` | Schema 0.2 only: per move the budget, coverage, aim and band odds; per firm the headroom and open projects; per scenario the outcome tag per move and the code prior. Field list in [decision-model-handoff.md](decision-model-handoff.md) |
+| `dm`, `scenarios[].code_prior`, `scenarios[].tags` | Schema 0.2 only: per move the paraphrase, budget, aim and allotment; per firm the headroom and open projects; per scenario the outcome tag per move. With the rater off, also coverage, band odds and the code prior per scenario. Field list in [decision-model-handoff.md](decision-model-handoff.md) |
 
 Each effect is `{firm_id, market_id, target, op, value, note}`, with op `add` or `mul`. The `impact_preview` gives, per firm, the change in next-round profit from the scenario's x and exogenous effects (prices re-solved), the one-off money, the wildcard share and a high-wildcard flag. It also gives `delta_npv_horizon`: the change in discounted profit over 120 months versus no scenario, from a code-only projection, so investments show their lagged payoff.
 
@@ -56,7 +56,7 @@ Each effect is `{firm_id, market_id, target, op, value, note}`, with op `add` or
 7. Decision model: probabilities.
 8. Apply effects (code): sample or EV, then recompute x. Next month starts at step 1.
 
-With the DM on, steps 4-6 become: firm LLMs give a move and a budget; code normalises the budgets; the narrator LLM writes 3-6 scenarios with outcome tags; code runs the die check; the mapper LLM names the inputs; code prices the aims, computes coverage, odds, resized funded effects and a prior per scenario. Steps 1-3, 7 and 8 do not change.
+With the DM on, steps 4-6 become: firm LLMs give a move and a budget; code normalises the budgets; the narrator LLM writes 3-6 scenarios with outcome tags; code runs the die check; the mapper LLM names the inputs; code prices the aims, computes coverage, odds, resized funded effects and (rater off) a prior per scenario. With tier 1 on, a rater sets each move's DC before the narrator writes, code draws outside events from the pool, and the DC sets how many of the 6 scenarios show each move working. Steps 1-3, 7 and 8 do not change.
 
 Effects chosen in step 8 land in the next month: one-off money is paid then, x modifiers hold from then on, and investments enter the stock pipelines. The engine is `sim/engine.py`, and `Simulation.step()` runs one month.
 
@@ -117,53 +117,22 @@ In the legacy flow each round makes 5 LLM calls: 3 firms in parallel, then the g
 - **Failures:** an invalid LLM reply is retried once with the error, then replaced by a logged fallback (status-quo move, status-quo scenarios, or no effects). A run stops at $0.10 of LLM spend.
 - **EV mode:** each effect is weighted by its probability (mul: 1 + p(v-1); add: p·v). All current targets are continuous, so EV applies to all of them.
 
-**Dungeon-master pricing (DM flow, `sim/dm.py` and `sim/yardstick.py` on `dm-slice1`).** The rule is "price the effects, not the moves". Code holds every number; the LLMs narrate and classify.
+**Dungeon-master pricing (DM flow, `sim/dm.py`, `sim/yardstick.py`, `sim/rulebook.py`, `sim/rater.py`).** The rule is "price the effects, not the moves". Code holds every number; the LLMs narrate and classify.
 
 - **List prices** per input are derived from the stock laws where they exist: capacity about EUR 2.0M per +1% (6 months of unit cost per unit), appeal via R&D about EUR 13M per +1% at the base knowledge stock. Marginal cost (EUR 4.1M per -1%), fixed cost (2.45M per -1%), customer base (3.2M per +1%) and market access (k = EUR 60M in k ln((1-n0)/(1-n1))) are set parameters. The firm prompt shows these prices.
-- **Odds:** coverage = budget ÷ list cost of the aim; z = ln(min(coverage, 4)) + stock modifiers − difficulty + logistic noise, cut at −1, 0 and +1 into failure, partial, success with extra cost and success. Stock modifiers: proficiency +0.4, knowledge or customer base against rivals (weight 0.5, clipped ±1), growth above 20%/yr and spending beyond headroom count against.
+- **Odds (`odds_model: logistic`, the Slice 1 default):** coverage = budget ÷ list cost of the aim; z = ln(min(coverage, 4)) + stock modifiers − difficulty + logistic noise, cut at −1, 0 and +1 into failure, partial, success with extra cost and success. Stock modifiers: proficiency +0.4, knowledge or customer base against rivals (weight 0.5, clipped ±1), growth above 20%/yr and spending beyond headroom count against.
 - **Effects:** funded lines are resized to the allotment (full in either success, plus a drawn overrun in a success with extra cost; half in a partial; 10% of the budget in a failure) and booked through the capacity and knowledge pipelines or as scheduled modifiers after the input's lag. External lines are capped at 10% per input. The budget is paid next month in every outcome.
-- **Priors:** each scenario's code prior matches every move's band odds across the scenario set (iterative proportional fitting).
-- **Slice 1 limits:** no rater yet, so every move that needs a roll is "standard" and in the firm's domain. `x_override` is ignored with the DM on.
+- **Odds (`odds_model: d20`, the live setup):** d20 + modifier against the rater's DC (routine 10 to near impossible 30); meet it = success, miss by 1-2 = success at a cost, 3-4 = partial, 5+ = failure. Numbers in `sim/data/dm_params.json`; see [dm-overview.md](dm-overview.md) step 9.
+- **Priors (rater off only):** each scenario's code prior matches every move's band odds across the scenario set (iterative proportional fitting).
+- **Rater off:** every move that needs a roll is "standard" and in the firm's domain. `x_override` is ignored with the DM on.
 
 ## Parameters and modelling choices
 
-Every value lives in `sim/config.py` and can be overridden with a JSON config file. Source key: data = Vireon dataset Dec 2025 to Nov 2026; lit = research reports in `docs/research/`; set parameter = our choice. The full table with reasons is in [economic-model-design.md](economic-model-design.md#calibration-and-set-parameters).
+The parameter list is no longer kept here, to avoid three copies drifting apart:
 
-| Parameter | Value | Source |
-| --- | --- | --- |
-| Firms N | 3, identical at start | set parameter |
-| Round length | 1 month | set parameter |
-| Markets | 1 (code supports several) | set parameter |
-| Equipment revenue per firm | EUR 28.82M a month | data |
-| Equipment gross margin | 31.6% | data |
-| Service gross profit | EUR 7.15M a month | data |
-| Operating margin (sets fixed cost) | 10% | set parameter |
-| Share per firm | 5% | set parameter |
-| Demand elasticity sigma | 3.32, calibrated to the margin | data + model |
-| Capacity curve kappa, rho | 1.0, 10 | lit (soft cap) |
-| Base utilisation | 60%, calibrated to pass-through | set parameter |
-| Base market access | 0.9 | set parameter |
-| Market growth | 3%/yr | data (Europe pumps 2.8-3.1%) |
-| Interest rate | 3%/yr | set parameter |
-| FX | 1.16 USD/EUR, exposure 0 | data (ECB); neutral by default |
-| Capacity depreciation, lag | 10%/yr, 1 round | lit |
-| Capex per unit of capacity | 6 months of base unit cost | set parameter |
-| Knowledge depreciation, lag, noise | 15%/yr, 12 months, sd 0.3 | lit; noise set parameter |
-| Knowledge elasticities (mc, appeal) | 0.08 (about 20%/yr R&D return) each | lit (0.08 split) |
-| R&D intensity | 3% of revenue | set parameter |
-| Customer churn | 17%/yr | lit + data |
-| Access elasticity to customer base | 0.3 | set parameter |
-| Starting cash | 3 months of revenue | set parameter |
-| Discount rate | 8%/yr | set parameter |
-| Scenarios per round | 3-6 | design |
-| Apply mode | sample (EV optional) | design |
-| Effect limits | mul 0.5-2.0; investment ≤ 2 months, wildcard ≤ 0.25 months of revenue | set parameter |
-| Preview horizon | 120 months | set parameter |
-| DM list prices (cost, fixed cost, customer base, access) | EUR 4.1M, 2.45M, 3.2M per 1%; k = 60 | set parameter (DM spec midpoints) |
-| DM band cuts, ladder step, coverage cap | −1/0/+1, 1 logit, 4× | set parameter (DM spec) |
-| DM partial share, fail-forward share | 50%, 10% | set parameter (DM spec) |
-| LLM model, temperature | mistral-nemo, 0.7 | cheapest reliable |
-| LLM budget | $0.10 per run | set parameter |
+- **Every key, default and source:** [config-reference.md](config-reference.md), generated from `sim/config.py` and `sim/data/dm_params.json`.
+- **Every state variable, what it affects and what can change it:** [sim-variables.md](sim-variables.md).
+- **Why each value was chosen** (data, literature or set parameter): the calibration table in [economic-model-design.md](economic-model-design.md).
 
 Units are EUR million per month for money, and normalised units for quantity, where base marginal cost is 1.0 per unit.
 
@@ -171,12 +140,13 @@ Units are EUR million per month for money, and normalised units for quantity, wh
 
 ```
 cd sim-backend
-pip install numpy scipy requests jsonschema pytest
+pip install -r requirements.txt
 export OPENROUTER_API_KEY=...               # or put it in sim-backend/.openrouter_key (git-ignored)
 python run.py --rounds 3                    # live LLM calls
 python run.py --mock --rounds 3             # canned LLM output, no network, no cost
 python run.py --apply-mode ev --decision random
-python -m pytest tests                      # 63 tests, about 3 minutes (under 1 minute with -n auto)
+python run.py --mock --rounds 3 --config configs/dm_dynamics.json   # the live DM setup
+python -m pytest tests                      # about 155 tests, no LLM calls (add -n auto to run in parallel)
 ```
 
 Tests come in five files: `test_sim.py` (plumbing and schemas), `test_economics.py` (Nash correctness, steady state, cash ledger, pass-through and shock directions), `test_shocks.py` (8 dynamic shocks whose predictions were committed in `docs/testing/shock-tests.md` before they ran), `test_export.py` (the export files) and `test_integration.py` (cross-module checks: broken decision-model replies, effect bounds, investment timing, preview against realised NPV, EV against sampling, firm symmetry, N firms, two markets, failed-run export and the round call log; see `docs/testing/audit-2026-11-28.md`). Each run also writes `llm_calls_round_NNN.json` with every LLM call's full system prompt, user message, raw reply and parsed output; `python tools/render_llm_log.py runs/<run_id>` renders them into `llm_call_log.md`. The API key is replaced by `<redacted>` in `config.json`.
@@ -195,7 +165,7 @@ From Python: `Simulation(load_config(path)).step()` returns one round record; `.
 
 **Open issues:**
 
-- **Move costs (being fixed):** in the legacy flow the evaluator states investment amounts and only the cash gate checks them. The DM flow (Slice 1, behind `dm.enabled`) replaces this with code list prices, coverage and odds; the separate rater for difficulty comes in Slice 2. See the economics doc and [dm-spec.md](dm-spec.md).
+- **Move costs (fixed in the DM flow):** in the legacy flow the evaluator states investment amounts and only the cash gate checks them. The DM flow (behind `dm.enabled`) replaces this with code list prices, coverage and odds, and tier 1 adds the rater for difficulty. See the economics doc and [dm-spec.md](dm-spec.md).
 - **Wildcard (fixed 2026-11-28):** stricter prompt, named cause required, smaller cap, flag when money dominates a scenario. In a 2-round re-test, no scenario used the wildcard.
 - **Several markets:** one market for now. Capacity is per market and is not pooled.
 - **Long-run preview (fixed 2026-11-28):** `delta_npv_horizon` per firm and scenario, from a 120-month code-only projection. It ignores value beyond 120 months.

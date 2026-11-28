@@ -72,7 +72,7 @@ def validate_firm_dm(d, words=60):
     return {"move": move, "budget_raw": b, "rationale": str(d.get("rationale", ""))[:300]}
 
 
-FIRM_FALLBACK = {"move": "Hold course this month.", "budget_raw": 0, "rationale": "fallback"}
+FIRM_FALLBACK = {"move": "Hold course this month.", "budget_eur_m": 0, "rationale": "fallback"}   # validate_firm_dm reads budget_eur_m
 
 # ------------------------------------------------------------------ narrator
 NARRATOR_SYSTEM = """You are the game master of a business strategy game about {n} industrial equipment makers
@@ -779,7 +779,7 @@ def _solve_pct(price_fn, eur, hi=200.0):
     return (lo + hi) / 2
 
 
-_GUESS = [("appeal", r"r&d|research|develop|innovat|product|design|engineer|technolog|prototype"),
+_GUESS = [("appeal", r"r&d|research|develop|innovat|product(?!ion)|design|engineer|technolog|prototype"),
           ("capacity", r"capacity|plant|factory|production line|expand production|manufactur|debottleneck"),
           ("customer_base", r"marketing|campaign|sales|customer|service|brand|loyalty|advertis"),
           ("market_access", r"distribut|region|countr|office|export|partner|channel|new market|dealer"),

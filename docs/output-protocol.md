@@ -37,6 +37,12 @@ runs/
       effects_applied.csv    effects that changed the sim
       llm_calls.json         full prompts and replies
       config.json            run configuration, API key redacted
+      report.html            human-readable run report: verdict, charts, turning points, health checks
+      interventions.json .csv  human moves and shocks (only with human controls on)
+      events.json            DM dynamics only: outside events fired and every hazard draw
+      ratings.json           DM rater only: difficulty class and price multiplier per move
+      precedents.json        DM rater only: the precedent book at the end of the run
+      parameters_used.json   DM dynamics only: every dm_params.json entry the run read
     round_001.json ...       raw engine records (internal, may change)
 ```
 
@@ -92,6 +98,17 @@ CSV: one row per round × scenario with `title`, `driver`, `probability`, `chose
 
 ### interventions.json / interventions.csv (only when human controls were on)
 Every move and shock record a person entered ([control-protocol.md](control-protocol.md)): `id`, `kind` (move | shock | shock_end), `firm_id`, `market_id`, `target`, `op`, `value`, `move`, `budget_eur_m`, `headline`, `before` and `after` (per market), `origin` (plan | live | auto), `status` (applied | rejected | cancelled | superseded), `reason`, `applied_round`, `applied_at` (pause point). The CSV adds a readable `line`.
+
+### report.html
+A self-contained page from `sim/report.py`, rebuilt after each export (`report: true` in the config): verdict ("Can we trust this run?"), charts, turning points and health checks (money adds up, outcomes follow the odds, stories follow the rules, LLM fallbacks, solved prices). A UI can link to it or show it in an iframe.
+
+### DM dynamics files (only with `configs/dm_dynamics.json` or the same keys set)
+Example: `sim-backend/examples/dm_dynamics_live_5/export/`. Background: [dm-overview.md](dm-overview.md).
+
+- **events.json**, one entry per round (with `dm.dynamics.events`): `round`, `fired` (list of `event_id`, `firm_id`, `text`, `detail`), `state` (`tariff_state`, `uncertainty_high`, `escalation_until`), and `draws`: every hazard draw with `mechanism`, `firm_id`, `p`, `draw` (the uniform number), `outcome` and `detail`. Event ids: `tariff_regime`, `uncertainty`, `ad_petition`, `supply_disruption`, `retaliation`.
+- **ratings.json**, one entry per round × firm (with `dm.dynamics.rater`): `round`, `firm_id`, `level` (routine | standard | hard | very_hard | near_impossible), `m_llm` (the rater's menu multiplier), `m_final` (after the band and the joint cap), `decision` (novel | follow | distinguish), `precedent_id`, `reason`, `pid`, `precedents_shown`, `coverage`, `odds` (`success`, `success_with_cost`, `partial`, `failure`), `blind_recheck` and `audit` (the bounding steps). With the rater on, the difficulty and odds are only here, not in the decision request.
+- **precedents.json**: the precedent book at the end of the run. Each entry has `pid`, `round` (0 for the anchors), `move`, `level`, `m_llm`, `m_final`, `decision`, `reason`, `outcome` and `status` (constitutional for the 24 anchors, active for rulings, unverified for a ruling that failed its blind recheck and is no longer shown).
+- **parameters_used.json**: `{name: {value, label, source}}` for every `dm_params.json` entry the run read. Labels and their meaning: [config-reference.md](config-reference.md), section 2.
 
 ### effects_applied.csv
 Every effect that actually changed the simulation: `round`, `scenario_id`, `target`, `op`, `value`, `firm_id`, `market_id`, `note`, `clipped`, `spend_after_cash_gate` (investments: the amount a firm could afford).

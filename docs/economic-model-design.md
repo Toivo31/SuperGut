@@ -156,7 +156,7 @@ Each month, every firm proposes one free-text move, LLMs imagine 3 to 6 joint ou
 
 **Money is conserved on average.** An uplift per difficulty level makes the list price the average realised cost: at full coverage, the reference firm gets one euro of list value per euro spent, counting failures and overruns. A clever move can do better by a capped factor (1.34 for routine up to 3.0 for very hard moves). Every funded move can fail, and the same move in the same state gets the same odds whatever its wording.
 
-**What Slice 1 leaves out.** There is no separate rater yet, so every move that needs a roll is rated "standard" and counts as in the firm's domain; difficulty ratings come with Slice 2. Multi-month project clocks, debt and financing, and contests between firms chasing the same target come later. The odds, uplifts and the set-parameter list prices are defaults to be fitted to base rates (DM spec criteria 8 and 9).
+**What the DM leaves out.** With the rater off, every move that needs a roll is rated "standard" and counts as in the firm's domain. Tier 1 (`configs/dm_dynamics.json`) adds the rater and the d20 difficulty ladder; see [dm-overview.md](dm-overview.md). Multi-month project clocks, debt and financing, and contests between firms chasing the same target come later. The odds, uplifts and the set-parameter list prices are defaults to be fitted to base rates (DM spec criteria 8 and 9).
 
 ## Calibration and set parameters
 

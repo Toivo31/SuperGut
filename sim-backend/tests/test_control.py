@@ -1,6 +1,7 @@
 """Human controls (docs/control-protocol.md): pause points, human moves, replay, CLI and HTTP API.
 All runs use the mock LLM and the DM, so they are free and deterministic."""
 import json
+import math
 import os
 import subprocess
 import sys
@@ -256,3 +257,24 @@ def test_http_api_pause_move_resume(tmp_path):
         assert _req(U + "/runs/ui/pause", "POST")[0] == 409
     finally:
         srv.shutdown()
+
+
+@pytest.mark.parametrize("rec,msg", [
+    ({"target": "interest_rate_pct_yr", "op": "set", "value": "nan"}, "finite"),
+    ({"target": "fx_usd_per_eur", "op": "mul", "value": "inf"}, "finite"),
+    ({"target": "growth_pct_yr", "op": "set", "value": -200}, "out of range"),
+    ({"target": "expenditure", "op": "set", "value": -50}, "out of range"),
+    ({"target": "expenditure", "op": "mul", "value": 0}, "above 0"),
+    ({"target": "tariff_pct", "op": "add", "value": 1e6}, "out of range"),
+    ({"target": "market_access", "op": "set", "value": 3, "firm_id": "F1"}, "out of range"),
+])
+def test_bad_shock_values_rejected(rec, msg):
+    recs, errs = C.validate_record({"kind": "shock", "round": 1, **rec}, ["F1", "F2"], ["M1"])
+    assert not recs and any(msg in e for e in errs), errs
+
+
+def test_growth_shock_floor(tmp_path):
+    plan = [{"kind": "shock", "target": "growth_pct_yr", "op": "add", "value": -50, "round": r} for r in (1, 2, 3)]
+    sim = run(tmp_path, rounds=3, control={"interventions": plan})
+    assert sim.state["exogenous"]["M1"]["growth_pct_yr"] >= -99.0
+    assert all(math.isfinite(p) for r in sim.history for p in r["markets"]["M1"]["prices"])
