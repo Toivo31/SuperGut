@@ -2,7 +2,7 @@
 
 > **Current setup (2026-11-28, DM tier 1 merged).** The live demo runs the DM with the rater on (`sim-backend/configs/dm_dynamics.json`). In that mode the request does **not** carry the DM's difficulty, odds, coverage or code priors. Estimating how likely each scenario is belongs to the decision model alone. The DM's own view is kept in `export/ratings.json` for the audit. The fields marked *rater off only* below appear only with `dm.enabled` on and `dm.dynamics.rater` off. See [dm-overview.md](dm-overview.md).
 
-Snapshot of the online doc https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf (2026-11-28, updated for the dungeon-master design, schema 0.2). The online doc is the editable master. Related: [technical-spec.md](technical-spec.md), [output-protocol.md](output-protocol.md), [dm-spec.md](dm-spec.md).
+Snapshot of the online doc https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf (2026-11-28, updated for the dungeon-master design, schema 0.2). This repo copy is the current version; the online doc may lag behind. Related: [technical-spec.md](technical-spec.md), [output-protocol.md](output-protocol.md), [dm-spec.md](dm-spec.md).
 
 ## Brief
 

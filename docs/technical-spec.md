@@ -128,43 +128,11 @@ In the legacy flow each round makes 5 LLM calls: 3 firms in parallel, then the g
 
 ## Parameters and modelling choices
 
-Every value lives in `sim/config.py` and can be overridden with a JSON config file. Source key: data = Vireon dataset Dec 2025 to Nov 2026; lit = research reports in `docs/research/`; set parameter = our choice. The full table with reasons is in [economic-model-design.md](economic-model-design.md#calibration-and-set-parameters).
+The parameter list is no longer kept here, to avoid three copies drifting apart:
 
-| Parameter | Value | Source |
-| --- | --- | --- |
-| Firms N | 3, identical at start | set parameter |
-| Round length | 1 month | set parameter |
-| Markets | 1 (code supports several) | set parameter |
-| Equipment revenue per firm | EUR 28.82M a month | data |
-| Equipment gross margin | 31.6% | data |
-| Service gross profit | EUR 7.15M a month | data |
-| Operating margin (sets fixed cost) | 10% | set parameter |
-| Share per firm | 5% | set parameter |
-| Demand elasticity sigma | 3.32, calibrated to the margin | data + model |
-| Capacity curve kappa, rho | 1.0, 10 | lit (soft cap) |
-| Base utilisation | 60%, calibrated to pass-through | set parameter |
-| Base market access | 0.9 | set parameter |
-| Market growth | 3%/yr | data (Europe pumps 2.8-3.1%) |
-| Interest rate | 3%/yr | set parameter |
-| FX | 1.16 USD/EUR, exposure 0 | data (ECB); neutral by default |
-| Capacity depreciation, lag | 10%/yr, 1 round | lit |
-| Capex per unit of capacity | 6 months of base unit cost | set parameter |
-| Knowledge depreciation, lag, noise | 15%/yr, 12 months, sd 0.3 | lit; noise set parameter |
-| Knowledge elasticities (mc, appeal) | 0.08 (about 20%/yr R&D return) each | lit (0.08 split) |
-| R&D intensity | 3% of revenue | set parameter |
-| Customer churn | 17%/yr | lit + data |
-| Access elasticity to customer base | 0.3 | set parameter |
-| Starting cash | 3 months of revenue | set parameter |
-| Discount rate | 8%/yr | set parameter |
-| Scenarios per round | 3-6 | design |
-| Apply mode | sample (EV optional) | design |
-| Effect limits | mul 0.5-2.0; investment ≤ 2 months, wildcard ≤ 0.25 months of revenue | set parameter |
-| Preview horizon | 120 months | set parameter |
-| DM list prices (cost, fixed cost, customer base, access) | EUR 4.1M, 2.45M, 3.2M per 1%; k = 60 | set parameter (DM spec midpoints) |
-| DM band cuts, ladder step, coverage cap | −1/0/+1, 1 logit, 4× | set parameter (DM spec) |
-| DM partial share, fail-forward share | 50%, 10% | set parameter (DM spec) |
-| LLM model, temperature | mistral-nemo, 0.7 | cheapest reliable |
-| LLM budget | $0.10 per run | set parameter |
+- **Every key, default and source:** [config-reference.md](config-reference.md), generated from `sim/config.py` and `sim/data/dm_params.json`.
+- **Every state variable, what it affects and what can change it:** [sim-variables.md](sim-variables.md).
+- **Why each value was chosen** (data, literature or set parameter): the calibration table in [economic-model-design.md](economic-model-design.md).
 
 Units are EUR million per month for money, and normalised units for quantity, where base marginal cost is 1.0 per unit.
 
@@ -172,12 +140,13 @@ Units are EUR million per month for money, and normalised units for quantity, wh
 
 ```
 cd sim-backend
-pip install numpy scipy requests jsonschema pytest
+pip install -r requirements.txt
 export OPENROUTER_API_KEY=...               # or put it in sim-backend/.openrouter_key (git-ignored)
 python run.py --rounds 3                    # live LLM calls
 python run.py --mock --rounds 3             # canned LLM output, no network, no cost
 python run.py --apply-mode ev --decision random
-python -m pytest tests                      # 63 tests, about 3 minutes (under 1 minute with -n auto)
+python run.py --mock --rounds 3 --config configs/dm_dynamics.json   # the live DM setup
+python -m pytest tests                      # about 155 tests, no LLM calls (add -n auto to run in parallel)
 ```
 
 Tests come in five files: `test_sim.py` (plumbing and schemas), `test_economics.py` (Nash correctness, steady state, cash ledger, pass-through and shock directions), `test_shocks.py` (8 dynamic shocks whose predictions were committed in `docs/testing/shock-tests.md` before they ran), `test_export.py` (the export files) and `test_integration.py` (cross-module checks: broken decision-model replies, effect bounds, investment timing, preview against realised NPV, EV against sampling, firm symmetry, N firms, two markets, failed-run export and the round call log; see `docs/testing/audit-2026-11-28.md`). Each run also writes `llm_calls_round_NNN.json` with every LLM call's full system prompt, user message, raw reply and parsed output; `python tools/render_llm_log.py runs/<run_id>` renders them into `llm_call_log.md`. The API key is replaced by `<redacted>` in `config.json`.

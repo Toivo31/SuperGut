@@ -1,26 +1,52 @@
 # Documentation index
 
-Start with the design documents; everything else supports them. Where a document has an online Claude Doc, that is the editable master and the Markdown file here is a snapshot kept in step with it.
+Start with [sim-variables.md](sim-variables.md), then go to the section for your role. The Markdown files in this repo are the current versions. The online Claude Docs linked below were the first drafts, and some lag behind the repo.
 
-## Design (current)
+## Start here
+
+How the simulation works: what state it has, the monthly loop, and why each modelling choice was made.
 
 | Document | What it answers | Online master |
 | --- | --- | --- |
+| [sim-variables.md](sim-variables.md) | Every state variable (global exogenous, firm inputs, stocks, outputs, DM rulebook, event pool), its default, what it affects and what can change it, with a dependency diagram | repo only |
 | [technical-spec.md](technical-spec.md) | How the backend works: decision-model interface, round loop, equations, stocks, parameters, outputs, open issues | [Simulation backend: technical spec](https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg) |
-| [decision-model-handoff.md](decision-model-handoff.md) | For the decision-model builder: exact inputs and outputs, how to plug in (Python class, HTTP, off), errors and fallback | [Decision model handoff](https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf) |
+| [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
+
+## For the UI builder
+
+Read `demo-live-hookup.md` first. The other two are the full reference for the export files and the API.
+
+| Document | What it answers | Online master |
+| --- | --- | --- |
+| [demo-live-hookup.md](demo-live-hookup.md) | For the demo builder: start a live run from the UI, pause it, enter a firm's move or a shock, and draw the export | (repo only) |
 | [output-protocol.md](output-protocol.md) | For the demo builder: the run output folder (`runs/<run_id>/export/`), every file and field, units, timing, suggested visuals | [Simulation output protocol](https://claude.ai/artifact/8ZwjuQ2tv8f6EQb9fyvKAZ) |
+| [control-protocol.md](control-protocol.md) | Human controls, built: pause a run, write a firm's move by hand, inject exogenous shocks, and the HTTP API a UI uses (`serve.py`, `ctl.py`). Section 13 lists what differs from the design | [Simulation control protocol](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn) |
+
+## For the decision-model builder
+
+| Document | What it answers | Online master |
+| --- | --- | --- |
+| [decision-model-handoff.md](decision-model-handoff.md) | For the decision-model builder: exact inputs and outputs, how to plug in (Python class, HTTP, off), errors and fallback | [Decision model handoff](https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf) |
+| [project-calm.md](project-calm.md) | Project CALM, the experimental learned scorer (30M head on a Qwen3-8B encoder): weights, MLX inference on Apple Silicon (`mac_inference/`), the opt-in simulation bridge. Scores are uncalibrated for market outcomes | Repo only |
+| [strategic_decision_simulation.pdf](strategic_decision_simulation.pdf) ([LaTeX source](strategic_decision_simulation.tex)) | Half-page note on the learned transition scorer: the scoring interface and the causal-scenario data pipeline. Proposal; no trained scorer or measured results yet | PDF in repo only |
+
+## The dungeon master (DM)
+
+`dm-overview.md` describes the DM as built. The spec and the Slice 1 results are kept because the tests and pass criteria cite them.
+
+| Document | What it answers | Online master |
+| --- | --- | --- |
 | [dm-overview.md](dm-overview.md) | **Start here for the DM:** its parts, one month step by step, who decides what, how to audit it, what is built and planned | [How the DM works](https://claude.ai/artifact/LTscmMwZNcL6ynYZfKpXv9) |
 | [dm-yardstick.md](dm-yardstick.md) | Where every list price comes from: formula, numbers, sources and the weakest link per input | repo only |
-| [control-protocol.md](control-protocol.md) | Human controls, built: pause a run, write a firm's move by hand, inject exogenous shocks, and the HTTP API a UI uses (`serve.py`, `ctl.py`). Section 13 lists what differs from the design | [Simulation control protocol](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn) |
-| [demo-live-hookup.md](demo-live-hookup.md) | For the demo builder: start a live run from the UI, pause it, enter a firm's move or a shock, and draw the export | (repo only) |
-| [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Slice 1 and tier 1 are built; where they differ, dm-overview.md is current | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
-| [dm-results.md](dm-results.md) | Slice 1 results against the 12 pass criteria and the 50-round live run (historical: before the rater and the d20 rulebook) | repo only |
-| [sim-variables.md](sim-variables.md) | **Start here for how the sim works:** every state variable (global exogenous, firm inputs, stocks, outputs, DM rulebook, event pool), its default, what it affects and what can change it, with a dependency diagram | repo only |
+| [dm-spec.md](dm-spec.md) | *Historical build spec.* The dungeon-master spec: code-priced moves, die checks, odds, money conservation, pass criteria. Slice 1 and tier 1 are built; where they differ, dm-overview.md is current | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
+| [dm-results.md](dm-results.md) | *Historical.* Slice 1 results against the 12 pass criteria and the 50-round live run (historical: before the rater and the d20 rulebook) | repo only |
+
+## Reference and tools
+
+| Document | What it answers | Online master |
+| --- | --- | --- |
 | [config-reference.md](config-reference.md) | Every setting: all `config.py` keys with defaults, the DM parameter registry `sim/data/dm_params.json` with labels and sources, the ready-made `configs/`, and every CLI flag | repo only |
-| [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 | [calibration.md](calibration.md) | Optional calibration mode (strategy off): what is fitted to the Vireon data, the frozen 2026 test, and what can and cannot be calibrated | Repo only |
-| [strategic_decision_simulation.pdf](strategic_decision_simulation.pdf) ([LaTeX source](strategic_decision_simulation.tex)) | Half-page note on the learned transition scorer: the scoring interface and the causal-scenario data pipeline. Proposal; no trained scorer or measured results yet | PDF in repo only |
-| [project-calm.md](project-calm.md) | Project CALM, the experimental learned scorer (30M head on a Qwen3-8B encoder): weights, MLX inference on Apple Silicon (`mac_inference/`), the opt-in simulation bridge. Scores are uncalibrated for market outcomes | Repo only |
 
 ## Case data
 
@@ -33,7 +59,7 @@ Start with the design documents; everything else supports them. Where a document
 | Document | What it answers |
 | --- | --- |
 | [testing/shock-tests.md](testing/shock-tests.md) | 8 shocks with predictions committed before running, results, and the re-check of the misses |
-| [testing/llm-run-review.md](testing/llm-run-review.md) | First live LLM runs (mistral-nemo, then Sonnet): what went into and out of each call, problems found, prompt tuning plan ([online](https://claude.ai/artifact/TYREm4uCsZoKa6udvJkn2R)) |
+| [testing/llm-run-review.md](testing/llm-run-review.md) | *Historical, legacy flow before the DM.* First live LLM runs (mistral-nemo, then Sonnet): what went into and out of each call, problems found, prompt tuning plan ([online](https://claude.ai/artifact/TYREm4uCsZoKa6udvJkn2R)) |
 | [testing/audit-2026-11-28.md](testing/audit-2026-11-28.md) | Audit of specs against each other and against the code: what was stale, the 9 bugs found by cross-module tests, run-time profile |
 
 Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-backend/examples/). The test suite runs on GitHub for every pull request ([workflow](../.github/workflows/tests.yml)).
