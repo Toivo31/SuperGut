@@ -1,0 +1,51 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}
+{\fontsize{14}{16}\selectfont\bfseries Strategic Decision Simulation with Language Models\\
+and Learned Transition Scoring}\par
+\vspace{3pt}
+{\small Toivo31 \quad\textit{Technical note}}
+\end{center}
+\vspace{-5pt}
+\textbf{Abstract.} We describe a data-generation pipeline for learning to assess
+candidate consequences in language-model-based strategic simulation. The current
+artifact is training data, not an evaluated simulator or forecasting model.
+
+\textbf{Proposed interface.} Given a textual state $s$, action $a$, candidate outcome
+$o$, and horizon $h$, a scorer $q_\theta(s,a,o,h)$ assesses conditional plausibility.
+It scores outcomes independently rather than selecting actions.
+
+\textbf{Data generation.}
+(1) Extract annotated \texttt{CAUSE} links from the training split of
+MAVEN-ERE~[1], excluding preconditions. A deterministic, archive-pinned pool
+contains 5,000 event-pair seeds from 1,529 documents.
+(2) GLM~5.3~Flash~NVFP4, accessed through Modal Model APIs, adapts each seed into a
+300--700-word pre-action state, an action, a numeric time horizon, and four
+outcomes: a source-aligned consequence, two plausible alternatives, and an obvious
+distractor.
+(3) Programmatic checks enforce schema and flag entity, horizon, and wording
+violations. A separate call to the same model reviews 12 principles and identifies
+the source-aligned outcome from anonymized, reshuffled candidates. The fast policy
+uses one draft and one review; failures are skipped without repair.
+(4) Twenty-four concurrent requests feed persistent checkpoints and automatic
+Hugging Face commits. Records retain source event IDs, assumptions, labels, and
+review history; these metadata are excluded from scorer inputs. Generation targets
+1,000 accepted cases under a token-cost cap, without an application time cutoff.
+
+\textbf{Scope.} Labels encode provenance and plausibility, not calibrated
+probabilities; alternatives are not verified negatives and may co-occur.
+Scorer fine-tuning and comparison with a base model on held-out source-document
+groups remain future work. No performance improvement is claimed.
+
+\vspace{1pt}
+{\footnotesize [1] X.~Wang et al. \textit{MAVEN-ERE: A Unified Large-scale Dataset for
+Event Coreference, Temporal, Causal, and Subevent Relation Extraction.}
+EMNLP, 2022. \href{https://aclanthology.org/2022.emnlp-main.60/}{ACL Anthology}.}
+\end{document}
