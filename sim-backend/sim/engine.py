@@ -379,9 +379,9 @@ class Simulation:
             s["impact_preview"] = self.impact_preview(t, s["effects"], baseline_npv)
         request = {"schema_version": "0.2", "run_id": self.run_id, "round": t, "state": full,
                    "strategic_moves": {f: {"move": m["move"], "rationale": m["rationale"]} for f, m in rec["moves"].items()},
-                   "scenarios": [{k: v for k, v in s.items() if k not in ("lines_llm",)} for s in scenarios],
+                   "scenarios": [{k: v for k, v in s.items() if k not in self._request_hidden_keys()} for s in scenarios],
                    "apply_mode": S["apply_mode"],
-                   "dm": {"moves": {f: _dm_move_view(minfo[f]) for f in self.firm_ids},
+                   "dm": {"moves": {f: _dm_move_view(minfo[f], self._dc_internal()) for f in self.firm_ids},
                           "firms": {f: {"headroom": minfo[f]["headroom"], "debt": 0.0,
                                         "open_projects": self._open_projects(f)} for f in self.firm_ids}}}
         try:
@@ -427,6 +427,12 @@ class Simulation:
                 json.dump(used(), fh, indent=1, default=float)
         self._export("running")
         return rec
+
+    def _dc_internal(self):
+        return bool(self.gm and self.gm.rater_on)
+
+    def _request_hidden_keys(self):
+        return ("lines_llm", "code_prior") if self._dc_internal() else ("lines_llm",)
 
     def _open_projects(self, f):
         st = self.state["firms"][f]
@@ -785,8 +791,12 @@ def cap_log_multipliers(effects):
     return out, log
 
 
-def _dm_move_view(mi):
-    """Per-move fields for the decision request (schema 0.2)."""
+def _dm_move_view(mi, dc_internal=False):
+    """Per-move fields for the decision request (schema 0.2). With the rater on (decided 2026-11-28), the DM's
+    difficulty, odds and priors stay internal: the decision model sees the move, its aim and its stakes only."""
+    if dc_internal:
+        keep = ("paraphrase", "aim", "aim_source", "aim_list_value", "allotment", "budget_eur_m", "headroom")
+        return {k: mi.get(k) for k in keep}
     keep = ("paraphrase", "level", "m", "coverage", "aim", "aim_source", "aim_list_value", "list_budget", "u",
             "allotment", "odds", "budget_eur_m", "headroom", "price_multiplier")
     out = {k: mi.get(k) for k in keep}

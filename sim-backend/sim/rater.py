@@ -9,14 +9,17 @@ from .precedents import FEATURES
 RATER_LEVELS = ["routine", "standard", "hard", "very_hard", "near_impossible"]
 
 RATER_SYSTEM = """You are the rules referee of a business strategy game about industrial equipment makers (pumps and
-separators, an EU maker selling in the US). For each strategic move you get a neutral paraphrase, the effect it aims
-at, and the list price of that effect from the game's cost model. You do NOT see who made the move or its budget.
+separators, an EU maker selling in the US). For each strategic move you get a neutral paraphrase, the kind of effect it
+aims at, and how many other firms try something similar this month. You do NOT see who made the move or its budget.
 
 For each move decide two things:
 1. level: how hard it is for a competent mid-size firm to achieve the aimed effect, if fully funded:
    routine (done often, little can go wrong), standard (normal project risk, about even odds),
    hard (ambitious, many things must go right), very_hard (rarely achieved), near_impossible (contradicts physics,
    markets or regulation, e.g. cutting unit cost to zero).
+   These are the D&D difficulty classes: routine DC 10, standard DC 15, hard DC 20, very hard DC 25,
+   near impossible DC 30. When other firms chase the same goal at the same time (the same customers, region,
+   distributors, engineers or suppliers), the move is harder: say so in the level.
 2. multiplier: how the real cost of THIS plan compares with the list price, one of {menu}.
    Below 1 = this plan reaches the effect more cheaply than usual (a clever, specific mechanism that fits the
    situation). Above 1 = dearer than usual (vague, unproven, far from the firm's core). 1 = typical.
@@ -37,8 +40,8 @@ def rater_user(items):
     view = {}
     for k, it in items.items():
         view[k] = {"move": it["move"],
-                   "aims_at": [f"{ln['input']} {ln['direction']} {ln['size_pct']:g}%" for ln in it["aim"]],
-                   "list_price_eur_m": round(it["list_price_eur_m"], 1),
+                   "aims_at": [f"{ln['input']} {ln['direction']}" for ln in it["aim"]] or ["unclear"],
+                   "other_firms_with_similar_moves": it.get("similar", 0),
                    "precedents": [{"id": p["pid"], "move": p["move"], "level": p["level"],
                                    "multiplier": round(p["m_final"], 2), "outcome": p.get("outcome")}
                                   for p in it["precedents"]]}

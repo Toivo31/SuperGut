@@ -27,6 +27,7 @@ from .params import P
 from .precedents import PrecedentBook, signs_of, tokens
 from .precedents import combine as pcombine
 from .rater import make_rater_validator, mock_rater, rater_system, rater_user
+from .rulebook import modifier_points, scenario_mix
 
 # ------------------------------------------------------------------ firm prompt (DM mode)
 FIRM_SYSTEM = """You are the CEO of firm {firm_id}, one of {n} similar industrial equipment makers (pumps and
@@ -116,6 +117,51 @@ def events_text(ev):
     lines.append("An outside_event scenario must tell the story of these facts or risks. It changes no numbers: the "
                  "game applies event effects itself.")
     return "\n".join(lines)
+
+
+def guessed_aim(move):
+    inp = guess_input(move or "")
+    return [{"input": inp, "direction": "down" if inp in ("marginal_cost", "fixed_cost") else "up"}] if inp else []
+
+
+def collisions(guessed, roll):
+    """Groups of firms whose moves aim at the same input this month (e.g. everyone expanding market access)."""
+    by = {}
+    for f in roll:
+        for a in guessed.get(f, []):
+            by.setdefault(a["input"], []).append(f)
+    return {k: v for k, v in by.items() if len(v) > 1}
+
+
+def scenario_plan_dc(roll, k, mix, coll):
+    """Tier 1 plan: the rater's DC sets how many scenarios show each move working (D&D check, sim/rulebook.py).
+    Every move keeps at least one success scenario and one shortfall scenario."""
+    lines = [f"PLAN: write exactly {k} scenarios. One is quiet (driver \"none\", every roll move \"success\"). "
+             "One is driven by something no firm chose (outside_event or rival_reaction).",
+             "Each move has a difficulty set by the referee. Tag it success or success_with_cost in EXACTLY the number "
+             "of scenarios given (the quiet one counts), and partial or failure in the rest, with a cause tied to that firm:"]
+    for f in roll:
+        mx = mix[f]
+        lines.append(f"- {f}: {mx['level'].replace('_', ' ')} (DC {mx['dc']}): works in {mx['success_like']} of {k}, "
+                     f"falls short in {mx['shortfall']}.")
+    if coll:
+        groups = "; ".join(f"{', '.join(v)} all aim at {i.replace('_', ' ')}" for i, v in coll.items())
+        lines.append(f"INTERACTIONS: {groups}. At least one scenario must show these moves colliding: competing for the "
+                     "same customers, distributors, engineers or suppliers, so costs rise, timelines slip or one firm "
+                     "gets there first. Use driver \"rival_reaction\" or \"moves\" and name the firms.")
+    else:
+        lines.append("Moves affect each other: where one firm's move changes another's chances, show it.")
+    return "\n".join(lines)
+
+
+def mix_check(scenarios, mix):
+    """Soft check: each move's number of working scenarios is within one of the DC target. Re-asked, never templated."""
+    v = []
+    for f, mx in mix.items():
+        got = sum(1 for s in scenarios if s["tags"].get(f) in SUCCESS_TAGS)
+        if abs(got - mx["success_like"]) > 1:
+            v.append(f"DC mix: {f} works in {got} scenarios, the plan says {mx['success_like']}")
+    return v
 
 
 def scenario_plan(roll, kmax):
@@ -449,21 +495,32 @@ class DungeonMaster:
         sysmsg = NARRATOR_SYSTEM.format(n=len(sim.firm_ids), kmin=kmin, kmax=kmax,
                                         recent=", ".join(sorted(recent)) or "none")
         sysmsg += "\n\nROLL MOVES (need tags): " + (", ".join(roll) or "none")
-        sysmsg += "\n\n" + scenario_plan(roll, kmax)
+        guessed = {f: guessed_aim(nm[f]["move"]) for f in sim.firm_ids}
+        ratings, mix = {}, {}
+        if self.rater_on:   # the DC is set before the story: it shapes how many scenarios of each outcome exist
+            ratings = self.rate(t, nm, guessed)
+            for f in roll:
+                lvl = ratings[f]["level"] if f in ratings else C["default_level"]
+                m = stock_modifier(sim, f, [a["input"] for a in guessed[f]], C, nm[f]["budget_eur_m"])["m"]
+                mix[f] = {"level": lvl, "dc": P("dc_table").get(lvl), "modifier_points": modifier_points(m - C["reference_m"]),
+                          **scenario_mix(lvl, modifier_points(m - C["reference_m"]), kmax)}
+            sysmsg += "\n\n" + scenario_plan_dc(roll, kmax, mix, collisions(guessed, roll))
+        else:
+            sysmsg += "\n\n" + scenario_plan(roll, kmax)
         if self.events_on and events is not None:
             sysmsg += "\n\n" + events_text(events)
-        log = {"reasks": 0, "die_check": [], "template_filled": []}
+        log = {"reasks": 0, "die_check": [], "template_filled": [], "dc_mix": mix}
         val = lambda d: validate_narrator(d, kmin, kmax, roll)   # noqa: E731
         fb = {"scenarios": [], "_fallback": True}
         gen, _ = llm.call_json("dm_narrator", sysmsg, narrator_user(public, moves_view), val, fb)
         sc = gen["scenarios"]
-        viol = die_check(sc, roll, funded, recent, kmin, kmax)
+        viol = die_check(sc, roll, funded, recent, kmin, kmax) + mix_check(sc, mix)
         log["die_check"].append(viol)
         if viol and C["max_reasks"] > 0:
             log["reasks"] = 1
             gen2, _ = llm.call_json("dm_narrator", sysmsg, narrator_user(public, moves_view, viol), val, fb)
             if gen2["scenarios"]:
-                v2 = die_check(gen2["scenarios"], roll, funded, recent, kmin, kmax)
+                v2 = die_check(gen2["scenarios"], roll, funded, recent, kmin, kmax) + mix_check(gen2["scenarios"], mix)
                 log["die_check"].append(v2)
                 if len(v2) <= len(viol):
                     sc, viol = gen2["scenarios"], v2
@@ -475,7 +532,10 @@ class DungeonMaster:
             for s in sc:
                 if nm[f]["no_roll"]:
                     s["tags"][f] = "success"
-        log["die_check_passed"] = not log["die_check"][-1]
+        log["die_check_passed"] = not [v for v in log["die_check"][-1] if not v.startswith("DC mix")]
+        log["dc_mix_result"] = {f: {"target": mx["success_like"],
+                                    "got": sum(1 for s in sc if s["tags"].get(f) in SUCCESS_TAGS)}
+                                for f, mx in mix.items()}
         for s in sc:
             if s["driver"] in ("rival_reaction", "outside_event"):
                 self.recent_types.append((t, s["event_type"]))
@@ -489,9 +549,8 @@ class DungeonMaster:
             got = mp.get(s["scenario_id"], {"lines": [], "rejected": []})
             s["lines_llm"], s["rejected"] = got["lines"], list(got["rejected"])
 
-        # rate (rater LLM + precedent book), price and weigh
+        # price the aims the mapper found, with the rating set before the story
         aims = {f: self.aim_for(f, sc, nm[f]) for f in sim.firm_ids}
-        ratings = self.rate(t, nm, aims) if self.rater_on else {}
         move_info = self.price_moves(nm, sc, aims, ratings)
         for s in sc:
             s["effects"], s["lines"] = self.build_effects(t, s, nm, move_info)
@@ -608,16 +667,17 @@ class DungeonMaster:
     def rate(self, t, nm, aims):
         """Rater LLM call (blind: labels, paraphrases, no budgets), then code bounds each multiplier."""
         from .yardstick import LEVEL_D
-        firms = [f for f in self.sim.firm_ids if not nm[f]["no_roll"] and aims[f][0]]
+        firms = [f for f in self.sim.firm_ids if not nm[f]["no_roll"]]
         if not firms:
             return {}
         order = list(self.rate_rng.permutation(firms))
         labels = {f: "ABCDEFGHIJ"[i] for i, f in enumerate(order)}
         items = {}
         for f in order:
-            aim = aims[f][0]
+            aim = aims[f]
             items[labels[f]] = {"move": nm[f]["move_stripped"], "aim": aim,
-                                "list_price_eur_m": sum(self.ys.price(f, ln["input"], ln["size_pct"]) for ln in aim),
+                                "similar": sum(1 for g in firms if g != f and aims[g] and aims[f]
+                                               and aims[g][0]["input"] == aims[f][0]["input"]),
                                 "precedents": self.book.retrieve(nm[f]["move_stripped"], aim, t)}
         lab = [labels[f] for f in order]
         fb = {k: {"level": self.cfg["default_level"], "multiplier": 1.0, "decision": "novel", "precedent_id": None,

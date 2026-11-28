@@ -186,3 +186,40 @@ def test_dynamics_off_leaves_slice1_unchanged(tmp_path):
     sim.run()
     assert sim.events is None and sim.gm.book is None
     assert all(m["level"] in ("standard", "no_roll") for r in sim.history for m in r["dm"]["moves"].values())
+
+
+# ------------------------------------------------------------------ D&D rulebook and DC kept inside the DM
+def test_d20_check_matches_dnd_table():
+    from sim.rulebook import d20_bands, scenario_mix
+    p = d20_bands("standard", 4)              # DC 15, +4: meet it on 11+ -> 50%
+    assert p["success"] == pytest.approx(0.5) and p["success_with_cost"] == pytest.approx(0.1)
+    assert p["partial"] == pytest.approx(0.1) and p["failure"] == pytest.approx(0.3)
+    assert sum(d20_bands("hard", 4).values()) == pytest.approx(1.0)
+    assert d20_bands("near_impossible", 4)["success"] == 0.0
+    m = scenario_mix("near_impossible", 4, 6)
+    assert m["success_like"] == 1 and m["shortfall"] == 5    # a long shot still gets its success scenario
+    assert scenario_mix("routine", 4, 6)["success_like"] == 5
+
+
+def test_dc_shapes_plan_and_stays_out_of_the_request(tmp_path):
+    cfg = load_config(None, {"llm": {"mock": True}, "output_dir": str(tmp_path), "rounds": 2,
+                             "dm": {"enabled": True, "odds_model": "d20", "dynamics": {"rater": True, "events": True}}})
+    sim = Simulation(cfg, run_id="dc")
+    sim.run()
+    r = sim.history[-1]
+    assert r["dm"]["log"]["dc_mix"], "the DC plan was not built"
+    req = json.load(open(os.path.join(str(tmp_path), "dc", r["decision_request_file"])))
+    for f, mv in req["dm"]["moves"].items():
+        assert not {"level", "odds", "coverage", "m"} & set(mv), mv.keys()
+    assert all("code_prior" not in s for s in req["scenarios"])
+    nar = [c for c in sim.llm.calls if c["role"] == "dm_narrator"][-1]
+    assert "DC " in nar["system"] and "works in" in nar["system"]
+
+
+def test_collisions_reach_the_narrator():
+    from sim.dm import collisions, guessed_aim, scenario_plan_dc
+    g = {f: guessed_aim("Open a distributor network in a new US region") for f in ("F1", "F2", "F3")}
+    coll = collisions(g, ["F1", "F2", "F3"])
+    assert coll == {"market_access": ["F1", "F2", "F3"]}
+    mix = {f: {"level": "standard", "dc": 15, "success_like": 4, "shortfall": 2} for f in g}
+    assert "INTERACTIONS" in scenario_plan_dc(["F1", "F2", "F3"], 6, mix, coll)

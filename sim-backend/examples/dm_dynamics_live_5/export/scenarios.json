@@ -1,0 +1,4535 @@
+[
+ {
+  "round": 1,
+  "chosen_scenario": "s5",
+  "scenarios": [
+   {
+    "scenario_id": "s1",
+    "cause": "all firms increased production capacity simultaneously",
+    "driver": "moves",
+    "event_type": "customer",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "All firms successfully increased their production capacity as planned, meeting the growing demand in the market.",
+    "narrative": "With each firm boosting their production capabilities, they managed to capture the attention of customers eager for more industrial equipment. The market saw a surge in orders, benefiting all three companies as they fulfilled their commitments on time.",
+    "title": "Production Capacity Increase",
+    "source": "narrator",
+    "lines_llm": [],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     }
+    ],
+    "code_prior": 1.2665688756420809e-85,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 24.489516783204067,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 24.489502677734322,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 24.48949005106158,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s2",
+    "cause": "supply disruptions at F1",
+    "driver": "moves",
+    "event_type": "logistics",
+    "tags": {
+     "F1": "partial",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "F1 faced unexpected supply disruptions that delayed some of their production capacity expansion, while F2 and F3 executed their plans effectively.",
+    "narrative": "F1's effort to increase production capacity was hampered by delays in receiving necessary materials, resulting in only partial completion of their expansion. Meanwhile, F2 and F3 managed to ramp up their production, capitalizing on the opportunity to attract new customers.",
+    "title": "Supply Disruptions Impact F1",
+    "source": "narrator",
+    "lines_llm": [],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 15.864911242603515,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "partial: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 15.864911242603515
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     }
+    ],
+    "code_prior": 0.2101020514433649,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -0.3658972117735857,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 25.374321163550576,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 25.37430762462543,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s3",
+    "cause": "supply disruptions at F2",
+    "driver": "moves",
+    "event_type": "logistics",
+    "tags": {
+     "F1": "success",
+     "F2": "failure",
+     "F3": "success"
+    },
+    "mechanism": "F2 experienced significant supply chain issues that completely hindered their production capacity increase, whereas F1 and F3 successfully scaled up.",
+    "narrative": "F2's plans fell flat due to logistical challenges that left them unable to expand production as intended. In contrast, F1 and F3 successfully increased their output, allowing them to seize a larger share of customers looking for immediate delivery.",
+    "title": "Logistical Challenges for F2",
+    "source": "narrator",
+    "lines_llm": [],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 1.97,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "failure: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "failure",
+      "share": 0.06208670095518015,
+      "eur_m": 1.97
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     }
+    ],
+    "code_prior": 0.28989794855663575,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 26.26731335528052,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -24.419804560869466,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 26.267305208783114,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s4",
+    "cause": "growing demand for industrial equipment",
+    "driver": "none",
+    "event_type": "none",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "The high demand in the market enabled all firms to meet their production targets without additional complications.",
+    "narrative": "As the demand for industrial equipment soared, all three firms found themselves well-positioned to meet the needs of their customers. Their simultaneous efforts to ramp up production paid off as they delivered on their commitments seamlessly.",
+    "title": "Steady Growth in Demand",
+    "source": "narrator",
+    "lines_llm": [],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     }
+    ],
+    "code_prior": 1.2665688756420809e-85,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 24.489516783204067,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 24.489502677734322,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 24.48949005106158,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s5",
+    "cause": "increased competition leading to higher costs",
+    "driver": "rival_reaction",
+    "event_type": "customer",
+    "tags": {
+     "F1": "success_with_cost",
+     "F2": "success_with_cost",
+     "F3": "success_with_cost"
+    },
+    "mechanism": "The simultaneous moves by all firms increased competition for suppliers and resources, causing cost overruns for their production expansions.",
+    "narrative": "As all three firms sought to increase their production capacity, they inadvertently drove up the costs of materials and labor. While each firm managed to expand, they all faced budgetary constraints due to the competitive race, leading to higher overall project expenses.",
+    "title": "Competitive Pressure on Production Plans",
+    "source": "narrator",
+    "lines_llm": [],
+    "rejected": [],
+    "overrun": {
+     "F1": {
+      "multiplier": 4.419527096121955,
+      "extra_eur_m": 67.36468379360231
+     },
+     "F2": {
+      "multiplier": 1.0831501107362318,
+      "extra_eur_m": 1.638057181503715
+     },
+     "F3": {
+      "multiplier": 1.3104615827678234,
+      "extra_eur_m": 6.116093180526061
+     }
+    },
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success_with_cost: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -87.06468379360231,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget + overrun",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success_with_cost: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -21.338057181503714,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget + overrun",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success_with_cost: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -25.81609318052606,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget + overrun",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     }
+    ],
+    "code_prior": 0.09999999999999998,
+    "probability": 0.16666666666666666,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -58.29041482046807,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -87.06468379360231,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 22.47660431895565,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -21.338057181503714,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 16.973834270402335,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -25.81609318052606,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s6",
+    "cause": "supply disruptions at F3",
+    "driver": "moves",
+    "event_type": "logistics",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "partial"
+    },
+    "mechanism": "F3's production capacity increase was hindered by supply chain issues, limiting their ability to fully meet the growing demand.",
+    "narrative": "F3 encountered unexpected delays in sourcing key components, which slowed their production capacity increase. While F1 and F2 successfully expanded, F3 could only partially meet their targets, missing out on potential sales opportunities.",
+    "title": "Challenges in Supply Chain for F3",
+    "source": "narrator",
+    "lines_llm": [],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 31.72982248520703,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 15.864911242603515,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "partial: code: budget at list price",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 31.72982248520703
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 2.271674110204091,
+      "kind": "funded",
+      "cause_quote": "code: budget at list price",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 15.864911242603515
+     }
+    ],
+    "code_prior": 0.39999999999999936,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 25.37432683730151,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 25.374312811104232,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -0.36591155720668667,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 2,
+  "chosen_scenario": "s3",
+  "scenarios": [
+   {
+    "scenario_id": "s1",
+    "cause": "F1's production capacity increase in M1",
+    "driver": "moves",
+    "event_type": "none",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "Each firm successfully boosts production capacity to meet demand, resulting in improved market shares for all.",
+    "narrative": "All three firms successfully execute their plans to increase production capacity and expand market reach. As a result, they collectively satisfy the growing demand in M1, leading to a stable market environment.",
+    "title": "Production Capacity Increases",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase production capacity"
+     },
+     {
+      "firm_id": "F2",
+      "input": "customer_base",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "regional sales and service expansion"
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase product appeal"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: increase production capacity",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 16.095288461538463,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "customer_base",
+      "note": "success: regional sales and service expansion",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 39.09892493180492,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: increase product appeal",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase production capacity",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     },
+     {
+      "firm_id": "F2",
+      "input": "customer_base",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "regional sales and service expansion",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 16.095288461538463
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase product appeal",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 39.09892493180492
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -12.245390497113135,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 16.511674757569608,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 26.95523405059862,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.3,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s2",
+    "cause": "F2's targeted sales expansion falters due to logistics issues",
+    "driver": "moves",
+    "event_type": "logistics",
+    "tags": {
+     "F1": "success",
+     "F2": "failure",
+     "F3": "success_with_cost"
+    },
+    "mechanism": "F2 struggles with logistics, undermining their sales expansion efforts, while F1 and F3 manage to successfully implement their plans.",
+    "narrative": "While F1 and F3 manage to ramp up production effectively, F2 faces unexpected logistics challenges that delay their regional expansion. This setback prevents F2 from capturing the expected customer base, resulting in a failure of their move while others succeed, albeit with some costs for F3.",
+    "title": "Logistics Challenge for F2",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "ramp up production effectively"
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "manage to ramp up production effectively"
+     }
+    ],
+    "rejected": [],
+    "overrun": {
+     "F3": {
+      "multiplier": 1.165865827960167,
+      "extra_eur_m": 3.201210479631225
+     }
+    },
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: increase production capacity",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 0.63,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "customer_base",
+      "note": "failure: regional sales and service expansion",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 39.09892493180492,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success_with_cost: increase product appeal",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -22.501210479631226,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget + overrun",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase production capacity",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     },
+     {
+      "firm_id": "F2",
+      "input": "customer_base",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "regional sales and service expansion",
+      "tag": "failure",
+      "share": 0.03914188934888972,
+      "eur_m": 0.63
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase product appeal",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 39.09892493180492
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -11.823493240054972,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -9.600180009009705,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 23.412299049976582,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -22.501210479631226,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s3",
+    "cause": "Supply disruptions affecting F1's production",
+    "driver": "outside_event",
+    "event_type": "supply",
+    "tags": {
+     "F1": "partial",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "Supply disruptions hinder F1's ability to fully meet its production goals, while F2 and F3 navigate their expansions without major issues.",
+    "narrative": "F1 experiences supply disruptions that limit their production capacity increase, leading to a partial success in their effort. Meanwhile, F2 and F3 successfully implement their strategies, allowing them to capture additional market share while F1 struggles to keep pace.",
+    "title": "Supply Disruptions Impact F1",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "down",
+      "size_pct": 5,
+      "kind": "external",
+      "cause_quote": "Supply disruptions affecting F1's production"
+     },
+     {
+      "firm_id": "F2",
+      "input": "customer_base",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "navigate their expansions without major issues"
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "navigate their expansions without major issues"
+     }
+    ],
+    "rejected": [
+     {
+      "line": {
+       "firm_id": "F1",
+       "input": "capacity",
+       "direction": "down",
+       "size_pct": 5,
+       "kind": "external",
+       "cause_quote": "Supply disruptions affecting F1's production"
+      },
+      "reason": "outside effects come only from the event pool"
+     }
+    ],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 9.851003223638,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "partial: increase production capacity",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 16.095288461538463,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "customer_base",
+      "note": "success: regional sales and service expansion",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 39.09892493180492,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: increase product appeal",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase production capacity",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 9.851003223638
+     },
+     {
+      "firm_id": "F2",
+      "input": "customer_base",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "regional sales and service expansion",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 16.095288461538463
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase product appeal",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 39.09892493180492
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.16666666666666666,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -18.69887319433724,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 17.064307349948308,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 27.504402762973882,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.3,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s4",
+    "cause": "F3's appeal enhancements lead to resource competition with F1",
+    "driver": "rival_reaction",
+    "event_type": "rival",
+    "tags": {
+     "F1": "success_with_cost",
+     "F2": "success",
+     "F3": "partial"
+    },
+    "mechanism": "F3's efforts to enhance product appeal compete directly with F1's strategy, causing resource strain and delays in delivery for F3.",
+    "narrative": "As F3 attempts to improve its product appeal, it inadvertently competes for the same resources as F1, leading to delays in F3's execution and a partial success. F1, on the other hand, manages to complete its production increase but incurs additional costs due to the competition for resources.",
+    "title": "Resource Competition in Market",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "complete its production increase"
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "down",
+      "size_pct": 5,
+      "kind": "external",
+      "cause_quote": "competes for the same resources as F1"
+     }
+    ],
+    "rejected": [
+     {
+      "line": {
+       "firm_id": "F1",
+       "input": "fixed_cost",
+       "direction": "up",
+       "size_pct": 5,
+       "kind": "funded",
+       "cause_quote": "incurs additional costs due to competition for resources"
+      },
+      "reason": "funded lines must improve the firm's own input"
+     }
+    ],
+    "overrun": {
+     "F1": {
+      "multiplier": 1.165600748861995,
+      "extra_eur_m": 0.0
+     }
+    },
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success_with_cost: increase production capacity",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 16.095288461538463,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "customer_base",
+      "note": "success: regional sales and service expansion",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.54946246590246,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "partial: increase product appeal",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "external: competes for the same resources as F1",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase production capacity",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     },
+     {
+      "firm_id": "F2",
+      "input": "customer_base",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "regional sales and service expansion",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 16.095288461538463
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase product appeal",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 19.54946246590246
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "down",
+      "size_pct": 5,
+      "kind": "external",
+      "cause_quote": "competes for the same resources as F1"
+     }
+    ],
+    "code_prior": 0.013269920074405039,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -8.65673844389778,
+      "delta_profit_from_x": 0.020027503507634492,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 19.882766346642825,
+      "delta_profit_from_x": 0.020027503764332266,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -60.975332842930015,
+      "delta_profit_from_x": -0.4301337692525351,
+      "one_off_money": -19.3,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s5",
+    "cause": "Increased demand for industrial equipment",
+    "driver": "none",
+    "event_type": "none",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "The overall market demand for industrial equipment continues to rise, allowing all firms to succeed in their strategies without complications.",
+    "narrative": "With a steady increase in demand for industrial equipment in M1, all three firms successfully implement their plans. Their enhanced production capacities and market strategies align well with customer needs, resulting in a favorable outcome for everyone involved.",
+    "title": "Steady Demand Supports All Firms",
+    "source": "narrator",
+    "lines_llm": [],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: increase production capacity",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 16.095288461538463,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "customer_base",
+      "note": "success: regional sales and service expansion",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 39.09892493180492,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: increase product appeal",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase production capacity",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     },
+     {
+      "firm_id": "F2",
+      "input": "customer_base",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "regional sales and service expansion",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 16.095288461538463
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase product appeal",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 39.09892493180492
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -12.245390497113135,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 16.511674757569608,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 26.95523405059862,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.3,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s6",
+    "cause": "F3's marketing efforts clash with F1's appeal strategies",
+    "driver": "moves",
+    "event_type": "rival",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "failure"
+    },
+    "mechanism": "F3's marketing strategies lead to a misallocation of resources, causing a failure in their planned appeal enhancements due to direct competition with F1.",
+    "narrative": "F3's attempts to enhance product appeal fall short as they miscalculate their resources in the face of competition from F1. Meanwhile, F1 and F2 successfully navigate their respective strategies, benefiting from F3's missteps in the competitive landscape.",
+    "title": "F3's Marketing Miscalculation",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "navigate their respective strategies"
+     },
+     {
+      "firm_id": "F2",
+      "input": "customer_base",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "navigate their respective strategies"
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "down",
+      "size_pct": 10,
+      "kind": "external",
+      "cause_quote": "miscalculate their resources"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: increase production capacity",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 16.095288461538463,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "customer_base",
+      "note": "success: regional sales and service expansion",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 1.9300000000000002,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "failure: increase product appeal",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     },
+     {
+      "target": "appeal",
+      "op": "mul",
+      "value": 0.9,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "external: miscalculate their resources",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase production capacity",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     },
+     {
+      "firm_id": "F2",
+      "input": "customer_base",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "regional sales and service expansion",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 16.095288461538463
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "increase product appeal",
+      "tag": "failure",
+      "share": 0.04936197103542472,
+      "eur_m": 1.9300000000000002
+     },
+     {
+      "firm_id": "F3",
+      "input": "appeal",
+      "direction": "down",
+      "size_pct": 10,
+      "kind": "external",
+      "cause_quote": "miscalculate their resources"
+     }
+    ],
+    "code_prior": 0.9867300799255949,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -4.6658752401988295,
+      "delta_profit_from_x": 0.040918065248011004,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 23.63058348904417,
+      "delta_profit_from_x": 0.04091806527205222,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -151.89965895743376,
+      "delta_profit_from_x": -0.8640075196591752,
+      "one_off_money": -19.3,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 3,
+  "chosen_scenario": "s5",
+  "scenarios": [
+   {
+    "cause": "No new event; every firm carries out its plan.",
+    "driver": "none",
+    "event_type": "none",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "Moves play out as planned.",
+    "narrative": "A quiet month. Each firm carries out its plan and nothing outside changes.",
+    "title": "A quiet month",
+    "source": "template",
+    "scenario_id": "s1",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan"
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan"
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 20.687106769639797,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -31.05,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 20.687106769639797
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -28.5478673788499,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -31.05,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -12.069331147103753,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -7.9781663933351865,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "cause": "F1's project team runs into execution problems.",
+    "driver": "moves",
+    "event_type": "none",
+    "tags": {
+     "F1": "partial",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "Key people at F1 are stretched, so only part of the move is delivered.",
+    "narrative": "F1's move is scaled back after execution problems; only part of it is delivered.",
+    "title": "F1 falls short",
+    "source": "template",
+    "scenario_id": "s2",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "only part of it is delivered"
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan"
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 10.343553384819899,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "partial: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -31.05,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 10.343553384819899
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     }
+    ],
+    "code_prior": 1.0,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -34.201446963400144,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -31.05,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -11.553147865741494,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -7.464202589084721,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "cause": "F2's project team runs into execution problems.",
+    "driver": "moves",
+    "event_type": "none",
+    "tags": {
+     "F1": "success",
+     "F2": "partial",
+     "F3": "success"
+    },
+    "mechanism": "Key people at F2 are stretched, so only part of the move is delivered.",
+    "narrative": "F2's move is scaled back after execution problems; only part of it is delivered.",
+    "title": "F2 falls short",
+    "source": "template",
+    "scenario_id": "s3",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan"
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "only part of it is delivered"
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 20.687106769639797,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -31.05,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 9.851003223638,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "partial: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 20.687106769639797
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 9.851003223638
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -27.92460668413878,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -31.05,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -18.81843696040039,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -7.375298831490454,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "cause": "F3's project team runs into execution problems.",
+    "driver": "moves",
+    "event_type": "none",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "partial"
+    },
+    "mechanism": "Key people at F3 are stretched, so only part of the move is delivered.",
+    "narrative": "F3's move is scaled back after execution problems; only part of it is delivered.",
+    "title": "F3 falls short",
+    "source": "template",
+    "scenario_id": "s4",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan"
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan"
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "only part of it is delivered"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 20.687106769639797,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -31.05,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 9.851003223638,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "partial: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 20.687106769639797
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 9.851003223638
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.2,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -27.780013498533094,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -31.05,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -11.323689660887908,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -16.62037822108107,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "cause": "A shipping disruption delays component deliveries to all firms.",
+    "driver": "outside_event",
+    "event_type": "logistics",
+    "tags": {
+     "F1": "success_with_cost",
+     "F2": "success_with_cost",
+     "F3": "success_with_cost"
+    },
+    "mechanism": "Late components slow every firm's projects and raise their cost.",
+    "narrative": "A shipping disruption delays components across the industry; projects go ahead late and over budget.",
+    "title": "Component deliveries slip",
+    "source": "template",
+    "scenario_id": "s5",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "marginal_cost",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "external",
+      "cause_quote": "A shipping disruption delays component deliveries"
+     },
+     {
+      "firm_id": "F2",
+      "input": "marginal_cost",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "external",
+      "cause_quote": "A shipping disruption delays component deliveries"
+     },
+     {
+      "firm_id": "F3",
+      "input": "marginal_cost",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "external",
+      "cause_quote": "A shipping disruption delays component deliveries"
+     }
+    ],
+    "rejected": [
+     {
+      "line": {
+       "firm_id": "F1",
+       "input": "marginal_cost",
+       "direction": "up",
+       "size_pct": 5,
+       "kind": "external",
+       "cause_quote": "A shipping disruption delays component deliveries"
+      },
+      "reason": "outside effects come only from the event pool"
+     },
+     {
+      "line": {
+       "firm_id": "F2",
+       "input": "marginal_cost",
+       "direction": "up",
+       "size_pct": 5,
+       "kind": "external",
+       "cause_quote": "A shipping disruption delays component deliveries"
+      },
+      "reason": "outside effects come only from the event pool"
+     },
+     {
+      "line": {
+       "firm_id": "F3",
+       "input": "marginal_cost",
+       "direction": "up",
+       "size_pct": 5,
+       "kind": "external",
+       "cause_quote": "A shipping disruption delays component deliveries"
+      },
+      "reason": "outside effects come only from the event pool"
+     }
+    ],
+    "overrun": {
+     "F1": {
+      "multiplier": 0.8527783199795269,
+      "extra_eur_m": 0.0
+     },
+     "F2": {
+      "multiplier": 1.4474619220165246,
+      "extra_eur_m": 0.0
+     },
+     "F3": {
+      "multiplier": 1.2424772601985323,
+      "extra_eur_m": 0.0
+     }
+    },
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 20.687106769639797,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success_with_cost: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -31.05,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success_with_cost: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 19.702006447276,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success_with_cost: each firm carries out its plan",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -19.7,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 20.687106769639797
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "each firm carries out its plan",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 19.702006447276
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.2,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -28.5478673788499,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -31.05,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -12.069331147103753,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -7.9781663933351865,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -19.7,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 4,
+  "chosen_scenario": "s5",
+  "scenarios": [
+   {
+    "scenario_id": "s1",
+    "cause": "F1's production increase collides with F2's and F3's efforts, leading to resource strain.",
+    "driver": "moves",
+    "event_type": "none",
+    "tags": {
+     "F1": "partial",
+     "F2": "failure",
+     "F3": "failure"
+    },
+    "mechanism": "F1's production increase is only partially successful due to resource constraints and rising costs, while F2 and F3 fail to implement their planned moves in time.",
+    "narrative": "F1 manages to increase production slightly, but not enough to meet demand as delays and cost overruns plague F2 and F3's efforts. This results in a missed opportunity for all three firms as they struggle to adapt to the sudden increase in competition.",
+    "title": "Production Challenges Ahead",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 2,
+      "kind": "funded",
+      "cause_quote": "F1 manages to increase production slightly"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 11.373603041417164,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "partial: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -12.449154072728799,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 1.7100000000000002,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "failure: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -17.1,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 3.02,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "failure: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -30.2,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 11.373603041417164
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "failure",
+      "share": 0.07890290050942432,
+      "eur_m": 1.7100000000000002
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "failure",
+      "share": 0.13934898218623476,
+      "eur_m": 3.02
+     }
+    ],
+    "code_prior": 1.0,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -10.404276244780021,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -12.449154072728799,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -20.631384110707927,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -17.1,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -35.22499210678541,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -30.2,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s2",
+    "cause": "F2's R&D investment does not yield immediate results, while F1 and F3 capitalize on increased production.",
+    "driver": "moves",
+    "event_type": "customer",
+    "tags": {
+     "F1": "success_with_cost",
+     "F2": "failure",
+     "F3": "success_with_cost"
+    },
+    "mechanism": "F2's investment in R&D takes longer to pay off, causing them to lose ground to the more agile moves by F1 and F3, which both see partial success but at a higher cost than expected.",
+    "narrative": "F2 falls short in its R&D efforts, unable to enhance product appeal quickly enough. Meanwhile, F1 and F3 successfully ramp up their production but incur higher operational costs, leading to a temporary boost in market share at the expense of profitability.",
+    "title": "R&D Delays Impact Market",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "F1 and F3 successfully ramp up their production"
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "F1 and F3 successfully ramp up their production"
+     }
+    ],
+    "rejected": [
+     {
+      "line": {
+       "firm_id": "F1",
+       "input": "marginal_cost",
+       "direction": "up",
+       "size_pct": 10,
+       "kind": "funded",
+       "cause_quote": "incur higher operational costs"
+      },
+      "reason": "funded lines must improve the firm's own input"
+     },
+     {
+      "line": {
+       "firm_id": "F3",
+       "input": "marginal_cost",
+       "direction": "up",
+       "size_pct": 10,
+       "kind": "funded",
+       "cause_quote": "incur higher operational costs"
+      },
+      "reason": "funded lines must improve the firm's own input"
+     }
+    ],
+    "overrun": {
+     "F1": {
+      "multiplier": 0.8471782695849818,
+      "extra_eur_m": 0.0
+     },
+     "F3": {
+      "multiplier": 0.9527680501670982,
+      "extra_eur_m": 0.0
+     }
+    },
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 22.747206082834328,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success_with_cost: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -12.449154072728799,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 1.7100000000000002,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "failure: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -17.1,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 21.6722070920036,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success_with_cost: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -30.2,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 22.747206082834328
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "failure",
+      "share": 0.07890290050942432,
+      "eur_m": 1.7100000000000002
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 21.6722070920036
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -7.4044782016749195,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -12.449154072728799,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -22.16768632387698,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -17.1,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -22.682297615514244,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -30.2,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s3",
+    "cause": "A US rival's anti-dumping petition against F3 raises concerns about their market stability.",
+    "driver": "outside_event",
+    "event_type": "regulation",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "failure"
+    },
+    "mechanism": "The uncertainty created by the anti-dumping petition hampers F3's ability to execute its plans, while F1 and F2 manage to increase their production capacities successfully in the meantime.",
+    "narrative": "F3 is thrown into disarray as the anti-dumping petition causes uncertainty about their operations. In contrast, F1 and F2 capitalize on this situation, successfully increasing their production capacities and capturing the attention of potential customers while F3 struggles.",
+    "title": "Regulatory Uncertainties Loom",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "F1 and F2 manage to increase their production capacities successfully"
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "F1 and F2 manage to increase their production capacities successfully"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 22.747206082834328,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -12.449154072728799,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 21.6722070920036,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -17.1,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 3.02,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "failure: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -30.2,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 22.747206082834328
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 21.6722070920036
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "failure",
+      "share": 0.13934898218623476,
+      "eur_m": 3.02
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -7.2005173151356985,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -12.449154072728799,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -10.645373509244564,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -17.1,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -36.57360035675731,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -30.2,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s4",
+    "cause": "F3 expands its market reach but faces delays in production.",
+    "driver": "moves",
+    "event_type": "customer",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "partial"
+    },
+    "mechanism": "F3's expansion plan is only partially successful due to production delays, while F1 and F2 manage to meet their goals effectively.",
+    "narrative": "F3 attempts to expand into M2 but runs into production issues that limit its ability to provide new offerings. Meanwhile, F1 and F2 thrive as they successfully meet their production and R&D goals, keeping their customer engagement strong in M1.",
+    "title": "Mixed Expansion Outcomes",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "F1 and F2 manage to meet their goals effectively"
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "F1 and F2 manage to meet their goals effectively"
+     },
+     {
+      "firm_id": "F3",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 2,
+      "kind": "funded",
+      "cause_quote": "F3 expands its market reach"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 22.747206082834328,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -12.449154072728799,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 21.6722070920036,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -17.1,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 10.8361035460018,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "partial: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -30.2,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 22.747206082834328
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 21.6722070920036
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 10.8361035460018
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -7.74977452989765,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -12.449154072728799,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -11.181847348989095,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -17.1,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -30.714096303436918,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -30.2,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s5",
+    "cause": "All firms execute their moves as planned without external disruptions.",
+    "driver": "none",
+    "event_type": "none",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "With no external factors impacting operations, all firms successfully implement their planned increases in production and R&D investments.",
+    "narrative": "This month, F1, F2, and F3 all successfully execute their strategies as intended, increasing their production capacities and enhancing product offerings. The market remains stable, allowing each firm to strengthen its position without any unexpected disruptions.",
+    "title": "Stable Operations Continue",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended"
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended"
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended"
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 22.747206082834328,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -12.449154072728799,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 21.6722070920036,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -17.1,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 21.6722070920036,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -30.2,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 22.747206082834328
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 21.6722070920036
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 21.6722070920036
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.16666666666666666,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -8.417116162140474,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -12.449154072728799,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -11.833661992562156,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -17.1,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -23.67308492624113,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -30.2,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s6",
+    "cause": "F1's production increase directly competes with F2's R&D investment, driving up costs for both.",
+    "driver": "rival_reaction",
+    "event_type": "finance",
+    "tags": {
+     "F1": "success_with_cost",
+     "F2": "partial",
+     "F3": "failure"
+    },
+    "mechanism": "F1's aggressive move forces F2 to overspend in R&D to keep up, while F3 fails to react effectively, leading to a partial success for F2.",
+    "narrative": "F1's capacity increase creates a competitive pressure that causes F2 to overspend on R&D to improve their offerings. However, the pressure proves too much for F3, which falls short in their goals, leading to a chaotic market response.",
+    "title": "Competitive Pressures Rise",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "F1's capacity increase creates a competitive pressure"
+     }
+    ],
+    "rejected": [
+     {
+      "line": {
+       "firm_id": "F2",
+       "input": "marginal_cost",
+       "direction": "up",
+       "size_pct": 5,
+       "kind": "funded",
+       "cause_quote": "overspend in R&D to keep up"
+      },
+      "reason": "funded lines must improve the firm's own input"
+     }
+    ],
+    "overrun": {
+     "F1": {
+      "multiplier": 1.163792866090669,
+      "extra_eur_m": 0.0
+     }
+    },
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 22.747206082834328,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "success_with_cost: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -12.449154072728799,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 10.8361035460018,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "partial: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -17.1,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 3.02,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "capacity",
+      "note": "failure: successfully execute their strategies as intended",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -30.2,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "success_with_cost",
+      "share": 1.0,
+      "eur_m": 22.747206082834328
+     },
+     {
+      "firm_id": "F2",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 10.8361035460018
+     },
+     {
+      "firm_id": "F3",
+      "input": "capacity",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "successfully execute their strategies as intended",
+      "tag": "failure",
+      "share": 0.13934898218623476,
+      "eur_m": 3.02
+     }
+    ],
+    "code_prior": 0.0,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -6.68919390783924,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -12.449154072728799,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -15.813612214293926,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -17.1,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": -36.09744760994943,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -30.2,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ },
+ {
+  "round": 5,
+  "chosen_scenario": "s1",
+  "scenarios": [
+   {
+    "scenario_id": "s1",
+    "cause": "F1 successfully expanded market reach in M2.",
+    "driver": "moves",
+    "event_type": "customer",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "F1's expansion tapped into a new customer base in M2, enhancing its market presence.",
+    "narrative": "F1's efforts to expand its market reach in M2 paid off, resulting in a substantial increase in customer inquiries. Both F2 and F3 also benefited from the increased visibility of the market, leading to a successful month for all firms.",
+    "title": "Market Expansion Across Firms",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "F1 successfully expanded market reach in M2."
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market."
+     },
+     {
+      "firm_id": "F3",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market."
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 7.262369865423599,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "success: F1 successfully expanded market reach in M2.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -4.5089658606046585,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 66.425,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -26.0,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 10.147100591715978,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "F1 successfully expanded market reach in M2.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 7.262369865423599
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 66.425
+     },
+     {
+      "firm_id": "F3",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 10.147100591715978
+     }
+    ],
+    "code_prior": 0.16666666666666666,
+    "probability": 0.16666666666666666,
+    "chosen": true,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 6.049045998061729,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -4.5089658606046585,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 62.93029254445537,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -26.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 9.732005430738695,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s2",
+    "cause": "F2's R&D investment did not yield expected improvements in product appeal.",
+    "driver": "moves",
+    "event_type": "customer",
+    "tags": {
+     "F1": "partial",
+     "F2": "failure",
+     "F3": "success"
+    },
+    "mechanism": "F2's R&D efforts fell short, leading to a lack of new product features that could attract higher-margin customers.",
+    "narrative": "Despite investing heavily in R&D, F2 struggled to deliver new product features that appealed to customers, resulting in a disappointing month. F1 managed to increase its market share in M2, while F3's existing appeal helped maintain its customer base.",
+    "title": "Challenges in R&D Outcomes",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "F1 managed to increase its market share in M2."
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 3.6311849327117995,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "partial: F1 successfully expanded market reach in M2.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -4.5089658606046585,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 2.6,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "failure: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -26.0,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 10.147100591715978,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "F1 successfully expanded market reach in M2.",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 3.6311849327117995
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "failure",
+      "share": 0.03914188934888973,
+      "eur_m": 2.6
+     },
+     {
+      "firm_id": "F3",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 10.147100591715978
+     }
+    ],
+    "code_prior": 0.16666666666666666,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 1.8568496698668469,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -4.5089658606046585,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": -28.97733747769348,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -26.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 13.96055353557665,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s3",
+    "cause": "F3 successfully expanded its market reach in M2, unlocking new regional potential.",
+    "driver": "moves",
+    "event_type": "customer",
+    "tags": {
+     "F1": "partial",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "F3's strategic decision to expand its market reach in M2 enabled it to capitalize on emerging trends in customer demand.",
+    "narrative": "F3's expansion into M2 was met with enthusiasm from new customers, leading to a successful month. F2's R&D investment also attracted some attention, although F1's efforts were hampered by supply issues, resulting in only partial success.",
+    "title": "Growth in New Regional Markets",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F3",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "F3 successfully expanded its market reach in M2."
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 3.6311849327117995,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "partial: F1 successfully expanded market reach in M2.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -4.5089658606046585,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 66.425,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -26.0,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 10.147100591715978,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "F1 successfully expanded market reach in M2.",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 3.6311849327117995
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 66.425
+     },
+     {
+      "firm_id": "F3",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 10.147100591715978
+     }
+    ],
+    "code_prior": 0.16666666666666666,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -2.0564196126472325,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -4.5089658606046585,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 63.3355414603775,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -26.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 10.13978205893693,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s4",
+    "cause": "Supply disruptions affected F1's ability to deliver on its expansion plans.",
+    "driver": "outside_event",
+    "event_type": "supply",
+    "tags": {
+     "F1": "failure",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "The supply chain disruptions limited F1's capacity to execute its planned market expansion in M2.",
+    "narrative": "F1 faced unexpected supply chain issues that derailed its market expansion efforts, leading to failure in the month. Meanwhile, F2 and F3 capitalized on F1's challenges, gaining traction and improving their standings in the market.",
+    "title": "Supply Chain Disruptions Impact",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "capacity",
+      "direction": "down",
+      "size_pct": 10,
+      "kind": "external",
+      "cause_quote": "Supply disruptions affected F1's ability to deliver on its expansion plans."
+     }
+    ],
+    "rejected": [
+     {
+      "line": {
+       "firm_id": "F1",
+       "input": "capacity",
+       "direction": "down",
+       "size_pct": 10,
+       "kind": "external",
+       "cause_quote": "Supply disruptions affected F1's ability to deliver on its expansion plans."
+      },
+      "reason": "outside effects come only from the event pool"
+     }
+    ],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 0.4508965860604659,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "failure: F1 successfully expanded market reach in M2.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -4.5089658606046585,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 66.425,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -26.0,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 10.147100591715978,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "F1 successfully expanded market reach in M2.",
+      "tag": "failure",
+      "share": 0.06208670095518001,
+      "eur_m": 0.4508965860604659
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 66.425
+     },
+     {
+      "firm_id": "F3",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 10.147100591715978
+     }
+    ],
+    "code_prior": 0.16666666666666666,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -9.605309061732896,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -4.5089658606046585,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 63.71408559532438,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -26.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 10.520687979473792,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s5",
+    "cause": "No significant events occurred this month, allowing firms to execute their plans as intended.",
+    "driver": "none",
+    "event_type": "none",
+    "tags": {
+     "F1": "success",
+     "F2": "success",
+     "F3": "success"
+    },
+    "mechanism": "With no external challenges or disruptions, all firms executed their strategies smoothly, leading to success across the board.",
+    "narrative": "This month saw a rare period of stability in the market, allowing F1, F2, and F3 to implement their strategies without interference. Each firm successfully executed their plans, contributing to steady operations and market presence.",
+    "title": "Stable Operations Month",
+    "source": "narrator",
+    "lines_llm": [],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 7.262369865423599,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "success: F1 successfully expanded market reach in M2.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -4.5089658606046585,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 66.425,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -26.0,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 10.147100591715978,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "F1 successfully expanded market reach in M2.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 7.262369865423599
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 66.425
+     },
+     {
+      "firm_id": "F3",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 10.147100591715978
+     }
+    ],
+    "code_prior": 0.16666666666666666,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": 6.049045998061729,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -4.5089658606046585,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 62.93029254445537,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -26.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 9.732005430738695,
+      "delta_profit_from_x": 0.0,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     }
+    }
+   },
+   {
+    "scenario_id": "s6",
+    "cause": "The competitive landscape shifted as F1's expansion faltered, leading F2 to capitalize on its R&D improvements.",
+    "driver": "rival_reaction",
+    "event_type": "customer",
+    "tags": {
+     "F1": "partial",
+     "F2": "success",
+     "F3": "partial"
+    },
+    "mechanism": "F2 responded effectively to F1's struggles, leveraging its improved product appeal to gain market share.",
+    "narrative": "As F1's market reach in M2 faced challenges, F2 seized the opportunity to promote its enhanced product features. While F3 also saw some success, it couldn't fully capitalize on the situation, resulting in a mixed month for them.",
+    "title": "Competitive Landscape Shifts",
+    "source": "narrator",
+    "lines_llm": [
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "down",
+      "size_pct": 5,
+      "kind": "external",
+      "cause_quote": "As F1's market reach in M2 faced challenges."
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "F2 seized the opportunity to promote its enhanced product features."
+     }
+    ],
+    "rejected": [],
+    "effects": [
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 3.6311849327117995,
+      "firm_id": "F1",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "partial: F1 successfully expanded market reach in M2.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -4.5089658606046585,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "F1 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 66.425,
+      "firm_id": "F2",
+      "market_id": "all",
+      "input": "appeal",
+      "note": "success: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -26.0,
+      "firm_id": "F2",
+      "market_id": "all",
+      "note": "F2 move budget",
+      "clipped": false
+     },
+     {
+      "target": "dm_funded",
+      "op": "add",
+      "value": 5.073550295857989,
+      "firm_id": "F3",
+      "market_id": "all",
+      "input": "market_access",
+      "note": "partial: Both F2 and F3 also benefited from the increased visibility of the market.",
+      "clipped": false
+     },
+     {
+      "target": "dm_cash",
+      "op": "add",
+      "value": -6.3,
+      "firm_id": "F3",
+      "market_id": "all",
+      "note": "F3 move budget",
+      "clipped": false
+     },
+     {
+      "target": "market_access",
+      "op": "mul",
+      "value": 0.95,
+      "firm_id": "F1",
+      "market_id": "all",
+      "note": "external: As F1's market reach in M2 faced challenges.",
+      "clipped": false
+     }
+    ],
+    "lines": [
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "F1 successfully expanded market reach in M2.",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 3.6311849327117995
+     },
+     {
+      "firm_id": "F2",
+      "input": "appeal",
+      "direction": "up",
+      "size_pct": 5,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "success",
+      "share": 1.0,
+      "eur_m": 66.425
+     },
+     {
+      "firm_id": "F3",
+      "input": "market_access",
+      "direction": "up",
+      "size_pct": 10,
+      "kind": "funded",
+      "cause_quote": "Both F2 and F3 also benefited from the increased visibility of the market.",
+      "tag": "partial",
+      "share": 0.5,
+      "eur_m": 5.073550295857989
+     },
+     {
+      "firm_id": "F1",
+      "input": "market_access",
+      "direction": "down",
+      "size_pct": 5,
+      "kind": "external",
+      "cause_quote": "As F1's market reach in M2 faced challenges."
+     }
+    ],
+    "code_prior": 0.16666666666666666,
+    "probability": 0.16666666666666666,
+    "chosen": false,
+    "impact_preview": {
+     "F1": {
+      "delta_npv_horizon": -68.35850364667681,
+      "delta_profit_from_x": -0.4369004933241065,
+      "one_off_money": -4.5089658606046585,
+      "horizon_months": 120
+     },
+     "F2": {
+      "delta_npv_horizon": 67.22479926765948,
+      "delta_profit_from_x": 0.02254809942997582,
+      "one_off_money": -26.0,
+      "horizon_months": 120
+     },
+     "F3": {
+      "delta_npv_horizon": 2.9025883116787554,
+      "delta_profit_from_x": 0.022240094733426474,
+      "one_off_money": -6.3,
+      "horizon_months": 120
+     }
+    }
+   }
+  ]
+ }
+]

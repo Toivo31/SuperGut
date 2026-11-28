@@ -1,0 +1,563 @@
+[
+ {
+  "round": 1,
+  "fired": [],
+  "state": {
+   "tariff_state": 0,
+   "uncertainty_high": false,
+   "escalation_until": 0
+  },
+  "draws": [
+   {
+    "round": 1,
+    "mechanism": "uncertainty",
+    "firm_id": null,
+    "p": 0.028,
+    "draw": 0.15576736725778817,
+    "outcome": false,
+    "detail": {
+     "was_high": false
+    }
+   },
+   {
+    "round": 1,
+    "mechanism": "tariff_regime",
+    "firm_id": null,
+    "p": 0.025000000000000022,
+    "draw": 0.17540804762498474,
+    "outcome": false,
+    "detail": {
+     "from_pp": 0,
+     "to_pp": 0,
+     "row": [
+      0.975,
+      0.02,
+      0.005
+     ],
+     "uncertainty_x": 1.0,
+     "escalation_x": 1.0
+    }
+   },
+   {
+    "round": 1,
+    "mechanism": "ad_petition",
+    "firm_id": "F1",
+    "p": 0.0030000000000000014,
+    "draw": 0.4303654619482804,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.0,
+     "covariate_logit": 0.0
+    }
+   },
+   {
+    "round": 1,
+    "mechanism": "supply_disruption",
+    "firm_id": "F1",
+    "p": 0.0075,
+    "draw": 0.18563123684874305,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.6000000021453894
+    }
+   },
+   {
+    "round": 1,
+    "mechanism": "ad_petition",
+    "firm_id": "F2",
+    "p": 0.0030000000000000014,
+    "draw": 0.8926667562486624,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.0,
+     "covariate_logit": 0.0
+    }
+   },
+   {
+    "round": 1,
+    "mechanism": "supply_disruption",
+    "firm_id": "F2",
+    "p": 0.0075,
+    "draw": 0.03785951030615731,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.5999999909139575
+    }
+   },
+   {
+    "round": 1,
+    "mechanism": "ad_petition",
+    "firm_id": "F3",
+    "p": 0.0030000000000000014,
+    "draw": 0.8655085734555429,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.0,
+     "covariate_logit": 0.0
+    }
+   },
+   {
+    "round": 1,
+    "mechanism": "supply_disruption",
+    "firm_id": "F3",
+    "p": 0.0075,
+    "draw": 0.052627824057967176,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.6000000005790135
+    }
+   }
+  ]
+ },
+ {
+  "round": 2,
+  "fired": [],
+  "state": {
+   "tariff_state": 0,
+   "uncertainty_high": false,
+   "escalation_until": 0
+  },
+  "draws": [
+   {
+    "round": 2,
+    "mechanism": "uncertainty",
+    "firm_id": null,
+    "p": 0.028,
+    "draw": 0.5628912880062058,
+    "outcome": false,
+    "detail": {
+     "was_high": false
+    }
+   },
+   {
+    "round": 2,
+    "mechanism": "tariff_regime",
+    "firm_id": null,
+    "p": 0.025000000000000022,
+    "draw": 0.6862001243439315,
+    "outcome": false,
+    "detail": {
+     "from_pp": 0,
+     "to_pp": 0,
+     "row": [
+      0.975,
+      0.02,
+      0.005
+     ],
+     "uncertainty_x": 1.0,
+     "escalation_x": 1.0
+    }
+   },
+   {
+    "round": 2,
+    "mechanism": "ad_petition",
+    "firm_id": "F1",
+    "p": 0.0030000000000000014,
+    "draw": 0.05113925910267192,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.0,
+     "covariate_logit": 0.0
+    }
+   },
+   {
+    "round": 2,
+    "mechanism": "supply_disruption",
+    "firm_id": "F1",
+    "p": 0.0075,
+    "draw": 0.06847367993038911,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.6012593800478587
+    }
+   },
+   {
+    "round": 2,
+    "mechanism": "ad_petition",
+    "firm_id": "F2",
+    "p": 0.0030000000000000014,
+    "draw": 0.13588621314698424,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.0,
+     "covariate_logit": 0.0
+    }
+   },
+   {
+    "round": 2,
+    "mechanism": "supply_disruption",
+    "firm_id": "F2",
+    "p": 0.0075,
+    "draw": 0.8553961937983298,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.6012593807459619
+    }
+   },
+   {
+    "round": 2,
+    "mechanism": "ad_petition",
+    "firm_id": "F3",
+    "p": 0.0030000000000000014,
+    "draw": 0.7253300717326093,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.0,
+     "covariate_logit": 0.0
+    }
+   },
+   {
+    "round": 2,
+    "mechanism": "supply_disruption",
+    "firm_id": "F3",
+    "p": 0.0075,
+    "draw": 0.215267792078783,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.601259392171281
+    }
+   }
+  ]
+ },
+ {
+  "round": 3,
+  "fired": [],
+  "state": {
+   "tariff_state": 0,
+   "uncertainty_high": false,
+   "escalation_until": 0
+  },
+  "draws": [
+   {
+    "round": 3,
+    "mechanism": "uncertainty",
+    "firm_id": null,
+    "p": 0.028,
+    "draw": 0.08545529541939134,
+    "outcome": false,
+    "detail": {
+     "was_high": false
+    }
+   },
+   {
+    "round": 3,
+    "mechanism": "tariff_regime",
+    "firm_id": null,
+    "p": 0.025000000000000022,
+    "draw": 0.1825341553989943,
+    "outcome": false,
+    "detail": {
+     "from_pp": 0,
+     "to_pp": 0,
+     "row": [
+      0.975,
+      0.02,
+      0.005
+     ],
+     "uncertainty_x": 1.0,
+     "escalation_x": 1.0
+    }
+   },
+   {
+    "round": 3,
+    "mechanism": "ad_petition",
+    "firm_id": "F1",
+    "p": 0.00299793975260098,
+    "draw": 0.7474464362744503,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": -0.00048324149912182257,
+     "covariate_logit": -0.0006890514978152851
+    }
+   },
+   {
+    "round": 3,
+    "mechanism": "supply_disruption",
+    "firm_id": "F1",
+    "p": 0.0075,
+    "draw": 0.23728597350342195,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.6025214882510513
+    }
+   },
+   {
+    "round": 3,
+    "mechanism": "ad_petition",
+    "firm_id": "F2",
+    "p": 0.0029979397608802505,
+    "draw": 0.6914996191536907,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": -0.0004832395565119718,
+     "covariate_logit": -0.0006890487278576884
+    }
+   },
+   {
+    "round": 3,
+    "mechanism": "supply_disruption",
+    "firm_id": "F2",
+    "p": 0.0075,
+    "draw": 0.6153168782375329,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.6025214786692589
+    }
+   },
+   {
+    "round": 3,
+    "mechanism": "ad_petition",
+    "firm_id": "F3",
+    "p": 0.002997939714746479,
+    "draw": 0.29090338651572,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": -0.0004832503811290634,
+     "covariate_logit": -0.000689064162622266
+    }
+   },
+   {
+    "round": 3,
+    "mechanism": "supply_disruption",
+    "firm_id": "F3",
+    "p": 0.0075,
+    "draw": 0.1624031934001875,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.6025214789934442
+    }
+   }
+  ]
+ },
+ {
+  "round": 4,
+  "fired": [
+   {
+    "round": 4,
+    "event_id": "ad_petition",
+    "firm_id": "F3",
+    "text": "A US rival files an anti-dumping petition against F3. It is expected to fail.",
+    "detail": {
+     "duty_pp": null,
+     "duty_draw": 0.751012128534793
+    }
+   }
+  ],
+  "state": {
+   "tariff_state": 0,
+   "uncertainty_high": false,
+   "escalation_until": 0
+  },
+  "draws": [
+   {
+    "round": 4,
+    "mechanism": "uncertainty",
+    "firm_id": null,
+    "p": 0.028,
+    "draw": 0.9379799125511065,
+    "outcome": false,
+    "detail": {
+     "was_high": false
+    }
+   },
+   {
+    "round": 4,
+    "mechanism": "tariff_regime",
+    "firm_id": null,
+    "p": 0.025000000000000022,
+    "draw": 0.22875569820904185,
+    "outcome": false,
+    "detail": {
+     "from_pp": 0,
+     "to_pp": 0,
+     "row": [
+      0.975,
+      0.02,
+      0.005
+     ],
+     "uncertainty_x": 1.0,
+     "escalation_x": 1.0
+    }
+   },
+   {
+    "round": 4,
+    "mechanism": "ad_petition",
+    "firm_id": "F1",
+    "p": 0.003014470318484189,
+    "draw": 0.7664434217702929,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.003384792656796476,
+     "covariate_logit": 0.004826357947727011
+    }
+   },
+   {
+    "round": 4,
+    "mechanism": "supply_disruption",
+    "firm_id": "F1",
+    "p": 0.0075,
+    "draw": 0.6661927827190175,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.5786407046966516
+    }
+   },
+   {
+    "round": 4,
+    "mechanism": "ad_petition",
+    "firm_id": "F2",
+    "p": 0.0030474418807295194,
+    "draw": 0.6411801053436473,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.011037146036297463,
+     "covariate_logit": 0.015737808159548727
+    }
+   },
+   {
+    "round": 4,
+    "mechanism": "supply_disruption",
+    "firm_id": "F2",
+    "p": 0.0075,
+    "draw": 0.7815029187846074,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.6103280900459749
+    }
+   },
+   {
+    "round": 4,
+    "mechanism": "ad_petition",
+    "firm_id": "F3",
+    "p": 0.0029937091608761607,
+    "draw": 0.002168258773797893,
+    "outcome": true,
+    "detail": {
+     "share_growth_12m": -0.0014765871400526098,
+     "covariate_logit": -0.002105457793580179
+    }
+   },
+   {
+    "round": 4,
+    "mechanism": "supply_disruption",
+    "firm_id": "F3",
+    "p": 0.0075,
+    "draw": 0.6566650711443452,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.6033638486689039
+    }
+   }
+  ]
+ },
+ {
+  "round": 5,
+  "fired": [],
+  "state": {
+   "tariff_state": 0,
+   "uncertainty_high": false,
+   "escalation_until": 0
+  },
+  "draws": [
+   {
+    "round": 5,
+    "mechanism": "uncertainty",
+    "firm_id": null,
+    "p": 0.028,
+    "draw": 0.43272999970729176,
+    "outcome": false,
+    "detail": {
+     "was_high": false
+    }
+   },
+   {
+    "round": 5,
+    "mechanism": "tariff_regime",
+    "firm_id": null,
+    "p": 0.025000000000000022,
+    "draw": 0.6079668278640551,
+    "outcome": false,
+    "detail": {
+     "from_pp": 0,
+     "to_pp": 0,
+     "row": [
+      0.975,
+      0.02,
+      0.005
+     ],
+     "uncertainty_x": 1.0,
+     "escalation_x": 1.0
+    }
+   },
+   {
+    "round": 5,
+    "mechanism": "ad_petition",
+    "firm_id": "F1",
+    "p": 0.0030333494316819205,
+    "draw": 0.1689603684132751,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.007776586569834043,
+     "covariate_logit": 0.011088593660868895
+    }
+   },
+   {
+    "round": 5,
+    "mechanism": "supply_disruption",
+    "firm_id": "F1",
+    "p": 0.0075,
+    "draw": 0.21409281873394181,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.5310862053373318
+    }
+   },
+   {
+    "round": 5,
+    "mechanism": "ad_petition",
+    "firm_id": "F2",
+    "p": 0.003081233959057556,
+    "draw": 0.3486715972926716,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.018794757877775847,
+     "covariate_logit": 0.026799345855609502
+    }
+   },
+   {
+    "round": 5,
+    "mechanism": "supply_disruption",
+    "firm_id": "F2",
+    "p": 0.0075,
+    "draw": 0.0748176323127201,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.562638876714095
+    }
+   },
+   {
+    "round": 5,
+    "mechanism": "ad_petition",
+    "firm_id": "F3",
+    "p": 0.0030233842063761627,
+    "draw": 0.3042701876890651,
+    "outcome": false,
+    "detail": {
+     "share_growth_12m": 0.005461811618483248,
+     "covariate_logit": 0.0077879683001924604
+    }
+   },
+   {
+    "round": 5,
+    "mechanism": "supply_disruption",
+    "firm_id": "F3",
+    "p": 0.0075,
+    "draw": 0.7127860935461592,
+    "outcome": false,
+    "detail": {
+     "utilisation": 0.5556055721354614
+    }
+   }
+  ]
+ }
+]

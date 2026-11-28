@@ -1,5 +1,7 @@
 # Decision model handoff: inputs, outputs and integration
 
+> **Change (2026-11-28, DM tier 1):** when the DM's rater is on, the decision request no longer carries the DM's difficulty, odds, coverage or code priors (`dm.moves[f]` keeps only paraphrase, aim, aim list value, allotment, budget and headroom; `scenarios[].code_prior` is removed). Estimating how likely each scenario is belongs to the decision model alone; the DM's own view is kept in our logs for the audit. The scenarios still carry each firm's outcome tag, the narrative and the impact preview. See [dm-overview.md](dm-overview.md).
+
 Snapshot of the online doc https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf (2026-11-28, updated for the dungeon-master design, schema 0.2). The online doc is the editable master. Related: [technical-spec.md](technical-spec.md), [output-protocol.md](output-protocol.md), [dm-spec.md](dm-spec.md).
 
 ## Brief

@@ -1,0 +1,3 @@
+{
+ "dm": {"enabled": true, "odds_model": "d20", "dynamics": {"rater": true, "events": true}}
+}
