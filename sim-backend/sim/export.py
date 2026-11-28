@@ -290,9 +290,7 @@ def export_run(run_dir, status="complete", out_name="export"):
         _write_csv(os.path.join(out, "interventions.csv"), [{
             "applied_round": x.get("applied_round"), "applied_at": x.get("applied_at"), "id": x.get("id"),
             "kind": x.get("kind"), "firm_id": x.get("firm_id"), "market_id": x.get("market_id"),
-            "target": x.get("target"), "op": x.get("op"), "value": x.get("value"),
-            "move": x.get("move"), "budget_eur_m": x.get("budget_eur_m"), "headline": x.get("headline"),
-            "before": x.get("before"), "after": x.get("after"), "origin": x.get("origin"),
+            "move": x.get("move"), "budget_eur_m": x.get("budget_eur_m"), "origin": x.get("origin"),
             "status": x.get("status"), "reason": x.get("reason"), "line": _iv_line(x)} for x in ivs]
             or [{"applied_round": None, "id": None}])
 
@@ -309,7 +307,7 @@ def export_run(run_dir, status="complete", out_name="export"):
         "effects_applied.csv": "every effect applied to the simulation, one row each",
         "report.html": "human-readable run report (sim/report.py): verdict, charts, turning points, health checks",
         "llm_calls.json": "every LLM call with full system/user prompts, raw reply, parsed output, tokens, cost",
-        **({"interventions.json": "human controls: every move and shock record, applied, rejected or cancelled (docs/control-protocol.md)",
+        **({"interventions.json": "human controls: every human move record, applied, rejected or cancelled (docs/control-protocol.md)",
             "interventions.csv": "same, one row per record, with a readable line"} if ivs is not None else {}),
         "config.json": "run configuration (API key redacted)",
     }
@@ -334,7 +332,6 @@ def export_run(run_dir, status="complete", out_name="export"):
         "final_npv": dict(npv),
         "controls_used": bool(ivs),
         **({"interventions": {"moves": sum(1 for x in ivs if x.get("kind") == "move" and x.get("status") == "applied"),
-                              "shocks": sum(1 for x in ivs if x.get("kind") == "shock" and x.get("status") == "applied"),
                               "rejected": sum(1 for x in ivs if x.get("status") == "rejected")}} if ivs is not None else {}),
         "calibration": {k: cal.get(k) for k in ("sigma", "p0", "q0", "K0", "E0")} if cal else None,
         "units": UNITS,
@@ -353,15 +350,7 @@ def _iv_line(x):
     k = x.get("kind")
     if k == "move":
         return f"Human set {x.get('firm_id')}'s move: {x.get('move')} (EUR {x.get('budget_eur_m', 0):g}M)"
-    if k == "shock_end":
-        return f"Temporary shock {x.get('id', '').replace(':end', '')} ended: {x.get('target')} back for {x.get('firm_id') or 'market'}"
-    def fmt(d):
-        vals = [(m, v) for m, v in (d or {}).items() if isinstance(v, (int, float))]
-        return ", ".join(f"{v:.4g}" if len(vals) == 1 else f"{m} {v:.4g}" for m, v in vals)
-    who = f" for {x.get('firm_id')}" if x.get("firm_id") else ""
-    dur = f" for {x['duration_rounds']} rounds" if x.get("duration_rounds") else ""
-    head = f" ({x['headline']})" if x.get("headline") else ""
-    return f"Shock: {x.get('target')}{who} {fmt(x.get('before'))} -> {fmt(x.get('after'))}{dur}{head}"
+    return f"{k}: {x.get('id')}"
 
 
 def _update_index(output_dir, manifest, folder):

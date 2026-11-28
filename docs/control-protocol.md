@@ -1,6 +1,6 @@
 # Simulation control protocol: pause, human moves, shocks, UI API (design)
 
-Status: **built** (2026-11-28, on top of `dm-slice1`). Online: https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn. Code: `sim-backend/sim/control.py`, the four hooks in `sim/engine.py`, `ctl.py`, `serve.py`, tests in `tests/test_control.py`. Companion to [output-protocol.md](output-protocol.md): that doc says what a run writes, this one says how a person or a UI steers a run. Section 13 lists where the build differs from the design below.
+Status: **built in two parts** (2026-11-28, on top of `dm-slice1`). Part 1 (this PR): pause points, the control folder, human strategic moves, the CLI and the HTTP API. Part 2 (stacked PR): exogenous shocks (section 7 and the shock rows of sections 2, 5 and 8), added in `sim/shocks.py`. Online: https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn. Code: `sim-backend/sim/control.py`, the four hooks in `sim/engine.py`, `ctl.py`, `serve.py`, tests in `tests/test_control.py`. Companion to [output-protocol.md](output-protocol.md): that doc says what a run writes, this one says how a person or a UI steers a run. Section 13 lists where the build differs from the design below.
 
 ## Brief
 

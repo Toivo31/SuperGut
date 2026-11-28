@@ -262,7 +262,7 @@ def build(run_dir):
     dm_on = any(d.get("dm_level") for f in firms for d in decisions.get(f, []))
     ivs = [r for r in rounds if r.get("interventions")]
     human = ("" if not man.get("controls_used") else
-             '<section><h2>Human interventions</h2><p class="muted">Moves and shocks a person entered '
+             '<section><h2>Human interventions</h2><p class="muted">Moves a person entered '
              '(docs/control-protocol.md). Human moves were priced by the same rules as the firms\' own moves.</p><ul>'
              + "".join(f"<li>Month {r['round']}: {esc(line)}</li>" for r in ivs for line in r["interventions"])
              + "</ul></section>\n")

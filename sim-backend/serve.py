@@ -22,6 +22,7 @@ from sim import control as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
+RECORD_ROUTES = {"moves": "move"}   # POST /runs/<id>/<route> -> record kind
 
 
 class Runs:
@@ -219,11 +220,11 @@ def make_handler(runs):
                         raise ApiError(409, "not_paused", f"run is {st['state']}")
                     with open(os.path.join(d, st["view"])) as fh:
                         return J(200, json.load(fh))
-                if method == "POST" and act in ("moves", "shocks"):
+                if method == "POST" and act in RECORD_ROUTES:
                     self._need_live(st)
                     b = self._body()
                     recs = b if isinstance(b, list) else b.get(act) if isinstance(b.get(act), list) else [b]
-                    kind = "move" if act == "moves" else "shock"
+                    kind = RECORD_ROUTES[act]
                     ok, bad = [], []
                     for r in recs:
                         r = {**r, "kind": kind}
