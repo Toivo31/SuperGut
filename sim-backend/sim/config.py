@@ -130,7 +130,10 @@ DEFAULT_CONFIG = {
                         "market_access": 3, "customer_base": 1},   # spec ranges, lower ends; capacity/appeal = engine
         "max_reasks": 1,
         "external_targets": ["marginal_cost", "appeal", "capacity", "market_access", "fixed_cost", "wildcard"],
-        "external_max_pct": 10,               # decided: an outside event moves one input by at most 10%
+        "external_max_pct": 10,
+        "external_rule": "collision",         # invented outside hits: "collision" (only firms whose moves chase the
+                                              # same input this month, on that input), "pool_only" (none), "free"
+        "collision_max_pct": 5,               # cap per line under "collision"               # decided: an outside event moves one input by at most 10%
         "recent_external_rounds": 2,
         "decision_model_when_uniform": "prior",
         # tier 1 dynamics (research 'Nonlinear dynamics for the DM'); numbers live in sim/data/dm_params.json

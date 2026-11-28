@@ -266,6 +266,37 @@ def test_overambitious_aim_does_not_zero_the_odds(tmp_path):
     assert gm.ys.pct_for("F2", "market_access", gm.ys.price("F2", "market_access", 2)) == pytest.approx(2, abs=1e-3)
 
 
+# ------------------------------------------------------------------ invented outside hits (live UI run, 2026-11-28)
+def _ext_scenario(firm, inp, pct=10):
+    return {"scenario_id": "s9", "driver": "rival_reaction", "cause": "t", "tags": {}, "rejected": [],
+            "lines_llm": [{"firm_id": firm, "input": inp, "direction": "down", "size_pct": pct, "kind": "external",
+                           "cause_quote": "technicians run out"}]}
+
+
+@pytest.mark.parametrize("rule,coll,expect", [
+    ("collision", {"market_access": ["F2", "F3"]}, 0.95),   # colliding firm, contested input: kept, capped at 5%
+    ("collision", {"customer_base": ["F2", "F3"]}, None),   # collision on another input: dropped
+    ("pool_only", {"market_access": ["F2", "F3"]}, None),
+    ("free", {}, 0.90)])
+def test_external_rule(tmp_path, rule, coll, expect):
+    sim = mk(tmp_path)
+    gm = sim.gm
+    gm.cfg["external_rule"] = rule
+    gm.round_collisions = coll
+    inp = "market_access" if expect != 0.90 else "capacity"
+    s = _ext_scenario("F2", inp)
+    nm = gm.normalise({f: {"move": "hold", "budget_raw": 0, "rationale": "t"} for f in sim.firm_ids})
+    eff, _ = gm.build_effects(1, s, nm, gm.price_moves(nm, [], {f: ([], "t") for f in sim.firm_ids}, {}))
+    ext = [e for e in eff if e["target"] == inp]
+    if expect is None:
+        assert not ext and s["rejected"]
+    else:
+        assert ext and ext[0]["value"] == pytest.approx(expect)
+
+
+def test_narrator_is_told_to_make_moves_interact():
+    from sim.dm import NARRATOR_SYSTEM
+    assert "how the moves affect each other" in NARRATOR_SYSTEM and "did nothing related" in NARRATOR_SYSTEM
 def test_rater_rates_this_months_step_not_the_vision():
     from sim.rater import rater_system
     assert "not the firm's long-term vision" in rater_system()
