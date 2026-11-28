@@ -1,6 +1,6 @@
 # Dungeon master spec
 
-Build-oriented spec for the simulation's dungeon master (DM): what it must do, what goes in, what comes out, and what success looks like. It decides behaviour, not implementation. The reasoning and sources are in [Research - Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md); prompt drafts are in [Prompt engineering for simulation LLMs.md](research/Prompt%20engineering%20for%20simulation%20LLMs.md). Version 1, 2026-11-28.
+Build-oriented spec for the simulation's dungeon master (DM): what it must do, what goes in, what comes out, and what success looks like. It decides behaviour, not implementation. The reasoning and sources are in [Research - Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md); prompt drafts are in [Prompt engineering for simulation LLMs.md](research/Prompt%20engineering%20for%20simulation%20LLMs.md). Version 1, 2026-11-28. Online copy: [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg).
 
 ## 1. In one paragraph
 
