@@ -1,6 +1,6 @@
 # Documentation index
 
-Start with the two design documents; everything else supports them. The online Claude Docs are the editable masters for the two design documents, and the Markdown files here are snapshots kept in step with them.
+Start with the design documents; everything else supports them. Where a document has an online Claude Doc, that is the editable master and the Markdown file here is a snapshot kept in step with it.
 
 ## Design (current)
 
@@ -8,6 +8,7 @@ Start with the two design documents; everything else supports them. The online C
 | --- | --- | --- |
 | [technical-spec.md](technical-spec.md) | How the backend works: decision-model interface, round loop, equations, stocks, parameters, outputs, open issues | [Simulation backend: technical spec](https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg) |
 | [decision-model-handoff.md](decision-model-handoff.md) | For the decision-model builder: exact inputs and outputs, how to plug in (Python class, HTTP, off), errors and fallback | [Decision model handoff](https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf) |
+| [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Being built (Slice 1) | in repo only |
 | [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 
 ## Testing and evaluation
@@ -25,7 +26,14 @@ Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-bac
 | --- | --- | --- |
 | [research/Firm stock variables for price sim.md](research/Firm%20stock%20variables%20for%20price%20sim.md) | The four stocks (capacity, knowledge, customer base, cash), their decay and lags | [notes](research/notes/Firm%20stock%20variables%20for%20price%20sim/) |
 | [research/Prompt engineering for simulation LLMs.md](research/Prompt%20engineering%20for%20simulation%20LLMs.md) | Prompt design, coverage rules for the scenario generator, evaluation harness | [notes](research/notes/Prompt%20engineering%20for%20simulation%20LLMs/) |
-| [research/Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md) | "Price the effects, not the moves": code-priced effects and the game-master design. Design only, not implemented | [notes](research/notes/Pricing%20strategic%20moves%20and%20stocks/) |
+| [research/Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md) | "Price the effects, not the moves": code-priced effects and the game-master design; its build spec is [dm-spec.md](dm-spec.md) | [notes](research/notes/Pricing%20strategic%20moves%20and%20stocks/) |
+
+## Ideation (proposals, not built)
+
+| Document | What it answers | Online master |
+| --- | --- | --- |
+| [research/ideation/Gaming, calibration, borrowing and RL.md](research/ideation/Gaming,%20calibration,%20borrowing%20and%20RL.md) | Is judge-gaming a problem without RL; exploit table and defences; strategy-layer calibration; credit line, covenant and default rules | [online](https://claude.ai/artifact/TYLU8nnrSojVPEwrCCRrCw) |
+| [research/ideation/Should we train our firms with RL.md](research/ideation/Should%20we%20train%20our%20firms%20with%20RL.md) | Whether and how to use RL: three routes, benefits, risks, time and cost, verdict and gates | [online](https://claude.ai/artifact/S9tUEY74piDHnUy2S69PxE) |
 
 ## Archive (superseded, kept for history)
 
