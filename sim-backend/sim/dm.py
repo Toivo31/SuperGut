@@ -115,6 +115,8 @@ DRIVERS = ("moves", "rival_reaction", "outside_event", "none")
 
 
 def validate_narrator(d, kmin, kmax, roll_firms):
+    if isinstance(d, dict) and d.get("_fallback"):
+        return {"scenarios": []}                     # LLM failed twice: code templates build the whole set
     sc = d.get("scenarios") if isinstance(d, dict) else None
     if not isinstance(sc, list) or not sc:
         raise ValueError("no scenarios")
@@ -385,7 +387,7 @@ class DungeonMaster:
         sysmsg += "\n\nROLL MOVES (need tags): " + (", ".join(roll) or "none")
         log = {"reasks": 0, "die_check": [], "template_filled": []}
         val = lambda d: validate_narrator(d, kmin, kmax, roll)   # noqa: E731
-        fb = {"scenarios": []}
+        fb = {"scenarios": [], "_fallback": True}
         gen, _ = llm.call_json("dm_narrator", sysmsg, narrator_user(public, moves_view), val, fb)
         sc = gen["scenarios"]
         viol = die_check(sc, roll, funded, recent, kmin, kmax)
