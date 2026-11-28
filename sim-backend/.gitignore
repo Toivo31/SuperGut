@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 .openrouter_key
 .env
+checkpoint.pkl
