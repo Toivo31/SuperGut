@@ -9,7 +9,9 @@ Start with the design documents; everything else supports them. Where a document
 | [technical-spec.md](technical-spec.md) | How the backend works: decision-model interface, round loop, equations, stocks, parameters, outputs, open issues | [Simulation backend: technical spec](https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg) |
 | [decision-model-handoff.md](decision-model-handoff.md) | For the decision-model builder: exact inputs and outputs, how to plug in (Python class, HTTP, off), errors and fallback | [Decision model handoff](https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf) |
 | [output-protocol.md](output-protocol.md) | For the demo builder: the run output folder (`runs/<run_id>/export/`), every file and field, units, timing, suggested visuals | [Simulation output protocol](https://claude.ai/artifact/8ZwjuQ2tv8f6EQb9fyvKAZ) |
-| [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Being built (Slice 1) | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
+| [dm-overview.md](dm-overview.md) | **Start here for the DM:** its parts, one month step by step, who decides what, how to audit it, what is built and planned | [How the DM works](https://claude.ai/artifact/LTscmMwZNcL6ynYZfKpXv9) |
+| [dm-yardstick.md](dm-yardstick.md) | Where every list price comes from: formula, numbers, sources and the weakest link per input | repo only |
+| [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Slice 1 built (PR #9); tier 1 dynamics in progress, see dm-overview.md | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
 | [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 | [strategic_decision_simulation.pdf](strategic_decision_simulation.pdf) ([LaTeX source](strategic_decision_simulation.tex)) | Half-page note on the learned transition scorer: the scoring interface and the causal-scenario data pipeline. Proposal; no trained scorer or measured results yet | PDF in repo only |
 
@@ -34,6 +36,7 @@ Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-bac
 | --- | --- | --- |
 | [research/Firm stock variables for price sim.md](research/Firm%20stock%20variables%20for%20price%20sim.md) | The four stocks (capacity, knowledge, customer base, cash), their decay and lags | [notes](research/notes/Firm%20stock%20variables%20for%20price%20sim/) |
 | [research/Prompt engineering for simulation LLMs.md](research/Prompt%20engineering%20for%20simulation%20LLMs.md) | Prompt design, coverage rules for the scenario generator, evaluation harness | [notes](research/notes/Prompt%20engineering%20for%20simulation%20LLMs/) |
+| [research/Nonlinear dynamics for the DM.md](research/Nonlinear%20dynamics%20for%20the%20DM.md) | Grounding for the DM dynamics: bounded LLM pricing, precedent book, event pool with sourced hazards, learning curves, story assets, rival chains, and further nonlinear mechanisms with a build order | [notes](research/notes/Nonlinear%20dynamics%20for%20the%20DM/) |
 | [research/Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md) | "Price the effects, not the moves": code-priced effects and the game-master design, plus a 12-step testing roadmap for the DM; its build spec is [dm-spec.md](dm-spec.md) | [notes](research/notes/Pricing%20strategic%20moves%20and%20stocks/) |
 
 ## Ideation (proposals, not built)

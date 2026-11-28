@@ -275,6 +275,37 @@ def export_run(run_dir, status="complete", out_name="export"):
     _write_json(os.path.join(out, "llm_calls.json"), llm)
     _write_json(os.path.join(out, "config.json"), cfg)
 
+    # ---- DM dynamics (additive; only when present): outside events, ratings, precedent book, parameters
+    ev_rows, rate_rows = [], []
+    for r in recs:
+        ev = r.get("events")
+        if ev:
+            ev_rows.append({"round": r["round"], "fired": ev.get("fired", []), "state": ev.get("state"),
+                            "draws": ev.get("log", [])})
+        for f, mi in ((r.get("dm") or {}).get("moves") or {}).items():
+            rt = mi.get("rating")
+            if rt:
+                rate_rows.append({"round": r["round"], "firm_id": f, "label": rt.get("label"), "level": rt["level"],
+                                  "m_llm": rt["multiplier"], "m_final": rt["m_final"], "decision": rt["audit"]["decision"],
+                                  "precedent_id": rt.get("precedent_id"), "feature": rt.get("feature"),
+                                  "reason": rt.get("reason"), "pid": rt.get("pid"),
+                                  "precedents_shown": rt.get("precedents_shown"), "audit": rt["audit"],
+                                  "blind_recheck": rt.get("blind_recheck"), "coverage": mi.get("coverage"),
+                                  "odds": mi.get("odds")})
+    dyn_files = {}
+    if ev_rows:
+        _write_json(os.path.join(out, "events.json"), ev_rows)
+        dyn_files["events.json"] = "per round: outside events fired from the pool, regime state, every hazard draw (p, uniform, covariates)"
+    if rate_rows:
+        _write_json(os.path.join(out, "ratings.json"), rate_rows)
+        dyn_files["ratings.json"] = "per round x firm: rater level, menu multiplier, bounded final multiplier, precedent decision and audit"
+    for name, desc in (("precedents.json", "the precedent book at the end of the run (constitutional anchors + rulings)"),
+                       ("parameters_used.json", "every DM-dynamics parameter the run read, with its label and source")):
+        src = os.path.join(run_dir, name)
+        if os.path.exists(src):
+            _write_json(os.path.join(out, name), _load(src))
+            dyn_files[name] = desc
+
     files = {
         "timeseries.csv": "one row per round x firm x market: price, quantity, share, profit parts, x inputs, stocks, cumulative NPV",
         "timeseries.json": "same rows as timeseries.csv, as a JSON array",
@@ -289,6 +320,7 @@ def export_run(run_dir, status="complete", out_name="export"):
         "report.html": "human-readable run report (sim/report.py): verdict, charts, turning points, health checks",
         "llm_calls.json": "every LLM call with full system/user prompts, raw reply, parsed output, tokens, cost",
         "config.json": "run configuration (API key redacted)",
+        **dyn_files,
     }
     manifest = {
         "protocol": PROTOCOL,

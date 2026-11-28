@@ -132,7 +132,10 @@ DEFAULT_CONFIG = {
         "external_targets": ["marginal_cost", "appeal", "capacity", "market_access", "fixed_cost", "wildcard"],
         "external_max_pct": 10,               # decided: an outside event moves one input by at most 10%
         "recent_external_rounds": 2,
-        "decision_model_when_uniform": "prior",   # decided: with the DM on, the uniform stub is replaced by code priors
+        "decision_model_when_uniform": "prior",
+        # tier 1 dynamics (research 'Nonlinear dynamics for the DM'); numbers live in sim/data/dm_params.json
+        "dynamics": {"rater": False,      # rater LLM: level + bounded price multiplier, precedent book
+                     "events": False},    # outside events drawn in code from a written pool   # decided: with the DM on, the uniform stub is replaced by code priors
     },
 
     # --- LLM ---
