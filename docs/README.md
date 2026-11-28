@@ -12,6 +12,7 @@ Start with the design documents; everything else supports them. Where a document
 | [dm-spec.md](dm-spec.md) | The dungeon-master build spec: code-priced moves, die checks, odds, money conservation, pass criteria. Being built (Slice 1) | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
 | [economic-model-design.md](economic-model-design.md) | Why: every modelling choice, its assumptions and the literature behind it; calibration table; cash ledger; how much each stock matters | [Economic model design](https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) |
 | [strategic_decision_simulation.pdf](strategic_decision_simulation.pdf) ([LaTeX source](strategic_decision_simulation.tex)) | Half-page note on the learned transition scorer: the scoring interface and the causal-scenario data pipeline. Proposal; no trained scorer or measured results yet | PDF in repo only |
+| [project-calm.md](project-calm.md) | Project CALM, the experimental learned scorer (30M head on a Qwen3-8B encoder): weights, MLX inference on Apple Silicon (`mac_inference/`), the opt-in simulation bridge. Scores are uncalibrated for market outcomes | Repo only |
 
 ## Case data
 
@@ -25,8 +26,9 @@ Start with the design documents; everything else supports them. Where a document
 | --- | --- |
 | [testing/shock-tests.md](testing/shock-tests.md) | 8 shocks with predictions committed before running, results, and the re-check of the misses |
 | [testing/llm-run-review.md](testing/llm-run-review.md) | First live LLM runs (mistral-nemo, then Sonnet): what went into and out of each call, problems found, prompt tuning plan ([online](https://claude.ai/artifact/TYREm4uCsZoKa6udvJkn2R)) |
+| [testing/audit-2026-11-28.md](testing/audit-2026-11-28.md) | Audit of specs against each other and against the code: what was stale, the 9 bugs found by cross-module tests, run-time profile |
 
-Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-backend/examples/).
+Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-backend/examples/). The test suite runs on GitHub for every pull request ([workflow](../.github/workflows/tests.yml)).
 
 ## Research (literature reviews the design rests on)
 
@@ -42,6 +44,16 @@ Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-bac
 | --- | --- | --- |
 | [research/ideation/Gaming, calibration, borrowing and RL.md](research/ideation/Gaming,%20calibration,%20borrowing%20and%20RL.md) | Is judge-gaming a problem without RL; exploit table and defences; strategy-layer calibration; credit line, covenant and default rules | [online](https://claude.ai/artifact/TYLU8nnrSojVPEwrCCRrCw) |
 | [research/ideation/Should we train our firms with RL.md](research/ideation/Should%20we%20train%20our%20firms%20with%20RL.md) | Whether and how to use RL: three routes, benefits, risks, time and cost, verdict and gates | [online](https://claude.ai/artifact/S9tUEY74piDHnUy2S69PxE) |
+
+## Pending in open pull requests
+
+Not on main yet. Each one adds its own row to this index when it merges.
+
+| PR | Document | What it adds |
+| --- | --- | --- |
+| [#7](https://github.com/Toivo31/SuperGut/pull/7) | `control-protocol.md` | Design, not built: pause a run, hand-written firm moves, exogenous shocks, UI API ([online](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn)) |
+| [#8](https://github.com/Toivo31/SuperGut/pull/8) | `calibration.md` | Optional calibration mode (strategy off): fit to the Vireon data, frozen 2026 test |
+| [#9](https://github.com/Toivo31/SuperGut/pull/9) | `dm-results.md` | Dungeon master Slice 1 (the code for [dm-spec.md](dm-spec.md), behind `dm.enabled`), results against the pass criteria, 50-round live run report |
 
 ## Archive (superseded, kept for history)
 
