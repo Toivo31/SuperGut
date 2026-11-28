@@ -10,7 +10,7 @@ Each month, every firm writes any strategic move in free text with a budget. The
 
 1. **Moves are unlimited.** Firms never pick from a menu or name inputs. Any plausible business move is allowed.
 2. **The narrator is free on content:** causes, mechanisms, side effects, rival reactions, outside events, surprising readings of a move.
-3. **Code owns odds, money and prices.** No LLM sets a probability, a euro amount or a price.
+3. **Code owns money and prices; trained models own the final odds.** No generative LLM (player, rater, narrator, mapper) sets a probability, a euro amount or a price. Code computes the prior odds, and the friend's trained decision model, a model fitted to data rather than a prompted LLM, turns them into the final probability of each scenario.
 4. **Money is conserved.** On average, a firm gets what its budget buys at list price. Clever or well-placed moves can do better, by at most a capped factor. No effect appears without someone paying for it or a named outside cause.
 5. **The die must be fair.** Every funded move can fail. Not every future is good news.
 6. **Same input, same treatment.** The same move in the same state gets the same difficulty, whatever the firm's wording.

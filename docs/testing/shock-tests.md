@@ -60,4 +60,4 @@ Run on 2026-11-28 with `python -m pytest sim-backend/tests/test_shocks.py` (8 te
 
 ## What these tests do and don't prove
 
-They prove the code does what the design says: money moves only cash, permanent effects persist, investments arrive on their lag and then decay, symmetric shocks keep symmetry, and the sizes match hand calculations from the formulas. They do not prove the model matches reality; that is the job of the calibration checks (tariff pass-through 0.92 against Vireon's roughly 0.9) and, later, a backtest against Vireon's history.
+They prove the code does what the design says: money moves only cash, permanent effects persist, investments arrive on their lag and then decay, symmetric shocks keep symmetry, and the sizes match hand calculations from the formulas. They do not prove the model matches reality; that is the job of the calibration checks (tariff pass-through 0.91 against Vireon's roughly 0.9) and, later, a backtest against Vireon's history.

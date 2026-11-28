@@ -1,80 +1,102 @@
 {
  "round": 1,
- "run_id": "live_test",
+ "run_id": "example",
+ "exogenous": {
+  "M1": {
+   "growth_pct_yr": 3.0,
+   "input_cost_index": 1.0,
+   "fx_usd_per_eur": 1.16,
+   "interest_rate_pct_yr": 3.0,
+   "tariff_pct": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "fx_exposure": {
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+   },
+   "outside_option_weight": 6.334384671101838,
+   "name": "Single equipment market",
+   "expenditure": 576.4,
+   "fx_base": 1.16
+  }
+ },
  "x": {
   "F1": {
    "M1": {
     "marginal_cost": 1.0,
     "appeal": 1.0,
-    "capacity": 24.402902871087168,
+    "capacity": 32.83667741212666,
     "market_access": 0.9,
     "fixed_cost": 11.868120000000001,
-    "wildcard": 7.479175
+    "wildcard": 7.479175000000001
    }
   },
   "F2": {
    "M1": {
     "marginal_cost": 1.0,
     "appeal": 1.0,
-    "capacity": 24.402902871087168,
+    "capacity": 32.83667741212666,
     "market_access": 0.9,
     "fixed_cost": 11.868120000000001,
-    "wildcard": 7.479175
+    "wildcard": 7.479175000000001
    }
   },
   "F3": {
    "M1": {
     "marginal_cost": 1.0,
     "appeal": 1.0,
-    "capacity": 24.402902871087168,
+    "capacity": 32.83667741212666,
     "market_access": 0.9,
     "fixed_cost": 11.868120000000001,
-    "wildcard": 7.479175
+    "wildcard": 7.479175000000001
    }
   }
  },
  "markets": {
   "M1": {
    "prices": [
-    1.4762587954745472,
-    1.4762587955356348,
-    1.4762587963185496
+    1.4627951751850694,
+    1.4627951834362947,
+    1.4627951763358151
    ],
    "quantities": [
-    19.52232230165012,
-    19.522322298289573,
-    19.52232225521989
+    19.702006517723458,
+    19.70200614892055,
+    19.702006466288875
    ],
    "shares": [
-    0.050000000010235766,
-    0.050000000003697836,
-    0.049999999919905884
+    0.050000000131142724,
+    0.04999999947722631,
+    0.05000000003994518
    ],
    "revenue": [
-    28.820000005899896,
-    28.82000000213143,
-    28.819999953833747
+    28.820000075590666,
+    28.81999969867324,
+    28.820000023024406
    ],
    "variable_cost": [
-    19.712885338088473,
-    19.71288533436709,
-    19.712885286672833
+    19.712836563507555,
+    19.712836192474636,
+    19.712836511761967
    ],
    "gross_profit": [
-    9.107114667811423,
-    9.107114667764339,
-    9.107114667160914
+    9.107163512083112,
+    9.107163506198603,
+    9.107163511262439
    ],
    "utilisation": [
-    0.8000000001958941,
-    0.8000000000581832,
-    0.7999999982932422
+    0.6000000021453894,
+    0.5999999909139575,
+    0.6000000005790135
    ],
-   "outside_share": 0.8500000000661605,
+   "outside_share": 0.8500000003516858,
    "solver": {
     "converged": true,
-    "iterations": 24,
-    "max_rel_change": 6.956678812396245e-10
+    "iterations": 35,
+    "max_rel_change": 6.355940010177926e-10
    },
    "effective_unit_cost": [
     1.0,
@@ -90,281 +112,99 @@
  },
  "profit": {
   "F1": {
-   "gross_profit": 9.107114667811423,
+   "gross_profit": 9.107163512083112,
    "fixed_cost": 11.868120000000001,
-   "wildcard": 7.479175,
+   "wildcard": 7.479175000000001,
    "wildcard_parts": {
-    "service_income": 7.1499999999999995,
+    "service_income": 7.15,
     "interest": 0.32917500000000005,
     "one_offs": []
    },
-   "total": 4.718169667811422,
-   "discounted": 4.688006890323179
+   "total": 4.718218512083111,
+   "discounted": 4.688055422338421
   },
   "F2": {
-   "gross_profit": 9.107114667764339,
+   "gross_profit": 9.107163506198603,
    "fixed_cost": 11.868120000000001,
-   "wildcard": 7.479175,
+   "wildcard": 7.479175000000001,
    "wildcard_parts": {
-    "service_income": 7.1499999999999995,
+    "service_income": 7.15,
     "interest": 0.32917500000000005,
     "one_offs": []
    },
-   "total": 4.718169667764338,
-   "discounted": 4.688006890276395
+   "total": 4.718218506198602,
+   "discounted": 4.688055416491531
   },
   "F3": {
-   "gross_profit": 9.107114667160914,
+   "gross_profit": 9.107163511262439,
    "fixed_cost": 11.868120000000001,
-   "wildcard": 7.479175,
+   "wildcard": 7.479175000000001,
    "wildcard_parts": {
-    "service_income": 7.1499999999999995,
+    "service_income": 7.15,
     "interest": 0.32917500000000005,
     "one_offs": []
    },
-   "total": 4.718169667160913,
-   "discounted": 4.688006889676829
+   "total": 4.718218511262438,
+   "discounted": 4.688055421522995
   }
  },
  "stocks_after_update": {
   "F1": {
    "capacity": {
-    "M1": 24.402902871087168
+    "M1": 32.83667741212666
    },
    "capacity_pipeline": [],
    "knowledge": 97.88174149349905,
    "knowledge_pipeline": [],
    "customer_base": {
-    "M1": 1267.0632851183286
+    "M1": 1278.7253808319658
    },
-   "cash": 136.38816966781144
+   "cash": 136.3882185120831
   },
   "F2": {
    "capacity": {
-    "M1": 24.402902871087168
+    "M1": 32.83667741212666
    },
    "capacity_pipeline": [],
    "knowledge": 97.88174149349905,
    "knowledge_pipeline": [],
    "customer_base": {
-    "M1": 1267.063285114968
+    "M1": 1278.725380463163
    },
-   "cash": 136.38816966776434
+   "cash": 136.38821850619863
   },
   "F3": {
    "capacity": {
-    "M1": 24.402902871087168
+    "M1": 32.83667741212666
    },
    "capacity_pipeline": [],
    "knowledge": 97.88174149349905,
    "knowledge_pipeline": [],
    "customer_base": {
-    "M1": 1267.0632850718985
+    "M1": 1278.7253807805312
    },
-   "cash": 136.38816966716092
+   "cash": 136.38821851126247
   }
  },
  "moves": {
   "F1": {
-   "move": "Invest 10 EUR million in R&D to boost knowledge and appeal in M1.",
-   "rationale": "Increasing appeal will drive higher prices and market share, while R&D investment is affordable at this stage."
+   "move": "F1 invests 5 in new capacity.",
+   "rationale": "mock"
   },
   "F2": {
-   "move": "Invest 20 EURM in R&D on M1 to increase knowledge and customer appeal.",
-   "rationale": "Boosting knowledge and appeal will lower our marginal cost and increase market share, driving future profits."
+   "move": "F2 spends 3 on R&D for a better pump.",
+   "rationale": "mock"
   },
   "F3": {
-   "move": "Invest 50M in M1 capacity to increase production and utilisation.",
-   "rationale": "High utilisation indicates demand, increased capacity can boost current and future profits."
+   "move": "F3 runs a marketing push.",
+   "rationale": "mock"
   }
  },
  "scenarios": [
   {
-   "title": "R&D Pays Off",
-   "narrative": "F1 and F2's heavy R&D investments increase their appeal and knowledge, leading to higher prices and increased market share. The increased demand allows F3 to utilize its new capacity efficiently, leading to increased profits for all.",
+   "title": "Status quo",
+   "narrative": "Moves have little effect.",
    "scenario_id": "s1",
-   "effects": [
-    {
-     "target": "appeal",
-     "op": "mul",
-     "value": 1.05,
-     "firm_id": "F1",
-     "market_id": "M1",
-     "note": "Increased appeal due to R&D investment",
-     "clipped": false
-    },
-    {
-     "target": "appeal",
-     "op": "mul",
-     "value": 1.05,
-     "firm_id": "F2",
-     "market_id": "M1",
-     "note": "Increased appeal due to R&D investment",
-     "clipped": false
-    },
-    {
-     "target": "capacity",
-     "op": "mul",
-     "value": 1.1,
-     "firm_id": "F3",
-     "market_id": "M1",
-     "note": "Increased capacity due to capacity expansion",
-     "clipped": false
-    }
-   ],
-   "rejected": [
-    {
-     "effect": {
-      "firm_id": "F1",
-      "market_id": "M1",
-      "target": "knowledge",
-      "op": "add",
-      "value": 10,
-      "note": "Knowledge boost from R&D investment"
-     },
-     "reason": "unknown target 'knowledge'"
-    },
-    {
-     "effect": {
-      "firm_id": "F2",
-      "market_id": "M1",
-      "target": "knowledge",
-      "op": "add",
-      "value": 10,
-      "note": "Knowledge boost from R&D investment"
-     },
-     "reason": "unknown target 'knowledge'"
-    }
-   ],
-   "missing_from_llm": false,
-   "impact_preview": {
-    "F1": {
-     "delta_profit_from_x": 0.3063204034034044,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": 10.959927149936192
-    },
-    "F2": {
-     "delta_profit_from_x": 0.3063204033806528,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": 10.959927245909029
-    },
-    "F3": {
-     "delta_profit_from_x": 0.15281155809589464,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": 11.099775673827537
-    }
-   }
-  },
-  {
-   "title": "Capacity Overhang",
-   "narrative": "F3's aggressive capacity expansion leads to overcapacity, driving down prices and profits. F1 and F2, with their increased appeal, maintain profits but struggle to grow their market share due to the price pressure.",
-   "scenario_id": "s2",
-   "effects": [
-    {
-     "target": "capacity",
-     "op": "mul",
-     "value": 1.3,
-     "firm_id": "F3",
-     "market_id": "M1",
-     "note": "Overcapacity due to aggressive capacity expansion",
-     "clipped": false
-    }
-   ],
-   "rejected": [],
-   "missing_from_llm": false,
-   "impact_preview": {
-    "F1": {
-     "delta_profit_from_x": -0.06083018886493008,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": -2.285121614349066
-    },
-    "F2": {
-     "delta_profit_from_x": -0.060830188844906985,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": -2.2851214220783618
-    },
-    "F3": {
-     "delta_profit_from_x": 0.3993407424500859,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": 30.475628539753757
-    }
-   }
-  },
-  {
-   "title": "R&D Race",
-   "narrative": "Both F1 and F2 invest heavily in R&D, leading to a race to the top in terms of appeal and knowledge. This increases prices and profits, but also leads to increased competition for market share.",
-   "scenario_id": "s3",
-   "effects": [
-    {
-     "target": "appeal",
-     "op": "mul",
-     "value": 1.1,
-     "firm_id": "F1",
-     "market_id": "M1",
-     "note": "R&D race leads to significant increase in appeal",
-     "clipped": false
-    },
-    {
-     "target": "appeal",
-     "op": "mul",
-     "value": 1.1,
-     "firm_id": "F2",
-     "market_id": "M1",
-     "note": "R&D race leads to significant increase in appeal",
-     "clipped": false
-    }
-   ],
-   "rejected": [],
-   "missing_from_llm": false,
-   "impact_preview": {
-    "F1": {
-     "delta_profit_from_x": 0.6480637815155177,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": 23.19509758155678
-    },
-    "F2": {
-     "delta_profit_from_x": 0.6480637816027581,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": 23.19509764279499
-    },
-    "F3": {
-     "delta_profit_from_x": -0.02831515576879795,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": -0.9780984133753066
-    }
-   }
-  },
-  {
-   "title": "Status Quo",
-   "narrative": "F1 and F2's R&D investments have a marginal impact, while F3's capacity expansion is gradual due to execution risk. The market remains largely stable, with minor adjustments in market share.",
-   "scenario_id": "s4",
    "effects": [],
    "rejected": [],
    "missing_from_llm": false,
@@ -374,7 +214,7 @@
      "one_off_money": 0,
      "wildcard_share": 0.0,
      "high_wildcard_share": false,
-     "horizon_months": 36,
+     "horizon_months": 120,
      "delta_npv_horizon": 0.0
     },
     "F2": {
@@ -382,7 +222,7 @@
      "one_off_money": 0,
      "wildcard_share": 0.0,
      "high_wildcard_share": false,
-     "horizon_months": 36,
+     "horizon_months": 120,
      "delta_npv_horizon": 0.0
     },
     "F3": {
@@ -390,41 +230,41 @@
      "one_off_money": 0,
      "wildcard_share": 0.0,
      "high_wildcard_share": false,
-     "horizon_months": 36,
+     "horizon_months": 120,
      "delta_npv_horizon": 0.0
     }
    }
   },
   {
-   "title": "External Shock",
-   "narrative": "An unexpected increase in input costs due to global market fluctuations affects all firms. F1 and F2's R&D investments help them pass on the cost to consumers, but F3 struggles with the increased fixed costs due to its capacity expansion.",
-   "scenario_id": "s5",
+   "title": "Moves succeed",
+   "narrative": "Firms execute well.",
+   "scenario_id": "s2",
    "effects": [
     {
-     "target": "marginal_cost",
-     "op": "mul",
-     "value": 1.05,
+     "target": "invest_capacity",
+     "op": "add",
+     "value": 5.0,
      "firm_id": "F1",
-     "market_id": "M1",
-     "note": "Increased input costs passed on to consumers",
+     "market_id": "all",
+     "note": "mock",
      "clipped": false
     },
     {
      "target": "marginal_cost",
      "op": "mul",
-     "value": 1.05,
+     "value": 0.98,
      "firm_id": "F2",
-     "market_id": "M1",
-     "note": "Increased input costs passed on to consumers",
+     "market_id": "all",
+     "note": "mock",
      "clipped": false
     },
     {
-     "target": "fixed_cost",
-     "op": "mul",
-     "value": 1.1,
+     "target": "wildcard",
+     "op": "add",
+     "value": -1.0,
      "firm_id": "F3",
-     "market_id": "M1",
-     "note": "Increased fixed costs due to capacity expansion",
+     "market_id": "all",
+     "note": "one-off legal settlement payment",
      "clipped": false
     }
    ],
@@ -432,28 +272,72 @@
    "missing_from_llm": false,
    "impact_preview": {
     "F1": {
-     "delta_profit_from_x": -0.9485722850405232,
-     "one_off_money": 0,
-     "wildcard_share": 0.0,
-     "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": -35.00524162476691
+     "delta_profit_from_x": -0.01678006896358042,
+     "one_off_money": -5.0,
+     "wildcard_share": 0.9966552113640798,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -5.263210859849551
     },
     "F2": {
-     "delta_profit_from_x": -0.94857228430822,
+     "delta_profit_from_x": 0.40428498354663844,
      "one_off_money": 0,
      "wildcard_share": 0.0,
      "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": -35.005241478170916
+     "horizon_months": 120,
+     "delta_npv_horizon": 64.0687937700718
     },
     "F3": {
-     "delta_profit_from_x": -1.1600084860951565,
+     "delta_profit_from_x": -0.016780074368870856,
+     "one_off_money": -1.0,
+     "wildcard_share": 0.9834968497201457,
+     "high_wildcard_share": true,
+     "horizon_months": 120,
+     "delta_npv_horizon": -3.648724997331442
+    }
+   }
+  },
+  {
+   "title": "Demand dip",
+   "narrative": "Customers delay orders.",
+   "scenario_id": "s3",
+   "effects": [
+    {
+     "target": "expenditure",
+     "op": "mul",
+     "value": 0.97,
+     "firm_id": null,
+     "market_id": "all",
+     "note": "mock",
+     "clipped": false
+    }
+   ],
+   "rejected": [],
+   "missing_from_llm": false,
+   "impact_preview": {
+    "F1": {
+     "delta_profit_from_x": -0.2731419822263632,
      "one_off_money": 0,
      "wildcard_share": 0.0,
      "high_wildcard_share": false,
-     "horizon_months": 36,
-     "delta_npv_horizon": -38.77128165048734
+     "horizon_months": 120,
+     "delta_npv_horizon": -40.88738557884278
+    },
+    "F2": {
+     "delta_profit_from_x": -0.2731419827054715,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -40.88737763157917
+    },
+    "F3": {
+     "delta_profit_from_x": -0.27314197708488663,
+     "one_off_money": 0,
+     "wildcard_share": 0.0,
+     "high_wildcard_share": false,
+     "horizon_months": 120,
+     "delta_npv_horizon": -40.88736925392277
     }
    }
   }
@@ -464,32 +348,38 @@
   "round": 1,
   "model_id": "uniform-stub",
   "probabilities": {
-   "s1": 0.2,
-   "s2": 0.2,
-   "s3": 0.2,
-   "s4": 0.2,
-   "s5": 0.2
+   "s1": 0.3333333333333333,
+   "s2": 0.3333333333333333,
+   "s3": 0.3333333333333333
   }
  },
  "probabilities": {
-  "s1": 0.2,
-  "s2": 0.2,
-  "s3": 0.2,
-  "s4": 0.2,
-  "s5": 0.2
+  "s1": 0.3333333333333333,
+  "s2": 0.3333333333333333,
+  "s3": 0.3333333333333333
  },
  "probability_warning": null,
- "chosen_scenario": "s4",
+ "chosen_scenario": "s3",
  "applied": {
-  "effects": []
+  "effects": [
+   {
+    "target": "expenditure",
+    "op": "mul",
+    "value": 0.97,
+    "firm_id": null,
+    "market_id": "all",
+    "note": "mock",
+    "clipped": false
+   }
+  ]
  },
  "x_next": {
   "F1": {
    "M1": {
     "marginal_cost": 1.0,
     "appeal": 1.0,
-    "capacity": 24.402902871087168,
-    "market_access": 0.9000000000010187,
+    "capacity": 32.83667741212666,
+    "market_access": 0.9000000000148749,
     "fixed_cost": 11.868120000000001
    }
   },
@@ -497,8 +387,8 @@
    "M1": {
     "marginal_cost": 1.0,
     "appeal": 1.0,
-    "capacity": 24.402902871087168,
-    "market_access": 0.9000000000003026,
+    "capacity": 32.83667741212666,
+    "market_access": 0.8999999999370029,
     "fixed_cost": 11.868120000000001
    }
   },
@@ -506,8 +396,8 @@
    "M1": {
     "marginal_cost": 1.0,
     "appeal": 1.0,
-    "capacity": 24.402902871087168,
-    "market_access": 0.8999999999911248,
+    "capacity": 32.83667741212666,
+    "market_access": 0.9000000000040146,
     "fixed_cost": 11.868120000000001
    }
   }
@@ -528,73 +418,68 @@
     "F2": 0.0,
     "F3": 0.0
    },
-   "outside_option_weight": 4.468341409428805,
+   "outside_option_weight": 6.334384671101838,
    "name": "Single equipment market",
-   "expenditure": 577.8215578967558,
+   "expenditure": 560.4869111598531,
    "fx_base": 1.16
   }
  },
  "llm_calls": [
   {
-   "role": "firm:F2",
-   "model": "mistralai/mistral-nemo",
+   "role": "firm:F1",
+   "model": "mock",
    "ok": true,
    "fallback": false,
-   "attempts": 1,
-   "cost_usd": 1.962e-05,
-   "prompt_tokens": 604,
-   "completion_tokens": 50,
-   "latency_s": 1.24,
-   "raw": "{\n \"move\": \"Invest 20 EURM in R&D on M1 to increase knowledge and customer appeal.\",\n \"rationale\": \"Boosting knowledge and appeal will lower our marginal cost and increase market share, driving future profits.\"\n}"
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
   },
   {
-   "role": "firm:F1",
-   "model": "mistralai/mistral-nemo",
+   "role": "firm:F2",
+   "model": "mock",
    "ok": true,
    "fallback": false,
-   "attempts": 1,
-   "cost_usd": 1.962e-05,
-   "prompt_tokens": 604,
-   "completion_tokens": 50,
-   "latency_s": 1.42,
-   "raw": "{\"move\": \"Invest 10 EUR million in R&D to boost knowledge and appeal in M1.\", \"rationale\": \"Increasing appeal will drive higher prices and market share, while R&D investment is affordable at this stage.\"}"
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
   },
   {
    "role": "firm:F3",
-   "model": "mistralai/mistral-nemo",
+   "model": "mock",
    "ok": true,
    "fallback": false,
-   "attempts": 1,
-   "cost_usd": 1.932e-05,
-   "prompt_tokens": 604,
-   "completion_tokens": 40,
-   "latency_s": 1.97,
-   "raw": "{\"move\": \"Invest 50M in M1 capacity to increase production and utilisation.\", \"rationale\": \"High utilisation indicates demand, increased capacity can boost current and future profits.\"}"
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
   },
   {
    "role": "generator",
-   "model": "mistralai/mistral-nemo",
+   "model": "mock",
    "ok": true,
    "fallback": false,
-   "attempts": 1,
-   "cost_usd": 8.391e-05,
-   "prompt_tokens": 2466,
-   "completion_tokens": 331,
-   "latency_s": 15.93,
-   "raw": "{\n  \"scenarios\": [\n    {\n      \"title\": \"R&D Pays Off\",\n      \"narrative\": \"F1 and F2's heavy R&D investments increase their appeal and knowledge, leading to higher prices and increased market share. The increased demand allows F3 to utilize its new capacity efficiently, leading to increased profits for all.\"\n    },\n    {\n      \"title\": \"Capacity Overhang\",\n      \"narrative\": \"F3's aggressive capacity expansion leads to overcapacity, driving down prices and profits. F1 and F2, with their increased appeal, maintain profits but struggle to grow their market share due to the price pressure.\"\n    },\n    {\n      \"title\": \"R&D Race\",\n      \"narrative\": \"Both F1 and F2 invest heavily in R&D, leading to a race to the top in terms of appeal and knowledge. This increases prices and profits, but also leads to increased competition for market share.\"\n    },\n    {\n      \"title\": \"Status Quo\",\n      \"narrative\": \"F1 and F2's R&D investments have a marginal impact, while F3's capacity expansion is gradual due to execution risk. The market remains largely stable, with minor adjustments in market share.\"\n    },\n    {\n      \"title\": \"External Shock\",\n      \"narrative\": \"An unexpected increase in input costs due to global market fluctuations affects all firms. F1 and F2's R&D investments help them pass on the cost to consumers, but F3 struggles with the increased fixed costs due to its capacity expansion.\"\n    }\n  ]\n}"
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
   },
   {
    "role": "evaluator",
-   "model": "mistralai/mistral-nemo",
+   "model": "mock",
    "ok": true,
    "fallback": false,
-   "attempts": 1,
-   "cost_usd": 0.00012594,
-   "prompt_tokens": 3404,
-   "completion_tokens": 794,
-   "latency_s": 12.95,
-   "raw": "{\n  \"scenarios\": [\n    {\n      \"scenario_id\": \"s1\",\n      \"effects\": [\n        {\n          \"firm_id\": \"F1\",\n          \"market_id\": \"M1\",\n          \"target\": \"appeal\",\n          \"op\": \"mul\",\n          \"value\": 1.05,\n          \"note\": \"Increased appeal due to R&D investment\"\n        },\n        {\n          \"firm_id\": \"F1\",\n          \"market_id\": \"M1\",\n          \"target\": \"knowledge\",\n          \"op\": \"add\",\n          \"value\": 10,\n          \"note\": \"Knowledge boost from R&D investment\"\n        },\n        {\n          \"firm_id\": \"F2\",\n          \"market_id\": \"M1\",\n          \"target\": \"appeal\",\n          \"op\": \"mul\",\n          \"value\": 1.05,\n          \"note\": \"Increased appeal due to R&D investment\"\n        },\n        {\n          \"firm_id\": \"F2\",\n          \"market_id\": \"M1\",\n          \"target\": \"knowledge\",\n          \"op\": \"add\",\n          \"value\": 10,\n          \"note\": \"Knowledge boost from R&D investment\"\n        },\n        {\n          \"firm_id\": \"F3\",\n          \"market_id\": \"M1\",\n          \"target\": \"capacity\",\n          \"op\": \"mul\",\n          \"value\": 1.1,\n          \"note\": \"Increased capacity due to capacity expansion\"\n        }\n      ]\n    },\n    {\n      \"scenario_id\": \"s2\",\n      \"effects\": [\n        {\n          \"firm_id\": \"F3\",\n          \"market_id\": \"M1\",\n          \"target\": \"capacity\",\n          \"op\": \"mul\",\n          \"value\": 1.3,\n          \"note\": \"Overcapacity due to aggressive capacity expansion\"\n        }\n      ]\n    },\n    {\n      \"scenario_id\": \"s3\",\n      \"effects\": "
+   "attempts": 0,
+   "cost_usd": 0.0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "raw": ""
   }
  ],
- "llm_cost_usd_cumulative": 0.00026841
+ "llm_cost_usd_cumulative": 0.0
 }
