@@ -38,3 +38,10 @@ All documentation is indexed in [docs/README.md](docs/README.md). The main entri
 - **Strategic Decision Simulation with Language Models and Learned Transition Scoring:** [PDF](docs/strategic_decision_simulation.pdf) · [LaTeX source](docs/strategic_decision_simulation.tex). A half-page note describing the proposed scoring interface and the causal-scenario data-generation pipeline.
 
 The technical note documents dataset generation and a proposed scorer. It does not report a trained scorer, calibrated outcome probabilities, or measured performance improvements.
+
+## Project CALM scorer
+
+[Project CALM setup and handoff](docs/project-calm.md) covers the public 30M head,
+MLX inference on Apple Silicon, context caching, and paired LoRA/head switching.
+The simulation bridge is opt-in; its scores are experimental and uncalibrated for
+market outcomes. Weights live in [Toivo31/Project-CALM](https://huggingface.co/Toivo31/Project-CALM).
