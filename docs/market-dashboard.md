@@ -2,8 +2,8 @@
 
 `market_server.py` serves two browser UIs for the same runs and connects each submitted move to the simulator in this checkout:
 
-- **The demo page** at <http://127.0.0.1:8766/> (`MarketSimulation.html`). One page, Market round: a short story about Vireon and the live simulation in a window, with Full screen and Open in a new tab. The old Setup and Market model pages are gone from the menu; the round log (exports and LLM calls) is still at `/#brief`, linked from the sim's Analysis → Exports.
-- **The live simulation** at <http://127.0.0.1:8766/sim> (files in `ui/`). With `?embed=1`, as inside the demo page, it uses the Daylight theme and shows only the Command and Manual pages; Setup and Analysis stay reachable at `/sim` on its own.
+- **The demo page** at <http://127.0.0.1:8766/> (`MarketSimulation.html`). One page, Market round: a short story about Vireon and the live simulation snippet in a window, with Full screen. The old Setup and Market model pages are gone from the menu; the round log (exports and LLM calls) is still at `/#brief`, linked from the sim's Analysis → Exports.
+- **The live simulation** at <http://127.0.0.1:8766/sim> (files in `ui/`). With `?embed=1`, as inside the demo page, it shows only a snippet in the Daylight theme: Vireon's four stocks and six inputs in a sidebar, a move box with a budget and Run month, and the live round as each step finishes. An Open full sim link at the top right opens the whole game at `/sim`.
 
 The wrapper enables Project CALM as the scenario scorer; the separate CALM service must be running.
 

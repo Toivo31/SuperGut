@@ -874,7 +874,7 @@ function renderTimeline() {
   main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">THE GAME</p><h1>Market round</h1></div></section>' +
     '<section class="panel story"><p>Vireon builds industrial pumps and separators in Europe and sells them into a market it shares with two rivals. Buyers compare price and appeal, a tariff can change overnight, and every move costs money that has to come from somewhere.</p>' +
     '<p>You run Vireon one month at a time. Write what you want to do in plain words. The game master rates how hard it is, a die decides how well it goes, and the market settles on new prices where no firm can do better by changing its own. The other two firms play the same game against you.</p></section>' +
-    '<section class="panel sim-window"><header class="panel-head"><h3>Live simulation</h3><span class="sim-tools"><a class="button" href="/sim" target="_blank" rel="noopener">Open in a new tab</a><button class="button" type="button" id="simFull">Full screen</button></span></header>' +
+    '<section class="panel sim-window"><header class="panel-head"><h3>Live simulation</h3><span class="sim-tools"><button class="button" type="button" id="simFull">Full screen</button></span></header>' +
     '<iframe id="simFrame" src="' + sim + '" title="Live market simulation" allow="fullscreen"></iframe></section>';
   const frame = main.querySelector('#simFrame');
   main.querySelector('#simFull').addEventListener('click', () => {
@@ -1994,7 +1994,7 @@ document.addEventListener('keydown',event=>{
 document.querySelector('#about').addEventListener('click', () => showDialog(
   'PROTOTYPE',
   'About this demo',
-  '<p>Play as Vireon and see how your strategy changes a three-firm market.</p><p>The window on the Market round page is the live simulation. Use Full screen for a bigger view, or open it in its own tab. The Manual inside it explains the rules, the code and the economics.</p><span data-open-demo-guide hidden></span>'
+  '<p>Play as Vireon and see how your strategy changes a three-firm market.</p><p>The window on the Market round page is the live simulation. Type a move and watch the month play out step by step. Use Full screen for a bigger view, or Open full sim for the whole game with its map, analysis and manual.</p><span data-open-demo-guide hidden></span>'
 ));
 dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {

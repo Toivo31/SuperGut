@@ -66,6 +66,40 @@ function renderHud() {
   if ($('#theme')) $('#theme').onchange = e => { document.documentElement.dataset.theme = e.target.value; try { localStorage.setItem(THEME_KEY, e.target.value); } catch {} render(); };
 }
 
+/* ---------- Snippet (?embed=1): Vireon's figures, a move box and the live round ---------- */
+function renderSnippet(v) {
+  ensureStart();
+  const L = last(), P = S.log[S.log.length - 2], F = L?.firms.F1 || R.start?.firms.F1, Fp = P?.firms.F1;
+  const stocks = STOCK_KEYS.map(k => {
+    const x = F?.stocks[stockKey(k)], d = Fp && x != null ? x - Fp.stocks[stockKey(k)] : null;
+    return '<div class="sst c-' + VARS[k].hue + '" data-tip="v:' + k + '">' + glyph(k, true) + '<span class="n">' + VARS[k].name + '</span><span class="v">' + (x == null ? '—' : fmt(x, VARS[k].d)) +
+      (d != null && Math.abs(d) > 1e-9 ? '<small class="' + (d < 0 ? 'bad' : '') + '">' + sgn(d, VARS[k].d) + '</small>' : '') + '</span></div>';
+  }).join('');
+  const dials = INPUT_KEYS.map(k => { const now = F?.x[k];
+    return '<div class="dial ci-' + VARS[k].ic + '" data-tip="v:' + k + '">' + glyph(k, true) + '<div class="lab">' + VARS[k].name + '</div><div class="val">' + (now == null ? '—' : fmt(now, VARS[k].d)) + '<small>' + esc(VARS[k].unit) + '</small></div></div>'; }).join('');
+  const cash = F?.stocks.cash ?? 136, maxB = Math.max(0, Math.min(1000, Math.floor(cash)));
+  const sc = L ? L.scenarios[L.selected] || {} : null;
+  const happened = R.lastProg?.complete && sc ? '<div class="snap"><b>What happened</b><p><strong>' + esc(sc.title || '') + '.</strong> ' + esc(sc.impact || sc.narrative || '') + '</p></div>' : '';
+  v.innerHTML = '<div class="snip">' +
+    '<aside class="side l"><div class="ribbon">Vireon’s stocks</div><div class="ssts">' + stocks + '</div>' +
+      '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div></aside>' +
+    '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></header>' +
+      '<form class="orders snorders" id="orders" autocomplete="off"><div class="sheet"><label for="move">What should Vireon do this month?</label>' +
+        '<textarea id="move" maxlength="1000" placeholder="Write your move in plain words, e.g. “Open two distributors in Germany and train their sales teams.”">' + esc(S.draft) + '</textarea><small id="wc"></small></div>' +
+        '<div class="sheet"><label for="budget">Budget · €M</label><input type="number" id="budget" min="0" max="' + maxB + '" step="1" value="' + Math.min(S.budget || 0, maxB) + '"><small>Cash on hand €' + fmt(cash, 0) + 'M</small></div>' +
+        '<button class="cta" id="end" type="submit"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Running…' : 'Run month') + '</button>' +
+        (R.notice ? '<p class="notice' + (R.bad ? ' bad' : '') + '" style="grid-column:1/-1" role="status">' + esc(R.notice) + '</p>' : '') + '</form>' +
+      happened + '<div id="prog" class="snprog"></div></section></div>';
+  renderProgress(R.lastProg, !R.busy && !R.lastProg);
+  const mv = $('#move'), wc = $('#wc'), b = $('#budget');
+  const count = () => { const n = words(mv.value); wc.textContent = n ? n + ' / 60 words' : 'An empty move holds course with a budget of 0.'; wc.style.color = n > 60 ? 'var(--risk)' : ''; };
+  count(); mv.oninput = () => { S.draft = mv.value; save(); count(); };
+  b.oninput = () => { S.budget = +b.value; save(); };
+  $('#orders').onsubmit = e => { e.preventDefault(); const t = mv.value.trim();
+    if (words(t) > 60) { R.notice = 'Keep the move under 60 words.'; R.bad = true; return render(); }
+    runRound(t ? {decision: t, budget: Math.max(0, Math.min(maxB, +b.value || 0))} : {decision: HOLD, budget: 0}).catch(() => {}); };
+}
+
 /* ---------- Command ---------- */
 function ensureStart() {   // starting inputs and stocks, so month 1 shows numbers instead of dashes
   if (S.log.length || R.start || R.startLoading) return;
@@ -175,15 +209,15 @@ function stepOf(p) {
   return 5;
 }
 const LEVEL_NAME = {routine: 'routine', standard: 'standard', hard: 'hard', very_hard: 'very hard', near_impossible: 'near impossible'};
-function renderProgress(p) {
-  const st = p?.complete ? 6 : stepOf(p), el = $('#prog'); if (!el) return;
+function renderProgress(p, idle = false) {
+  const st = idle ? -1 : p?.complete ? 6 : stepOf(p), el = $('#prog'); if (!el) return;
   const ev = p?.events || [], moves = {}, rate = ev.find(e => e.k === 'rate'), roll = ev.find(e => e.k === 'roll'),
     scen = [...ev].reverse().find(e => e.k === 'scenarios'), mapped = ev.find(e => e.k === 'mapped'), jev = ev.find(e => e.k === 'jev');
   ev.filter(e => e.k === 'move').forEach(e => { moves[e.firm] = e; });
   const srcTag = m => m.src === 'human' ? 'Your orders' : m.src === 'game_master' ? 'Game master' : 'Firm AI';
   const firmCard = f => { const m = moves[f], rt = rate?.ratings?.[f], rl = roll?.rolls?.[f];
     let h = '<div class="lf' + (m ? ' in' : '') + '"><header><b>' + (f !== 'F1' ? '<span class="ln ' + f + '"></span>' : '') + (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) + '</b>' + (m ? '<span class="pill">' + srcTag(m) + '</span>' : '') + '</header>';
-    h += m ? '<p class="lmv">“' + esc(m.text || 'Holds course') + '”</p><small class="muted">Budget €' + fmt(+m.budget || 0, 1) + 'M</small>' : '<p class="wait">Deciding its move<i>.</i><i>.</i><i>.</i></p>';
+    h += m ? '<p class="lmv">“' + esc(m.text || 'Holds course') + '”</p><small class="muted">Budget €' + fmt(+m.budget || 0, 1) + 'M</small>' : (idle ? '<p class="muted">Waiting for the month to start.</p>' : '<p class="wait">Deciding its move<i>.</i><i>.</i><i>.</i></p>');
     if (rt) h += '<div class="lstep">Rated ' + (LEVEL_NAME[rt.level] || rt.level) + ', DC ' + ({routine: 10, standard: 15, hard: 20, very_hard: 25, near_impossible: 30}[rt.level] ?? '') + '</div>';
     if (rl && rl.d20 != null) h += '<div class="lstep roll"><span class="die' + (rl.outcome === 'failure' ? ' fail' : '') + '">' + rl.d20 + '</span><span>' + rl.d20 + (rl.modifier >= 0 ? ' + ' : ' − ') + fmt(Math.abs(rl.modifier), 1) + ' = ' + fmt(rl.total, 1) + ' against DC ' + rl.dc + '</span>' + tierTag(rl.outcome) + '</div>';
     else if (roll && m) h += '<div class="lstep">No roll needed</div>';
@@ -191,12 +225,15 @@ function renderProgress(p) {
   const story = '<div class="lstory"><b>Versions of the month</b>' +
     (scen ? '<ol>' + scen.titles.map(t => { const pr = jev?.probs?.find(x => x.title === t), top = jev && jev.probs[0]?.title === t;
       return '<li class="' + (top ? 'top' : '') + '"><span>' + esc(t || 'Untitled') + '</span>' + (pr ? '<span class="pb"><i style="width:' + Math.round(100 * pr.p) + '%"></i><em>' + Math.round(100 * pr.p) + '%</em></span>' : '') + '</li>'; }).join('') + '</ol>'
-      : '<p class="wait">' + (st >= 3 ? 'The narrator is writing them' : 'Written after the dice are rolled') + '<i>.</i><i>.</i><i>.</i></p>') +
+      : idle ? '<p class="muted">The narrator writes three to six versions of the month after the dice are rolled.</p>' : '<p class="wait">' + (st >= 3 ? 'The narrator is writing them' : 'Written after the dice are rolled') + '<i>.</i><i>.</i><i>.</i></p>') +
     (mapped ? '<p class="muted">The mapper turned them into ' + mapped.lines + ' concrete changes.</p>' : '') +
     (jev ? '<p class="muted">' + (jev.fallback ? 'JEV was not reachable, so every version had equal odds.' : 'JEV gave each version a probability; one is drawn.') + '</p>' : '') + '</div>';
   const left = p?.eta_seconds ? 'About ' + Math.round(p.eta_seconds) + ' seconds left' : p?.complete ? 'Done' : 'About 40 seconds in all';
-  el.innerHTML = '<div class="lhead"><span class="spin" aria-hidden="true"></span><div><b>' + (p?.complete ? 'Month resolved, opening the report' : 'Loading the month: please wait') + '</b><span>' + left + '. Results appear below as each step finishes. ' + esc(p?.detail || '') + (p?.fallbacks ? ' · ' + p.fallbacks + ' model fallback(s)' : '') + '</span></div></div>' +
-    '<div class="pbar"><i style="width:' + (p?.complete ? 100 : p?.percent ?? Math.round(100 * (st + .5) / 6)) + '%"></i></div>' +
+  const head = idle ? '<div class="lhead"><div><b>Waiting for your move</b><span>Write what Vireon should do and press Run month. Each step below fills in as it finishes, which takes about 40 seconds.</span></div></div>'
+    : p?.complete && window.EMBED ? '<div class="lhead"><div><b>Month ' + (p.round || S.log.length) + ' resolved</b><span>Your figures on the left are updated. Write the next move to play another month.</span></div></div>'
+    : '<div class="lhead"><span class="spin" aria-hidden="true"></span><div><b>' + (p?.complete ? 'Month resolved, opening the report' : 'Loading the month: please wait') + '</b><span>' + left + '. Results appear below as each step finishes. ' + esc(p?.detail || '') + (p?.fallbacks ? ' · ' + p.fallbacks + ' model fallback(s)' : '') + '</span></div></div>';
+  el.innerHTML = head +
+    '<div class="pbar"><i style="width:' + (idle ? 0 : p?.complete ? 100 : p?.percent ?? Math.round(100 * (st + .5) / 6)) + '%"></i></div>' +
     '<div class="prog" style="grid-template-columns:repeat(6,minmax(0,1fr))">' + DM_STEPS.map(([n, sub], i) =>
       '<div class="pstep ' + (i < st ? 'done' : i === st ? 'now' : '') + '"><b>' + (i < st ? '✓ ' : '') + n + '</b><span>' + sub + '</span></div>').join('') + '</div>' +
     '<div class="live"><div class="lfirms">' + FIRMS.map(firmCard).join('') + '</div>' + story + '</div>';
@@ -207,15 +244,17 @@ async function runRound(o, auto = false) {
   const overrides = {}; Object.entries(S.queued).forEach(([f, q]) => { if (f !== 'F1' || auto) overrides[f] = q; });
   const body = {session: S.session, round: month(), decision: auto ? '' : o.decision, mode: S.mode, setup,
     ...(auto ? {auto: true} : {budget: o.budget}), ...(S.models.firm || S.models.judge ? {models: S.models} : {}), ...(Object.keys(overrides).length ? {overrides} : {})};
-  showLive(month());
-  let timer = setInterval(async () => { try { renderProgress(await api('/api/progress?session=' + S.session)); } catch {} }, 700);
+  const m0 = month();
+  if (window.EMBED) { R.lastProg = null; render(); } else showLive(m0);
+  let timer = setInterval(async () => { try { const p = await api('/api/progress?session=' + S.session); if (window.EMBED) R.lastProg = p; renderProgress(p); } catch {} }, 700);
   try {
     const rec = await api('/api/round', body);
     S.log.push(rec); Object.keys(overrides).forEach(f => delete S.queued[f]); S.shocks = [];
     if (!auto) { S.draft = ''; S.budget = 0; }
     save(); R.replay = null;
     clearInterval(timer); R.busy = false;
-    if (auto) closeReport(); else openReport(S.log.length, 'moves');
+    if (window.EMBED) { try { R.lastProg = await api('/api/progress?session=' + S.session); } catch {} R.lastProg = {...(R.lastProg || {}), complete: true, round: m0}; render(); }
+    else if (auto) closeReport(); else openReport(S.log.length, 'moves');
     return rec;
   } catch (e) {
     clearInterval(timer); R.busy = false; closeReport();
@@ -559,6 +598,7 @@ function render() {
   renderHud();
   const [page, sub] = (location.hash.slice(1) || 'command').split('/'), v = $('#view');
   v.classList.remove('present');
+  if (window.EMBED) { renderSnippet(v); return; }
   if (page === 'analysis') renderAnalysis(v, sub);
   else if (page === 'gm') { R.gmOpen = true; R.gmTab = sub || R.gmTab; location.replace('#command'); return; }
   else if (page === 'setup') renderSetup(v);
