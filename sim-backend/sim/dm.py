@@ -597,6 +597,8 @@ class DungeonMaster:
         kmin, kmax = S["n_scenarios_min"], S["n_scenarios_max"]
         sysmsg = NARRATOR_SYSTEM.format(n=len(sim.firm_ids), kmin=kmin, kmax=kmax,
                                         recent=", ".join(sorted(recent)) or "none")
+        if kmin == kmax:
+            sysmsg = sysmsg.replace(f"Write {kmin}-{kmax} ", f"Write exactly {kmin} ")
         sysmsg += "\n\nROLL MOVES (need tags): " + (", ".join(roll) or "none")
         guessed = {f: guessed_aim(nm[f]["move"]) for f in sim.firm_ids}
         self.round_collisions = collisions(guessed, roll)   # who chases the same input this month (external rule)
@@ -652,6 +654,24 @@ class DungeonMaster:
                                        {f: nm[f]["move_stripped"] for f in sim.firm_ids})
             log["template_filled"] = filled
             log["die_check"].append(die_check(sc, roll, funded, recent, kmin, kmax))
+        if len(sc) < kmin:   # still short after the re-ask and the repairs: pad with outside events until kmin
+            pads = [("A key customer postpones a large order to next quarter.", "customer", "Order postponed"),
+                    ("A new safety standard for pressure equipment is announced.", "regulation", "New safety standard"),
+                    ("A supplier of seals raises its lead times.", "supplier", "Longer seal lead times"),
+                    ("A shipping disruption delays component deliveries to all firms.", "logistics",
+                     "Component deliveries slip"),
+                    ("A large utility delays its tender by a month.", "customer", "Tender delayed")]
+            used = {s.get("title") for s in sc}
+            for cause, et, title in sorted(pads, key=lambda x: x[1] in recent):
+                if len(sc) >= kmin:
+                    break
+                if title in used:
+                    continue
+                sc.append({"cause": cause, "driver": "outside_event", "event_type": et,
+                           "tags": {f: "success" for f in roll}, "mechanism": "An outside change no firm chose.",
+                           "narrative": cause + " Firms adjust their plans.", "title": title, "source": "template"})
+                log.setdefault("padded", []).append(title)
+            sc = _renum(sc)
         if rolled:           # code enforces: every mover has its rolled outcome in every scenario
             for s in sc:
                 s["tags"] = {**s["tags"], **{f: r["outcome"] for f, r in rolls.items()}}
