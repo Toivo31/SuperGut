@@ -135,6 +135,16 @@ h1 { margin-top: 12px; font-size: clamp(2.45rem, 5.1vw, 4.25rem); font-weight: 6
 .notes a { color: var(--secondary-ink); text-decoration: underline; text-underline-offset: .18em; }
 .notes li { margin-bottom: 6px; }
 .notes ul { margin: 0; padding-left: 20px; }
+.decision-field { margin-top: 10px; }
+.decision-field textarea { display:block; box-sizing:border-box; width:100%; min-height:96px; resize:vertical; padding:12px; border:1px solid var(--line); background:#fff; color:var(--ink); font:inherit; }
+.decision-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(110px,.65fr) minmax(0,1.25fr) minmax(0,1.25fr); gap:12px; align-items:end; margin-top:14px; }
+.decision-controls label { display:grid; gap:5px; min-width:0; color:var(--muted); font-size:.8rem; font-weight:600; }
+.decision-controls select,.decision-controls input { box-sizing:border-box; width:100%; min-width:0; min-height:42px; padding:7px 9px; border:1px solid var(--line); background:#fff; color:var(--ink); font:inherit; }
+.decision-controls #run { grid-column:1 / -1; justify-self:end; min-width:142px; }
+@media (max-width:900px) { .decision-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:540px) { .decision-controls { grid-template-columns:1fr; } .decision-controls #run { grid-column:auto; justify-self:stretch; } }
+.setup-error { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+.setup-error p { flex:1 1 420px; margin:0; line-height:1.5; }
 dialog { width: min(500px, calc(100% - 28px)); max-height: calc(100% - 28px); border: 1px solid #b8b7b3; padding: 0; color: var(--ink); }
 dialog::backdrop { background: #2021248a; }
 .dialog-inner { padding: 23px; position: relative; }
@@ -857,7 +867,7 @@ restoreRun();
 
 function renderTimeline() {
   const progressHtml=busy&&endpoint?'<div class="model-progress" aria-live="polite"><div class="model-progress-head"><strong data-progress-stage>'+esc(roundProgress.stage)+'</strong><span data-progress-percent>'+progressEtaLabel(roundProgress)+'</span></div><progress max="100" '+(roundProgress.percent===null?'':'value="'+roundProgress.percent+'"')+' aria-label="Simulation model progress"></progress><p class="model-progress-detail" data-progress-detail>'+esc(roundProgress.detail)+'</p></div>':'';
-  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round '+(log.length+1)+'…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><textarea id="decision" rows="3" style="width:100%;padding:12px;font:inherit"></textarea><label>Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label> <label>Budget €M <input id="budget" type="number" min="0" max="1000" step="1" placeholder="from text" style="width:7em"></label>'+(endpoint?' <label>Firm model <select id="firmModel"></select></label> <label>Judge model <select id="judgeModel"></select></label>':'')+' <button class="button primary" id="run">Run month</button><p role="status" id="status"></p>'+progressHtml+'</section>';
+  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round '+(log.length+1)+'…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><div class="decision-field"><textarea id="decision" rows="3"></textarea></div><div class="decision-controls"><label for="mode">Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label><label for="budget">Budget (€M) <input id="budget" type="number" min="0" max="1000" step="1" placeholder="From your move"></label>'+(endpoint?'<label for="firmModel">Firm model <select id="firmModel"></select></label><label for="judgeModel">Judge model <select id="judgeModel"></select></label>':'')+'<button class="button primary" id="run">Run month</button></div><p role="status" id="status"></p>'+progressHtml+'</section>';
   const city=document.createElement('section');
   city.className='panel market-city';
   const dashboard=document.createElement('section');
@@ -1857,10 +1867,15 @@ function shocksAppliedHtml(r){
 
 /* Setup page */
 function setupChanged(){return Object.keys(setup.run).length||Object.keys(setup.params).length||setup.events_off.length||setup.calibrate;}
+function showSetupError(){
+  const section=main.querySelector('.setup-section');
+  section.innerHTML='<div class="setup-error" role="alert"><p>Could not load the setup settings. Start the dashboard from the repository root with <code>python3 market_server.py --mock</code>, then try again. The server should be available at <code>127.0.0.1:8766</code>.</p><button class="button" id="retrySetup" type="button">Retry</button></div>';
+  section.querySelector('#retrySetup').onclick=()=>{setupDefaults=null;renderSetup();};
+}
 async function renderSetup(){
   main.innerHTML='<section class="subhead"><p class="eyebrow">NEW RUN</p><h1>Setup</h1></section><section class="panel setup-section"><p>Loading parameters…</p></section>';
-  if(!endpoint){main.querySelector('.setup-section').innerHTML='<p>The setup page needs the local server: run <code>python3 market_server.py --mock</code> and open http://127.0.0.1:8766/.</p>';return;}
-  if(!setupDefaults){try{setupDefaults=await (await fetch('/api/setup')).json();}catch{main.querySelector('.setup-section').innerHTML='<p>Could not load the parameters from the local server.</p>';return;}}
+  if(!endpoint){showSetupError();return;}
+  if(!setupDefaults){try{const response=await fetch('/api/setup');if(!response.ok)throw new Error('HTTP '+response.status);setupDefaults=await response.json();if(!setupDefaults?.run||!setupDefaults?.calibration)throw new Error('Invalid setup response');}catch{showSetupError();return;}}
   const d=setupDefaults, cal=d.calibration;
   const val=(name,def)=>Object.hasOwn(setup.params,name)?setup.params[name]:def;
   const paramRow=p=>{const v=val(p.name,p.value);const changed=Object.hasOwn(setup.params,p.name);
