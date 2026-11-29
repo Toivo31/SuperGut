@@ -83,7 +83,18 @@ def set_progress(session, stage_key, stage, detail, *, complete=False, failed=Fa
             "fallbacks": fallbacks, "active_stage": stage_key,
             "stage_started_at": started, "round_started_at": round_started,
             "completed_stages": completed,
+            "events": list(previous.get("events", [])) if previous else [],
         }
+
+
+def add_event(session, event):
+    """Live feed for the loading screen: each firm move, rating, roll, scenario set and pick as it finishes."""
+    if not session:
+        return
+    with progress_lock:
+        cur = progress_by_session.get(session)
+        if cur is not None and not cur.get("complete"):
+            cur.setdefault("events", []).append({**event, "t": round(time.monotonic() - cur["round_started_at"], 1)})
 
 
 def progress_snapshot(current):
@@ -124,6 +135,29 @@ class PlayerSimulation(Simulation):
         firm_done = fallbacks = 0
         counter_lock = threading.Lock()
         set_progress(session, "firm_agents", "Firm agents", f"Waiting for {firm_total} firm decisions…")
+        for f, o in overrides.items():
+            add_event(session, {"k": "move", "firm": f, "text": o.get("move", ""), "budget": o.get("budget"), "src": "game_master"})
+        if move is not None:
+            add_event(session, {"k": "move", "firm": "F1", "text": move, "budget": budget, "src": "human"})
+        gm = getattr(self, "gm", None)
+        original_rate = getattr(gm, "rate", None)
+        original_roll = getattr(gm, "roll_outcomes", None)
+
+        def track_rate(t, nm, aims):
+            out = original_rate(t, nm, aims)
+            try:
+                add_event(session, {"k": "rate", "ratings": {f: {"level": o.get("level"), "m": o.get("m_final")} for f, o in out.items()}})
+            except Exception:  # noqa: BLE001 - the feed must never stop a round
+                pass
+            return out
+
+        def track_roll(t, nm, roll, mix, src):
+            out = original_roll(t, nm, roll, mix, src)
+            try:
+                add_event(session, {"k": "roll", "rolls": {f: {key: r.get(key) for key in ("d20", "modifier", "total", "dc", "outcome", "level")} for f, r in out.items()}})
+            except Exception:  # noqa: BLE001
+                pass
+            return out
 
         def with_player(role, system, user, validator, fallback):
             nonlocal firm_done, fallbacks
@@ -148,6 +182,16 @@ class PlayerSimulation(Simulation):
             elif role in stage_for_role:
                 set_progress(session, *stage_for_role[role], fallbacks=fallbacks)
             result, meta = original(role, system, user, validator, fallback)
+            try:
+                if role.startswith("firm:"):
+                    add_event(session, {"k": "move", "firm": firm, "text": (result or {}).get("move", ""), "budget": (result or {}).get("budget_eur_m"), "src": "llm", "fallback": bool(meta.get("fallback"))})
+                elif role == "dm_narrator":
+                    add_event(session, {"k": "scenarios", "titles": [sc.get("title") or sc.get("scenario_id", "") for sc in (result or {}).get("scenarios", [])]})
+                elif role == "dm_mapper":
+                    n = sum(len(v.get("lines", [])) for v in (result or {}).values() if isinstance(v, dict))
+                    add_event(session, {"k": "mapped", "lines": n})
+            except Exception:  # noqa: BLE001 - the feed must never stop a round
+                pass
             if role.startswith("firm:"):
                 with counter_lock:
                     firm_done += 1
@@ -167,11 +211,22 @@ class PlayerSimulation(Simulation):
         def track_decision(request):
             set_progress(session, "decision_model", "Decision model · CALM", "CALM is scoring the candidate outcomes…", fallbacks=fallbacks)
             response = original_decision(request)
+            try:
+                probs = response.get("probabilities", {}) or {}
+                titles = {sc.get("scenario_id"): sc.get("title", "") for sc in request.get("scenarios", [])}
+                add_event(session, {"k": "jev", "model": response.get("model_id", ""), "fallback": bool(response.get("fallback_used")),
+                                    "probs": [{"title": titles.get(i, i), "p": float(p)} for i, p in sorted(probs.items(), key=lambda kv: -kv[1])]})
+            except Exception:  # noqa: BLE001
+                pass
             set_progress(session, "market_update", "Market update", "Applying the selected effects to the market…", fallbacks=fallbacks)
             return response
 
         self.llm.call_json = with_player
         self.dm.evaluate = track_decision
+        if original_rate:
+            gm.rate = track_rate
+        if original_roll:
+            gm.roll_outcomes = track_roll
         count = len(self.history)
         try:
             with ms.patched_params(getattr(self, "ui_params", {})):
@@ -194,6 +249,10 @@ class PlayerSimulation(Simulation):
         finally:
             self.llm.call_json = original
             self.dm.evaluate = original_decision
+            if original_rate:
+                gm.rate = original_rate
+            if original_roll:
+                gm.roll_outcomes = original_roll
 
 
 def set_models(sim, models):
@@ -385,7 +444,7 @@ def round_response(sim, completed, rec, mode):
     ]
     response["effects"] = rec["applied"]["effects"]
     dm = rec.get("dm") or {}
-    response["dm"] = {firm: {key: info.get(key) for key in ("paraphrase", "aim", "budget_eur_m", "level", "odds", "no_roll", "headroom", "roll")
+    response["dm"] = {firm: {key: info.get(key) for key in ("paraphrase", "aim", "budget_eur_m", "level", "odds", "no_roll", "headroom", "roll", "coverage_for_odds", "modifiers", "list_budget")
                              if key in info}
                       for firm, info in (dm.get("moves") or {}).items()}
     response["events"] = [event.get("text") for event in ((rec.get("events") or {}).get("fired") or [])]
