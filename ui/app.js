@@ -105,7 +105,7 @@ function renderSnipProgress(p, idle = false) {
   const ev = p?.events || [], moves = {}, scen = [...ev].reverse().find(e => e.k === 'scenarios'), jev = ev.find(e => e.k === 'jev');
   ev.filter(e => e.k === 'move').forEach(e => { moves[e.firm] = e; });
   const L = done ? last() : null;
-  const steps = '<ol class="snsteps">' + SNIP_STEPS.map((n, i) => '<li class="' + (i < st ? 'done' : i === st ? 'now' : '') + '">' + (i === st ? '<span class="spin" aria-hidden="true"></span>' : i < st ? '✓ ' : '') + n + '</li>').join('') + '</ol>';
+  const steps = '<ol class="snsteps">' + SNIP_STEPS.map((n, i) => '<li class="' + (i < st ? 'done' : i === st ? 'now' : '') + '"><span class="k">' + (i === st ? '<span class="spin" aria-hidden="true"></span>' : i < st ? '✓' : i + 1) + '</span>' + n + '</li>').join('') + '</ol>';
   // say plainly when the models were not reached, so canned output is never mistaken for a real run
   const llmFb = L ? L.llmFallbacks : p?.fallbacks, dmFb = L ? !!L.warning : !!jev?.fallback;
   const warn = (llmFb ? '<p class="snwarn">The language models did not answer (' + llmFb + ' fallback' + (llmFb > 1 ? 's' : '') + '), so canned moves and scenarios were used. Check that the OpenRouter key is set.</p>' : '') +
