@@ -74,7 +74,7 @@ function renderSnippet(v) {
   const stocks = STOCK_KEYS.map(k => {
     const x = F?.stocks[stockKey(k)], d = Fp && x != null ? x - Fp.stocks[stockKey(k)] : null;
     return '<div class="sst c-' + VARS[k].hue + '" data-tip="v:' + k + '">' + glyph(k, true) + '<span class="n">' + VARS[k].name + '</span><span class="v">' + (x == null ? '—' : fmt(x, VARS[k].d)) +
-      (d != null && Math.abs(d) > 1e-9 ? '<small class="' + (d < 0 ? 'bad' : '') + '">' + sgn(d, VARS[k].d) + '</small>' : '') + '</span></div>';
+      (d != null && Math.abs(d) >= Math.pow(10, -VARS[k].d) / 2 ? '<small class="' + (d < 0 ? 'bad' : '') + '">' + sgn(d, VARS[k].d) + '</small>' : '') + '</span></div>';
   }).join('');
   const dials = INPUT_KEYS.filter(k => k !== 'wildcard').map(k => { const now = F?.x[k];
     return '<div class="dial ci-' + VARS[k].ic + '" data-tip="v:' + k + '">' + glyph(k, true) + '<div class="lab">' + VARS[k].name + '</div><div class="val">' + (now == null ? '—' : fmt(now, VARS[k].d)) + '<small>' + esc(VARS[k].unit) + '</small></div></div>'; }).join('');
@@ -135,10 +135,16 @@ function renderSnipProgress(p, idle = false) {
     const others = L.scenarios.map((sc, i) => [sc, i]).filter(([, i]) => i !== L.selected).sort((a, b) => b[0].probability - a[0].probability);
     if (others.length) alts = '<button type="button" class="btn snaltbtn" id="snAlt" aria-expanded="' + !!R.snAlt + '">' + (R.snAlt ? 'Hide' : 'Show') + ' alternative scenarios (' + others.length + ')</button>' +
       (R.snAlt ? '<div class="snalts">' + others.map(([sc]) => '<div class="snalt"><div class="snpt"><h3>' + esc(sc.title) + '</h3><span class="snodds">' + Math.round(100 * (sc.probability || 0)) + '% odds</span></div><p>' + esc(sc.impact || '') + '</p>' + vireonFx(sc) + '</div>').join('') + '</div>' : '');
-    const mx = Math.max(...FIRMS.map((f, i) => L.after[i][0]));
-    prices = '<h3 class="snh">Prices in the market</h3><div class="snprices">' + FIRMS.map((f, i) => { const a = L.before[i][0], b = L.after[i][0], d = b - a;
-      return '<div class="snpr' + (f === 'F1' ? ' you' : '') + '"><span>' + (f === 'F1' ? 'Vireon' : FIRM_NAME[f]) + '</span><span class="bar"><i style="width:' + Math.round(100 * b / mx) + '%"></i></span><span class="num">' + fmt(b, 3) + '</span>' +
-        '<small class="num ' + (Math.abs(d) < 5e-4 ? '' : d < 0 ? 'dn' : 'up') + '">' + (Math.abs(d) < 5e-4 ? 'no change' : sgn(d, 3)) + '</small></div>'; }).join('') + '</div>';
+    // three small bar columns side by side: price, profit and market share, each with its change from last month
+    const P = S.log[S.log.length - 2];
+    const col = (title, get, d, unit) => { const vals = FIRMS.map((f, i) => get(f, i)), mx = Math.max(...vals.map(v => Math.abs(v[1]))) || 1;
+      return '<div class="sncolm"><h4>' + title + '</h4>' + FIRMS.map((f, i) => { const [a, b] = vals[i], dd = b - a, flat = Math.abs(dd) < Math.pow(10, -d) / 2;
+        return '<div class="snpr' + (f === 'F1' ? ' you' : '') + '"><span>' + (f === 'F1' ? 'Vireon' : FIRM_NAME[f]) + '</span><span class="bar"><i class="' + (b < 0 ? 'neg' : '') + '" style="width:' + Math.round(100 * Math.abs(b) / mx) + '%"></i></span>' +
+          '<span class="num">' + fmt(b, d) + unit + '</span><small class="num ' + (flat ? '' : dd < 0 ? 'dn' : 'up') + '">' + (flat ? '–' : sgn(dd, d)) + '</small></div>'; }).join('') + '</div>'; };
+    prices = '<h3 class="snh">The market this month</h3><div class="snprices">' +
+      col('Price', (f, i) => [L.before[i][0], L.after[i][0]], 3, '') +
+      col('Profit, €M', (f, i) => [L.before[i][2], L.after[i][2]], 2, '') +
+      col('Market share', f => [100 * (P ? P.firms[f].share : L.firms[f].share), 100 * L.firms[f].share], 1, '%') + '</div>';
   }
   el.innerHTML = steps + warn + '<div class="sntwo"><div class="sncol"><h3 class="snh">Strategic decisions</h3>' + bubbles + '</div><div class="sncol"><h3 class="snh">What happened</h3>' + story + '</div></div>' + alts + prices;
   const ab = $('#snAlt'); if (ab) ab.onclick = () => { R.snAlt = !R.snAlt; renderSnipProgress(R.lastProg); };
