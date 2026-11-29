@@ -69,7 +69,7 @@ function renderHud() {
 /* Model texts call the player's firm F1 or Firm 1; players read it as VIREON. */
 const vir = t => String(t ?? '').replace(/\b(?:F|Firm )1\b/g, 'VIREON');
 /* ---------- Snippet (?embed=1): Vireon's figures, a move box and the live round ---------- */
-const SNIP_BUDGET = 10;   // every move in the snippet spends €10M; the full sim lets the player choose
+const SNIP_BUDGET = 30;   // every move in the snippet spends €30M; the full sim lets the player choose
 function renderSnippet(v) {
   ensureStart();
   const L = last(), P = S.log[S.log.length - 2], F = L?.firms.F1 || R.start?.firms.F1, Fp = P?.firms.F1;
@@ -113,7 +113,7 @@ function vireonFx(sc) {   // the changes a scenario makes for Vireon (its own ro
   const mine = (sc.rows || []).filter(x => x.firm === 'F1' || x.kind === 'outside');
   return '<details class="fold"><summary>Effects for Vireon</summary>' + (mine.length ? rowsHtml(mine) : '<p class="muted">Nothing changes for Vireon in this scenario.</p>') + '</details>';
 }
-const SNIP_STEPS = ['Firm decisions', 'Dungeon master scenarios', 'Decision model', 'Optimize prices'];
+const SNIP_STEPS = ['Firm decisions', 'Scenarios', 'Decision model', 'Optimize prices'];
 function renderSnipProgress(p, idle = false) {
   const el = $('#prog'); if (!el) return;
   const done = !idle && p?.complete, s0 = stepOf(p), st = idle ? -1 : done ? 4 : s0 === 0 ? 0 : s0 <= 4 ? 1 : 2;
@@ -135,7 +135,7 @@ function renderSnipProgress(p, idle = false) {
   if (L) {
     const pick = L.scenarios[L.selected] || {};
     const evs = (L.events || []).map(e => typeof e === 'string' ? e : e.headline || e.title || e.narration || '').filter(Boolean);
-    story = '<div class="snpick"><h3>' + esc(vir(pick.title || 'The month')) + tailTag(pick) + '</h3><p>' + esc(vir(pick.impact || '')) + '</p>' +
+    story = '<div class="snpick"><div class="snpt"><h3>' + esc(vir(pick.title || 'The month')) + tailTag(pick) + '</h3>' + (pick.probability != null ? '<span class="snodds">' + Math.round(100 * pick.probability) + '% odds</span>' : '') + '</div><p>' + esc(vir(pick.impact || '')) + '</p>' +
       (evs.length ? '<p class="muted">Outside event: ' + evs.map(e => esc(vir(e))).join(' ') + '</p>' : '') +
       vireonFx(pick) + '</div>';
   } else story = '<p class="wait">' + (st >= 1 ? 'The dungeon master is writing what happens' : 'Waiting for the decisions') + '<i>.</i><i>.</i><i>.</i></p>';
@@ -662,11 +662,21 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- router ---------- */
+// embed mode: send each firm's cash stock to the host page, which sets the city's tower heights
+let lastCashKey = '';
+function postCash() {
+  if (window.parent === window) return;
+  const prof = L => L ? FIRMS.map(f => L.firms[f]?.stocks?.cash ?? 0) : null;
+  const msg = {type: 'supergut-sim-cash', month: S.log.length, now: prof(last()), prev: prof(S.log[S.log.length - 2]), base: prof(S.log[0])};
+  const key = S.session + ':' + JSON.stringify(msg.now);
+  if (key === lastCashKey) return;
+  lastCashKey = key; window.parent.postMessage(msg, '*');
+}
 function render() {
   renderHud();
   const [page, sub] = (location.hash.slice(1) || 'command').split('/'), v = $('#view');
   v.classList.remove('present');
-  if (window.EMBED) { renderSnippet(v); return; }
+  if (window.EMBED) { renderSnippet(v); postCash(); return; }
   if (page === 'analysis') renderAnalysis(v, sub);
   else if (page === 'gm') { R.gmOpen = true; R.gmTab = sub || R.gmTab; location.replace('#command'); return; }
   else if (page === 'setup') renderSetup(v);
