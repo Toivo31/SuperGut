@@ -54,6 +54,7 @@ class ProjectCALM:
         return {'schema_version': request['schema_version'], 'round': request['round'],
                 'model_id': 'project-calm:' + str(result['bundle_id']),
                 'probabilities': {key: p / total for key, p in zip(ids, row)},
+                'inference': {key: result[key] for key in ('timing_ms', 'cache') if key in result},
                 'notes': 'Experimental candidate-relative scores; uncalibrated for market outcomes.'}
 
 

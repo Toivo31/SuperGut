@@ -28,9 +28,10 @@ from .precedents import PrecedentBook, signs_of, tokens
 from .precedents import combine as pcombine
 from .rater import make_rater_validator, mock_rater, rater_system, rater_user
 from .rulebook import modifier_points, scenario_mix
+from .llm import SystemPrompt
 
 # ------------------------------------------------------------------ firm prompt (DM mode)
-FIRM_SYSTEM = """You are the CEO of firm {firm_id}, one of {n} similar industrial equipment makers (pumps and
+FIRM_SYSTEM = """You are the CEO of one of {n} similar industrial equipment makers (pumps and
 separators) selling in the same market. One round is one month. Your goal is to maximise your firm's
 discounted profit (discount rate {disc:.0%} a year). The game has no fixed end, so profits years ahead
 count too, discounted at that rate.
@@ -39,11 +40,7 @@ Each month you make ONE strategic move in plain words (at most {words} words) an
 million. Any plausible business move is allowed: R&D, capacity, marketing, sales offices, partnerships,
 restructuring, service programmes, or holding course. You do not set prices; the market sets them.
 
-What money buys on average (list prices; ambitious or poorly funded moves can fall short, and every
-funded move can fail):
-{price_list}
-Your cash headroom is about EUR {headroom:.0f}M (cash minus one month of operating cost). Spending is paid
-next month. A budget under EUR {no_roll}M is treated as a small routine action.
+A budget under EUR {no_roll}M is treated as a small routine action.
 
 Your private view lists your recent moves and how they turned out. Learn from them: do not repeat a move that
 did not pay off, and consider which other lever (cost, product, capacity, reach, customers) now gives the best return.
@@ -563,10 +560,14 @@ class DungeonMaster:
     # --- firm side
     def firm_system(self, f):
         S = self.sim.cfg["strategy"]
-        return FIRM_SYSTEM.format(firm_id=f, n=len(self.sim.firm_ids), disc=S["discount_rate_yr"],
-                                  words=S["move_max_words"], price_list=price_list_text(self.ys, f),
-                                  headroom=headroom(self.sim, f, self.cfg),
-                                  no_roll=self.cfg["no_roll_threshold_eur_m"])
+        prefix = FIRM_SYSTEM.format(n=len(self.sim.firm_ids), disc=S["discount_rate_yr"],
+                                    words=S["move_max_words"], no_roll=self.cfg["no_roll_threshold_eur_m"])
+        suffix = (f"\n\nCurrent firm details: You run firm {f}.\n"
+                  "What money buys on average (list prices; ambitious or poorly funded moves can fall short, "
+                  "and every funded move can fail):\n" + price_list_text(self.ys, f)
+                  + f"\nYour cash headroom is about EUR {headroom(self.sim, f, self.cfg):.0f}M "
+                  "(cash minus one month of operating cost). Spending is paid next month.")
+        return SystemPrompt(prefix, suffix)
 
     def normalise(self, moves):
         """Spec step 1. Adds budget_eur_m, budget_source, cash_capped, no_roll, stripped text."""

@@ -159,6 +159,7 @@ DEFAULT_CONFIG = {
         "max_tokens": 900,
         "timeout_s": 60,
         "retries": 1,
+        "prompt_cache": True,                # Claude system-prefix cache + stable OpenRouter routing
         "budget_usd_per_run": 0.50,           # hard stop per run
         "mock": False,                        # True = canned outputs, no network, no cost
     },

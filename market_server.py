@@ -356,6 +356,13 @@ def round_response(sim, completed, rec, mode):
     response["dmOff"] = not sim.dm_on
     response["models"] = {"firm": sim.llm.model_for("firm:F2"), "judge": sim.llm.model_for("dm_narrator")}
     response["firms"], response["market"] = ms.firm_state(sim, rec)
+    response["inference"] = {
+        "llm": [{key: call[key] for key in ("role", "model", "attempts", "elapsed_s", "latency_s",
+                                             "prompt_tokens", "completion_tokens", "cached_tokens",
+                                             "cache_write_tokens", "fallback") if key in call}
+                for call in rec["llm_calls"]],
+        "decision": rec.get("decision_response", {}).get("inference", {}),
+    }
     response["decision"] = rec["moves"]["F1"]["move"]
     response["moveSources"] = {f: m.get("source") for f, m in rec["moves"].items()}
     response["shocks"] = [shock_view(r) for r in (sim.ctl.applied_in_round(month) if sim.ctl else [])
