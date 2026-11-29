@@ -197,7 +197,7 @@ function news(L) {
 /* ---------- running a month ---------- */
 const DM_STEPS = [
   ['Firm moves', '3 firms in parallel', 4.5], ['Rater DC', 'scores how hard each move is', 5], ['d20 roll', 'code, instant', 0],
-  ['Narrator', '3–6 possible stories', 16], ['Mapper', 'turns stories into changes', 14], ['JEV pick & market', 'story chosen, prices set', 1]];
+  ['Narrator', '3–6 possible stories', 16], ['Mapper', 'turns stories into changes', 14], ['Decision model', 'picks the story, prices set', 1]];
 function stepOf(p) {
   if (!p || !p.active_stage) return 0;
   const ks = (p.events || []).map(e => e.k);
@@ -227,7 +227,7 @@ function renderProgress(p, idle = false) {
       return '<li class="' + (top ? 'top' : '') + '"><span>' + esc(t || 'Untitled') + '</span>' + (pr ? '<span class="pb"><i style="width:' + Math.round(100 * pr.p) + '%"></i><em>' + Math.round(100 * pr.p) + '%</em></span>' : '') + '</li>'; }).join('') + '</ol>'
       : idle ? '<p class="muted">The narrator writes three to six versions of the month after the dice are rolled.</p>' : '<p class="wait">' + (st >= 3 ? 'The narrator is writing them' : 'Written after the dice are rolled') + '<i>.</i><i>.</i><i>.</i></p>') +
     (mapped ? '<p class="muted">The mapper turned them into ' + mapped.lines + ' concrete changes.</p>' : '') +
-    (jev ? '<p class="muted">' + (jev.fallback ? 'JEV was not reachable, so every version had equal odds.' : 'JEV gave each version a probability; one is drawn.') + '</p>' : '') + '</div>';
+    (jev ? '<p class="muted">' + (jev.fallback ? 'The decision model was not reachable, so every version had equal odds.' : 'The decision model gave each version a probability, and one was drawn.') + '</p>' : '') + '</div>';
   const left = p?.eta_seconds ? 'About ' + Math.round(p.eta_seconds) + ' seconds left' : p?.complete ? 'Done' : 'About 40 seconds in all';
   const head = idle ? '<div class="lhead"><div><b>Waiting for your move</b><span>Write what Vireon should do and press Run month. Each step below fills in as it finishes, which takes about 40 seconds.</span></div></div>'
     : p?.complete && window.EMBED ? '<div class="lhead"><div><b>Month ' + (p.round || S.log.length) + ' resolved</b><span>Your figures on the left are updated. Write the next move to play another month.</span></div></div>'
