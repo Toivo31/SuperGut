@@ -82,7 +82,7 @@ function renderSnippet(v) {
     '<aside class="side l"><div class="ribbon">Vireon’s stocks</div><div class="ssts">' + stocks + '</div>' +
       '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div>' +
       '<div class="ribbon">One-off this month</div><div class="ssts"><div class="sst c-' + VARS.wildcard.hue + '" data-tip="v:wildcard">' + glyph('wildcard', true) + '<span class="n">' + VARS.wildcard.name + ', paid into cash once</span><span class="v">' + (F?.x.wildcard == null ? '—' : fmt(F.x.wildcard, VARS.wildcard.d)) + '</span></div></div></aside>' +
-    '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></header>' +
+    '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><span class="snlinks">' + (S.log.length && !R.busy ? '<button type="button" id="snNew">Start over</button>' : '') + '<a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></span></header>' +
       '<form class="snorders" id="orders" autocomplete="off"><div class="sheet"><label for="move">What should Vireon do this month?</label>' +
         '<textarea id="move" maxlength="1000" placeholder="For example: open two distributors in Germany and train their sales teams.">' + esc(S.draft) + '</textarea></div>' +
         '<button class="cta" id="end" type="submit"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Running…' : 'Run month') + '</button>' +
@@ -91,6 +91,7 @@ function renderSnippet(v) {
   renderSnipProgress(R.lastProg, !R.busy && !R.lastProg);
   const mv = $('#move');
   mv.oninput = () => { S.draft = mv.value; save(); };
+  const nb = $('#snNew'); if (nb) nb.onclick = () => { S.log = []; S.session = ''; R.start = null; S.shocks = []; S.queued = {}; S.draft = ''; R.lastProg = null; R.notice = ''; save(); render(); };
   $('#orders').onsubmit = e => { e.preventDefault(); const t = mv.value.trim();
     if (words(t) > 60) { R.notice = 'Keep the move under 60 words.'; R.bad = true; return render(); }
     const cash = F?.stocks.cash ?? 136;
@@ -598,7 +599,7 @@ function tipHtml(key) {
   const [kind, a] = key.split(':'), L = last();
   if (kind === 'v') { const V = VARS[a]; const F = L?.firms.F1; const now = !F ? null : V.kind === 'stock' ? F.stocks[stockKey(a)] : V.kind === 'input' ? F.x[a] : a === 'profit' ? F.profit.total : a === 'share' ? 100 * F.share : F.price;
     return '<header>' + glyph(a) + '<div><b>' + V.name + '</b><small>' + (V.kind === 'stock' ? 'Stock' : V.kind === 'input' ? 'Input' : 'Result') + ' · ' + esc(V.unit) + '</small></div></header>' + esc(V.what) +
-      '<dl><dt>Now</dt><dd class="now ' + colClass(a) + '">' + (now == null ? '—' : fmt(now, V.d)) + '</dd><dt>Fed by</dt><dd>' + esc(V.fed) + '</dd><dt>Changed by</dt><dd>' + esc(V.moves) + '</dd></dl>'; }
+      '<dl><dt>Now</dt><dd class="now ' + colClass(a) + '">' + (now == null ? '—' : fmt(now, V.d)) + '</dd><dt>How it changes each month</dt><dd>' + esc(V.fed) + '</dd><dt>Moves that affect it</dt><dd>' + esc(V.moves) + '</dd></dl>'; }
   if (key === 'help:budget') return '<header><div><b>Your budget</b><small>€ million, paid next month</small></div></header>A bigger budget buys a bigger change. Spending more than the change costs also improves the odds, up to four times its price. Spending close to all your cash lowers the odds. Even a failure delivers about a tenth of the budget’s worth. Click for the full explanation in the Manual.';
   if (kind === 'help') return '<header><div><b>Your inputs</b><small>Read only</small></div></header>' + colourKey() + 'These values can’t be edited directly. They change when your moves succeed, when investments arrive, or when the market changes. A line below a value shows what it will be next month. The Manual explains each one.';
   if (kind === 'spoke') { const k = key.split(':')[2], V = VARS[k], r = R.replay ?? S.log.length - 1;

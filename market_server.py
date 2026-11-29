@@ -281,6 +281,9 @@ def get_session(session, mock, models=None, setup=None):
             completed[saved["month"]] = (tuple(saved["key"]), saved["response"])
         if len(completed) != len(sim.history):
             raise ValueError("The saved run could not be resumed. Start a new run.")
+        if sim.llm.mock and not mock:   # a run started under --mock keeps going with the real models once the server runs without it
+            sim.llm.mock = False
+            sim.llm.cfg["api_key"] = load_config(None, {})["llm"].get("api_key")
     else:
         if any(directory.glob("round_*.json")):
             raise ValueError("This run was made before the dungeon master was wired in. Start a new run.")
