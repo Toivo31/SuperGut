@@ -83,7 +83,7 @@ function renderSnippet(v) {
   v.innerHTML = '<div class="snip">' +
     '<aside class="side l"><div class="ribbon">Vireon’s stocks</div><div class="ssts">' + stocks + '</div>' +
       '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div>' +
-      '<div class="ribbon">Other money this month</div><div class="ssts">' +
+      '<div class="ribbon">One-off this month</div><div class="ssts">' +
         '<div class="sst c-' + VARS.wildcard.hue + '" data-tip="v:wildcard">' + glyph('wildcard', true) + '<span class="n">One-off payments (wildcard)</span><span class="v">' + (F?.x.wildcard == null ? '—' : fmt(F.x.wildcard, VARS.wildcard.d)) + '</span></div></div></aside>' +
     '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><span class="snlinks">' + (R.auto ? '<span class="snauto" role="status">Auto-running ' + Math.min(R.auto.done + 1, R.auto.n) + ' of ' + R.auto.n + '</span><button type="button" id="snAutoStop"' + (R.auto.stop ? ' disabled' : '') + '>' + (R.auto.stop ? 'Stopping…' : 'Stop') + '</button>'
       : '<span class="snauto"><button type="button" id="snAuto"' + (R.busy ? ' disabled' : '') + ' title="The firm models play every firm, Vireon included, for this many months">Auto-run</button><input id="snAutoN" type="number" min="1" max="24" value="' + (S.autoN || 6) + '" aria-label="Months to auto-run"' + (R.busy ? ' disabled' : '') + '></span>') +
