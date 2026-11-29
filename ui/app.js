@@ -14,7 +14,7 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const fmt = (v, d = 2) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-GB', {minimumFractionDigits: d, maximumFractionDigits: d});
 const sgn = (v, d = 2) => { const r = Number(Number(v).toFixed(d)); return r === 0 ? fmt(0, d) : (r > 0 ? '+' : '') + fmt(r, d); };
 const ic = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
-const glyph = (k, sm) => { const V = VARS[k]; return '<span class="g ' + (sm ? 'sm ' : '') + (V.kind === 'stock' ? 'stock' : 'input') + ' c-' + V.hue + '">' + ic(V.icon) + '</span>'; };
+const glyph = (k, sm) => { const V = VARS[k]; return '<span class="g ' + (sm ? 'sm ' : '') + (V.kind === 'stock' ? 'stock' : 'input') + (V.ic ? ' ci-' + V.ic : ' c-' + V.hue) + '">' + ic(V.icon) + '</span>'; };
 const tierTag = t => t ? '<span class="tier ' + t + '">' + TIER[t][0] + '</span>' : '';
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
 const words = t => t.trim() ? t.trim().split(/\s+/).length : 0;
@@ -71,7 +71,7 @@ function renderCommand(v) {
   const L = last(), F = L?.firms.F1 || R.start?.firms.F1;
   const dials = INPUT_KEYS.map(k => {
     const now = F?.x[k], next = F?.xNext?.[k];
-    const pip = F && next != null && Math.abs(next - now) > Math.abs(now) * 1e-3 + 1e-9 ? '<div class="pip" style="--c:var(--v-' + VARS[k].hue + ')">→ ' + fmt(next, VARS[k].d) + ' next month</div>' : '';
+    const pip = F && next != null && Math.abs(next - now) > Math.abs(now) * 1e-3 + 1e-9 ? '<div class="pip" style="--c:var(--i-' + VARS[k].ic + ')">→ ' + fmt(next, VARS[k].d) + ' next month</div>' : '';
     return '<div class="dial" data-tip="v:' + k + '">' + glyph(k, true) + '<div class="lab">' + VARS[k].name + '</div><div class="val">' + (now == null ? '—' : fmt(now, VARS[k].d)) + '<small>' + esc(VARS[k].unit) + '</small></div>' + pip + '</div>';
   }).join('');
   const coming = comingUp(L);
@@ -469,7 +469,7 @@ function renderManual(v, sub) {
     '<div class="panel" id="m-dm"><h2>One month, step by step: the dungeon master</h2><p>The dungeon master works like the game master in a tabletop game. It rates how hard each move is, rolls dice to see how each move turns out, and writes a few possible versions of the month around those results. A separate model, JEV, then picks the version that seems most plausible.</p>' + dmDiagram() +
      '<ol class="loop">' + steps.map(([b, s]) => '<li><b>' + b + '</b><span>' + s + '</span></li>').join('') + '</ol>' +
      '<p class="muted">The same six steps light up in the progress view while a month runs, and the round report shows each one afterwards: Moves (step 1), Rolls (2–3), Scenarios (4–6) and Effects.</p></div>' +
-    '<div class="panel" id="m-vars"><h2>The ten variables</h2><p>Four <b>stocks</b> (filled square) build up over time and change with a delay. Six <b>inputs</b> (ring) are what the price game uses this month. Colour shows the domain: <span class="c-money" style="color:var(--c)">money</span>, <span class="c-cost" style="color:var(--c)">cost</span>, <span class="c-prod" style="color:var(--c)">production</span>, <span class="c-know" style="color:var(--c)">knowledge</span>, <span class="c-market" style="color:var(--c)">market</span>. Red is used only for bad news, such as a failed move or a loss.</p>' +
+    '<div class="panel" id="m-vars"><h2>The ten variables</h2><p>Four <b>stocks</b> (filled square) build up over time and change with a delay. Six <b>inputs</b> (ring) are what the price game uses this month. Each of the six inputs has its own colour, and that colour is the same on the input icons, on the radar on each firm card, and in the Manual. Stocks are coloured by area: <span class="c-money" style="color:var(--c)">money</span>, <span class="c-know" style="color:var(--c)">knowledge</span>, <span class="c-market" style="color:var(--c)">customers</span> and <span class="c-prod" style="color:var(--c)">production</span>. Red is used only for bad news, such as a failed move or a loss.</p>' +
      '<span class="label">Stocks</span><div class="vars">' + STOCK_KEYS.map(varCard).join('') + '</div><span class="label">Inputs</span><div class="vars">' + INPUT_KEYS.map(varCard).join('') + '</div>' +
      '<p class="muted">Each input is calculated from the firm’s stocks and then adjusted by the effects of moves and events. You can’t set an input directly; it changes through your moves.</p></div>' +
     '<div class="panel" id="m-prices"><h2>How prices are set</h2><p>Firms don’t choose their prices. Each month the simulation finds the Bertrand-Nash equilibrium: every firm’s price is the best answer to the others’ prices, given everyone’s inputs.</p>' +
@@ -493,9 +493,15 @@ function tipHtml(key) {
     return '<header>' + glyph(a) + '<div><b>' + V.name + '</b><small>' + (V.kind === 'stock' ? 'Stock' : V.kind === 'input' ? 'Input' : 'Result') + ' · ' + esc(V.unit) + '</small></div></header>' + esc(V.what) +
       '<dl><dt>Now</dt><dd class="now">' + (now == null ? '—' : fmt(now, V.d)) + '</dd><dt>Fed by</dt><dd>' + esc(V.fed) + '</dd><dt>Changed by</dt><dd>' + esc(V.moves) + '</dd></dl>'; }
   if (kind === 'help') return '<header><div><b>Your inputs</b><small>Read only</small></div></header>These values can’t be edited directly. They change when your moves succeed, when investments arrive, or when the market changes. A line below a value shows what it will be next month. The Manual explains each one.';
+  if (kind === 'spoke') { const k = key.split(':')[2], V = VARS[k], r = R.replay ?? S.log.length - 1;
+    const now = S.log[r] ? S.log[r].firms[a].x[k] : R.start?.firms[a]?.x[k], base = S.log[0] ? S.log[0].firms[a].x[k] : now;
+    const ch = base && now != null && k !== 'wildcard' ? (now / base - 1) * 100 : null;
+    return '<header>' + glyph(k) + '<div><b>' + V.name + '</b><small>' + (a === 'F1' ? 'Vireon (you)' : FIRM_NAME[a]) + ' · ' + esc(V.unit) + '</small></div></header>' + esc(V.what) +
+      '<dl><dt>Now</dt><dd class="now">' + (now == null ? '—' : fmt(now, V.d)) + '</dd><dt>Month 1</dt><dd>' + (base == null ? '—' : fmt(base, V.d)) + (ch != null && Math.abs(ch) >= .05 ? ' (' + sgn(ch, 1) + '% since)' : '') + '</dd></dl>' +
+      '<p class="muted" style="margin:8px 0 0">The dashed ring is month 1. A point further out means the firm is stronger on this input' + (V.better === 'down' ? '. For this one a lower value is better, so a lower value points outward.' : '.') + '</p>'; }
   if (kind === 'card' || kind === 'move' || kind === 'land') { const d = L ? SGMap.firmAt(S.log, R.replay ?? S.log.length - 1, a) : null;
     return '<header><div><b>' + (a === 'F1' ? 'Vireon (you)' : FIRM_NAME[a]) + '</b><small>' + (kind === 'land' ? 'Area roughly follows market share' : 'The shape shows the six inputs compared with month 1; the bars show the four stocks') + '</small></div></header>' +
-      (d && !d.start ? '<dl><dt>Share</dt><dd class="now">' + fmt(100 * d.share, 2) + '%</dd><dt>Price</dt><dd>' + fmt(d.price, 3) + '</dd><dt>Plant use</dt><dd>' + fmt(100 * d.util, 0) + '%</dd><dt>Move</dt><dd>' + esc(d.move || 'Holds course') + '</dd><dt>Result</dt><dd>' + (d.tier ? TIER[d.tier][0] : '—') + '</dd></dl>' : 'All firms start identical.'); }
+      (kind === 'card' ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin:6px 0">' + INPUT_KEYS.map(k => '<span style="display:flex;gap:6px;align-items:center"><i style="width:9px;height:9px;border-radius:50%;background:var(--i-' + VARS[k].ic + ')"></i>' + VARS[k].name + '</span>').join('') + '</div>' : '') + (d && !d.start ? '<dl><dt>Share</dt><dd class="now">' + fmt(100 * d.share, 2) + '%</dd><dt>Price</dt><dd>' + fmt(d.price, 3) + '</dd><dt>Plant use</dt><dd>' + fmt(100 * d.util, 0) + '%</dd><dt>Move</dt><dd>' + esc(d.move || 'Holds course') + '</dd><dt>Result</dt><dd>' + (d.tier ? TIER[d.tier][0] : '—') + '</dd></dl>' : 'All firms start identical.'); }
   return '';
 }
 document.addEventListener('mouseover', e => { const el = e.target.closest?.('[data-tip]'), tip = $('#tip'); if (!el) { tip.hidden = true; return; } const h = tipHtml(el.dataset.tip); if (!h) return; tip.innerHTML = h; tip.hidden = false; });

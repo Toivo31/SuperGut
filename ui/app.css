@@ -18,6 +18,7 @@ svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .g.sm{width:22px;height:22px}.g.sm svg.ic{width:13px;height:13px}
 .g.stock{background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:6px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent)}
 .g.input{border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--c)}
+.ci-cost{--c:var(--i-cost)}.ci-appeal{--c:var(--i-appeal)}.ci-capacity{--c:var(--i-capacity)}.ci-access{--c:var(--i-access)}.ci-overhead{--c:var(--i-overhead)}.ci-wild{--c:var(--i-wild)}
 .c-money{--c:var(--v-money)}.c-cost{--c:var(--v-cost)}.c-prod{--c:var(--v-prod)}.c-know{--c:var(--v-know)}.c-market{--c:var(--v-market)}
 
 /* ---------- app frame ---------- */
@@ -101,6 +102,8 @@ svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .m-trail{fill:none;stroke-width:1.5;opacity:.7} .m-trail.you{stroke:var(--you)} .m-trail.rival{stroke:var(--rival)}
 .m-glyph{fill:var(--page);stroke-width:2} .m-glyph.you{stroke:var(--you)} .m-glyph.rival{stroke:var(--rival)}
 .f-money{fill:var(--v-money);stroke:var(--v-money)} .f-cost{fill:var(--v-cost);stroke:var(--v-cost)} .f-prod{fill:var(--v-prod);stroke:var(--v-prod)} .f-know{fill:var(--v-know);stroke:var(--v-know)} .f-market{fill:var(--v-market);stroke:var(--v-market)} .f-risk{fill:var(--risk);stroke:var(--risk)}
+.fi-cost{fill:var(--i-cost);stroke:var(--i-cost)} .fi-appeal{fill:var(--i-appeal);stroke:var(--i-appeal)} .fi-capacity{fill:var(--i-capacity);stroke:var(--i-capacity)} .fi-access{fill:var(--i-access);stroke:var(--i-access)} .fi-overhead{fill:var(--i-overhead);stroke:var(--i-overhead)} .fi-wild{fill:var(--i-wild);stroke:var(--i-wild)}
+.m-spoke{stroke-width:1.4;opacity:.55;fill:none} .m-hit{fill:transparent;stroke:none;cursor:help}
 .t-ok{fill:var(--fg)} .t-cost{fill:var(--muted)} .t-part{fill:var(--faint)} .t-fail{fill:var(--risk)}
 
 /* ---------- orders ---------- */
