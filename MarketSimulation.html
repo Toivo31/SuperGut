@@ -1038,7 +1038,7 @@ function renderCompare(){
     </article>
     <article class="panel notes">
       <h2>How prices and profits are calculated</h2>
-      <p>Each firm chooses a price to maximise its own profit given rival prices. The solver iterates those best responses to find a Bertrand–Nash equilibrium. Buyers can choose an outside option, so firm shares need not add to 100%.</p>
+      <p>Each firm chooses a price to maximise its own profit given rival prices. The solver iterates damped best responses to find a Bertrand–Nash equilibrium. Profit here is revenue minus variable cost, <code>πᵢ = pᵢqᵢ − VCᵢ(qᵢ)</code>; fixed costs do not move prices. Buyers can choose an outside option, so firm shares need not add to 100%.</p>
       <div class="model-equations">
         <math display="block" aria-label="Each equilibrium price maximises firm profit with rival prices fixed">
           <msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo>∈</mo>
@@ -1054,10 +1054,10 @@ function renderCompare(){
           <msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><mi>σ</mi><mo>−</mo><mo>(</mo><mi>σ</mi><mo>−</mo><mn>1</mn><mo>)</mo><msubsup><mi>s</mi><mi>i</mi><mo>*</mo></msubsup>
         </math>
       </div>
-      <p>The first equation says every firm’s price is a best response to its rivals’ equilibrium prices. The second gives the markup condition at an interior solution. Here <var>ε</var> is the firm’s own-price demand elasticity in absolute value, and <var>s</var> is its share of total spending, including the outside option in the denominator.</p>
+      <p>The first equation says every firm’s price is a best response to its rivals’ equilibrium prices. The second gives the markup condition at an interior solution. Here <var>ε</var> is the firm’s own-price demand elasticity in absolute value, and <var>s</var> is its share of total spending, including the outside option in the denominator. This follows from the demand below: the outside option sits inside the same CES aggregate and total spending <var>E</var> is fixed, so a firm’s price also moves the aggregate it is measured against (the Bertrand case of Atkeson and Burstein, 2008, with an upper-tier elasticity of 1). Using the share among inside firms only would be wrong for this demand. Because the markup rule comes from the profit first-order condition, it holds with rising marginal cost as long as <var>MC</var> is evaluated at the equilibrium output. Capacity is a soft cap, a cost curve rather than a hard limit, so the solution is always interior and the rule holds even near or above capacity.</p>
       <details><summary>Copy the LaTeX equations</summary>
         <pre><code>&#92;begin{aligned}
-p_i^* &amp;&#92;in &#92;operatorname*{arg&#92;,max}_{p_i&gt;0} &#92;pi_i(p_i,p_{-i}^*), &#92;quad i=1,2,3, &#92;&#92;
+p_i^* &amp;&#92;in &#92;operatorname*{arg&#92;,max}_{p_i&gt;0} &#92;pi_i(p_i,p_{-i}^*), &#92;quad i=1,&#92;dots,N, &#92;&#92;
 p_i^* &amp;= &#92;mathrm{MC}_i(q_i^*) &#92;frac{&#92;varepsilon_i^*}{&#92;varepsilon_i^*-1},
 &#92;quad &#92;varepsilon_i^*=&#92;sigma-(&#92;sigma-1)s_i^*.
 &#92;end{aligned}</code></pre>
@@ -1066,7 +1066,7 @@ p_i^* &amp;= &#92;mathrm{MC}_i(q_i^*) &#92;frac{&#92;varepsilon_i^*}{&#92;vareps
         <summary>Demand, capacity and profit formulas</summary>
         <dl>
           <dt>Demand</dt><dd>Firm <var>i</var> gets share <code>sᵢ = wᵢ pᵢ^(1−σ) / (A₀ + Σⱼ wⱼ pⱼ^(1−σ))</code>, with <code>wᵢ = appealᵢ × accessᵢ</code>. Demand is <code>qᵢ = sᵢ E / pᵢ</code>, where <var>E</var> is monthly market expenditure and <var>A₀</var> is the outside-option weight.</dd>
-          <dt>Capacity pressure</dt><dd>Utilisation is <code>u = q / K</code>. The backend’s soft capacity cost uses <code>MC = c(1 + κu^ρ)</code>. The documented defaults are κ = 1 and ρ = 10, so marginal cost rises sharply near capacity.</dd>
+          <dt>Capacity pressure</dt><dd>Utilisation is <code>u = q / K</code>. Variable cost is <code>VC = c q (1 + κ/(ρ+1) u^ρ)</code>, so marginal cost is <code>MC = c(1 + κu^ρ)</code>. The base unit cost is <code>c = marginal cost × input-cost index × (1 + tariff) × FX factor</code>. The defaults are κ = 1 and ρ = 10, so marginal cost is nearly flat below about 80% utilisation and rises sharply near capacity. Output can exceed <var>K</var>, but at a steep cost.</dd>
           <dt>Profit and cash</dt><dd>Total profit equals gross profit minus fixed cost plus other income plus wildcard income or expenses. Service income and interest on positive cash are booked as other income. The wildcard holds only one-offs, such as the move’s budget, and is capped at 12 months of revenue. The cash balance carries profit forward; available cash limits new investment commitments.</dd>
           <dt>Probability-weighted effects</dt><dd>A scenario with probability <var>p</var> contributes <code>p × v</code> for an additive change of <var>v</var>, and <code>1 + p(v − 1)</code> for a multiplier of <var>v</var>.</dd>
         </dl>
