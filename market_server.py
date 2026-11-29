@@ -21,6 +21,7 @@ import market_setup as ms
 CALM = "python:examples.decision_model.project_calm:ProjectCALM"
 HOST, PORT = "127.0.0.1", 8766
 RUNS = BACKEND / "runs"
+UI = ROOT / "ui"   # the command-center UI; the classic page stays at /legacy
 DM_CONFIG = BACKEND / "configs" / "dm_dynamics.json"   # the main DM: rulebook DC, pricing, payoff cap, event pool
 JUDGE_ROLES = ("generator", "evaluator", "dm_", "company_briefing")
 MODELS = [   # OpenRouter ids; cost per round is measured on this sim (~10k tokens in, ~3k out per round)
@@ -109,20 +110,28 @@ class AgentFailure(Exception):
 
 
 class PlayerSimulation(Simulation):
-    def step_with_move(self, move, mode, budget=None):
-        """One round. move=None is an auto round: the F1 agent decides, like the other firms."""
+    def step_with_move(self, move, mode, budget=None, overrides=None):
+        """One round. move=None is an auto round: the F1 agent decides, like the other firms.
+        overrides = {firm_id: {"move", "budget"}}: game-master moves that replace those firms' agents this round
+        (priced by the DM like any move, as human moves in the control protocol)."""
+        overrides = overrides or {}
         original = self.llm.call_json
         original_decision = self.dm.evaluate
         prior = copy.deepcopy(self.state), copy.deepcopy(self.rng.bit_generator.state)
         self.cfg["strategy"]["apply_mode"] = mode
         session = getattr(self, "ui_session", None)
-        firm_total = len(self.firm_ids) if move is None else max(0, len(self.firm_ids) - 1)
+        firm_total = len([f for f in self.firm_ids if f not in overrides and not (f == "F1" and move is not None)])
         firm_done = fallbacks = 0
         counter_lock = threading.Lock()
         set_progress(session, "firm_agents", "Firm agents", f"Waiting for {firm_total} firm decisions…")
 
         def with_player(role, system, user, validator, fallback):
             nonlocal firm_done, fallbacks
+            firm = role[5:] if role.startswith("firm:") else None
+            if firm in overrides:
+                o = overrides[firm]
+                return validator({"move": o["move"], "rationale": "Game master decision",
+                                  "budget_eur_m": o["budget"] if o.get("budget") is not None else ""}), {}
             if role == "firm:F1" and move is not None:
                 # With the DM on, the player's move is priced like any firm's: budget from the field, else from the text
                 return validator({"move": move, "rationale": "Player decision",
@@ -167,6 +176,11 @@ class PlayerSimulation(Simulation):
         try:
             with ms.patched_params(getattr(self, "ui_params", {})):
                 rec = self.step()
+            for f, mv in rec.get("moves", {}).items():   # say who wrote each move: the player, the game master or the firm AI
+                if f in overrides:
+                    mv["source"] = "game_master"
+                elif f == "F1" and move is not None:
+                    mv["source"] = "human"
             decision = rec.get("decision_response", {})
             set_progress(session, "market_update", "Round complete", "Market state updated; results are ready.",
                          complete=True, fallbacks=sum(bool(call.get("fallback")) for call in rec.get("llm_calls", [])) + int(bool(decision.get("fallback_used"))))
@@ -271,6 +285,7 @@ def advance(payload, mock):
     if (not re.fullmatch(r"[a-f0-9-]{36}", session) or type(month) is not int or month < 1
             or not move or len(move.split()) > 60 or len(move) > 1000 or mode not in ("sample", "ev")):
         raise ValueError("Enter a decision of up to 60 words and 1,000 characters.")
+    overrides = clean_overrides(payload.get("overrides"), auto)
     sim, completed = get_session(session, mock, payload.get("models"), payload.get("setup"))
     set_models(sim, payload.get("models"))
     if not auto and budget is None and month not in completed and payload.get("brief") is not True and payload.get("inspect") is not True:
@@ -293,13 +308,33 @@ def advance(payload, mock):
         return response
     if month != len(completed) + 1:
         raise ValueError("The requested month is out of sequence.")
-    rec = sim.step_with_move(None if auto else move, mode, budget)
+    rec = sim.step_with_move(None if auto else move, mode, budget, overrides)
     response = round_response(sim, completed, rec, mode)
     completed[month] = (move, mode), response
     (Path(sim.out_dir) / f"ui_response_{month:03d}.json").write_text(
         json.dumps({"month": month, "key": [move, mode], "response": response}, default=float))
     sim._checkpoint()
     return response
+
+
+def clean_overrides(raw, auto):
+    """Game-master moves for rival firms (F2, F3), or for every firm in an auto round."""
+    if raw in (None, {}):
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError("Game-master moves must be an object keyed by firm.")
+    out = {}
+    for firm, o in raw.items():
+        if firm not in ("F1", "F2", "F3") or (firm == "F1" and not auto) or not isinstance(o, dict):
+            raise ValueError("Game-master moves can set F2 and F3 (and F1 only in an agent round).")
+        text = str(o.get("move", "")).strip()
+        b = o.get("budget")
+        if not text or len(text.split()) > 60 or len(text) > 1000:
+            raise ValueError("Each game-master move needs up to 60 words.")
+        if b is not None and (type(b) not in (int, float) or not 0 <= b <= 1000):
+            raise ValueError("Budget must be between 0 and 1,000 EUR million.")
+        out[firm] = {"move": text, "budget": b}
+    return out
 
 
 def effect_view(e):
@@ -350,7 +385,7 @@ def round_response(sim, completed, rec, mode):
     ]
     response["effects"] = rec["applied"]["effects"]
     dm = rec.get("dm") or {}
-    response["dm"] = {firm: {key: info.get(key) for key in ("paraphrase", "aim", "budget_eur_m", "level", "odds", "no_roll", "headroom")
+    response["dm"] = {firm: {key: info.get(key) for key in ("paraphrase", "aim", "budget_eur_m", "level", "odds", "no_roll", "headroom", "roll")
                              if key in info}
                       for firm, info in (dm.get("moves") or {}).items()}
     response["events"] = [event.get("text") for event in ((rec.get("events") or {}).get("fired") or [])]
@@ -378,6 +413,22 @@ def shock_view(r):
             "op": r.get("op"), "value": r.get("value"), "duration": r.get("duration_rounds"),
             "headline": r.get("headline") or r.get("note") or "", "status": r.get("status"),
             "reason": r.get("reason"), "before": r.get("before"), "after": r.get("after")}
+
+
+def start_state(payload, mock):
+    """Each firm's inputs and stocks before month 1 (or before the next month), so the UI has numbers to show."""
+    session = payload.get("session")
+    if not isinstance(session, str) or not re.fullmatch(r"[a-f0-9-]{36}", session):
+        raise ValueError("Unknown run.")
+    sim, completed = get_session(session, mock, payload.get("models"), payload.get("setup"))
+    m = sim.market_ids[0]
+    firms = {}
+    for f in sim.firm_ids:
+        st = sim.state["firms"][f]["stocks"]
+        firms[f] = {"x": {k: float(v) for k, v in sim.compute_x(f, m).items()},
+                    "stocks": {"capacity": float(st["capacity"][m]), "knowledge": float(st["knowledge"]),
+                               "customer_base": float(st["customer_base"][m]), "cash": float(st["cash"])}}
+    return {"month": len(completed) + 1, "firms": firms}
 
 
 def queue_shock(payload, mock):
@@ -440,7 +491,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/setup":
             self.send_json(200, ms.setup_defaults(json.loads(DM_CONFIG.read_text())))
             return
-        if self.path in ("/", "/MarketSimulation.html"):
+        if self.path in ("/", "/index.html"):
+            self.reply(200, (UI / "index.html").read_bytes(), "text/html; charset=utf-8")
+            return
+        name = self.path.split("?")[0]
+        if name.startswith("/ui/") and re.fullmatch(r"/ui/[a-z0-9_-]+\.(css|js)", name) and (UI / name[4:]).is_file():
+            kind = "text/css" if name.endswith(".css") else "text/javascript"
+            self.reply(200, (UI / name[4:]).read_bytes(), kind + "; charset=utf-8")
+            return
+        if self.path in ("/legacy", "/MarketSimulation.html"):
             html = (ROOT / "MarketSimulation.html").read_bytes().replace(
                 b'<meta name="round-endpoint" content="">',
                 b'<meta name="round-endpoint" content="/api/round">', 1)
@@ -449,7 +508,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "Page not found."})
 
     def do_POST(self):
-        if self.path not in ("/api/round", "/api/shock", "/api/calibrate"):
+        if self.path not in ("/api/round", "/api/shock", "/api/calibrate", "/api/start"):
             self.send_json(404, {"error": "Endpoint not found."})
             return
         if (self.headers.get("Origin") != f"http://{HOST}:{PORT}"
@@ -464,6 +523,8 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 if self.path == "/api/shock":
                     response = queue_shock(payload, self.server.mock)
+                elif self.path == "/api/start":
+                    response = start_state(payload, self.server.mock)
                 elif self.path == "/api/calibrate":
                     response = ms.rerun_calibration()
                 else:
