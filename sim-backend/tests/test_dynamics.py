@@ -267,23 +267,23 @@ def test_overambitious_aim_does_not_zero_the_odds(tmp_path):
 
 
 # ------------------------------------------------------------------ invented outside hits (live UI run, 2026-11-28)
-def _ext_scenario(firm, inp, pct=10):
+def _ext_scenario(firm, inp, pct=20):
     return {"scenario_id": "s9", "driver": "rival_reaction", "cause": "t", "tags": {}, "rejected": [],
             "lines_llm": [{"firm_id": firm, "input": inp, "direction": "down", "size_pct": pct, "kind": "external",
                            "cause_quote": "technicians run out"}]}
 
 
 @pytest.mark.parametrize("rule,coll,expect", [
-    ("collision", {"market_access": ["F2", "F3"]}, 0.95),   # colliding firm, contested input: kept, capped at 5%
+    ("collision", {"market_access": ["F2", "F3"]}, 0.85),   # colliding firm, contested input: kept, capped at 15%
     ("collision", {"customer_base": ["F2", "F3"]}, None),   # collision on another input: dropped
     ("pool_only", {"market_access": ["F2", "F3"]}, None),
-    ("free", {}, 0.90)])
+    ("free", {}, 0.80)])
 def test_external_rule(tmp_path, rule, coll, expect):
     sim = mk(tmp_path)
     gm = sim.gm
     gm.cfg["external_rule"] = rule
     gm.round_collisions = coll
-    inp = "market_access" if expect != 0.90 else "capacity"
+    inp = "market_access" if expect != 0.80 else "capacity"
     s = _ext_scenario("F2", inp)
     nm = gm.normalise({f: {"move": "hold", "budget_raw": 0, "rationale": "t"} for f in sim.firm_ids})
     eff, _ = gm.build_effects(1, s, nm, gm.price_moves(nm, [], {f: ([], "t") for f in sim.firm_ids}, {}))
@@ -361,7 +361,7 @@ def test_serendipity_is_small_and_labelled(tmp_path):
     info = gm.price_moves(nm, [], {f: ([], "t") for f in sim.firm_ids}, {})
     eff, _ = gm.build_effects(1, s, nm, info)
     ser = [e for e in eff if e.get("effect_class") == "serendipity"]
-    assert len(ser) == 1 and ser[0]["value"] == pytest.approx(1.02)        # capped at serendipity_max_pct
+    assert len(ser) == 1 and ser[0]["value"] == pytest.approx(1.06)        # capped at serendipity_max_pct
     assert not [e for e in eff if e["target"] == "capacity"]                # rival hit without a collision: dropped
 
 
@@ -370,3 +370,34 @@ def test_roll_first_prompt_drops_the_mix_rules(tmp_path):
     sim.run()
     nar = [c for c in sim.llm.calls if c["role"] == "dm_narrator"][-1]["system"]
     assert "already rolled by the referee" in nar and "needs at least one scenario where its move" not in nar
+
+
+def test_side_effects_of_own_move_and_budget_always_paid(tmp_path):
+    """Live UI run 2026-11-29: a near-impossible move (empty aim) was never charged, and narrated side
+    consequences never became effects, so every scenario had the same rows."""
+    sim = _rolled_sim(tmp_path, rounds=1)
+    gm = sim.gm
+    gm.round_collisions = {}
+    nm = gm.normalise({"F1": {"move": "Build a moon base.", "budget_raw": 10, "rationale": "t"},
+                       "F2": {"move": "Hold course.", "budget_raw": 0, "rationale": "t"},
+                       "F3": {"move": "F3 funds R&D for a new pump.", "budget_raw": 10, "rationale": "t"}})
+    s = {"scenario_id": "s9", "driver": "moves", "cause": "t", "tags": {"F1": "failure", "F3": "failure"},
+         "rejected": [], "lines_llm": [
+             {"firm_id": "F1", "input": "customer_base", "direction": "down", "size_pct": 10, "kind": "side",
+              "cause_quote": "the failure hurts its reputation"},
+             {"firm_id": "F3", "input": "customer_base", "direction": "up", "size_pct": 5, "kind": "side",
+              "cause_quote": "test rig draws an aerospace customer"},
+             {"firm_id": "F2", "input": "customer_base", "direction": "down", "size_pct": 5, "kind": "side",
+              "cause_quote": "F2 did nothing"}]}
+    info = gm.price_moves(nm, [], {"F1": ([], "none"), "F2": ([], "none"), "F3": ([], "t")}, {})
+    eff, _ = gm.build_effects(1, s, nm, info)
+    cash = {e["firm_id"]: e["value"] for e in eff if e["target"] == "dm_cash"}
+    assert cash["F1"] == pytest.approx(-10) and "F2" not in cash       # empty aim: budget still paid
+    side = {e["firm_id"]: e for e in eff if e.get("effect_class") in ("serendipity", "side_cost")}
+    assert side["F1"]["value"] == pytest.approx(0.90) and side["F1"]["effect_class"] == "side_cost"
+    assert side["F3"]["value"] == pytest.approx(1.05) and side["F3"]["effect_class"] == "serendipity"
+    assert "F2" not in side and s["rejected"]                          # a firm that held course is not hit
+    gm.cfg["side_downside"] = False
+    s["rejected"] = []
+    eff, _ = gm.build_effects(1, s, nm, info)
+    assert not [e for e in eff if e.get("effect_class") == "side_cost"]

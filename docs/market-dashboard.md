@@ -2,8 +2,8 @@
 
 `market_server.py` serves two browser UIs for the same runs and connects each submitted move to the simulator in this checkout:
 
-- **The demo page** at <http://127.0.0.1:8766/> (`MarketSimulation.html`). One page, Market round: a short story about Vireon and the live simulation in a window, with Full screen and Open in a new tab. The old Setup and Market model pages are gone from the menu; the round log (exports and LLM calls) is still at `/#brief`, linked from the sim's Analysis → Exports.
-- **The live simulation** at <http://127.0.0.1:8766/sim> (files in `ui/`). With `?embed=1`, as inside the demo page, it uses the Daylight theme and shows only the Command and Manual pages; Setup and Analysis stay reachable at `/sim` on its own.
+- **The demo page** at <http://127.0.0.1:8766/> (`MarketSimulation.html`). One page, Market round: a short story about Vireon and the live simulation snippet in a window, with Full screen. The old Setup and Market model pages are gone from the menu; the round log (exports and LLM calls) is still at `/#brief`, linked from the sim's Analysis → Exports.
+- **The live simulation** at <http://127.0.0.1:8766/sim> (files in `ui/`). With `?embed=1`, as inside the demo page, it shows only a snippet in the Daylight theme: Vireon's four stocks and six inputs in a sidebar, a move box with a budget and Run month, and the live round as each step finishes. An Open full sim link at the top right opens the whole game at `/sim`.
 
 The wrapper enables Project CALM as the scenario scorer; the separate CALM service must be running.
 
@@ -17,7 +17,7 @@ Each page has one job, and no action appears on two pages. Game-master controls 
 | Round report | Opens after every month: Moves, Rolls (DC, d20, odds), Scenarios (with the one that happened) and Effects. While a month runs it shows the dungeon master's six steps live. Analysis → History reopens it for any past month. |
 | Analysis | Read only: overview charts, firm comparison, a ledger per firm, history, market conditions, the event log, and exports (a link to the classic page). |
 | Setup | Settings for a new run, and the only place that starts one. |
-| Manual | One page per topic in four groups: Intro (the big picture and the oligopoly core), Rules and mechanics (a month step by step, budgets and odds, the ten numbers, the map, glossary), Technical (dungeon master, market engine, JEV, outside events, who decides what) and Economics (the full model with equations, calibration and references, in `ui/econ.js`). |
+| Manual | One page per topic in four groups: Intro (the big picture and the oligopoly core), Rules and mechanics (a month step by step, budgets and odds, the ten numbers, the map, glossary), Technical (dungeon master, market engine, the decision model, outside events, who decides what) and Economics (the full model with equations, calibration and references, in `ui/econ.js`). |
 
 The map has two views: **Territory** (an isometric grid where each firm's raised cluster, in its muted player colour, grows with market share, with a card per firm showing its six inputs as a radar and its four stocks as bars) and **Strategy space** (price against appeal × access, with equal-share lines).
 

@@ -159,6 +159,7 @@ def export_run(run_dir, status="complete", out_name="export"):
                 row.update({f"x_{k}": v for k, v in x.items()})
                 row.update({"profit_gross": pr["gross_profit"], "profit_fixed_cost": pr["fixed_cost"],
                             "profit_wildcard": pr["wildcard"],
+                            "profit_other_income": pr.get("other_income"),
                             "wildcard_service_income": pr.get("wildcard_parts", {}).get("service_income"),
                             "wildcard_interest": pr.get("wildcard_parts", {}).get("interest"),
                             "wildcard_one_offs": sum(o.get("amount", 0.0) if isinstance(o, dict) else float(o)

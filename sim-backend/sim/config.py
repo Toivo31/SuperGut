@@ -89,7 +89,7 @@ DEFAULT_CONFIG = {
         "decision_model_fallback": "uniform", # used when disabled, and for any round where the model fails
         "move_max_words": 60,
         "limits": {"mul_min": 0.5, "mul_max": 2.0,
-                   "wildcard_abs_max_months_revenue": 0.25,   # set parameter: one-off money cap, ~EUR 7M
+                   "wildcard_abs_max_months_revenue": 12.0,   # set parameter: one-off money cap, 12 months of revenue (~EUR 345M); Tuomas 2026-11-29
                    "investment_max_months_revenue": 2.0,      # set parameter: one investment cap, ~EUR 58M
                    "wildcard_note_min_words": 3,               # a wildcard must name its cause
                    "flag_wildcard_share_above": 0.5},          # scenarios above this get a flag in the log
@@ -130,14 +130,16 @@ DEFAULT_CONFIG = {
                         "market_access": 3, "customer_base": 1},   # spec ranges, lower ends; capacity/appeal = engine
         "max_reasks": 1,
         "external_targets": ["marginal_cost", "appeal", "capacity", "market_access", "fixed_cost", "wildcard"],
-        "external_max_pct": 10,
+        "external_max_pct": 30,                # 3x on 2026-11-29 (Tuomas), was 10
         "external_rule": "collision",         # invented outside hits: "collision" (only firms whose moves chase the
                                               # same input this month, on that input), "pool_only" (none), "free"
-        "collision_max_pct": 5,               # cap per line under "collision"
+        "collision_max_pct": 15,              # cap per line under "collision" (3x on 2026-11-29, was 5)
         "outcome_source": "scenarios",        # "scenarios": the DC shapes the scenario mix (tier 1); "d20": code rolls
                                               # each move first, the judge writes what follows; "jev": the decision
                                               # model's roll_outcomes(request), d20 if it has none
-        "serendipity_max_pct": 2,             # roll-first: cap on a lucky side gain from a firm's own move               # decided: an outside event moves one input by at most 10%
+        "side_downside": True,                # roll-first: a firm's own move can also have a small bad side effect
+        "side_cost_max_pct": 15,              # cap on that bad side effect (3x on 2026-11-29, was 5)
+        "serendipity_max_pct": 6,             # roll-first: cap on a lucky side gain from a firm's own move               # decided: an outside event moves one input by at most 10%
         "recent_external_rounds": 2,
         "decision_model_when_uniform": "prior",
         # tier 1 dynamics (research 'Nonlinear dynamics for the DM'); numbers live in sim/data/dm_params.json

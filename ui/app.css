@@ -96,7 +96,8 @@ svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .hx-hatch{fill:url(#hatch)} .hatch-line{stroke:var(--risk);stroke-width:1.6;opacity:.85}
 .hx-won{fill:none;stroke:var(--map-text);stroke-width:1.8;stroke-dasharray:4 3} .hx-lost{fill:none;stroke:var(--risk);stroke-width:1.8;stroke-dasharray:4 3}
 .m-text{fill:var(--map-text);font-family:var(--font-ui)} .m-dim{fill:var(--map-dim);font-family:var(--font-ui)} .m-disp{fill:var(--map-text);font-family:var(--font-display)}
-.m-num{fill:var(--map-text);font-family:var(--font-num)} .m-grid{stroke:var(--map-grid)} .m-gridtext{fill:var(--map-dim);font-family:var(--font-num)}
+.m-num{fill:var(--map-text);font-family:var(--font-num)} .m-grid{stroke:var(--map-grid)} .m-gridtext{fill:var(--map-text);opacity:.75;font-family:var(--font-num)}
+.m-axis{stroke:var(--map-text);stroke-width:2;opacity:.7} .m-axis-head{fill:var(--map-text);opacity:.7} .m-axis-title{fill:var(--map-text);font:600 16px var(--font-ui)}
 .m-card{fill:var(--card-bg);stroke:var(--card-line)} .m-card.you{stroke:var(--you)}
 .m-track{fill:var(--line)} .m-link{stroke:var(--map-dim);stroke-dasharray:2 3}
 .m-radar-bg{fill:var(--page);stroke:var(--line2)} .m-radar-ref{fill:none;stroke:var(--map-dim);stroke-dasharray:3 3} .m-radar-axis{stroke:var(--line)}
@@ -141,8 +142,8 @@ svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wid
 #tip{position:fixed;z-index:60;width:310px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius-lg);padding:12px 14px;box-shadow:var(--shadow);font-size:13px;line-height:1.45;pointer-events:none}
 #tip header{display:flex;gap:10px;align-items:center;margin-bottom:6px}
 #tip header b{font:600 16px var(--font-display)} #tip header small{display:block;font-size:11px;color:var(--muted)}
-#tip dl{margin:8px 0 0;display:grid;grid-template-columns:76px 1fr;gap:4px 10px}
-#tip dt{font:600 10px var(--font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-top:2px}
+#tip dl{margin:8px 0 0;display:grid;grid-template-columns:1fr;gap:2px}
+#tip dt{font:600 11px var(--font-ui);color:var(--faint);margin-top:6px}
 #tip dd{margin:0;color:var(--muted)} #tip dd.now{color:var(--fg)}
 
 /* ---------- overlay: round report ---------- */
@@ -407,3 +408,53 @@ circle.alt{fill:var(--card-bg)!important;stroke-width:2}
 .cwhy{grid-column:2/-1;font-size:12px;color:var(--muted);line-height:1.4}
 @media (max-width:760px){.chgr{grid-template-columns:22px 1fr auto} .cwhen{grid-column:2/-1;justify-self:start}}
 td .arr{color:var(--faint);margin:0 2px} td small.up{color:var(--good)} td small.dn{color:var(--risk)} td small{font-size:11px;margin-left:4px}
+
+/* snippet (?embed=1): only Vireon's figures, the move box and the live round */
+.embed .hud{display:none} .embed .app{grid-template-rows:1fr}
+.snip{display:grid;grid-template-columns:280px minmax(0,1fr);height:100%;min-height:0}
+.snmain{overflow:auto;padding:16px 20px;display:grid;gap:14px;align-content:start}
+.snhead{display:flex;justify-content:space-between;align-items:baseline}
+.snhead b{font:600 18px var(--font-display)} .snhead a{color:var(--accent);font-size:14px;text-decoration:none} .snhead a:hover{text-decoration:underline}
+.snorders{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px}
+.snorders .cta{align-self:stretch}
+.ssts{display:grid;gap:6px}
+.sst{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;cursor:help}
+.sst .n{font-size:13px;color:var(--muted)} .sst .v{font:600 17px var(--font-num);font-variant-numeric:var(--num-features);display:flex;flex-direction:column;align-items:flex-end}
+.sst .v small{font:500 11px var(--font-num);color:var(--muted)} .sst .v small.bad{color:var(--risk)}
+.snap{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius);padding:10px 14px}
+.snap p{margin:4px 0 0;font-size:14px}
+@media (max-width:820px){.snip{grid-template-columns:1fr;height:auto} .snorders{grid-template-columns:1fr}}
+.snsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;font-size:13px}
+.snsteps li{position:relative;display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--muted);min-height:36px}
+.snsteps li:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.snsteps li.done{color:var(--fg)} .snsteps li.now{color:var(--accent);border-color:var(--accent);font-weight:600}
+.snsteps .k{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--panel2);font:600 11px var(--font-num);flex:none}
+.snsteps li.done .k{background:var(--accent);color:var(--page)} .snsteps .spin{width:12px;height:12px}
+@media (max-width:820px){.snsteps{grid-template-columns:1fr 1fr}}
+.snwarn{margin:0;padding:8px 12px;border-radius:var(--radius);background:color-mix(in srgb,var(--risk) 10%,transparent);color:var(--risk);font-size:13px}
+.snh{margin:0 0 8px;font:600 15px var(--font-display)}
+.sntwo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:start}
+.sncol{display:grid;gap:10px;align-content:start} .sncol .snh{margin:0}
+.snbub{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 14px}
+.snbub.you{border-color:var(--accent)} .snbub b{font-size:13px} .snbub p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.snpick{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--radius);padding:12px 16px;display:grid;gap:8px}
+.snpick h3,.snalt h3{margin:0;font:600 17px var(--font-display)} .snpick p,.snalt p{margin:0;font-size:14px;line-height:1.5}
+.snaltbtn{justify-self:start}
+.snalts{display:grid;gap:10px} .snalt{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;display:grid;gap:6px}
+.snpt{display:flex;align-items:baseline;gap:12px} .snpt h3{flex:1;font-size:15px} .snodds{font:500 12px var(--font-num);color:var(--muted)}
+.snpick .snpt h3{font-size:17px}
+.snprices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.sncolm{display:grid;gap:6px;align-content:start} .sncolm h4{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--muted)}
+.snpr{display:grid;grid-template-columns:52px minmax(30px,1fr) auto 44px;gap:8px;align-items:center;font-size:13px}
+.snpr .bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden} .snpr .bar i{display:block;height:100%;background:var(--muted)} .snpr.you .bar i{background:var(--accent)}
+.snpr small{font-size:11px;color:var(--muted);text-align:right} .snpr small.up{color:var(--good,#2e7d4f)} .snpr small.dn{color:var(--risk)}
+@media (max-width:820px){.sntwo{grid-template-columns:1fr} .snprices{grid-template-columns:1fr}}
+@media (max-width:820px){.snorders{grid-template-columns:1fr}}
+.snprog{display:grid;gap:12px;align-content:start}
+.snlinks{display:flex;gap:16px;align-items:baseline} .snauto{display:inline-flex;gap:6px;align-items:baseline;color:var(--muted);font-size:14px} .snauto input{width:3.2em;font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--fg);text-align:right} .snlinks button{background:none;border:0;padding:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer} .snlinks button:hover{color:var(--fg);text-decoration:underline}
+/* inside a host page the snippet grows with its content; the host sizes the iframe from the reported height */
+.embed .app{height:auto;min-height:0} .embed .view{overflow:visible} .embed .snip{height:auto;min-height:640px} .embed .snmain{overflow:visible}
+.tailtag{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.02em;vertical-align:middle;white-space:nowrap} .tailtag.neg{color:var(--risk)} .tailtag.pos{color:var(--good)}
+
+/* snippet: month a funded change lands on a card */
+.sst .v small.due,.dialdue .due{font:500 11px var(--font-ui);color:var(--accent)} .dialdue{grid-column:1/-1;text-align:right;line-height:1}

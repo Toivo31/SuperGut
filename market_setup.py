@@ -68,6 +68,23 @@ PLAIN = {"capacity": "Plant capacity", "appeal": "Product appeal", "marginal_cos
 
 
 # ------------------------------------------------------------------ setup page
+def _arrivals(F):
+    """Earliest month a queued change reaches each stock or input, keyed like the UI's cards."""
+    due = {}
+    def put(keys, rnd):
+        for k in keys:
+            due[k] = min(due.get(k, rnd), rnd)
+    for p in F["stocks"].get("knowledge_pipeline", []):
+        put(("knowledge", "appeal", "marginal_cost"), int(p["arrives_round"]))
+    for p in F["stocks"].get("capacity_pipeline", []):
+        put(("capacity_stock", "capacity"), int(p["arrives_round"]))
+    kinds = {"marginal_cost": ("marginal_cost",), "fixed_cost": ("fixed_cost",), "appeal": ("appeal",),
+             "customer_base_pct": ("customer_base",), "market_access_log": ("market_access",)}
+    for x in F.get("scheduled", []):
+        put(kinds.get(x["kind"], ()), int(x["round"]))
+    return due
+
+
 def _get(cfg, path):
     cur = cfg
     for part in path.split("."):
@@ -235,9 +252,11 @@ def firm_state(sim, rec):
             "pipeline": {"capacity_units": sum(p["units"] for p in F["stocks"]["capacity_pipeline"]),
                          "knowledge_eur_m": sum(p["amount"] * p.get("success", 1) for p in F["stocks"]["knowledge_pipeline"]),
                          "scheduled": len(F.get("scheduled", []))},
+            # month each pending change lands, per sidebar card (funded R&D and cost cuts take 12 months)
+            "arrivals": _arrivals(F),
             "tariff": rec["exogenous"][m]["tariff_pct"][f],
             "tariffNext": rec["exogenous_next"][m]["tariff_pct"][f] if rec.get("exogenous_next") else None,
-            "profit": {k: rec["profit"][f][k] for k in ("gross_profit", "fixed_cost", "wildcard", "total")},
+            "profit": {k: rec["profit"][f].get(k, 0.0) for k in ("gross_profit", "fixed_cost", "wildcard", "other_income", "total")},
             "price": rec["markets"][m]["prices"][i], "quantity": rec["markets"][m]["quantities"][i],
             "share": rec["markets"][m]["shares"][i], "utilisation": rec["markets"][m]["utilisation"][i],
             "moveSource": (rec.get("moves", {}).get(f) or {}).get("source"),
@@ -256,6 +275,11 @@ def _split_note(note):
     if sep and head.strip() in TIERS + ("external",):
         return head.strip(), rest.strip()
     return None, note.strip()
+
+
+def note_reason(note, prefix):
+    note = note or ""
+    return note[len(prefix) + 1:].strip() if note.startswith(prefix + ":") else note.strip()
 
 
 def _when(sim, t, effective_round):
@@ -339,7 +363,11 @@ def effect_rows(sim, rec, effects):
         if row["kind"] == "funded" and tier in TIER_PAYOUT:
             # the funded line's note repeats the move's aim whatever the roll; say what the roll delivered instead
             row["aim"], row["reason"] = reason, TIER_PAYOUT[tier][0].upper() + TIER_PAYOUT[tier][1:] + "."
-        if tier == "external" or e.get("source") == "event_pool" or (row["kind"] == "outside" and tier is None):
+        if e.get("effect_class") in ("serendipity", "side_cost"):   # a side effect of the firm's own move
+            row["reason"] = note_reason(e.get("note"), e.get("effect_class"))
+            row.update(kind="side", causedBy="its own move (" + ("lucky side effect" if e["effect_class"] == "serendipity"
+                                                                 else "bad side effect") + ")")
+        elif tier == "external" or e.get("source") == "event_pool" or (row["kind"] == "outside" and tier is None):
             row["kind"] = "outside"
             others = [g for g in sim.firm_ids if g != f and g in reason]
             row["causedBy"] = ("event" if e.get("source") == "event_pool" else

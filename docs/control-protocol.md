@@ -192,7 +192,7 @@ At `review`, `llm_move` holds the LLM's move so the UI can show it and offer "re
 
 - Exogenous shocks are applied by a new `apply_shock()` that reuses the exogenous branch of `apply_effects` and adds `op: set` and `duration_rounds`. Example: firm A tariff from 0 to 15% means `{"target": "tariff_pct", "firm_id": "F1", "op": "set", "value": 15}`; with the calibrated pass-through of about 0.9, A's price rises by roughly 13% and it loses share to B and C.
 - Firm-input shocks (`marginal_cost`, `capacity`, ...) model outside events such as a supplier fire. They become permanent modifiers like a scenario's `external` line, but the DM's 10% cap (`dm.external_max_pct`) does not apply, because the human chose them on purpose. They are labelled `source: human` everywhere.
-- Shocks never change cash, customer base or knowledge stocks directly. A cash hit is a shock on `wildcard` with a named cause, under the existing 0.25-months-of-revenue cap. (Open: whether the human may lift that cap.)
+- Shocks never change cash, customer base or knowledge stocks directly. A cash hit is a shock on `wildcard` with a named cause, under the 12-months-of-revenue cap.
 - Shocks do not draw random numbers, so they do not shift the random stream by themselves.
 - Data paths: a small loader can turn a CSV path (for example `tariff_schedule.csv`) into a list of `set` shocks, one per month. That gives a "real tariff path" run with no new engine code.
 - Public info: a tariff is already in the public view (`markets.tariff_pct`); `headline` adds a news line. Firm-input shocks are private to the firm unless a headline is given.

@@ -154,8 +154,12 @@ function drawStrategy(svg, log, r, sigma, aspect = 600 / 1100) {
   let s = '<rect class="m-grid" fill="none" x="' + L + '" y="' + T + '" width="' + (Rr - L) + '" height="' + (B - T) + '"/>';
   for (let k = 0; k <= 4; k++) { const p = px0 + (px1 - px0) * k / 4; s += '<line class="m-grid" x1="' + X(p) + '" x2="' + X(p) + '" y1="' + T + '" y2="' + B + '"/><text class="m-gridtext" font-size="13" x="' + X(p) + '" y="' + (B + 18) + '" text-anchor="middle">' + p.toFixed(3) + '</text>'; }
   for (let k = 0; k <= 3; k++) { const w = wy0 + (wy1 - wy0) * k / 3; s += '<line class="m-grid" x1="' + L + '" x2="' + Rr + '" y1="' + Y(w) + '" y2="' + Y(w) + '"/><text class="m-gridtext" font-size="13" x="' + (L - 10) + '" y="' + (Y(w) + 4) + '" text-anchor="end">' + w.toFixed(3) + '</text>'; }
-  s += '<text class="m-dim" font-size="14" x="' + ((L + Rr) / 2) + '" y="' + (B + 40) + '" text-anchor="middle">Price → cheaper on the left</text>';
-  s += '<text class="m-dim" font-size="14" transform="translate(30 ' + ((T + B) / 2) + ') rotate(-90)" text-anchor="middle">Demand pull = appeal × access</text>';
+  // solid axes with arrowheads, so they read as axes and not as more grid lines
+  s += '<path class="m-axis" fill="none" d="M' + L + ' ' + (T - 14) + ' L' + L + ' ' + B + ' L' + (Rr + 14) + ' ' + B + '"/>' +
+    '<path class="m-axis-head" d="M' + (L - 6) + ' ' + (T - 4) + ' L' + L + ' ' + (T - 16) + ' L' + (L + 6) + ' ' + (T - 4) + 'Z"/>' +
+    '<path class="m-axis-head" d="M' + (Rr + 4) + ' ' + (B - 6) + ' L' + (Rr + 16) + ' ' + B + ' L' + (Rr + 4) + ' ' + (B + 6) + 'Z"/>';
+  s += '<text class="m-axis-title" font-size="16" x="' + ((L + Rr) / 2) + '" y="' + (B + 44) + '" text-anchor="middle">Price → cheaper on the left</text>';
+  s += '<text class="m-axis-title" font-size="16" transform="translate(28 ' + ((T + B) / 2) + ') rotate(-90)" text-anchor="middle">Demand pull = appeal × access ↑</text>';
   // equal-share lines: share depends on w · p^(1-σ), so equal share means w = k · p^(σ-1)
   const F0 = log[0].firms.F1, k0 = F0.x.appeal * F0.x.market_access / Math.pow(F0.price, sigma - 1);
   [-.1, -.05, 0, .05, .1].forEach(dk => {

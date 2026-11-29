@@ -66,6 +66,100 @@ function renderHud() {
   if ($('#theme')) $('#theme').onchange = e => { document.documentElement.dataset.theme = e.target.value; try { localStorage.setItem(THEME_KEY, e.target.value); } catch {} render(); };
 }
 
+/* Model texts call the player's firm F1 or Firm 1; players read it as VIREON. */
+const vir = t => String(t ?? '').replace(/\b(?:F|Firm )1\b/g, 'VIREON');
+/* ---------- Snippet (?embed=1): Vireon's figures, a move box and the live round ---------- */
+const SNIP_BUDGET = 30;   // every move in the snippet spends €30M; the full sim lets the player choose
+function renderSnippet(v) {
+  ensureStart();
+  const L = last(), P = S.log[S.log.length - 2], F = L?.firms.F1 || R.start?.firms.F1, Fp = P?.firms.F1;
+  const due = k => { const m = L?.firms.F1.arrivals?.[k]; return m ? '<small class="due" title="A funded change reaches this in month ' + m + '">change due M' + m + '</small>' : ''; };
+  const stocks = STOCK_KEYS.map(k => {
+    const x = F?.stocks[stockKey(k)], d = Fp && x != null ? x - Fp.stocks[stockKey(k)] : null;
+    return '<div class="sst c-' + VARS[k].hue + '" data-tip="v:' + k + '">' + glyph(k, true) + '<span class="n">' + VARS[k].name + '</span><span class="v">' + (x == null ? '—' : fmt(x, VARS[k].d)) +
+      (d != null && Math.abs(d) >= Math.pow(10, -VARS[k].d) / 2 ? '<small class="' + (d < 0 ? 'bad' : '') + '">' + sgn(d, VARS[k].d) + '</small>' : '') + due(k) + '</span></div>';
+  }).join('');
+  const dials = INPUT_KEYS.filter(k => k !== 'wildcard').map(k => { const now = F?.x[k];
+    return '<div class="dial ci-' + VARS[k].ic + '" data-tip="v:' + k + '">' + glyph(k, true) + '<div class="lab">' + VARS[k].name + '</div><div class="val">' + (now == null ? '—' : fmt(now, VARS[k].d)) + '<small>' + esc(VARS[k].unit) + '</small></div>' + (due(k) ? '<div class="dialdue">' + due(k) + '</div>' : '') + '</div>'; }).join('');
+  v.innerHTML = '<div class="snip">' +
+    '<aside class="side l"><div class="ribbon">Vireon’s stocks</div><div class="ssts">' + stocks + '</div>' +
+      '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div>' +
+      '<div class="ribbon">One-off this month</div><div class="ssts">' +
+        '<div class="sst c-' + VARS.wildcard.hue + '" data-tip="v:wildcard">' + glyph('wildcard', true) + '<span class="n">One-off payments (wildcard)</span><span class="v">' + (F?.x.wildcard == null ? '—' : fmt(F.x.wildcard, VARS.wildcard.d)) + '</span></div></div></aside>' +
+    '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><span class="snlinks">' + (R.auto ? '<span class="snauto" role="status">Auto-running ' + Math.min(R.auto.done + 1, R.auto.n) + ' of ' + R.auto.n + '</span><button type="button" id="snAutoStop"' + (R.auto.stop ? ' disabled' : '') + '>' + (R.auto.stop ? 'Stopping…' : 'Stop') + '</button>'
+      : '<span class="snauto"><button type="button" id="snAuto"' + (R.busy ? ' disabled' : '') + ' title="The firm models play every firm, Vireon included, for this many months">Auto-run</button><input id="snAutoN" type="number" min="1" max="60" value="' + (S.autoN || 6) + '" aria-label="Months to auto-run"' + (R.busy ? ' disabled' : '') + '></span>') +
+      (S.log.length && !R.busy && !R.auto ? '<button type="button" id="snNew">Start over</button>' : '') + '<a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></span></header>' +
+      '<form class="snorders" id="orders" autocomplete="off"><div class="sheet"><label for="move">What should Vireon do this month?</label>' +
+        '<textarea id="move" maxlength="1000" placeholder="For example: open two distributors in Germany and train their sales teams.">' + esc(S.draft) + '</textarea></div>' +
+        '<button class="cta" id="end" type="submit"' + (R.busy || R.auto ? ' disabled' : '') + '>' + (R.busy ? 'Running…' : 'Run month') + '</button>' +
+        (R.notice ? '<p class="notice' + (R.bad ? ' bad' : '') + '" style="grid-column:1/-1" role="status">' + esc(R.notice) + '</p>' : '') + '</form>' +
+      '<div id="prog" class="snprog"></div></section></div>';
+  renderSnipProgress(R.lastProg, !R.busy && !R.lastProg);
+  const mv = $('#move');
+  mv.oninput = () => { S.draft = mv.value; save(); };
+  const ab = $('#snAuto'); if (ab) ab.onclick = () => { const n = Math.round(Number($('#snAutoN').value)); if (!(n >= 1 && n <= 60)) { $('#snAutoN').focus(); return; } S.autoN = n; save(); startAuto(n); };
+  const sb = $('#snAutoStop'); if (sb) sb.onclick = () => { if (R.auto) { R.auto.stop = true; keepAuto(); render(); } };
+  const an = $('#snAutoN'); if (an) { an.oninput = () => { const n = Math.round(Number(an.value)); if (n >= 1 && n <= 60) { S.autoN = n; save(); } }; an.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#snAuto')?.click(); } }; }
+  const nb = $('#snNew'); if (nb) nb.onclick = () => { S.log = []; S.session = ''; R.start = null; S.shocks = []; S.queued = {}; S.draft = ''; R.lastProg = null; R.notice = ''; save(); render(); };
+  $('#orders').onsubmit = e => { e.preventDefault(); const t = mv.value.trim();
+    if (words(t) > 60) { R.notice = 'Keep the move under 60 words.'; R.bad = true; return render(); }
+    const cash = F?.stocks.cash ?? 136;
+    runRound(t ? {decision: t, budget: Math.max(0, Math.min(SNIP_BUDGET, Math.floor(cash)))} : {decision: HOLD, budget: 0}).catch(() => {}); };
+}
+
+/* The snippet's live round: the four steps, then the firms' decisions (left) beside the scenario that happened (right),
+   a button for the other scenarios, and the price changes. All texts are shown in full. */
+const tailTag = sc => sc?.tail && sc.tail !== 'none' ? '<span class="tailtag ' + (sc.tail === 'positive' ? 'pos' : 'neg') + '" title="A rare, high-impact outcome (' + esc(sc.tail) + ' tail)">Tail event</span>' : '';
+function vireonFx(sc) {   // the changes a scenario makes for Vireon (its own rows and outside events), folded
+  const mine = (sc.rows || []).filter(x => x.firm === 'F1' || x.kind === 'outside');
+  return '<details class="fold"><summary>Effects for Vireon</summary>' + (mine.length ? rowsHtml(mine) : '<p class="muted">Nothing changes for Vireon in this scenario.</p>') + '</details>';
+}
+const SNIP_STEPS = ['Firm decisions', 'Scenarios', 'Decision model', 'Optimize prices'];
+function renderSnipProgress(p, idle = false) {
+  const el = $('#prog'); if (!el) return;
+  const done = !idle && p?.complete, s0 = stepOf(p), st = idle ? -1 : done ? 4 : s0 === 0 ? 0 : s0 <= 4 ? 1 : 2;
+  const ev = p?.events || [], moves = {}, jev = ev.find(e => e.k === 'jev');
+  ev.filter(e => e.k === 'move').forEach(e => { moves[e.firm] = e; });
+  const L = done ? last() : null;
+  const steps = '<ol class="snsteps">' + SNIP_STEPS.map((n, i) => '<li class="' + (i < st ? 'done' : i === st ? 'now' : '') + '"><span class="k">' + (i === st ? '<span class="spin" aria-hidden="true"></span>' : i < st ? '✓' : i + 1) + '</span>' + n + '</li>').join('') + '</ol>';
+  // say plainly when the models were not reached, so canned output is never mistaken for a real run
+  const llmFb = L ? L.llmFallbacks : p?.fallbacks, dmFb = L ? !!L.warning : !!jev?.fallback;
+  const warn = (llmFb ? '<p class="snwarn">The language models did not answer (' + llmFb + ' fallback' + (llmFb > 1 ? 's' : '') + '), so canned moves and scenarios were used. Check that the OpenRouter key is set.</p>' : '') +
+    (dmFb ? '<p class="snwarn">The decision model was not reachable, so every scenario got equal odds.</p>' : '');
+  if (idle) { el.innerHTML = steps + '<p class="muted">Write a move and press Run month. The steps fill in as they finish, which takes about 40 seconds.</p>'; return; }
+  // left: one bubble per firm, stacked, appearing as each decision comes in
+  const bubbles = FIRMS.map(f => { const m = moves[f] || (L ? {text: L.firms[f].move || L.dm?.[f]?.paraphrase} : null);
+    return m ? '<div class="snbub' + (f === 'F1' ? ' you' : '') + '"><b>' + (f === 'F1' ? 'VIREON' : FIRM_NAME[f]) + '</b><p>' + esc(vir(m.text || 'Holds course this month.')) + '</p></div>' : ''; }).join('') ||
+    '<p class="wait">The firms are deciding<i>.</i><i>.</i><i>.</i></p>';
+  // right: the scenario that happened, with Vireon's effects in a dropdown
+  let story;
+  if (L) {
+    const pick = L.scenarios[L.selected] || {};
+    const evs = (L.events || []).map(e => typeof e === 'string' ? e : e.headline || e.title || e.narration || '').filter(Boolean);
+    story = '<div class="snpick"><div class="snpt"><h3>' + esc(vir(pick.title || 'The month')) + tailTag(pick) + '</h3>' + (pick.probability != null ? '<span class="snodds">' + Math.round(100 * pick.probability) + '% odds</span>' : '') + '</div><p>' + esc(vir(pick.impact || '')) + '</p>' +
+      (evs.length ? '<p class="muted">Outside event: ' + evs.map(e => esc(vir(e))).join(' ') + '</p>' : '') +
+      vireonFx(pick) + '</div>';
+  } else story = '<p class="wait">' + (st >= 1 ? 'The dungeon master is writing what happens' : 'Waiting for the decisions') + '<i>.</i><i>.</i><i>.</i></p>';
+  let alts = '', prices = '';
+  if (L) {
+    const others = L.scenarios.map((sc, i) => [sc, i]).filter(([, i]) => i !== L.selected).sort((a, b) => b[0].probability - a[0].probability);
+    if (others.length) alts = '<button type="button" class="btn snaltbtn" id="snAlt" aria-expanded="' + !!R.snAlt + '">' + (R.snAlt ? 'Hide' : 'Show') + ' alternative scenarios (' + others.length + ')</button>' +
+      (R.snAlt ? '<div class="snalts">' + others.map(([sc]) => '<div class="snalt"><div class="snpt"><h3>' + esc(vir(sc.title)) + tailTag(sc) + '</h3><span class="snodds">' + Math.round(100 * (sc.probability || 0)) + '% odds</span></div><p>' + esc(vir(sc.impact || '')) + '</p>' + vireonFx(sc) + '</div>').join('') + '</div>' : '');
+    // three small bar columns side by side: price, profit and market share, each with its change from last month
+    const P = S.log[S.log.length - 2];
+    const col = (title, get, d, unit) => { const vals = FIRMS.map((f, i) => get(f, i)), mx = Math.max(...vals.map(v => Math.abs(v[1]))) || 1;
+      return '<div class="sncolm"><h4>' + title + '</h4>' + FIRMS.map((f, i) => { const [a, b] = vals[i], dd = b - a, flat = Math.abs(dd) < Math.pow(10, -d) / 2;
+        return '<div class="snpr' + (f === 'F1' ? ' you' : '') + '"><span>' + (f === 'F1' ? 'Vireon' : FIRM_NAME[f]) + '</span><span class="bar"><i class="' + (b < 0 ? 'neg' : '') + '" style="width:' + Math.round(100 * Math.abs(b) / mx) + '%"></i></span>' +
+          '<span class="num">' + fmt(b, d) + unit + '</span><small class="num ' + (flat ? '' : dd < 0 ? 'dn' : 'up') + '">' + (flat ? '–' : sgn(dd, d)) + '</small></div>'; }).join('') + '</div>'; };
+    prices = '<h3 class="snh">The market this month</h3><div class="snprices">' +
+      col('Price', (f, i) => [L.before[i][0], L.after[i][0]], 3, '') +
+      col('Profit, €M', (f, i) => [L.before[i][2], L.after[i][2]], 2, '') +
+      col('Market share', f => [100 * (P ? P.firms[f].share : L.firms[f].share), 100 * L.firms[f].share], 1, '%') + '</div>';
+  }
+  el.innerHTML = steps + warn + '<div class="sntwo"><div class="sncol"><h3 class="snh">Strategic decisions</h3>' + bubbles + '</div><div class="sncol"><h3 class="snh">What happened</h3>' + story + '</div></div>' + alts + prices;
+  const ab = $('#snAlt'); if (ab) ab.onclick = () => { R.snAlt = !R.snAlt; renderSnipProgress(R.lastProg); };
+}
+
 /* ---------- Command ---------- */
 function ensureStart() {   // starting inputs and stocks, so month 1 shows numbers instead of dashes
   if (S.log.length || R.start || R.startLoading) return;
@@ -163,7 +257,7 @@ function news(L) {
 /* ---------- running a month ---------- */
 const DM_STEPS = [
   ['Firm moves', '3 firms in parallel', 4.5], ['Rater DC', 'scores how hard each move is', 5], ['d20 roll', 'code, instant', 0],
-  ['Narrator', '3–6 possible stories', 16], ['Mapper', 'turns stories into changes', 14], ['JEV pick & market', 'story chosen, prices set', 1]];
+  ['Narrator', '4 possible stories', 16], ['Mapper', 'turns stories into changes', 14], ['Decision model', 'picks the story, prices set', 1]];
 function stepOf(p) {
   if (!p || !p.active_stage) return 0;
   const ks = (p.events || []).map(e => e.k);
@@ -175,15 +269,15 @@ function stepOf(p) {
   return 5;
 }
 const LEVEL_NAME = {routine: 'routine', standard: 'standard', hard: 'hard', very_hard: 'very hard', near_impossible: 'near impossible'};
-function renderProgress(p) {
-  const st = p?.complete ? 6 : stepOf(p), el = $('#prog'); if (!el) return;
+function renderProgress(p, idle = false) {
+  const st = idle ? -1 : p?.complete ? 6 : stepOf(p), el = $('#prog'); if (!el) return;
   const ev = p?.events || [], moves = {}, rate = ev.find(e => e.k === 'rate'), roll = ev.find(e => e.k === 'roll'),
     scen = [...ev].reverse().find(e => e.k === 'scenarios'), mapped = ev.find(e => e.k === 'mapped'), jev = ev.find(e => e.k === 'jev');
   ev.filter(e => e.k === 'move').forEach(e => { moves[e.firm] = e; });
   const srcTag = m => m.src === 'human' ? 'Your orders' : m.src === 'game_master' ? 'Game master' : 'Firm AI';
   const firmCard = f => { const m = moves[f], rt = rate?.ratings?.[f], rl = roll?.rolls?.[f];
     let h = '<div class="lf' + (m ? ' in' : '') + '"><header><b>' + (f !== 'F1' ? '<span class="ln ' + f + '"></span>' : '') + (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) + '</b>' + (m ? '<span class="pill">' + srcTag(m) + '</span>' : '') + '</header>';
-    h += m ? '<p class="lmv">“' + esc(m.text || 'Holds course') + '”</p><small class="muted">Budget €' + fmt(+m.budget || 0, 1) + 'M</small>' : '<p class="wait">Deciding its move<i>.</i><i>.</i><i>.</i></p>';
+    h += m ? '<p class="lmv">“' + esc(m.text || 'Holds course') + '”</p><small class="muted">Budget €' + fmt(+m.budget || 0, 1) + 'M</small>' : (idle ? '<p class="muted">Waiting for the month to start.</p>' : '<p class="wait">Deciding its move<i>.</i><i>.</i><i>.</i></p>');
     if (rt) h += '<div class="lstep">Rated ' + (LEVEL_NAME[rt.level] || rt.level) + ', DC ' + ({routine: 10, standard: 15, hard: 20, very_hard: 25, near_impossible: 30}[rt.level] ?? '') + '</div>';
     if (rl && rl.d20 != null) h += '<div class="lstep roll"><span class="die' + (rl.outcome === 'failure' ? ' fail' : '') + '">' + rl.d20 + '</span><span>' + rl.d20 + (rl.modifier >= 0 ? ' + ' : ' − ') + fmt(Math.abs(rl.modifier), 1) + ' = ' + fmt(rl.total, 1) + ' against DC ' + rl.dc + '</span>' + tierTag(rl.outcome) + '</div>';
     else if (roll && m) h += '<div class="lstep">No roll needed</div>';
@@ -191,12 +285,15 @@ function renderProgress(p) {
   const story = '<div class="lstory"><b>Versions of the month</b>' +
     (scen ? '<ol>' + scen.titles.map(t => { const pr = jev?.probs?.find(x => x.title === t), top = jev && jev.probs[0]?.title === t;
       return '<li class="' + (top ? 'top' : '') + '"><span>' + esc(t || 'Untitled') + '</span>' + (pr ? '<span class="pb"><i style="width:' + Math.round(100 * pr.p) + '%"></i><em>' + Math.round(100 * pr.p) + '%</em></span>' : '') + '</li>'; }).join('') + '</ol>'
-      : '<p class="wait">' + (st >= 3 ? 'The narrator is writing them' : 'Written after the dice are rolled') + '<i>.</i><i>.</i><i>.</i></p>') +
+      : idle ? '<p class="muted">The narrator writes three to six versions of the month after the dice are rolled.</p>' : '<p class="wait">' + (st >= 3 ? 'The narrator is writing them' : 'Written after the dice are rolled') + '<i>.</i><i>.</i><i>.</i></p>') +
     (mapped ? '<p class="muted">The mapper turned them into ' + mapped.lines + ' concrete changes.</p>' : '') +
-    (jev ? '<p class="muted">' + (jev.fallback ? 'JEV was not reachable, so every version had equal odds.' : 'JEV gave each version a probability; one is drawn.') + '</p>' : '') + '</div>';
+    (jev ? '<p class="muted">' + (jev.fallback ? 'The decision model was not reachable, so every version had equal odds.' : 'The decision model gave each version a probability, and one was drawn.') + '</p>' : '') + '</div>';
   const left = p?.eta_seconds ? 'About ' + Math.round(p.eta_seconds) + ' seconds left' : p?.complete ? 'Done' : 'About 40 seconds in all';
-  el.innerHTML = '<div class="lhead"><span class="spin" aria-hidden="true"></span><div><b>' + (p?.complete ? 'Month resolved, opening the report' : 'Loading the month: please wait') + '</b><span>' + left + '. Results appear below as each step finishes. ' + esc(p?.detail || '') + (p?.fallbacks ? ' · ' + p.fallbacks + ' model fallback(s)' : '') + '</span></div></div>' +
-    '<div class="pbar"><i style="width:' + (p?.complete ? 100 : p?.percent ?? Math.round(100 * (st + .5) / 6)) + '%"></i></div>' +
+  const head = idle ? '<div class="lhead"><div><b>Waiting for your move</b><span>Write what Vireon should do and press Run month. Each step below fills in as it finishes, which takes about 40 seconds.</span></div></div>'
+    : p?.complete && window.EMBED ? '<div class="lhead"><div><b>Month ' + (p.round || S.log.length) + ' resolved</b><span>Your figures on the left are updated. Write the next move to play another month.</span></div></div>'
+    : '<div class="lhead"><span class="spin" aria-hidden="true"></span><div><b>' + (p?.complete ? 'Month resolved, opening the report' : 'Loading the month: please wait') + '</b><span>' + left + '. Results appear below as each step finishes. ' + esc(p?.detail || '') + (p?.fallbacks ? ' · ' + p.fallbacks + ' model fallback(s)' : '') + '</span></div></div>';
+  el.innerHTML = head +
+    '<div class="pbar"><i style="width:' + (idle ? 0 : p?.complete ? 100 : p?.percent ?? Math.round(100 * (st + .5) / 6)) + '%"></i></div>' +
     '<div class="prog" style="grid-template-columns:repeat(6,minmax(0,1fr))">' + DM_STEPS.map(([n, sub], i) =>
       '<div class="pstep ' + (i < st ? 'done' : i === st ? 'now' : '') + '"><b>' + (i < st ? '✓ ' : '') + n + '</b><span>' + sub + '</span></div>').join('') + '</div>' +
     '<div class="live"><div class="lfirms">' + FIRMS.map(firmCard).join('') + '</div>' + story + '</div>';
@@ -207,15 +304,17 @@ async function runRound(o, auto = false) {
   const overrides = {}; Object.entries(S.queued).forEach(([f, q]) => { if (f !== 'F1' || auto) overrides[f] = q; });
   const body = {session: S.session, round: month(), decision: auto ? '' : o.decision, mode: S.mode, setup,
     ...(auto ? {auto: true} : {budget: o.budget}), ...(S.models.firm || S.models.judge ? {models: S.models} : {}), ...(Object.keys(overrides).length ? {overrides} : {})};
-  showLive(month());
-  let timer = setInterval(async () => { try { renderProgress(await api('/api/progress?session=' + S.session)); } catch {} }, 700);
+  const m0 = month();
+  if (window.EMBED) { R.lastProg = null; R.snAlt = false; render(); } else showLive(m0);
+  let timer = setInterval(async () => { try { const p = await api('/api/progress?session=' + S.session); if (window.EMBED) { R.lastProg = p; renderSnipProgress(p); } else renderProgress(p); } catch {} }, 700);
   try {
     const rec = await api('/api/round', body);
     S.log.push(rec); Object.keys(overrides).forEach(f => delete S.queued[f]); S.shocks = [];
     if (!auto) { S.draft = ''; S.budget = 0; }
     save(); R.replay = null;
     clearInterval(timer); R.busy = false;
-    if (auto) closeReport(); else openReport(S.log.length, 'moves');
+    if (window.EMBED) { try { R.lastProg = await api('/api/progress?session=' + S.session); } catch {} R.lastProg = {...(R.lastProg || {}), complete: true, round: m0}; render(); }
+    else if (auto) closeReport(); else openReport(S.log.length, 'moves');
     return rec;
   } catch (e) {
     clearInterval(timer); R.busy = false; closeReport();
@@ -230,7 +329,7 @@ function showLive(m) {
 }
 
 /* ---------- Round report (one month; also used for past months) ---------- */
-const REPORT_STEPS = [['moves', 'Moves', 'what each firm ordered'], ['rolls', 'Rolls', 'difficulty and d20'], ['scenarios', 'Scenarios', 'possible stories, JEV pick'], ['effects', 'Effects', 'what changed, and when']];
+const REPORT_STEPS = [['moves', 'Moves', 'what each firm ordered'], ['rolls', 'Rolls', 'difficulty and d20'], ['scenarios', 'Scenarios', 'possible stories, decision model pick'], ['effects', 'Effects', 'what changed, and when']];
 function openReport(m, step = 'moves') { R.report = {round: m, step}; drawReport(); }
 function closeReport() { R.report = null; $('#overlay').innerHTML = ''; render(); }
 function drawReport() {
@@ -276,8 +375,8 @@ function rowsHtml(rows) {
     const tier = list.find(x => x.tier)?.tier, name = FIRM_NAME[f] ? (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) : f;
     return '<div class="chgf"><header>' + (FIRM_NAME[f] && f !== 'F1' ? '<span class="ln ' + f + '"></span>' : '') + '<b>' + esc(name) + '</b>' + (tier ? tierTag(tier) : '') + '</header>' +
       list.map(x => { const k = varForWhat(x.what) || 'wildcard', why = [x.reason, x.funding ? String(x.funding).replace(/^€/, 'It delivered €') : '', x.causedBy ? 'Caused by ' + x.causedBy : ''].filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' ');
-        return '<div class="chgr">' + glyph(k, true) + '<span class="cw">' + esc(String(x.what).replace(/: /g, ', ')) + '</span><span class="cv num ' + colClass(k) + '">' + esc(x.change) + (x.clipped ? ' <small class="risk">capped</small>' : '') + '</span><span class="cwhen">' + esc(when(x.when)) + '</span>' +
-          (why ? '<span class="cwhy">' + esc(why) + '</span>' : '') + '</div>'; }).join('') + '</div>'; }).join('') + '</div>';
+        return '<div class="chgr">' + glyph(k, true) + '<span class="cw">' + esc(vir(String(x.what).replace(/: /g, ', '))) + '</span><span class="cv num ' + colClass(k) + '">' + esc(x.change) + (x.clipped ? ' <small class="risk">capped</small>' : '') + '</span><span class="cwhen">' + esc(when(x.when)) + '</span>' +
+          (why ? '<span class="cwhy">' + esc(vir(why)) + '</span>' : '') + '</div>'; }).join('') + '</div>'; }).join('') + '</div>';
 }
 function repScenarios(L) {
   const by = L.warning ? 'fallback' : 'jev', pick = L.scenarios[L.selected] || {}, idx = S.log.indexOf(L);
@@ -286,10 +385,10 @@ function repScenarios(L) {
     (sc.preview?.F1 ? '<div class="kv"><span>Your profit this month if this happens</span><b class="num">€' + fmt(sc.preview.F1.profit, 2) + 'M</b></div>' : '') +
     '<details class="fold"' + (i === L.selected ? ' open' : '') + '><summary>' + (sc.rows?.length || 0) + ' changes</summary>' + rowsHtml(sc.rows) + '</details>';
   const others = L.scenarios.map((sc, i) => [sc, i]).filter(([, i]) => i !== L.selected).sort((x, y) => y[0].probability - x[0].probability);
-  return '<header><h1>What happened this month</h1><p class="muted">The narrator wrote several possible versions of the month around the dice results, and each was turned into concrete changes. ' + (by === 'jev' ? 'JEV gave each version a probability and this one was drawn.' : 'JEV was not running, so every version had equal odds and this one was drawn.') + '</p></header>' +
-    '<div class="panel picked chosen"><div class="row" style="justify-content:space-between;align-items:center"><h2>' + esc(pick.title || 'The month') + '</h2><span class="tier success">This happened</span></div>' + odds(pick, L.selected) + body(pick, L.selected) + '</div>' +
-    (others.length ? '<h2 class="mh" style="margin-top:22px">What could also have happened</h2><p class="muted">These versions were equally consistent with the dice, but were not drawn. The odds show how likely ' + (by === 'jev' ? 'JEV' : 'the fallback rule') + ' judged each one; hover them for details.</p>' +
-      '<div class="cols2">' + others.map(([sc, i]) => '<div class="panel alt"><h3>' + esc(sc.title) + '</h3>' + odds(sc, i) + body(sc, i) + '</div>').join('') + '</div>' : '');
+  return '<header><h1>What happened this month</h1><p class="muted">The narrator wrote several possible versions of the month around the dice results, and each was turned into concrete changes. ' + (by === 'jev' ? 'The decision model gave each version a probability and this one was drawn.' : 'The decision model was not running, so every version had equal odds and this one was drawn.') + '</p></header>' +
+    '<div class="panel picked chosen"><div class="row" style="justify-content:space-between;align-items:center"><h2>' + esc(pick.title || 'The month') + tailTag(pick) + '</h2><span class="tier success">This happened</span></div>' + odds(pick, L.selected) + body(pick, L.selected) + '</div>' +
+    (others.length ? '<h2 class="mh" style="margin-top:22px">What could also have happened</h2><p class="muted">These versions were equally consistent with the dice, but were not drawn. The odds show how likely ' + (by === 'jev' ? 'the decision model' : 'the fallback rule') + ' judged each one; hover them for details.</p>' +
+      '<div class="cols2">' + others.map(([sc, i]) => '<div class="panel alt"><h3>' + esc(sc.title) + tailTag(sc) + '</h3>' + odds(sc, i) + body(sc, i) + '</div>').join('') + '</div>' : '');
 }
 function repEffects(L) {
   const sc = L.scenarios[L.selected] || {}, rows = [...(sc.rows || [])].sort((x, y) => (x.kind === 'outside') - (y.kind === 'outside') || String(x.firm).localeCompare(String(y.firm)));
@@ -297,7 +396,7 @@ function repEffects(L) {
   const tbl = '<div class="tbl"><table><thead><tr><th>Firm</th><th class="n">Price</th><th class="n">Sales, units</th><th class="n">Profit, €M</th></tr></thead><tbody>' +
     FIRMS.map((f, i) => '<tr><th>' + (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) + '</th>' + cell(L.before[i][0], L.after[i][0], 3) + cell(L.before[i][1], L.after[i][1], 2) + cell(L.before[i][2], L.after[i][2], 2) + '</tr>').join('') + '</tbody></table></div>';
   return '<header><h1>' + esc(sc.title || 'Effects') + '</h1><p class="muted">These are the changes from the version of the month that happened, grouped by firm, with when each one takes effect. Changes under a firm come from its own move; changes under “Outside the firms” come from market events.' +
-    (L.warning ? ' JEV could not be reached this month, so every version had equal odds.' : '') + (L.llmFallbacks ? ' ' + L.llmFallbacks + ' model call(s) fell back to defaults.' : '') + '</p></header>' +
+    (L.warning ? ' The decision model could not be reached this month, so every version had equal odds.' : '') + (L.llmFallbacks ? ' ' + L.llmFallbacks + ' model call(s) fell back to defaults.' : '') + '</p></header>' +
     rowsHtml(rows) +
     '<h2 class="mh" style="margin-top:22px">The market before and after these changes</h2><p class="muted">The price game was solved again with the new numbers. Changes that arrive later will show up in the month they land.</p>' + tbl;
 }
@@ -365,11 +464,20 @@ const RANDOM_SHOCKS = [
   {target: 'appeal', op: 'mul', value: 1.08, firm_id: 'F3', headline: 'Firm 3 wins a design award and buyers take notice'},
   {target: 'marginal_cost', op: 'mul', value: 1.06, firm_id: 'F1', headline: 'Key supplier to Vireon raises component prices 6%'},
   {target: 'wildcard', op: 'add', value: -5, firm_id: 'F2', headline: 'Firm 2 pays a warranty settlement to a utility customer'}];
-async function startAuto(n) {
-  R.auto = {n, done: 0, stop: false}; render();
-  try { while (R.auto.done < R.auto.n && !R.auto.stop) { await runRound({}, true); R.auto.done++; render(); } R.notice = 'Auto-run finished ' + R.auto.done + ' of ' + n + ' month(s).'; R.bad = false; }
-  catch (e) { R.notice = 'Auto-run stopped after ' + R.auto.done + ' month(s): ' + e.message; R.bad = true; }
-  R.auto = null; render();
+const AUTO_KEY = 'supergut-auto-v1';   // per tab, so an auto-run carries on when the host page reloads the snippet
+const keepAuto = () => { try { R.auto && !R.auto.stop ? sessionStorage.setItem(AUTO_KEY, JSON.stringify({n: R.auto.n, done: R.auto.done, session: S.session})) : sessionStorage.removeItem(AUTO_KEY); } catch {} };
+async function startAuto(n, done = 0) {
+  if (R.auto) return;
+  R.auto = {n, done, stop: false}; keepAuto(); render();
+  try {
+    while (R.auto.done < R.auto.n && !R.auto.stop) {
+      if (R.busy) { await new Promise(r => setTimeout(r, 500)); continue; }   // a month is still running: wait for it, do not count it
+      const rec = await runRound({}, true);
+      if (rec) { R.auto.done++; keepAuto(); render(); }
+    }
+    R.notice = 'Auto-run finished ' + R.auto.done + ' of ' + n + ' month(s).'; R.bad = false;
+  } catch (e) { R.notice = 'Auto-run stopped after ' + R.auto.done + ' month(s): ' + e.message; R.bad = true; }
+  R.auto = null; keepAuto(); render();
 }
 /* Game master drawer: pulled up from the Command page. Nothing is injected unless you add it here. */
 function gmCount() { return Object.keys(S.queued).length + S.shocks.length; }
@@ -394,7 +502,7 @@ function gmDrawer() {
     '<label class="field" id="shDurWrap"><span>Months (blank = permanent)</span><input id="shDur" type="number" min="1" step="1" style="width:7em"></label></div>' +
     '<label class="field"><span>Headline (shown to the firm AIs)</span><input id="shHead" maxlength="200" placeholder="e.g. US raises tariffs by 10 points"></label>' +
     '<div class="row"><button class="btn" id="shRandom" type="button">Fill in a random shock</button><span style="flex:1"></span><button class="btn" id="shClose" type="button">Cancel</button><button class="btn primary" id="shQueue" type="button">Add shock for month ' + m + '</button></div>' +
-    '<small id="shStatus">Firm-input shocks are permanent; market shocks can last a set number of months. One-off money needs a headline and is capped at a quarter of monthly revenue.</small></div>';
+    '<small id="shStatus">Firm-input shocks are permanent; market shocks can last a set number of months. One-off money needs a headline and is capped at twelve months of revenue.</small></div>';
   const rivalsN = ['F2', 'F3'].filter(f => S.queued[f]).length;
   const tabs = [['moves', 'Rival moves', rivalsN], ['shocks', 'Shocks', S.shocks.length], ['auto', 'Auto-run', R.auto ? '▶' : (S.queued.F1 ? 1 : 0)], ['engine', 'Engine & status', 0]];
   let body = '';
@@ -415,7 +523,7 @@ function gmDrawer() {
     '<div class="gmf"><header><b>Status</b></header>' +
     '<div class="kv"><span>Run</span><b>' + (R.auto ? 'Auto-running' : R.busy ? 'Resolving month ' + m : S.log.length ? 'Paused before month ' + m : 'Ready for month 1') + '</b></div>' +
     '<div class="kv"><span>Dungeon master</span><b>' + (L ? (L.dmOff ? 'off' : 'on') : '—') + '</b></div>' +
-    '<div class="kv"><span>Story picker</span><b>' + (L ? (L.warning ? 'fallback' : 'JEV') : '—') + '</b></div>' +
+    '<div class="kv"><span>Story picker</span><b>' + (L ? (L.warning ? 'fallback' : 'Decision model') : '—') + '</b></div>' +
     (L?.warning ? '<p class="muted" style="font-size:12px">' + esc(L.warning) + '</p>' : '') +
     '<div class="kv"><span>Models last month</span><b>' + esc(L ? (L.models?.firm || '') : '—') + '</b></div>' +
     '<div class="kv"><span>New run or rules</span><a href="#setup" style="color:var(--accent)">Setup ›</a></div></div></div>';
@@ -443,7 +551,7 @@ function wireGM(v) {
   if ($('#shTarget')) wireShock(v);
   const an = $('#autoN'); if (an) an.onchange = e => { S.autoN = Math.max(1, Math.min(60, +e.target.value || 1)); save(); };
   const sa = $('#startAuto'); if (sa) sa.onclick = () => startAuto(S.autoN);
-  const so = $('#stopAuto'); if (so) so.onclick = () => { R.auto.stop = true; so.disabled = true; so.textContent = 'Stopping after this month…'; };
+  const so = $('#stopAuto'); if (so) so.onclick = () => { R.auto.stop = true; keepAuto(); so.disabled = true; so.textContent = 'Stopping after this month…'; };
   const md = $('#mode'); if (md) md.onchange = e => { S.mode = e.target.value; save(); };
   const mf = $('#mFirm'); if (mf) mf.onchange = e => { S.models.firm = e.target.value || undefined; save(); };
   const mj = $('#mJudge'); if (mj) mj.onchange = e => { S.models.judge = e.target.value || undefined; save(); };
@@ -520,7 +628,7 @@ function tipHtml(key) {
   const [kind, a] = key.split(':'), L = last();
   if (kind === 'v') { const V = VARS[a]; const F = L?.firms.F1; const now = !F ? null : V.kind === 'stock' ? F.stocks[stockKey(a)] : V.kind === 'input' ? F.x[a] : a === 'profit' ? F.profit.total : a === 'share' ? 100 * F.share : F.price;
     return '<header>' + glyph(a) + '<div><b>' + V.name + '</b><small>' + (V.kind === 'stock' ? 'Stock' : V.kind === 'input' ? 'Input' : 'Result') + ' · ' + esc(V.unit) + '</small></div></header>' + esc(V.what) +
-      '<dl><dt>Now</dt><dd class="now ' + colClass(a) + '">' + (now == null ? '—' : fmt(now, V.d)) + '</dd><dt>Fed by</dt><dd>' + esc(V.fed) + '</dd><dt>Changed by</dt><dd>' + esc(V.moves) + '</dd></dl>'; }
+      '<dl><dt>Now</dt><dd class="now ' + colClass(a) + '">' + (now == null ? '—' : fmt(now, V.d)) + '</dd><dt>How it changes each month</dt><dd>' + esc(V.fed) + '</dd><dt>Moves that affect it</dt><dd>' + esc(V.moves) + '</dd></dl>'; }
   if (key === 'help:budget') return '<header><div><b>Your budget</b><small>€ million, paid next month</small></div></header>A bigger budget buys a bigger change. Spending more than the change costs also improves the odds, up to four times its price. Spending close to all your cash lowers the odds. Even a failure delivers about a tenth of the budget’s worth. Click for the full explanation in the Manual.';
   if (kind === 'help') return '<header><div><b>Your inputs</b><small>Read only</small></div></header>' + colourKey() + 'These values can’t be edited directly. They change when your moves succeed, when investments arrive, or when the market changes. A line below a value shows what it will be next month. The Manual explains each one.';
   if (kind === 'spoke') { const k = key.split(':')[2], V = VARS[k], r = R.replay ?? S.log.length - 1;
@@ -531,7 +639,7 @@ function tipHtml(key) {
       '<p class="muted" style="margin:8px 0 0">The dashed ring is month 1. A point further out means the firm is stronger on this input' + (V.better === 'down' ? '. For this one a lower value is better, so a lower value points outward.' : '.') + '</p>'; }
   if (kind === 'odds') { const [, i, j] = key.split(':'), L2 = S.log[+i], sc = L2?.scenarios[+j]; if (!sc) return '';
     return '<header><div><b>' + Math.round(100 * sc.probability) + '% odds</b><small>' + esc(sc.title) + '</small></div></header>' +
-      (L2.warning ? 'JEV, the decision model, could not be reached this month, so every version got equal odds. One was then drawn at random.' : 'JEV, the decision model, came up with these odds. It read the market and all the versions the narrator wrote, and judged how plausible each one is. The simulation then drew one version using these odds.') +
+      (L2.warning ? 'The decision model could not be reached this month, so every version got equal odds. One was then drawn at random.' : 'The decision model came up with these odds. It read the market and all the versions the narrator wrote, and judged how plausible each one is. The simulation then drew one version using these odds.') +
       (+j === L2.selected ? '<p class="muted" style="margin:8px 0 0">This is the version that was drawn.</p>' : '<p class="muted" style="margin:8px 0 0">This version was not drawn.</p>'); }
   if (kind === 'roll') { const idx = +key.split(':')[2], dm = S.log[idx]?.dm?.[a] || {}, r = dm.roll; if (!r) return '';
     const md = dm.modifiers, pt = x => (x >= 0 ? '+' : '−') + fmt(Math.abs(x), 1);
@@ -555,10 +663,21 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- router ---------- */
+// embed mode: send each firm's cash stock to the host page, which sets the city's tower heights
+let lastCashKey = '';
+function postCash() {
+  if (window.parent === window) return;
+  const prof = L => L ? FIRMS.map(f => L.firms[f]?.stocks?.cash ?? 0) : null;
+  const msg = {type: 'supergut-sim-cash', month: S.log.length, now: prof(last()), prev: prof(S.log[S.log.length - 2]), base: prof(S.log[0])};
+  const key = S.session + ':' + JSON.stringify(msg.now);
+  if (key === lastCashKey) return;
+  lastCashKey = key; window.parent.postMessage(msg, '*');
+}
 function render() {
   renderHud();
   const [page, sub] = (location.hash.slice(1) || 'command').split('/'), v = $('#view');
   v.classList.remove('present');
+  if (window.EMBED) { renderSnippet(v); postCash(); return; }
   if (page === 'analysis') renderAnalysis(v, sub);
   else if (page === 'gm') { R.gmOpen = true; R.gmTab = sub || R.gmTab; location.replace('#command'); return; }
   else if (page === 'setup') renderSetup(v);
@@ -569,5 +688,11 @@ function render() {
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawMap, 120); });
 addEventListener('hashchange', () => { if (R.report && !R.report.live) { R.report = null; $('#overlay').innerHTML = ''; } render(); });
 render();
+// embed mode: tell the host page how tall the snippet is, so it can size the iframe without an inner scrollbar
+if (window.EMBED && window.parent !== window && 'ResizeObserver' in window) {
+  let lastH = 0;
+  new ResizeObserver(() => { const h = Math.ceil(document.documentElement.scrollHeight); if (h !== lastH) { lastH = h; window.parent.postMessage({type: 'supergut-sim-height', height: h}, '*'); } }).observe(document.getElementById('app'));
+}
+try { const a = JSON.parse(sessionStorage.getItem(AUTO_KEY) || 'null'); if (a && a.session === S.session && a.done < a.n) startAuto(a.n, a.done); } catch {}
 api('/api/models').then(m => { R.modelList = m; if (R.gmOpen) render(); }).catch(() => {});
 api('/api/setup').then(d => { R.setupDefaults ||= d; }).catch(() => {});

@@ -102,10 +102,12 @@ Rules you must follow:
 4. Never write money amounts, percentages or numbers of euros. You may say "over budget" or "scaled back".
 5. Never talk about prices, price cuts, price wars or market growth: the market sets those.
 6. Titles are neutral: no words like success, win, triumph, boom, breakthrough, disaster.
-7. Usually make at least one scenario a tail event: an unlikely, extreme turn of the moves, the rivals'
-   reactions or the outside risks listed below. Most tails are negative (a key customer walks, a plant fire,
-   a product recall); sometimes one is positive (a surprise large order). More than one tail is allowed. A tail
-   still follows rules 1-6 and the game's limits, and never invents an outside event beyond those given.
+7. Always make at least one scenario (never the quiet one) a tail event: an unlikely, dramatic, concrete turn
+   that a reader would call a shock, not a routine delay. Tie it to a firm's move, its outcome or a rival's
+   reaction: a key customer walks out after a failed delivery, a fire at the new line, a product recall, staff
+   quitting en masse, or (rarely) a surprise large order. Name the shock in the title and in the narrative, and
+   say which firm it hits. Most tails are negative. A tail still follows rules 1-6 and never invents an outside
+   event beyond those given.
 8. Every narrative says what happens to EVERY firm's move, one clause per firm, and states plainly whether it
    was delivered, partly delivered, delayed or not delivered, matching its tag.
 9. Look at how the moves affect each other. When several firms draw on the same thing this month (R&D
@@ -210,6 +212,10 @@ def scenario_plan_rolled(roll, k, rolls, coll):
               "Be inventive with side consequences, including wild but plausible ones (a failed pump project leaves a "
               "test rig that draws an unexpected aerospace customer; a rival's success poaches your engineers). "
               "Side consequences are small: they never undo or reverse a rolled outcome.",
+              "Every scenario except the quiet one gives EVERY firm listed above one concrete side consequence of its "
+              "own outcome, different from scenario to scenario: something that changes its customers, capacity, costs, "
+              "reach or product appeal (a failed project can still leave something useful, or cost goodwill). "
+              "Winning or losing market share alone is not a consequence: the market works that out.",
               'One scenario is quiet: driver "none", nothing happens beyond the rolled outcomes. At least one is '
               "driven by something no firm chose (outside_event or rival_reaction)."]
     if coll:
@@ -327,6 +333,9 @@ def die_check(scenarios, roll_firms, funded_firms, recent_types, kmin, kmax):
     v = []
     if not kmin <= len(scenarios) <= kmax:
         v.append(f"need {kmin}-{kmax} scenarios, got {len(scenarios)}")
+    if scenarios and not any(s.get("tail") in ("negative", "positive") and s.get("driver") != "none"
+                             for s in scenarios):
+        v.append('no tail scenario: make at least one non-quiet scenario a tail event (tail "negative" or "positive")')
     for s in scenarios:
         for f in roll_firms:
             if s["tags"].get(f) not in TAGS:
@@ -440,6 +449,14 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax, moves
                 break
         else:
             sc = sc[:kmax]
+    for s in sc:
+        if s.get("driver") == "none":
+            s["tail"] = "none"                    # the quiet scenario is never the tail
+    if sc and not any(s.get("tail") in ("negative", "positive") for s in sc):   # last resort after the re-ask
+        cand = [s for s in sc if s["driver"] != "none"] or sc
+        pick = next((s for s in cand if any(t in SHORTFALL_TAGS for t in s["tags"].values())), cand[-1])
+        pick["tail"] = "negative"
+        filled.append(f"tail mark on {pick['title']}")
     return _renum(sc), filled
 
 
@@ -468,7 +485,7 @@ wildcard (one-off money for the firm, only for a named outside cause such as a f
 
 For each scenario, list the changes it implies as lines:
 {{"firm_id": "F1", "input": "<input>", "direction": "up" or "down", "size_pct": one of [1, 2, 5, 10, 20],
-  "kind": "funded" or "external", "cause_quote": "<words from the narrative that cause it>"}}
+  "kind": "funded", "external" or "side", "cause_quote": "<words from the narrative that cause it>"}}
 
 - "funded": an improvement to the acting firm's OWN inputs that its move pays for (R&D raises appeal; a new
   plant raises capacity; a sales push raises customer_base; restructuring lowers marginal_cost or fixed_cost;
@@ -476,7 +493,20 @@ For each scenario, list the changes it implies as lines:
   tagged success or success_with_cost, and size them to what the move aims to achieve.
 - "external": caused by a named outsider or event (a supplier fire lowers capacity; a regulation raises
   marginal_cost; a rival's counter-offer lowers customer_base). Never for a firm's own move.
-- The quiet scenario has no external lines.
+- "side": a side consequence of a firm's OWN move or its outcome, good or bad, in any tag (a failed project's
+  test rig draws a new customer: customer_base up; a public failure hurts the firm's reputation: customer_base
+  down). Only for the firm whose OWN move causes it: a hit to F3 caused by F2's move is "external" for F3.
+  A change for a firm caused by its own project, failure or success is ALWAYS "side", never "external".
+  Pick the input the story names: lost credibility, goodwill or customers -> customer_base down; new customers
+  or orders -> customer_base up; stretched or departing staff, rework -> marginal_cost up; a useful by-product
+  (a technology, a contact) -> appeal or market_access up; plant damage or idle lines -> capacity down.
+  Do not copy the same line for a firm into every scenario: follow what each narrative says.
+- In every scenario except the quiet one, give EVERY firm with a budget at least one "side" or "external" line
+  for what its narrative says happens to it next (credibility, customers, staff, by-products), even after a failure.
+  Never wildcard.
+- The scenarios often share the same move outcomes and differ only in what happens next. Map every concrete
+  consequence the narrative names for a firm, so that scenarios with different stories get different lines.
+- The quiet scenario has no external or side lines.
 - Never change prices, market size, market growth or tariffs. Never write euro amounts.
 - If a scenario implies no change, give it an empty list.
 
@@ -519,7 +549,7 @@ def clean_line(ln, firm_ids):
         return None, f"unknown firm {f!r}"
     if inp not in INPUTS + ["wildcard"]:
         return None, f"input {inp!r} cannot be changed by a scenario (prices, market size and growth are code-owned)"
-    if kind not in ("funded", "external"):
+    if kind not in ("funded", "external", "side"):
         return None, f"kind {kind!r}"
     if dirn not in ("up", "down"):
         return None, f"direction {dirn!r}"
@@ -528,12 +558,19 @@ def clean_line(ln, firm_ids):
     except (TypeError, ValueError):
         return None, "size_pct missing"
     size = min(SIZE_SCALE, key=lambda x: abs(x - size))          # snap to the fixed scale
-    if inp == "wildcard" and kind == "funded":
-        return None, "a funded move cannot create one-off money"
+    if inp == "wildcard" and kind in ("funded", "side"):
+        return None, f"a {kind} line cannot create one-off money"
     if kind == "funded" and improving(inp, dirn) is False:
         return None, "funded lines must improve the firm's own input"
     return {"firm_id": f, "input": inp, "direction": dirn, "size_pct": size, "kind": kind,
             "cause_quote": str(ln.get("cause_quote", ""))[:200]}, None
+
+
+OWN_MOVE = re.compile(r"\b(its|their|own) (project|move|plan|programme|program|initiative|push|venture)|"
+                      r"\bfail\w*|\bfalter\w*|\bsetback|\bdelay\w*|\bstall\w*|\bproject\b|reputation|credibility|"
+                      r"goodwill|\bsucce\w*", re.I)
+_STOP = {"with", "that", "this", "from", "into", "their", "they", "will", "have", "move", "firm", "month", "build",
+         "builds", "make", "makes", "more", "over", "also", "very", "such"}
 
 
 def improving(inp, dirn):
@@ -597,6 +634,8 @@ class DungeonMaster:
         kmin, kmax = S["n_scenarios_min"], S["n_scenarios_max"]
         sysmsg = NARRATOR_SYSTEM.format(n=len(sim.firm_ids), kmin=kmin, kmax=kmax,
                                         recent=", ".join(sorted(recent)) or "none")
+        if kmin == kmax:
+            sysmsg = sysmsg.replace(f"Write {kmin}-{kmax} ", f"Write exactly {kmin} ")
         sysmsg += "\n\nROLL MOVES (need tags): " + (", ".join(roll) or "none")
         guessed = {f: guessed_aim(nm[f]["move"]) for f in sim.firm_ids}
         self.round_collisions = collisions(guessed, roll)   # who chases the same input this month (external rule)
@@ -652,6 +691,24 @@ class DungeonMaster:
                                        {f: nm[f]["move_stripped"] for f in sim.firm_ids})
             log["template_filled"] = filled
             log["die_check"].append(die_check(sc, roll, funded, recent, kmin, kmax))
+        if len(sc) < kmin:   # still short after the re-ask and the repairs: pad with outside events until kmin
+            pads = [("A key customer postpones a large order to next quarter.", "customer", "Order postponed"),
+                    ("A new safety standard for pressure equipment is announced.", "regulation", "New safety standard"),
+                    ("A supplier of seals raises its lead times.", "supplier", "Longer seal lead times"),
+                    ("A shipping disruption delays component deliveries to all firms.", "logistics",
+                     "Component deliveries slip"),
+                    ("A large utility delays its tender by a month.", "customer", "Tender delayed")]
+            used = {s.get("title") for s in sc}
+            for cause, et, title in sorted(pads, key=lambda x: x[1] in recent):
+                if len(sc) >= kmin:
+                    break
+                if title in used:
+                    continue
+                sc.append({"cause": cause, "driver": "outside_event", "event_type": et,
+                           "tags": {f: "success" for f in roll}, "mechanism": "An outside change no firm chose.",
+                           "narrative": cause + " Firms adjust their plans.", "title": title, "source": "template"})
+                log.setdefault("padded", []).append(title)
+            sc = _renum(sc)
         if rolled:           # code enforces: every mover has its rolled outcome in every scenario
             for s in sc:
                 s["tags"] = {**s["tags"], **{f: r["outcome"] for f, r in rolls.items()}}
@@ -773,7 +830,9 @@ class DungeonMaster:
         for f in self.sim.firm_ids:
             mi, B = info[f], nm[f]["budget_eur_m"]
             tag = s["tags"].get(f, "success")
-            if B > 0 and mi["aim"]:
+            if B <= 0:
+                continue
+            if mi["aim"]:          # an empty aim (e.g. a near-impossible move) delivers nothing, but is still paid
                 total = delivered_eur(tag, mi["allotment"], B, C)
                 share = total / mi["allotment"] if mi["allotment"] > 0 else 0.0
                 for ln in mi["aim"]:
@@ -786,15 +845,52 @@ class DungeonMaster:
                                     "pct_equiv": (-1 if ln["input"] in ("marginal_cost", "fixed_cost") else 1)
                                     * self.ys.pct_for(f, ln["input"], eur),   # signed: a cost cut is negative
                                     "lag_months": self.ys.lag(ln["input"])})
-                spend = B
-                if tag == "success_with_cost":
-                    M = draw_overrun(self.rng, C, "plant" if all(ln["input"] == "capacity" for ln in mi["aim"]) else "novel")
-                    extra = max(0.0, M * min(mi["list_budget"], B) - B)
-                    s.setdefault("overrun", {})[f] = {"multiplier": M, "extra_eur_m": extra}
-                    spend += extra
-                effects.append({"target": "dm_cash", "op": "add", "value": -spend, "firm_id": f, "market_id": "all",
-                                "note": f"{f} move budget" + (" + overrun" if spend > B else ""), "clipped": False,
-                                "effect_class": "individual"})
+            spend = B
+            if tag == "success_with_cost" and mi["aim"]:
+                M = draw_overrun(self.rng, C, "plant" if all(ln["input"] == "capacity" for ln in mi["aim"]) else "novel")
+                extra = max(0.0, M * min(mi["list_budget"], B) - B)
+                s.setdefault("overrun", {})[f] = {"multiplier": M, "extra_eur_m": extra}
+                spend += extra
+            effects.append({"target": "dm_cash", "op": "add", "value": -spend, "firm_id": f, "market_id": "all",
+                            "note": f"{f} move budget" + (" + overrun" if spend > B else ""), "clipped": False,
+                            "effect_class": "individual"})
+        # an "external" line whose quote names only the firm itself is a side effect of its own move (live runs:
+        # "F1's moon base project fails" came back as external and was dropped by the collision rule)
+        for ln in s["lines_llm"]:
+            if ln["kind"] == "external" and not nm[ln["firm_id"]]["no_roll"] and ln["input"] != "wildcard":
+                q = ln.get("cause_quote", "")
+                named = set(re.findall(r"\bF\d+\b", q))
+                own_words = {w for w in re.findall(r"[a-z]{4,}", nm[ln["firm_id"]]["move"].lower())} - _STOP
+                about_own = (ln["firm_id"] in named or OWN_MOVE.search(q)
+                             or own_words & set(re.findall(r"[a-z]{4,}", q.lower())))
+                if named <= {ln["firm_id"]} and about_own:
+                    ln["kind"], ln["reclassified"] = "side", "external line about the firm's own move"
+        # side consequences of a firm's own move (roll-first): small, only for firms that made a roll move
+        for ln in s["lines_llm"]:
+            if ln["kind"] != "side":
+                continue
+            why = None
+            if s["driver"] == "none":
+                why = "quiet scenario has no side effects"
+            elif nm[ln["firm_id"]]["no_roll"]:
+                why = "side effects only follow a firm's own roll move"
+            elif ln["input"] not in C["external_targets"] + ["customer_base"]:
+                why = "side input not allowed"
+            elif ln["direction"] == "down" and not C.get("side_downside", True):
+                why = "dm.side_downside is off: only lucky side gains count"
+            if why:
+                s["rejected"].append({"line": ln, "reason": why})
+                continue
+            good = improving(ln["input"], ln["direction"])
+            cls = "serendipity" if good else "side_cost"
+            cap = C.get("serendipity_max_pct", 2) if good else C.get("side_cost_max_pct", 5)
+            pct = min(ln["size_pct"], cap)
+            sign = 1 if ln["direction"] == "up" else -1
+            effects.append({"target": ln["input"], "op": "mul", "value": 1 + sign * pct / 100,
+                            "firm_id": ln["firm_id"], "market_id": "all",
+                            "note": f"{cls}: {ln['cause_quote'] or s['cause']}"[:200], "clipped": pct < ln["size_pct"],
+                            "effect_class": cls})
+            lines.append({**ln, "size_pct": pct, "effect_class": cls})
         # external lines from the mapper (quiet scenario: none)
         for ln in s["lines_llm"]:
             if ln["kind"] != "external":
@@ -1010,6 +1106,11 @@ def mock_dm(role, user, seed=0):
                     inp = guess_input(moves[f]["move"]) or "customer_base"
                     lines.append({"firm_id": f, "input": inp, "direction": "down" if inp in ("marginal_cost", "fixed_cost") else "up",
                                   "size_pct": 5, "kind": "funded", "cause_quote": "mock"})
+            if s["driver"] == "moves":
+                for f, tag in s["tags"].items():
+                    if tag == "failure":
+                        lines.append({"firm_id": f, "input": "customer_base", "direction": "down", "size_pct": 2,
+                                      "kind": "side", "cause_quote": "mock: the failure is public"})
             if s["driver"] == "outside_event":
                 lines.append({"firm_id": list(moves)[0], "input": "capacity", "direction": "down", "size_pct": 2,
                               "kind": "external", "cause_quote": "port strike"})
