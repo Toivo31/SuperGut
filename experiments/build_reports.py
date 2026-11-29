@@ -132,6 +132,9 @@ def build():
         def handle_data(self,text):
             if not self.raw:
                 text=re.sub(r'(?<=[A-Za-z])(?=\d)|(?<=\d)(?=[A-Za-z])',' ',text)
+                text=re.sub(r'(?<=%)(?=[A-Za-z])', ' ', text)
+                text=re.sub(r'\bQ ([1-4])\b', r'Q\1', text)
+                text=text.replace('BF 16','BF16').replace('Qwen 3-8 B','Qwen3-8B').replace('bundleffbda 734…3 fd','bundle ffbda734…3fd')
                 text=text.replace('EUR','€').replace('USD','US$')
             self.parts.append(text)
         def handle_entityref(self,name):self.parts.append('&'+name+';')
