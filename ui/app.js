@@ -102,8 +102,8 @@ function renderCommand(v) {
     '<form class="orders" id="orders" autocomplete="off">' +
      '<div class="sheet"><label for="move">Your orders · month ' + month() + '</label><textarea id="move" maxlength="1000" placeholder="Write your move in plain words, e.g. “Open two distributors in Germany and train their sales teams.” Leave empty to hold course.">' + esc(S.draft) + '</textarea>' +
       '<small id="wc"></small></div>' +
-     '<div class="sheet"><label for="budget">Budget · €M</label><input type="number" id="budget" min="0" max="' + maxB + '" step="1" value="' + Math.min(S.budget || 0, maxB) + '"><input type="range" id="budgetR" min="0" max="' + maxB + '" step="1" value="' + Math.min(S.budget || 0, maxB) + '" aria-label="Budget slider">' +
-      '<small>Cash on hand €' + fmt(cash, 0) + 'M · 0 = no spending</small></div>' +
+     '<div class="sheet"><label for="budget">Budget · €M <button type="button" class="optbtn" data-tip="help:budget" onclick="location.hash=\'manual/budget\'">help</button></label><input type="number" id="budget" min="0" max="' + maxB + '" step="1" value="' + Math.min(S.budget || 0, maxB) + '"><input type="range" id="budgetR" min="0" max="' + maxB + '" step="1" value="' + Math.min(S.budget || 0, maxB) + '" aria-label="Budget slider">' +
+      '<small>Cash on hand €' + fmt(cash, 0) + 'M. The budget is paid next month whatever the result.</small></div>' +
      '<div class="endcol"><button class="cta" id="end" type="submit"' + (R.busy || R.auto ? ' disabled' : '') + '>End month<small>' + (R.auto ? 'auto-run in progress' : qn ? qn + ' game-master item(s) queued' : 'the dungeon master resolves it') + '</small></button>' +
       '<button class="btn" id="skip" type="button"' + (R.busy || R.auto ? ' disabled' : '') + '>Skip · hold course</button></div>' +
      (R.notice ? '<p class="notice' + (R.bad ? ' bad' : '') + '" style="grid-column:1/-1" role="status">' + esc(R.notice) + '</p>' : '') + '</form></section>' +
@@ -444,7 +444,7 @@ async function renderSetup(v) {
 }
 
 /* ---------- Manual: how the sim works ---------- */
-const MAN = [['dm', 'One month, step by step'], ['vars', 'The ten variables'], ['prices', 'How prices are set'], ['who', 'Who decides what'], ['map', 'Reading the map'], ['glossary', 'Glossary']];
+const MAN = [['dm', 'One month, step by step'], ['budget', 'How your budget works'], ['vars', 'The ten variables'], ['prices', 'How prices are set'], ['who', 'Who decides what'], ['map', 'Reading the map'], ['glossary', 'Glossary']];
 function dmDiagram() {
   const box = (t, s, time, cls = '') => '<div class="flowbox ' + cls + '"><b>' + t + '</b><span>' + s + '</span><i class="num">' + time + '</i></div>';
   return '<div class="flow" role="img" aria-label="Round flow: firm moves in parallel, then rater, d20 roll, narrator, mapper, JEV pick and market update in sequence">' +
@@ -469,6 +469,17 @@ function renderManual(v, sub) {
     '<div class="panel" id="m-dm"><h2>One month, step by step: the dungeon master</h2><p>The dungeon master works like the game master in a tabletop game. It rates how hard each move is, rolls dice to see how each move turns out, and writes a few possible versions of the month around those results. A separate model, JEV, then picks the version that seems most plausible.</p>' + dmDiagram() +
      '<ol class="loop">' + steps.map(([b, s]) => '<li><b>' + b + '</b><span>' + s + '</span></li>').join('') + '</ol>' +
      '<p class="muted">The same six steps light up in the progress view while a month runs, and the round report shows each one afterwards: Moves (step 1), Rolls (2–3), Scenarios (4–6) and Effects.</p></div>' +
+    '<div class="panel" id="m-budget"><h2>How your budget works</h2>' +
+     '<p>Every move comes with a budget in € million. The budget decides three things: how big the change can be, how likely the move is to work, and how much cash leaves the firm.</p>' +
+     '<div class="tbl"><table><tbody>' +
+     [['What the money buys', 'Each kind of change has a list price, based on what such changes cost real firms. For example, cutting unit cost by 1% costs about €4.1M, cutting overhead by 1% about €2.5M, adding 1% more customers about €3.2M, and raising market access from 0.90 to 0.91 about €6.3M. The rater can make a move dearer if it is new and untested, or cheaper if firms do it often.'],
+      ['What you get back', 'A success delivers everything the budget pays for, up to what the move aimed at. A success with a cost delivers the same but overruns, so extra cash is spent. A partial result delivers half. A failure still delivers about a tenth of the budget’s worth.'],
+      ['When you pay', 'The full budget leaves your cash next month, whatever the dice say.'],
+      ['How it changes the odds', 'A small budget doesn’t lower the odds; it just buys a smaller change. A budget larger than the price of what the move aims for improves the odds, up to four times that price. Spending close to all your cash lowers the odds: the firm keeps one month of operating costs as a buffer, and spending beyond it counts as financial strain. Having more knowledge or customers than your rivals also helps, while growing very fast hurts.'],
+      ['Limits', 'The budget can’t exceed the cash you have left after payments already due. Anything under €0.5M counts as routine work and needs no roll. A budget of 0 with no move holds course.'],
+      ['When the effect arrives', 'New plant capacity and customers arrive after about a month, market access after three months, and lower unit cost, better appeal and lower overhead after about a year. The Coming up list on the Command page shows what is on its way.']]
+       .map(([a, b]) => '<tr><th style="width:190px">' + a + '</th><td>' + b + '</td></tr>').join('') + '</tbody></table></div>' +
+     '<p class="muted">You can change these numbers on the Setup page, under Dungeon master rulebook.</p></div>' +
     '<div class="panel" id="m-vars"><h2>The ten variables</h2><p>Four <b>stocks</b> (filled square) build up over time and change with a delay. Six <b>inputs</b> (ring) are what the price game uses this month. Each of the six inputs has its own colour, and that colour is the same on the input icons, on the radar on each firm card, and in the Manual. Stocks are coloured by area: <span class="c-money" style="color:var(--c)">money</span>, <span class="c-know" style="color:var(--c)">knowledge</span>, <span class="c-market" style="color:var(--c)">customers</span> and <span class="c-prod" style="color:var(--c)">production</span>. Red is used only for bad news, such as a failed move or a loss.</p>' +
      '<span class="label">Stocks</span><div class="vars">' + STOCK_KEYS.map(varCard).join('') + '</div><span class="label">Inputs</span><div class="vars">' + INPUT_KEYS.map(varCard).join('') + '</div>' +
      '<p class="muted">Each input is calculated from the firm’s stocks and then adjusted by the effects of moves and events. You can’t set an input directly; it changes through your moves.</p></div>' +
@@ -492,6 +503,7 @@ function tipHtml(key) {
   if (kind === 'v') { const V = VARS[a]; const F = L?.firms.F1; const now = !F ? null : V.kind === 'stock' ? F.stocks[stockKey(a)] : V.kind === 'input' ? F.x[a] : a === 'profit' ? F.profit.total : a === 'share' ? 100 * F.share : F.price;
     return '<header>' + glyph(a) + '<div><b>' + V.name + '</b><small>' + (V.kind === 'stock' ? 'Stock' : V.kind === 'input' ? 'Input' : 'Result') + ' · ' + esc(V.unit) + '</small></div></header>' + esc(V.what) +
       '<dl><dt>Now</dt><dd class="now">' + (now == null ? '—' : fmt(now, V.d)) + '</dd><dt>Fed by</dt><dd>' + esc(V.fed) + '</dd><dt>Changed by</dt><dd>' + esc(V.moves) + '</dd></dl>'; }
+  if (key === 'help:budget') return '<header><div><b>Your budget</b><small>€ million, paid next month</small></div></header>A bigger budget buys a bigger change. Spending more than the change costs also improves the odds, up to four times its price. Spending close to all your cash lowers the odds. Even a failure delivers about a tenth of the budget’s worth. Click for the full explanation in the Manual.';
   if (kind === 'help') return '<header><div><b>Your inputs</b><small>Read only</small></div></header>These values can’t be edited directly. They change when your moves succeed, when investments arrive, or when the market changes. A line below a value shows what it will be next month. The Manual explains each one.';
   if (kind === 'spoke') { const k = key.split(':')[2], V = VARS[k], r = R.replay ?? S.log.length - 1;
     const now = S.log[r] ? S.log[r].firms[a].x[k] : R.start?.firms[a]?.x[k], base = S.log[0] ? S.log[0].firms[a].x[k] : now;
