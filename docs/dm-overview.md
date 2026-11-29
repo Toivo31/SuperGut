@@ -16,7 +16,7 @@
    - `event`: from the pool;
 6. the decision model (or equal odds) picks one scenario.
 
-`outcome_source: "jev"` asks the decision model's `roll_outcomes(request)` for the outcomes and falls back to d20, with a note, if it has none. `"scenarios"` is the earlier tier 1 flow, where the DC shapes the scenario mix. Firms now see their own last three moves and how each turned out (`my_recent_moves`), and are told to learn from them. Funded cost cuts show a negative `pct_equiv`.
+`outcome_source: "decision_model"` (old name `"jev"` still accepted) asks the decision model's `roll_outcomes(request)` for the outcomes and falls back to d20, with a note, if it has none. `"scenarios"` is the earlier tier 1 flow, where the DC shapes the scenario mix. Firms now see their own last three moves and how each turned out (`my_recent_moves`), and are told to learn from them. Funded cost cuts show a negative `pct_equiv`.
 
 ## One month, step by step
 
