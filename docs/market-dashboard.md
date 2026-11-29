@@ -26,6 +26,8 @@ The map has two views: **Territory** (a hex map whose areas roughly follow marke
 
 **Game-master decisions.** `POST /api/round` accepts `overrides: {"F2": {"move": "...", "budget": 15}}`. Those firms skip their AI for that month and the DM prices the written move like any other. F1 can be overridden only in an auto round. The response marks each move's `moveSource` as `human`, `game_master` or `llm`, and `dm[firm].roll` carries the d20 details.
 
+**Starting values.** `POST /api/start {session, setup}` creates the run if needed and returns each firm's inputs and stocks before the next month, so the Command page shows numbers before month 1.
+
 **Pausing.** The UI always stops between months. Stopping inside a month (after the moves, or before the market update) needs the control server in `docs/control-protocol.md`; this server does not offer it.
 
 ## Start it

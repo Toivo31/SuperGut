@@ -407,6 +407,22 @@ def shock_view(r):
             "reason": r.get("reason"), "before": r.get("before"), "after": r.get("after")}
 
 
+def start_state(payload, mock):
+    """Each firm's inputs and stocks before month 1 (or before the next month), so the UI has numbers to show."""
+    session = payload.get("session")
+    if not isinstance(session, str) or not re.fullmatch(r"[a-f0-9-]{36}", session):
+        raise ValueError("Unknown run.")
+    sim, completed = get_session(session, mock, payload.get("models"), payload.get("setup"))
+    m = sim.market_ids[0]
+    firms = {}
+    for f in sim.firm_ids:
+        st = sim.state["firms"][f]["stocks"]
+        firms[f] = {"x": {k: float(v) for k, v in sim.compute_x(f, m).items()},
+                    "stocks": {"capacity": float(st["capacity"][m]), "knowledge": float(st["knowledge"]),
+                               "customer_base": float(st["customer_base"][m]), "cash": float(st["cash"])}}
+    return {"month": len(completed) + 1, "firms": firms}
+
+
 def queue_shock(payload, mock):
     """Queue a manual shock for the start of the next round (through the control protocol's validation)."""
     session = payload.get("session")
@@ -484,7 +500,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "Page not found."})
 
     def do_POST(self):
-        if self.path not in ("/api/round", "/api/shock", "/api/calibrate"):
+        if self.path not in ("/api/round", "/api/shock", "/api/calibrate", "/api/start"):
             self.send_json(404, {"error": "Endpoint not found."})
             return
         if (self.headers.get("Origin") != f"http://{HOST}:{PORT}"
@@ -499,6 +515,8 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 if self.path == "/api/shock":
                     response = queue_shock(payload, self.server.mock)
+                elif self.path == "/api/start":
+                    response = start_state(payload, self.server.mock)
                 elif self.path == "/api/calibrate":
                     response = ms.rerun_calibration()
                 else:

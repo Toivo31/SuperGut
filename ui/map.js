@@ -66,10 +66,11 @@ function bubble(x, y, f, d, side) {
   return s + '</g>';
 }
 
-function drawTerritory(svg, log, r) {
-  const R0 = 19, cols = 30, rows = 12, ox = 100, oy = 152, hw = R0 * 1.5, hh = R0 * Math.sqrt(3);
+function drawTerritory(svg, log, r, aspect = 600 / 1100) {
+  const VH = clamp(Math.round(1100 * aspect), 560, 900);
+  const R0 = 19, cols = 30, ox = 100, oy = 236, rows = Math.floor((VH - oy - 60) / (R0 * Math.sqrt(3))), hw = R0 * 1.5, hh = R0 * Math.sqrt(3);
   const C = (c, w) => [ox + c * hw, oy + w * hh + (c % 2 ? hh / 2 : 0)];
-  const caps = {F1: [5, 7], F2: [24, 7], F3: [14, 3]}, capG = {};
+  const caps = {F1: [5, rows - 5], F2: [24, rows - 5], F3: [14, Math.max(3, Math.round(rows * .28))]}, capG = {};
   FIRMS.forEach(f => capG[f] = C(...caps[f]));
   const reachAt = rr => {
     const out = {}; const b = FIRMS.map(f => base(log, f));
@@ -94,19 +95,19 @@ function drawTerritory(svg, log, r) {
     if (o && D[o].util > .85 && b > .7) s += '<polygon class="hx-hatch" points="' + hex(x, y, R0 - 1.2) + '"/>';
     if (r > 0 && o !== op && !isCap) s += '<polygon class="' + (o ? 'hx-won' : 'hx-lost') + '" points="' + hex(x, y, (R0 - 1.2) * .78) + '"/>';
   }
-  const mid = C(14.5, 10.6);
+  const mid = C(14.5, rows - 1.4);
   s += '<text class="m-dim" font-size="12" letter-spacing="1.5" x="' + mid[0] + '" y="' + mid[1] + '" text-anchor="middle" style="font-family:var(--font-display)">BUYERS NOT YET WON</text>';
   FIRMS.forEach(f => {
-    const [x, y] = capG[f], d = D[f]; const cw = 172, ch = 132, left = {F1: 24, F3: 464, F2: 904}[f], top = 8;
+    const [x, y] = capG[f], d = D[f]; const cw = 200, ch = 152, left = {F1: 24, F3: 450, F2: 876}[f], top = 62;
     s += '<line class="m-link" x1="' + x + '" y1="' + y + '" x2="' + (left + cw / 2) + '" y2="' + (top + ch) + '"/>';
     s += '<g data-tip="card:' + f + '"><rect class="m-card' + (f === 'F1' ? ' you' : '') + '" x="' + left + '" y="' + top + '" width="' + cw + '" height="' + ch + '" rx="' + 8 + '"/>';
-    s += '<text class="m-disp" font-size="15" x="' + (left + 12) + '" y="' + (top + 21) + '">' + (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) + '</text>';
-    s += '<text class="m-num" font-size="11" x="' + (left + cw - 12) + '" y="' + (top + 21) + '" text-anchor="end">' + (d.start ? '—' : (100 * d.share).toFixed(1) + '%') + '</text>';
-    s += radar(left + 50, top + 78, 34, spokes(log, r, f), f, false);
+    s += '<text class="m-disp" font-size="16" x="' + (left + 12) + '" y="' + (top + 23) + '">' + (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) + '</text>';
+    s += '<text class="m-num" font-size="13" x="' + (left + cw - 12) + '" y="' + (top + 23) + '" text-anchor="end">' + (d.start ? '—' : (100 * d.share).toFixed(1) + '%') + '</text>';
+    s += radar(left + 56, top + 90, 42, spokes(log, r, f), f, false);
     stockBars(log, r, f).forEach((v, i) => {
-      const k = STOCK_KEYS[i], bx = left + 98, by = top + 48 + i * 20;
-      s += '<text class="m-dim" font-size="9" x="' + bx + '" y="' + (by - 3) + '">' + VARS[k].name + '</text>';
-      s += '<rect class="m-track" x="' + bx + '" y="' + by + '" width="62" height="5" rx="2.5"/><rect class="f-' + VARS[k].hue + '" x="' + bx + '" y="' + by + '" width="' + (62 * v).toFixed(1) + '" height="5" rx="2.5"/>';
+      const k = STOCK_KEYS[i], bx = left + 112, by = top + 56 + i * 24;
+      s += '<text class="m-dim" font-size="11" x="' + bx + '" y="' + (by - 4) + '">' + VARS[k].name + '</text>';
+      s += '<rect class="m-track" x="' + bx + '" y="' + by + '" width="76" height="6" rx="3"/><rect class="f-' + VARS[k].hue + '" x="' + bx + '" y="' + by + '" width="' + (76 * v).toFixed(1) + '" height="6" rx="3"/>';
     });
     s += '</g>';
     // capital marker
@@ -114,16 +115,17 @@ function drawTerritory(svg, log, r) {
     s += '<text class="m-disp" font-size="12" x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" style="fill:' + (f === 'F1' ? 'var(--page)' : 'var(--map-text)') + '">★</text>';
     s += bubble(x, y, f, d, f === 'F2' ? 'l' : f === 'F3' ? 'c' : 'r');
   });
-  s += '<text class="m-dim" font-size="12" x="1088" y="592" text-anchor="end">Area roughly follows market share · dashed outline: changed hands this month · red stripes: plant more than 85% busy</text>';
-  svg.setAttribute('viewBox', '0 0 1100 600');
+  s += '<text class="m-dim" font-size="12" x="1088" y="' + (VH - 44) + '" text-anchor="end">Area roughly follows market share · dashed outline: changed hands this month · red stripes: plant more than 85% busy</text>';
+  svg.setAttribute('viewBox', '0 0 1100 ' + VH);
   svg.innerHTML = s;
 }
 
-function drawStrategy(svg, log, r, sigma) {
-  const L = 100, Rr = 1060, T = 40, B = 520;
-  svg.setAttribute('viewBox', '0 0 1100 600');
+function drawStrategy(svg, log, r, sigma, aspect = 600 / 1100) {
+  const VH = clamp(Math.round(1100 * aspect), 560, 900);
+  const L = 100, Rr = 1060, T = 80, B = VH - 120;
+  svg.setAttribute('viewBox', '0 0 1100 ' + VH);
   if (!log.length || r < 0) {
-    svg.innerHTML = '<text class="m-dim" font-size="15" x="550" y="300" text-anchor="middle">The strategy space appears after the first month: it plots each firm’s price against its demand pull.</text>';
+    svg.innerHTML = '<text class="m-dim" font-size="15" x="550" y="' + VH / 2 + '" text-anchor="middle">The strategy space appears after the first month: it plots each firm’s price against its demand pull.</text>';
     return;
   }
   const pts = []; for (let i = 0; i <= r; i++) FIRMS.forEach(f => { const F = log[i].firms[f]; pts.push([F.price, F.x.appeal * F.x.market_access]); });

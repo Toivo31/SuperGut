@@ -40,18 +40,18 @@ async function api(path, body) {
 
 /* ---------- top bar ---------- */
 function renderHud() {
-  const L = last(), P = S.log[S.log.length - 2], F = L?.firms.F1, Fp = P?.firms.F1;
+  const L = last(), P = S.log[S.log.length - 2], F = L?.firms.F1 || R.start?.firms.F1, Fp = P?.firms.F1;
   const page = (location.hash.slice(1) || 'command').split('/')[0];
   const res = STOCK_KEYS.map(k => {
     const v = F?.stocks[stockKey(k)], d = Fp ? v - Fp.stocks[stockKey(k)] : null;
     return '<div class="res" data-tip="v:' + k + '">' + glyph(k, true) + '<div><div class="v">' + (v == null ? '—' : fmt(v, VARS[k].d)) + '</div><div class="d' + (d < 0 ? ' bad' : '') + '">' + (d == null ? VARS[k].name : sgn(d, VARS[k].d) + ' ' + VARS[k].name.toLowerCase()) + '</div></div></div>';
   }).join('');
-  const prof = F?.profit.total, kpi = (k, label, v, alert) => '<div class="kpi' + (alert ? ' alert' : '') + '" data-tip="v:' + k + '"><small>' + label + '</small><span>' + v + '</span></div>';
+  const prof = F?.profit?.total, kpi = (k, label, v, alert) => '<div class="kpi' + (alert ? ' alert' : '') + '" data-tip="v:' + k + '"><small>' + label + '</small><span>' + v + '</span></div>';
   const status = R.auto ? 'auto-run ' + R.auto.done + '/' + R.auto.n : R.busy ? 'running…' : 'your orders';
   $('#hud').innerHTML =
     '<div class="round"><b class="num">' + month() + '</b><small>Month<br>' + esc(status) + '</small></div>' + res + '<div class="sp"></div>' +
     (R.auto ? '<a class="kpi" href="#gm" style="text-decoration:none;color:inherit"><small>Auto-run</small><span>' + R.auto.done + ' of ' + R.auto.n + ' ›</span></a>' : '') +
-    kpi('profit', 'Profit', F ? fmt(prof, 2) : '—', prof < 0) + kpi('share', 'Share', F ? fmt(100 * F.share, 1) + '%' : '—') + kpi('price', 'Price', F ? fmt(F.price, 3) : '—') +
+    kpi('profit', 'Profit', prof != null ? fmt(prof, 2) : '—', prof < 0) + kpi('share', 'Share', F?.share != null ? fmt(100 * F.share, 1) + '%' : '—') + kpi('price', 'Price', F?.price != null ? fmt(F.price, 3) : '—') +
     '<nav class="modes" aria-label="Pages">' + [['command', 'Command'], ['analysis', 'Analysis'], ['gm', 'Game master'], ['setup', 'Setup'], ['manual', 'Manual']]
       .map(([k, l]) => '<button data-go="' + k + '"' + (page === k ? ' aria-current="page"' : '') + '>' + l + '</button>').join('') + '</nav>' +
     '<div class="modes"><select id="theme" aria-label="Theme" class="btn" style="padding:4px 6px">' + THEMES.map(([k, l]) => '<option value="' + k + '"' + (document.documentElement.dataset.theme === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>';
@@ -60,8 +60,15 @@ function renderHud() {
 }
 
 /* ---------- Command ---------- */
+function ensureStart() {   // starting inputs and stocks, so month 1 shows numbers instead of dashes
+  if (S.log.length || R.start || R.startLoading) return;
+  R.startLoading = true; S.session ||= uuid(); save();
+  api('/api/start', {session: S.session, setup, ...(S.models.firm || S.models.judge ? {models: S.models} : {})})
+    .then(d => { R.start = d; render(); }).catch(() => {}).finally(() => { R.startLoading = false; });
+}
 function renderCommand(v) {
-  const L = last(), F = L?.firms.F1;
+  ensureStart();
+  const L = last(), F = L?.firms.F1 || R.start?.firms.F1;
   const dials = INPUT_KEYS.map(k => {
     const now = F?.x[k], next = F?.xNext?.[k];
     const pip = F && next != null && Math.abs(next - now) > Math.abs(now) * 1e-3 + 1e-9 ? '<div class="pip" style="--c:var(--v-' + VARS[k].hue + ')">→ ' + fmt(next, VARS[k].d) + ' next month</div>' : '';
@@ -120,7 +127,8 @@ function renderCommand(v) {
 }
 function drawMap() {
   const svg = $('#mapsvg'); if (!svg) return; const r = R.replay ?? S.log.length - 1;
-  if (S.mapView === 'strategy') SGMap.drawStrategy(svg, S.log, r, sigma()); else SGMap.drawTerritory(svg, S.log, r);
+  const box = svg.parentElement.getBoundingClientRect(), aspect = box.width > 50 ? box.height / box.width : 600 / 1100;
+  if (S.mapView === 'strategy') SGMap.drawStrategy(svg, S.log, r, sigma(), aspect); else SGMap.drawTerritory(svg, S.log, r, aspect);
 }
 function comingUp(L) {
   if (!L) return '<p class="empty">Funded changes appear here with the month they arrive.</p>';
@@ -429,7 +437,7 @@ async function renderSetup(v) {
   $$('[data-event]', v).forEach(el => el.onchange = () => { const id = el.dataset.event; setup.events_off = setup.events_off.filter(x => x !== id); if (!el.checked) setup.events_off.push(id); el.closest('.evc').classList.toggle('off', !el.checked); mark(); });
   $('#resetSetup').onclick = () => { setup = {run: {}, params: {}, events_off: [], calibrate: false}; saveSetup(); render(); };
   const rr = $('#calRerun'); if (rr) rr.onclick = async () => { rr.disabled = true; rr.textContent = 'Calibrating…'; try { R.setupDefaults.calibration = await api('/api/calibrate', {}); render(); } catch (e) { $('#setupStatus').textContent = e.message; rr.disabled = false; } };
-  const start = () => { S.log = []; S.session = ''; S.shocks = []; S.queued = {}; S.draft = ''; S.budget = 0; R.confirmNew = false; R.replay = null; R.notice = setupChanges() ? 'New run: your setup applies from month 1.' : 'New run with default settings.'; save(); location.hash = 'command'; render(); };
+  const start = () => { S.log = []; S.session = ''; R.start = null; S.shocks = []; S.queued = {}; S.draft = ''; S.budget = 0; R.confirmNew = false; R.replay = null; R.notice = setupChanges() ? 'New run: your setup applies from month 1.' : 'New run with default settings.'; save(); location.hash = 'command'; render(); };
   const nr = $('#newRun'); if (nr) nr.onclick = () => { if (S.log.length) { R.confirmNew = true; render(); } else start(); };
   const cn = $('#confirmNew'); if (cn) cn.onclick = start;
   const kc = $('#cancelNew'); if (kc) kc.onclick = () => { R.confirmNew = false; render(); };
@@ -510,6 +518,7 @@ function render() {
   else renderCommand(v);
   if (R.report && !R.report.live) drawReport();
 }
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawMap, 120); });
 addEventListener('hashchange', () => { if (R.report && !R.report.live) { R.report = null; $('#overlay').innerHTML = ''; } render(); });
 render();
 api('/api/models').then(m => { R.modelList = m; if ((location.hash || '').startsWith('#gm')) render(); }).catch(() => {});
