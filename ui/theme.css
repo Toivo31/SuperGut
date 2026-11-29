@@ -28,8 +28,10 @@
   --orders-surface:#efe3c6; --orders-ink:#2a1f10; --orders-label:#7a5a24; --orders-field:#f7eedb; --orders-line:#c6ad7d; --orders-glow:inset 0 0 30px #c9b28a;
   --orders-italic:italic;
   /* the ten variables (hue = domain) */
-  --v-money:#6fa8dc; --v-cost:#d98b4a; --v-prod:#7fb77e; --v-know:#5fc4c0; --v-market:#b49ad8;
+  --v-money:#6aa6f0; --v-cost:#d98b4a; --v-prod:#7cc36e; --v-know:#b195f5; --v-market:#f0a048;
   --risk:#e0605a; --risk-bg:#2a1716; --good:#a8c59a;
+  /* the six inputs: one distinct colour each (radar points, input icons) */
+  --i-cost:#d6c6ff; --i-appeal:#d97ef0; --i-capacity:#b6e6a0; --i-access:#f8c78e; --i-overhead:#cdd36a; --i-wild:#a9cdf8;
   /* firms: you vs rivals (tone, not hue) */
   --you:#f1e7d0; --rival:#7d93a8;
   /* map materials */
@@ -60,8 +62,9 @@
   --ribbon-bg:transparent; --ribbon-ink:#a3abd6; --ribbon-cut:none;
   --orders-surface:rgba(5,8,25,.55); --orders-ink:#eef1ff; --orders-label:#a3abd6; --orders-field:rgba(255,255,255,.06); --orders-line:rgba(255,255,255,.17); --orders-glow:none;
   --orders-italic:normal;
-  --v-money:#4f8cff; --v-cost:#ff9f43; --v-prod:#2ee59d; --v-know:#22d3ee; --v-market:#c084fc;
+  --v-money:#4f8cff; --v-cost:#ff9f43; --v-prod:#2ee59d; --v-know:#b07cff; --v-market:#ff9f43;
   --risk:#ff5c7a; --risk-bg:#3a1530; --good:#2ee59d;
+  --i-cost:#d9c2ff; --i-appeal:#ff6fe0; --i-capacity:#a2f7d2; --i-access:#ffcd8f; --i-overhead:#d8f06a; --i-wild:#a3c4ff;
   --you:#eef1ff; --rival:#6b74a3;
   --map-bg:radial-gradient(ellipse at 30% 30%,#2a2f7a55 0%,transparent 55%),radial-gradient(ellipse at 75% 70%,#0e7c9a40 0%,transparent 55%),#0d1230;
   --map-you:#eceeff; --map-you-edge:#9ca4dc; --map-rival:#4b5396; --map-rival-edge:#33396b;
@@ -84,8 +87,9 @@
   --ribbon-bg:transparent; --ribbon-ink:#5b6b76; --ribbon-cut:none;
   --orders-surface:#ffffff; --orders-ink:#13212b; --orders-label:#5b6b76; --orders-field:#f6f8f9; --orders-line:#c6d0d6; --orders-glow:none;
   --orders-italic:normal;
-  --v-money:#1f6fd1; --v-cost:#c46a16; --v-prod:#1f9a5e; --v-know:#0f8f99; --v-market:#7b4fd6;
+  --v-money:#1f6fd1; --v-cost:#c46a16; --v-prod:#1f8a4c; --v-know:#6a3fd0; --v-market:#c4620c;
   --risk:#d93636; --risk-bg:#fdecec; --good:#1f9a5e;
+  --i-cost:#9479e8; --i-appeal:#b0329e; --i-capacity:#4fb07a; --i-access:#e08a3a; --i-overhead:#7f8a12; --i-wild:#5f9ae0;
   --you:#13212b; --rival:#8c9aa3;
   --map-bg:radial-gradient(ellipse at 50% 45%,#ffffff 0%,#e7ecee 75%);
   --map-you:#2a4a63; --map-you-edge:#183041; --map-rival:#c3cdd3; --map-rival-edge:#9eabb4;
