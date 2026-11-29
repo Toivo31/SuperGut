@@ -75,22 +75,21 @@ function renderSnippet(v) {
     return '<div class="sst c-' + VARS[k].hue + '" data-tip="v:' + k + '">' + glyph(k, true) + '<span class="n">' + VARS[k].name + '</span><span class="v">' + (x == null ? '—' : fmt(x, VARS[k].d)) +
       (d != null && Math.abs(d) > 1e-9 ? '<small class="' + (d < 0 ? 'bad' : '') + '">' + sgn(d, VARS[k].d) + '</small>' : '') + '</span></div>';
   }).join('');
-  const dials = INPUT_KEYS.map(k => { const now = F?.x[k];
+  const dials = INPUT_KEYS.filter(k => k !== 'wildcard').map(k => { const now = F?.x[k];
     return '<div class="dial ci-' + VARS[k].ic + '" data-tip="v:' + k + '">' + glyph(k, true) + '<div class="lab">' + VARS[k].name + '</div><div class="val">' + (now == null ? '—' : fmt(now, VARS[k].d)) + '<small>' + esc(VARS[k].unit) + '</small></div></div>'; }).join('');
   const cash = F?.stocks.cash ?? 136, maxB = Math.max(0, Math.min(1000, Math.floor(cash)));
-  const sc = L ? L.scenarios[L.selected] || {} : null;
-  const happened = R.lastProg?.complete && sc ? '<div class="snap"><b>What happened</b><p><strong>' + esc(sc.title || '') + '.</strong> ' + esc(sc.impact || sc.narrative || '') + '</p></div>' : '';
   v.innerHTML = '<div class="snip">' +
     '<aside class="side l"><div class="ribbon">Vireon’s stocks</div><div class="ssts">' + stocks + '</div>' +
-      '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div></aside>' +
+      '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div>' +
+      '<div class="ribbon">One-off this month</div><div class="ssts"><div class="sst c-' + VARS.wildcard.hue + '" data-tip="v:wildcard">' + glyph('wildcard', true) + '<span class="n">' + VARS.wildcard.name + ', paid into cash once</span><span class="v">' + (F?.x.wildcard == null ? '—' : fmt(F.x.wildcard, VARS.wildcard.d)) + '</span></div></div></aside>' +
     '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></header>' +
       '<form class="orders snorders" id="orders" autocomplete="off"><div class="sheet"><label for="move">What should Vireon do this month?</label>' +
         '<textarea id="move" maxlength="1000" placeholder="Write your move in plain words, e.g. “Open two distributors in Germany and train their sales teams.”">' + esc(S.draft) + '</textarea><small id="wc"></small></div>' +
         '<div class="sheet"><label for="budget">Budget · €M</label><input type="number" id="budget" min="0" max="' + maxB + '" step="1" value="' + Math.min(S.budget || 0, maxB) + '"><small>Cash on hand €' + fmt(cash, 0) + 'M</small></div>' +
         '<button class="cta" id="end" type="submit"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Running…' : 'Run month') + '</button>' +
         (R.notice ? '<p class="notice' + (R.bad ? ' bad' : '') + '" style="grid-column:1/-1" role="status">' + esc(R.notice) + '</p>' : '') + '</form>' +
-      happened + '<div id="prog" class="snprog"></div></section></div>';
-  renderProgress(R.lastProg, !R.busy && !R.lastProg);
+      '<div id="prog" class="snprog"></div></section></div>';
+  renderSnipProgress(R.lastProg, !R.busy && !R.lastProg);
   const mv = $('#move'), wc = $('#wc'), b = $('#budget');
   const count = () => { const n = words(mv.value); wc.textContent = n ? n + ' / 60 words' : 'An empty move holds course with a budget of 0.'; wc.style.color = n > 60 ? 'var(--risk)' : ''; };
   count(); mv.oninput = () => { S.draft = mv.value; save(); count(); };
@@ -98,6 +97,53 @@ function renderSnippet(v) {
   $('#orders').onsubmit = e => { e.preventDefault(); const t = mv.value.trim();
     if (words(t) > 60) { R.notice = 'Keep the move under 60 words.'; R.bad = true; return render(); }
     runRound(t ? {decision: t, budget: Math.max(0, Math.min(maxB, +b.value || 0))} : {decision: HOLD, budget: 0}).catch(() => {}); };
+}
+
+/* The snippet's live round: four steps, the firms' decisions, then the scenarios with the chosen one on top. */
+const SNIP_STEPS = [['Firm decisions', 'three firms decide at once'], ['Dungeon master LLM', 'rates, rolls and writes scenarios'], ['Decision model', 'gives each scenario its odds'], ['Prices and profits', 'optimises prices, calculates profits']];
+function renderSnipProgress(p, idle = false) {
+  const el = $('#prog'); if (!el) return;
+  const done = !idle && p?.complete, s0 = stepOf(p), st = idle ? -1 : done ? 4 : s0 === 0 ? 0 : s0 <= 4 ? 1 : 2;
+  const ev = p?.events || [], moves = {}, scen = [...ev].reverse().find(e => e.k === 'scenarios'), jev = ev.find(e => e.k === 'jev');
+  ev.filter(e => e.k === 'move').forEach(e => { moves[e.firm] = e; });
+  const L = done ? last() : null;
+  const dmSub = ['', 'rating how hard each move is', 'rolling the dice', 'writing the possible scenarios', 'turning them into changes to the sim variables'][s0] || '';
+  const head = idle ? '<b>Waiting for your move</b><span>Write what Vireon should do and press Run month. Each step below fills in as it finishes, which takes about 40 seconds.</span>'
+    : done ? '<b>Month ' + (p.round || S.log.length) + ' resolved</b><span>Vireon’s figures on the left are updated. Write the next move to play another month.</span>'
+    : '<b>Running the month</b><span>' + (st === 1 && dmSub ? 'The dungeon master is ' + dmSub + '.' : st === 2 ? 'The decision model is weighing the scenarios.' : 'The firms are deciding their moves.') + (p?.eta_seconds ? ' About ' + Math.round(p.eta_seconds) + ' seconds left.' : '') + '</span>';
+  const steps = '<div class="prog" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + SNIP_STEPS.map(([n, sub], i) =>
+    '<div class="pstep ' + (i < st ? 'done' : i === st ? 'now' : '') + '"><b>' + (i < st ? '✓ ' : '') + n + '</b><span>' + sub + '</span></div>').join('') + '</div>';
+  const decisions = '<div class="sndec">' + FIRMS.map(f => { const m = moves[f] || (L ? {text: L.firms[f].move || L.dm?.[f]?.paraphrase} : null);
+    return '<div class="lf' + (m ? ' in' : '') + '"><b>' + (f === 'F1' ? 'Vireon' : FIRM_NAME[f]) + '</b>' +
+      (m ? '<p class="lmv">' + esc(m.text || 'Holds course.') + '</p>' : idle ? '<p class="muted">Waiting.</p>' : '<p class="wait">Deciding<i>.</i><i>.</i><i>.</i></p>') + '</div>'; }).join('') + '</div>';
+  const pct = x => '<span class="pb"><i style="width:' + Math.round(100 * x) + '%"></i><em>' + Math.round(100 * x) + '%</em></span>';
+  let scenarios;
+  if (L) {
+    const pick = L.scenarios[L.selected] || {}, others = L.scenarios.map((sc, i) => [sc, i]).filter(([, i]) => i !== L.selected).sort((a, b) => b[0].probability - a[0].probability);
+    scenarios = '<div class="snpick"><div class="snpt"><span class="tier success">This happened</span><h3>' + esc(pick.title || 'The month') + '</h3>' + pct(pick.probability || 0) + '</div><p>' + esc(pick.impact || '') + '</p>' +
+      '<details class="fold"><summary>Effects on the sim variables (' + (pick.rows?.length || 0) + ')</summary>' + rowsHtml(pick.rows) + '</details></div>' +
+      (others.length ? '<p class="snlbl">The other scenarios the dungeon master wrote</p>' + others.map(([sc]) =>
+        '<details class="snalt"><summary><span>' + esc(sc.title) + '</span>' + pct(sc.probability || 0) + '</summary><p>' + esc(sc.impact || '') + '</p>' + rowsHtml(sc.rows) + '</details>').join('') : '');
+  } else if (scen) {
+    scenarios = '<ol class="sntitles">' + scen.titles.map(t => { const pr = jev?.probs?.find(x => x.title === t); return '<li><span>' + esc(t || 'Untitled') + '</span>' + (pr ? pct(pr.p) : '') + '</li>'; }).join('') + '</ol>';
+  } else scenarios = '<p class="muted">' + (idle ? 'The dungeon master writes three to six possible scenarios for the month. The decision model gives each one its odds, and one is drawn.' : 'The scenarios appear here once the dungeon master has written them.') + '</p>';
+  const prices = L ? '<div class="tbl"><table><thead><tr><th>Firm</th><th class="n">Price</th><th class="n">Market share</th><th class="n">Profit, €M</th></tr></thead><tbody>' +
+    FIRMS.map((f, i) => '<tr><th>' + (f === 'F1' ? 'Vireon' : FIRM_NAME[f]) + '</th><td class="n">' + fmt(L.after[i][0], 3) + '</td><td class="n">' + fmt(100 * L.firms[f].share, 1) + '%</td><td class="n">' + fmt(L.after[i][2], 2) + '</td></tr>').join('') + '</tbody></table></div>' : '';
+  let ext = '';
+  if (L) {   // outside events: what the event pool drew, game-master shocks, market drift, and the effects they had on the sim variables
+    const pick = L.scenarios[L.selected] || {}, out = (pick.rows || []).filter(x => x.kind === 'outside');
+    const items = [...(L.events || []).map(e => typeof e === 'string' ? {t: e} : {t: e.headline || e.title || e.event_id || 'Outside event', d: e.narration || e.cause || ''}),
+      ...(L.shocks || []).map(x => ({t: (x.kind === 'shock_end' ? 'Ended: ' : '') + (x.headline || x.target), d: 'Set by the game master.'}))];
+    const mk = {expenditure: ['Market size', '€M/month', 1], growth_pct_yr: ['Market growth', '%/yr', 1], input_cost_index: ['Input costs', 'index', 3], fx_usd_per_eur: ['USD per EUR', '', 3], interest_rate_pct_yr: ['Interest rate', '%/yr', 1]};
+    const drift = Object.entries(L.market || {}).filter(([k, o]) => mk[k] && Math.abs(o.next - o.now) > 1e-6 * Math.max(1, Math.abs(o.now)))
+      .map(([k, o]) => mk[k][0] + ' moves from ' + fmt(o.now, mk[k][2]) + ' to ' + fmt(o.next, mk[k][2]) + (mk[k][1] ? ' ' + mk[k][1] : '') + ' next month.');
+    ext = (items.length ? items.map(i => '<div class="snext"><b>' + esc(i.t) + '</b>' + (i.d ? '<p>' + esc(i.d) + '</p>' : '') + '</div>').join('') : '<p class="muted">No outside event hit the market this month.</p>') +
+      (out.length ? '<details class="fold" open><summary>Effects on the sim variables (' + out.length + ')</summary>' + rowsHtml(out) + '</details>' : '') +
+      (drift.length ? '<p class="muted">' + drift.map(esc).join(' ') + '</p>' : '');
+  }
+  el.innerHTML = '<div class="lhead">' + (!idle && !done ? '<span class="spin" aria-hidden="true"></span>' : '') + '<div>' + head + '</div></div>' +
+    '<div class="pbar"><i style="width:' + (idle ? 0 : done ? 100 : p?.percent ?? Math.round(100 * (st + .5) / 4)) + '%"></i></div>' + steps +
+    '<h3 class="snh">Decisions</h3>' + decisions + '<h3 class="snh">Scenarios</h3>' + scenarios + (ext ? '<h3 class="snh">External events affecting the game</h3>' + ext : '') + (prices ? '<h3 class="snh">Prices and profits</h3>' + prices : '');
 }
 
 /* ---------- Command ---------- */
@@ -246,7 +292,7 @@ async function runRound(o, auto = false) {
     ...(auto ? {auto: true} : {budget: o.budget}), ...(S.models.firm || S.models.judge ? {models: S.models} : {}), ...(Object.keys(overrides).length ? {overrides} : {})};
   const m0 = month();
   if (window.EMBED) { R.lastProg = null; render(); } else showLive(m0);
-  let timer = setInterval(async () => { try { const p = await api('/api/progress?session=' + S.session); if (window.EMBED) R.lastProg = p; renderProgress(p); } catch {} }, 700);
+  let timer = setInterval(async () => { try { const p = await api('/api/progress?session=' + S.session); if (window.EMBED) { R.lastProg = p; renderSnipProgress(p); } else renderProgress(p); } catch {} }, 700);
   try {
     const rec = await api('/api/round', body);
     S.log.push(rec); Object.keys(overrides).forEach(f => delete S.queued[f]); S.shocks = [];
