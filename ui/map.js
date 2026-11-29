@@ -1,5 +1,5 @@
 /* SuperGut UI · the two map views.
-   Territory: a flat hex board; land = market share (a metaphor: area grows with share relative to month 1),
+   Territory: an isometric grid of plots; each firm's raised cluster = market share (a metaphor: area grows with share relative to month 1),
    firm cards = six-input radar + four stock bars, bubbles = this month's move and its d20 result.
    Strategy space: price (x) against demand pull = appeal × access (y), with equal-share lines.
    Every colour comes from CSS classes in app.css, so the map reskins with the theme. */
@@ -72,40 +72,56 @@ function bubble(x, y, f, d, side) {
 
 function drawTerritory(svg, log, r, aspect = 600 / 1100) {
   const VH = clamp(Math.round(1100 * aspect), 560, 900);
-  const R0 = 19, cols = 30, ox = 100, oy = 236, rows = Math.floor((VH - oy - 60) / (R0 * Math.sqrt(3))), hw = R0 * 1.5, hh = R0 * Math.sqrt(3);
-  const C = (c, w) => [ox + c * hw, oy + w * hh + (c % 2 ? hh / 2 : 0)];
-  const caps = {F1: [5, rows - 5], F2: [24, rows - 5], F3: [14, Math.max(3, Math.round(rows * .28))]}, capG = {};
+  // an isometric grid of square plots; a firm's plots rise as raised blocks in its muted player colour
+  const cols = 22, rows = 14, top0 = 250, avail = VH - top0 - 70, half = (cols + rows) / 2;
+  const th = Math.min(avail / (half + 1.2), 1000 / half / 2.6), tw = th * 2.6, bh = th * .55;
+  const ox = 550 - (cols - rows) / 2 * tw / 2, oy = top0;
+  const C = (i, j) => [ox + (i - j) * tw / 2, oy + (i + j) * th / 2];        // centre of plot (i, j) on the ground
+  const caps = {F1: [4, 10], F2: [18, 3], F3: [6, 2]}, capG = {};
   FIRMS.forEach(f => capG[f] = C(...caps[f]));
   const reachAt = rr => {
     const out = {}; const b = FIRMS.map(f => base(log, f));
-    FIRMS.forEach((f, i) => {
+    FIRMS.forEach((f, k) => {
       const d = firmAt(log, rr, f);
-      const rel = d.start || !b[i] ? 1 : d.share / b[i].share;
-      const cust = d.start || !b[i] ? 1 : d.stocks.customer_base / b[i].stocks.customer_base;
-      out[f] = hh * 3.9 * Math.pow(rel, 1.6) * Math.pow(cust, .5);
+      const rel = d.start || !b[k] ? 1 : d.share / b[k].share;
+      const cust = d.start || !b[k] ? 1 : d.stocks.customer_base / b[k].stocks.customer_base;
+      out[f] = 3.6 * Math.pow(rel, 1.6) * Math.pow(cust, .5);
     });
     return out;
   };
   const reach = reachAt(r), prev = reachAt(r - 1);
-  const own = (x, y, RR) => { let o = null, bst = 1e9; FIRMS.forEach(f => { const dd = Math.hypot(x - capG[f][0], y - capG[f][1]) / RR[f]; if (dd < bst) { bst = dd; o = f; } }); return [bst <= 1 ? o : null, bst]; };
+  const own = (i, j, RR) => { let o = null, bst = 1e9; FIRMS.forEach(f => { const dd = Math.hypot(i - caps[f][0], j - caps[f][1]) / RR[f]; if (dd < bst) { bst = dd; o = f; } }); return [bst <= 1 ? o : null, bst]; };
   const D = {}; FIRMS.forEach(f => D[f] = firmAt(log, r, f));
+  const dia = (x, y, k = 1) => P2([[x, y - th / 2 * k], [x + tw / 2 * k, y], [x, y + th / 2 * k], [x - tw / 2 * k, y]]);
   let s = '<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>';
-  const hex = (x, y, rr) => P2([0,1,2,3,4,5].map(k => { const a = Math.PI / 3 * k; return [x + rr * Math.cos(a), y + rr * Math.sin(a)]; }));
-  for (let w = 0; w < rows; w++) for (let c = 0; c < cols; c++) {
-    const [x, y] = C(c, w); const [o, b] = own(x, y, reach); const [op] = own(x, y, prev);
-    const isCap = FIRMS.find(f => caps[f][0] === c && caps[f][1] === w);
-    const cls = o ? (o === 'F1' ? 'hx-you' : 'hx-rival') : 'hx-open';
-    s += '<polygon class="' + cls + '" stroke-width=".8" points="' + hex(x, y, R0 - 1.2) + '"' + (o ? ' data-tip="land:' + o + '"' : '') + '/>';
-    if (o && D[o].util > .85 && b > .7) s += '<polygon class="hx-hatch" points="' + hex(x, y, R0 - 1.2) + '"/>';
-    if (r > 0 && o !== op && !isCap) s += '<polygon class="' + (o ? 'hx-won' : 'hx-lost') + '" points="' + hex(x, y, (R0 - 1.2) * .78) + '"/>';
+  // painter's order: back plots first
+  const cells = []; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) cells.push([i, j]);
+  cells.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[0] - b[0]);
+  for (const [i, j] of cells) {
+    const [x, y] = C(i, j); const [o, dist] = own(i, j, reach); const [op] = own(i, j, prev);
+    const capOf = FIRMS.find(f => caps[f][0] === i && caps[f][1] === j);
+    const tip = o ? ' data-tip="land:' + o + '"' : '';
+    let ty = y;
+    if (o) {
+      const h = bh * (capOf ? 2.4 : 1), t = y - h, g = 'gb ' + o;
+      // left and right faces, then the top
+      s += '<g class="' + g + '"' + tip + '><polygon class="sl" points="' + P2([[x - tw / 2, y], [x, y + th / 2], [x, t + th / 2], [x - tw / 2, t]]) + '"/>';
+      s += '<polygon class="sr" points="' + P2([[x + tw / 2, y], [x, y + th / 2], [x, t + th / 2], [x + tw / 2, t]]) + '"/>';
+      s += '<polygon class="st" points="' + dia(x, t) + '"/></g>';
+      ty = t;
+      if (D[o].util > .85 && dist > .7) s += '<polygon class="hx-hatch" points="' + dia(x, t) + '"/>';
+    } else s += '<polygon class="hx-open" stroke-width=".8" points="' + dia(x, y, .96) + '"/>';
+    if (r > 0 && o !== op && !capOf) s += '<polygon class="' + (o ? 'hx-won' : 'hx-lost') + '" points="' + dia(x, ty, .62) + '"/>';
+    if (capOf) s += '<text class="m-disp" font-size="12" x="' + x + '" y="' + (ty + 4) + '" text-anchor="middle" style="fill:var(--map-text)">★</text>';
   }
-  const mid = C(14.5, rows - 1.4);
-  s += '<text class="m-dim" font-size="12" letter-spacing="1.5" x="' + mid[0] + '" y="' + mid[1] + '" text-anchor="middle" style="font-family:var(--font-display)">BUYERS NOT YET WON</text>';
+  const mid = C(cols - 1, rows - 1);
+  s += '<text class="m-dim" font-size="12" letter-spacing="1.5" x="' + mid[0] + '" y="' + (mid[1] + th + 8) + '" text-anchor="middle" style="font-family:var(--font-display)">BUYERS NOT YET WON</text>';
   FIRMS.forEach(f => {
-    const [x, y] = capG[f], d = D[f]; const cw = 200, ch = 152, left = {F1: 24, F3: 450, F2: 876}[f], top = 62;
-    s += '<line class="m-link" x1="' + x + '" y1="' + y + '" x2="' + (left + cw / 2) + '" y2="' + (top + ch) + '"/>';
+    const [x, y0] = capG[f], y = y0 - bh * 2.4, d = D[f]; const cw = 200, ch = 152, left = {F1: 24, F3: 450, F2: 876}[f], top = 62;
+    s += '<line class="m-link" x1="' + x + '" y1="' + (y - th / 2) + '" x2="' + (left + cw / 2) + '" y2="' + (top + ch) + '"/>';
     s += '<g data-tip="card:' + f + '"><rect class="m-card' + (f === 'F1' ? ' you' : '') + '" x="' + left + '" y="' + top + '" width="' + cw + '" height="' + ch + '" rx="' + 8 + '"/>';
-    s += '<text class="m-disp" font-size="16" x="' + (left + 12) + '" y="' + (top + 23) + '">' + (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) + '</text>';
+    s += '<rect class="gk ' + f + '" x="' + (left + 12) + '" y="' + (top + 12) + '" width="10" height="10" rx="2"/>';
+    s += '<text class="m-disp" font-size="16" x="' + (left + 28) + '" y="' + (top + 23) + '">' + (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) + '</text>';
     s += '<text class="m-num" font-size="13" x="' + (left + cw - 12) + '" y="' + (top + 23) + '" text-anchor="end">' + (d.start ? '—' : (100 * d.share).toFixed(1) + '%') + '</text>';
     s += radar(left + 56, top + 90, 42, spokes(log, r, f), f, false);
     stockBars(log, r, f).forEach((v, i) => {
@@ -114,12 +130,9 @@ function drawTerritory(svg, log, r, aspect = 600 / 1100) {
       s += '<rect class="m-track" x="' + bx + '" y="' + by + '" width="76" height="6" rx="3"/><rect class="f-' + VARS[k].hue + '" x="' + bx + '" y="' + by + '" width="' + (76 * v).toFixed(1) + '" height="6" rx="3"/>';
     });
     s += '</g>';
-    // capital marker
-    s += '<polygon class="' + (f === 'F1' ? 'hx-you' : 'hx-rival') + '" stroke-width="2.4" points="' + hex(x, y, R0 - 1.2) + '"/>';
-    s += '<text class="m-disp" font-size="12" x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" style="fill:' + (f === 'F1' ? 'var(--page)' : 'var(--map-text)') + '">★</text>';
-    s += bubble(x, y, f, d, f === 'F2' ? 'l' : f === 'F3' ? 'c' : 'r');
+    s += bubble(x, y - th / 2, f, d, f === 'F2' ? 'l' : f === 'F3' ? 'c' : 'r');
   });
-  s += '<text class="m-dim" font-size="12" x="1088" y="' + (VH - 44) + '" text-anchor="end">Area roughly follows market share · dashed outline: changed hands this month · red stripes: plant more than 85% busy</text>';
+  s += '<text class="m-dim" font-size="12" x="1088" y="' + (VH - 24) + '" text-anchor="end">Each firm holds the raised plots in its colour, and its cluster grows with market share · dashed outline: changed hands this month · red stripes: plant more than 85% busy</text>';
   svg.setAttribute('viewBox', '0 0 1100 ' + VH);
   svg.innerHTML = s;
 }

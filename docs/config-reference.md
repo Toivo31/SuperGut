@@ -112,7 +112,7 @@ Every run writes its full resolved configuration to `export/config.json`, with t
 | `strategy.move_max_words` | `60` | Word limit for a firm's move text |
 | `strategy.limits.mul_min` | `0.5` | Smallest multiplicative effect on one input in one round |
 | `strategy.limits.mul_max` | `2.0` | Largest multiplicative effect on one input in one round |
-| `strategy.limits.wildcard_abs_max_months_revenue` | `0.25` | set parameter: one-off money cap, ~EUR 7M |
+| `strategy.limits.wildcard_abs_max_months_revenue` | `12.0` | set parameter: one-off money cap, 12 months of revenue (~EUR 345M) |
 | `strategy.limits.investment_max_months_revenue` | `2.0` | set parameter: one investment cap, ~EUR 58M |
 | `strategy.limits.wildcard_note_min_words` | `3` | a wildcard must name its cause |
 | `strategy.limits.flag_wildcard_share_above` | `0.5` | scenarios above this get a flag in the log |

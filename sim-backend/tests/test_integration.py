@@ -335,7 +335,7 @@ def test_export_timeseries_reconciles_with_round_records(tmp_path):
         assert math.isclose(last[f]["npv_cumulative"], sim.state["firms"][f]["npv"], rel_tol=1e-9)
         assert math.isclose(last[f]["stock_cash"], sim.state["firms"][f]["stocks"]["cash"], rel_tol=1e-9)
     for r in ts:
-        assert math.isclose(r["profit_total"], r["profit_gross"] - r["profit_fixed_cost"] + r["profit_wildcard"],
+        assert math.isclose(r["profit_total"], r["profit_gross"] - r["profit_fixed_cost"] + r["profit_other_income"] + r["profit_wildcard"],
                             rel_tol=1e-9, abs_tol=1e-9)
     by = {(r["round"], r["firm_id"]): r for r in ts}
     for r in ts:

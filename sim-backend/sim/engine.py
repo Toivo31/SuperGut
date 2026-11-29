@@ -172,8 +172,9 @@ class Simulation:
         r = np.mean([self.state["exogenous"][m]["interest_rate_pct_yr"] for m in self.market_ids]) / 100
         interest = r / 12 * max(F["stocks"]["cash"], 0.0)
         oneoffs = [w for w in F["pending_wildcard"] if w["round"] == t]
-        return {"service_income": service, "interest": interest,
-                "one_offs": oneoffs, "total": service + interest + sum(w["amount"] for w in oneoffs)}
+        one = sum(w["amount"] for w in oneoffs)
+        return {"service_income": service, "interest": interest, "one_offs": oneoffs,
+                "one_off_total": one, "total": service + interest + one}
 
     def recent_growth(self, f, window=12):
         """Annualised growth of the firm's quantity over up to the last `window` rounds (0 with < 3 rounds)."""
@@ -278,7 +279,8 @@ class Simulation:
         wild = {f: self.wildcard_now(f, t) for f in self.firm_ids}
         for f in self.firm_ids:
             for m in self.market_ids:   # x6 reported per firm; assigned to the first market for display
-                xs[f][m]["wildcard"] = wild[f]["total"] if m == self.market_ids[0] else 0.0
+                # x6 carries only one-off money; steady service income and interest are booked as other income
+                xs[f][m]["wildcard"] = wild[f]["one_off_total"] if m == self.market_ids[0] else 0.0
         mk = self.solve_all(xs)
         profit = {}
         disc = r_monthly(self.cfg["strategy"]["discount_rate_yr"])
@@ -286,7 +288,8 @@ class Simulation:
             gp = sum(mk[m]["gross_profit"][i] for m in self.market_ids)
             fc = sum(xs[f][m]["fixed_cost"] for m in self.market_ids)
             tot = gp - fc + wild[f]["total"]
-            profit[f] = {"gross_profit": gp, "fixed_cost": fc, "wildcard": wild[f]["total"],
+            profit[f] = {"gross_profit": gp, "fixed_cost": fc, "wildcard": wild[f]["one_off_total"],
+                         "other_income": wild[f]["service_income"] + wild[f]["interest"],
                          "wildcard_parts": {"service_income": wild[f]["service_income"],
                                             "interest": wild[f]["interest"],
                                             "one_offs": wild[f]["one_offs"]},

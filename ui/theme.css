@@ -13,8 +13,8 @@
   --hud-h:56px;
 }
 
-/* ---------- Theme: Parchment Orders (war room) · default ---------- */
-:root,[data-theme="parchment"]{
+/* ---------- Theme: Parchment Orders (war room) ---------- */
+[data-theme="parchment"]{
   color-scheme:dark;
   /* surfaces */
   --page:#0b141d; --bg:#0c1620; --panel:#132131; --panel2:#18293b; --raise:#21364c;
@@ -37,6 +37,7 @@
   /* map materials */
   --map-bg:radial-gradient(ellipse at 50% 50%,#17293b 0%,#0b141d 75%);
   --map-you:#efe3c6; --map-you-edge:#b3a585; --map-rival:#4b6680; --map-rival-edge:#334759;
+  --map-f1:#c9bb98; --map-f2:#9a6f5c; --map-f3:#5f8585;
   --map-open:#13233a; --map-open-edge:#0b1624; --map-grid:#1b2d40; --map-text:#f1e7d0; --map-dim:#7d7560;
   --card-bg:#132131; --card-line:#355069;
   /* type */
@@ -68,16 +69,18 @@
   --you:#eef1ff; --rival:#6b74a3;
   --map-bg:radial-gradient(ellipse at 30% 30%,#2a2f7a55 0%,transparent 55%),radial-gradient(ellipse at 75% 70%,#0e7c9a40 0%,transparent 55%),#0d1230;
   --map-you:#eceeff; --map-you-edge:#9ca4dc; --map-rival:#4b5396; --map-rival-edge:#33396b;
+  --map-f1:#b8bce6; --map-f2:#93709f; --map-f3:#4e8597;
   --map-open:#161c44; --map-open-edge:#0e1230; --map-grid:#1c2250; --map-text:#eef1ff; --map-dim:#6b74a3;
   --card-bg:#141a40; --card-line:#3a4180;
   --font-display:"Sora",system-ui,sans-serif; --font-body:"Manrope",system-ui,sans-serif; --font-ui:"Manrope",system-ui,sans-serif;
   --font-num:"JetBrains Mono",ui-monospace,monospace; --num-features:tabular-nums;
   --display-weight:600; --label-spacing:.12em;
   --radius:12px; --radius-lg:16px; --pill:99px; --stamp-tilt:none;
+  --shadow:0 12px 40px #000a;
 }
 
-/* ---------- Theme: Nordic daylight (light) ---------- */
-[data-theme="daylight"]{
+/* ---------- Theme: Nordic daylight (light) · default, matches the live-round snippet (?embed=1) ---------- */
+:root,[data-theme="daylight"]{
   color-scheme:light;
   --page:#e7ecee; --bg:#f6f8f9; --panel:#ffffff; --panel2:#f2f5f7; --raise:#e4eaee;
   --line:#dce3e7; --line2:#c6d0d6;
@@ -91,8 +94,9 @@
   --risk:#d93636; --risk-bg:#fdecec; --good:#1f9a5e;
   --i-cost:#9479e8; --i-appeal:#b0329e; --i-capacity:#4fb07a; --i-access:#e08a3a; --i-overhead:#7f8a12; --i-wild:#5f9ae0;
   --you:#13212b; --rival:#8c9aa3;
-  --map-bg:radial-gradient(ellipse at 50% 45%,#ffffff 0%,#e7ecee 75%);
+  --map-bg:#e7ecee;
   --map-you:#2a4a63; --map-you-edge:#183041; --map-rival:#c3cdd3; --map-rival-edge:#9eabb4;
+  --map-f1:#5d7b91; --map-f2:#c29a7c; --map-f3:#8fa98f;
   --map-open:#f8fafb; --map-open-edge:#d6dde1; --map-grid:#e3e9ec; --map-text:#13212b; --map-dim:#8c9aa3;
   --card-bg:#ffffff; --card-line:#c6d0d6;
   --font-display:"Schibsted Grotesk",system-ui,sans-serif; --font-body:"IBM Plex Sans",system-ui,sans-serif; --font-ui:"IBM Plex Sans",system-ui,sans-serif;

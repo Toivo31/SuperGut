@@ -89,7 +89,7 @@ DEFAULT_CONFIG = {
         "decision_model_fallback": "uniform", # used when disabled, and for any round where the model fails
         "move_max_words": 60,
         "limits": {"mul_min": 0.5, "mul_max": 2.0,
-                   "wildcard_abs_max_months_revenue": 0.25,   # set parameter: one-off money cap, ~EUR 7M
+                   "wildcard_abs_max_months_revenue": 12.0,   # set parameter: one-off money cap, 12 months of revenue (~EUR 345M); Tuomas 2026-11-29
                    "investment_max_months_revenue": 2.0,      # set parameter: one investment cap, ~EUR 58M
                    "wildcard_note_min_words": 3,               # a wildcard must name its cause
                    "flag_wildcard_share_above": 0.5},          # scenarios above this get a flag in the log
