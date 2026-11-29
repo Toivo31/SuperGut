@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A workspace for rehearsing strategic decisions.">
   <meta name="theme-color" content="#202124">
-  <title>Market simulation</title>
+  <title>STRATEGYMASTER</title>
   <meta name="round-endpoint" content="">
   <style>:root {
   color-scheme: light;
@@ -366,7 +366,7 @@ dialog::backdrop { background: #2021248a; }
   <a class="skip" href="#main">Skip to workspace</a>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
-      <div class="workspace"><span class="workspace-icon" data-icon="layers"></span><span><strong>Strategy lab</strong><small>Atenos challenge</small></span></div>
+      <div class="workspace"><span class="workspace-icon" data-icon="layers"></span><span><strong>STRATEGYMASTER</strong><small>Atenos challenge</small></span></div>
       <nav aria-label="Workspace">
         <p class="nav-label">MARKET WORKSPACE</p>
         <a class="nav-link" data-view="timeline" href="#timeline"><span data-icon="branch"></span>Market round</a>
@@ -2089,9 +2089,18 @@ function renderCaseStudy(){
   const percent=value=>fmt(100*value,1)+'%';
   const millions=value=>'€'+fmt(value/1e6,2)+'M';
   const sources=names=>'<details class="case-sources"><summary>Evidence files</summary><ul>'+names.map(name=>'<li><code>'+esc(name)+'</code></li>').join('')+'</ul></details>';
-  const recommendation=(label,title,evidence,action,owner,gate,files)=>'<article class="panel notes case-recommendation"><p class="eyebrow">'+label+'</p><h2>'+title+'</h2><div class="case-columns"><section><h3>What we found</h3>'+evidence+'</section><section><h3>What to do</h3><p>'+action+'</p><p class="case-owner"><strong>Owner:</strong> '+owner+'</p><p><strong>Review gate:</strong> '+gate+'</p></section></div>'+sources(files)+'</article>';
-  main.innerHTML='<section class="subhead"><p class="eyebrow">VIREON · CASE DATE 23 NOVEMBER 2026</p><h1>Case study</h1><p class="story-intro">Four leadership decisions were tested against the supplied background data. Here are the findings, the calculations that matter, and the actions we recommend.</p></section>'+
-    '<section class="panel notes case-verdict"><p class="eyebrow">THE RECOMMENDATION</p><h2>Back Southeast Asia. Fix the leaks first.</h2><p>Make Southeast Asia the provisional 2027 growth focus, with staged funding. Reopen renewal terms, separator pricing and Brno capacity now: their warning thresholds have already been crossed.</p><p class="hint">This is a recommendation with review gates, not a claim that one allocation has been proven optimal.</p></section>'+
+  const choices={
+    SERVICES:{title:'Discount selectively. Protect renewal margins.',finding:'Renewals fell from 94.4% to 84.2%. A blanket 5% discount needs 98.9% retention by value just to preserve gross profit.',action:'Pilot 2–5% discounts on at-risk accounts. Keep list price elsewhere.',gate:'Expand only if retained contribution improves.'},
+    PRICING:{title:'Reprice new quotes. Negotiate the backlog.',finding:'Higher tariffs take €620k out of backlog gross profit. Separator margin drops from 31% to about 18%.',action:'Adjust new quotes selectively and negotiate protected orders separately.',gate:'Check margin after lost sales and concessions.'},
+    OPERATIONS:{title:'Check the workload before moving production.',finding:'Brno delivers 370 hours a week, below the 400-hour warning threshold. Actual remaining work is still unknown.',action:'Reconcile open orders and keep Brno as the base if the schedule works. Use Tampere only where capacity is confirmed.',gate:'Confirm remaining hours and delivery dates first.'},
+    GROWTH:{title:'Back Southeast Asia. Fund it in stages.',finding:'SEA grows faster at 8–11%, but the US still adds more market demand in euros.',action:'Make SEA the provisional growth priority. Release the €6M as sales, margins and service capacity prove themselves.',gate:'Revisit if SEA misses milestones or US duty falls below 5%.'}
+  };
+  const recommendation=(label,title,evidence,action,owner,gate,files)=>{
+    const choice=choices[label];
+    return '<article class="panel notes case-recommendation"><p class="eyebrow">'+label+'</p><h2>'+choice.title+'</h2><p>'+choice.finding+'</p><p class="case-action"><strong>The call:</strong> '+choice.action+'</p><p class="hint"><strong>Review:</strong> '+choice.gate+'</p><details class="case-sources"><summary>Why this choice?</summary>'+evidence+'<p>'+action+'</p><p><strong>Owner:</strong> '+owner+'</p><p><strong>Check:</strong> '+gate+'</p>'+sources(files)+'</details></article>';
+  };
+  main.innerHTML='<section class="subhead"><p class="eyebrow">VIREON · CASE DATE 23 NOVEMBER 2026</p><h1>Case study</h1><p class="story-intro">Four decisions. Protect margins now; earn the right to grow.</p></section>'+
+    '<section class="panel notes case-verdict"><p class="eyebrow">THE RECOMMENDATION</p><h2>Back Southeast Asia. Fix the leaks first.</h2><p>Protect renewal income, stop absorbing every tariff increase, and verify production capacity. Then scale Southeast Asia with staged funding.</p><p class="hint">Recommended direction, subject to the checks below.</p></section>'+
     '<div class="case-findings"><article><strong>'+percent(service.q3_count_retention)+'</strong><span>Q3 service renewals<br>down from '+percent(service.q2_count_retention)+'</span></article><article><strong>€'+fmt(tariff.extra_duty_eur/1000,0)+'k</strong><span>Extra duty on the<br>open separator backlog</span></article><article><strong>'+fmt(assembly.latest_actual_weekly_hours,0)+' h</strong><span>Recent Brno output/week<br>below the 400-hour tripwire</span></article><article><strong>€6M</strong><span>Growth budget to release<br>against evidence, in stages</span></article></div>'+
     recommendation('SERVICES','Offer targeted renewal concessions',
       '<p>Renewals fell from 17 of 18 contracts to 16 of 19. The “revisit below 90%” condition has fired. Lost Q3 contracts carried €237k of annual value.</p><p>A blanket 5% discount needs <strong>'+percent(service.discount_sensitivity.find(row=>row.discount===.05).gross_profit_retention_break_even)+' retention by contract value</strong> to preserve gross profit under the observed service-margin proxy. Current value retention is '+percent(service.q3_value_retention)+'. Count retention and value retention measure different things.</p>',
@@ -2113,7 +2122,7 @@ function renderCaseStudy(){
       'Use SEA as the lead market under the current 15% US tariff. Release the €6M against hiring, service capacity, pipeline conversion and incremental gross-profit milestones. Align the 2027 incentive plan before scaling. A €2M + €2M + €2M release is an analyst proposal, not a measured optimum.',
       'Sales director, CFO and leadership team','Reopen the allocation if effective US duty falls below 5%, or SEA execution misses its milestones. Preserve uncommitted funds until the evidence supports the next tranche.',
       ['decisions.csv','spearhead_budget.csv','spearhead_market_comparison.csv','dosing_pump_market_annual.csv','incentive_plan_2027.csv','assumptions.csv'])+
-    '<section class="panel notes case-method"><h2>The next steps</h2><ol><li><strong>Now:</strong> correct the triggered reviews and reconcile the 11 separator orders.</li><li><strong>Before the December renewals:</strong> coordinate the Brindlemoor and Rushholt negotiations, covering €291k of annual service value.</li><li><strong>During 2027 planning:</strong> align incentives and agree evidence gates for the growth budget.</li><li><strong>At each funding review:</strong> use observed contribution and capacity, and reopen the market choice when tariff conditions change.</li></ol><details><summary>How the study was checked</summary><p>The analysis used the supplied CSV data, financial sensitivities and 26 conditional scenario steps across 10 policy options, including a tariff-relief stress test. Scenario scores compare candidate outcomes within an action; they are not calibrated forecasts or a direct ranking of policies.</p><p>Recommendations use checked arithmetic and management judgment. Discount response, investment response, remaining assembly work and US setup economics are not measured in the ZIP. November financials are flash estimates; Q4 service renewals are incomplete. The scripted future tariff ending was treated only as a hypothetical stress.</p><p>The Vireon company and business records are fictional case material. The ECB FX series is the real-world dataset.</p></details></section>';
+    '<section class="panel notes case-method"><h2>What happens next</h2><p><strong>Now:</strong> reconcile the 11 separator orders and Brno’s remaining work. <strong>Before December renewals:</strong> coordinate the €291k service negotiations. <strong>For 2027:</strong> align incentives with SEA and set funding milestones.</p><details><summary>How the study was checked</summary><p>The analysis used the supplied CSV data, financial sensitivities and 26 conditional scenario steps across 10 policy options, including a tariff-relief stress test. Scenario scores compare candidate outcomes within an action; they are not calibrated forecasts or a direct ranking of policies.</p><p>Recommendations use checked arithmetic and management judgment. Discount response, investment response, remaining assembly work and US setup economics are not measured in the ZIP. November financials are flash estimates; Q4 service renewals are incomplete. The scripted future tariff ending was treated only as a hypothetical stress.</p><p>The Vireon company and business records are fictional case material. The ECB FX series is the real-world dataset.</p></details></section>';
 }
 
 function renderView() {
