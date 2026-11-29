@@ -77,7 +77,7 @@ POST /runs/demo_01/shocks
 | `tariff_pct` | ad valorem duty on the firm's unit cost | one firm, or omit for all |
 | `input_cost_index`, `fx_usd_per_eur`, `interest_rate_pct_yr`, `growth_pct_yr`, `expenditure` | market-wide variables | not used |
 | `marginal_cost`, `appeal`, `capacity`, `market_access`, `fixed_cost` | one firm's input, as an outside event (permanent) | required |
-| `wildcard` | one-off money with a named cause, capped at 0.25 months of revenue | required |
+| `wildcard` | one-off money with a named cause, capped at 12 months of revenue | required |
 
 - `op` is `set`, `add` or `mul`.
 - `duration_rounds` makes a market-variable shock temporary.

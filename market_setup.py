@@ -237,7 +237,7 @@ def firm_state(sim, rec):
                          "scheduled": len(F.get("scheduled", []))},
             "tariff": rec["exogenous"][m]["tariff_pct"][f],
             "tariffNext": rec["exogenous_next"][m]["tariff_pct"][f] if rec.get("exogenous_next") else None,
-            "profit": {k: rec["profit"][f][k] for k in ("gross_profit", "fixed_cost", "wildcard", "total")},
+            "profit": {k: rec["profit"][f].get(k, 0.0) for k in ("gross_profit", "fixed_cost", "wildcard", "other_income", "total")},
             "price": rec["markets"][m]["prices"][i], "quantity": rec["markets"][m]["quantities"][i],
             "share": rec["markets"][m]["shares"][i], "utilisation": rec["markets"][m]["utilisation"][i],
             "moveSource": (rec.get("moves", {}).get(f) or {}).get("source"),

@@ -72,9 +72,9 @@ def validate_shock(r, fid, errs, market_ids, limits=None, revenue=None):
         lim = limits or {}
         if len(note.split()) < lim.get("wildcard_note_min_words", 3):
             errs.append("a wildcard shock needs a note or headline naming its cause (3+ words)")
-        cap = lim.get("wildcard_abs_max_months_revenue", 0.25) * (revenue or 0)
+        cap = lim.get("wildcard_abs_max_months_revenue", 12.0) * (revenue or 0)
         if revenue and abs(r["value"]) > cap + 1e-9:
-            errs.append(f"wildcard above the cap of EUR {cap:.1f}M (0.25 months of revenue)")
+            errs.append(f"wildcard above the cap of EUR {cap:.1f}M ({lim.get('wildcard_abs_max_months_revenue', 12.0):g} months of revenue)")
         if op != "add":
             errs.append("a wildcard shock is one-off money: use op 'add'")
     if not errs:
