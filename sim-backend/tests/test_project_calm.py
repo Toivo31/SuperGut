@@ -18,11 +18,13 @@ def test_order_identity_and_state_serialization():
     sent = []
     def respond(req, timeout):
         sent.append(json.loads(req.data))
-        return io.BytesIO(json.dumps({'probabilities': [[.25, .75]], 'bundle_id': 'sealed-a'}).encode())
+        return io.BytesIO(json.dumps({'probabilities': [[.25, .75]], 'bundle_id': 'sealed-a',
+                                     'cache': {'embedding_hits': 1}, 'timing_ms': {'total': 8}}).encode())
     with patch('examples.decision_model.project_calm.urlopen', side_effect=respond):
         model = ProjectCALM();a = request();result = model.evaluate(a)
         b = copy.deepcopy(a);b['round'] += 1;b['scenarios'].reverse();model.evaluate(b)
     assert result['probabilities'] == {'s2': .25, 's1': .75}
+    assert result['inference'] == {'cache': {'embedding_hits': 1}, 'timing_ms': {'total': 8}}
     assert result['round'] == 3 and result['model_id'] == 'project-calm:sealed-a'
     assert sent[0]['context'] == sent[1]['context']
     assert 'private' not in sent[0]['context'] and 'code_prior' not in json.dumps(sent[0])

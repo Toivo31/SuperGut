@@ -42,3 +42,35 @@ Open <http://127.0.0.1:8766/> and leave the server running while using the UI. T
 - **Calibration toggle.** Starts the run from the price layer fitted to the Vireon data with the strategy layer off (`sim/calibration`): σ 3.71 and utilisation 0.775. The fit is cached in `sim-backend/sim/data/vireon_calibration.json`; "Re-run calibration" refits it (about 20 s) when the Vireon CSVs are on the machine. Read [calibration](calibration.md) for its limits: at 0.775 utilisation the tariff pass-through is lower than at the default 0.60.
 
 Server endpoints: `POST /api/round` (with `auto: true` for an agent round, and `setup` used when the run starts), `POST /api/shock` (queue or `cancel`), `GET /api/setup`, `POST /api/calibrate`. The helpers live in `market_setup.py`.
+
+## Inference reuse and timing
+
+The dashboard keeps each simulation alive between rounds and saves completed
+round responses and company briefings. Reopening an already completed month does
+not rerun inference. The browser sends moves to the Python server; model context
+caches live in the inference services, not the browser.
+
+CALM already keeps bounded in-memory caches for tokenization, embeddings, head
+projections, and shared encoder prefixes. The bridge serializes state and moves
+consistently. Identical contexts can hit the cache; changing monthly state needs
+fresh encoding. Switching bundles or clearing/restarting CALM clears its caches.
+
+The OpenRouter client reuses HTTP connections across rounds and parallel firm
+calls. With `llm.prompt_cache: true` (default), Claude requests mark the system
+instructions as a reusable five-minute prefix. Firm identity, prices, cash
+headroom, and changing state stay outside that explicit breakpoint. A hashed
+system-prompt ID keeps provider routing stable.
+Other models use their provider's implicit caching. Cache hits depend on model
+minimum token lengths, matching prefixes, and expiry; a short or changing firm
+system prompt may have no hits. Disable the option to omit explicit markers and
+routing hints. See [OpenRouter's caching rules](https://openrouter.ai/docs/guides/best-practices/prompt-caching).
+Validation retries append only correction instructions, without duplicating the
+original user context. Each request still obtains a fresh model response.
+
+`POST /api/round` returns an `inference` object. `llm` lists per-role elapsed time
+(including retries/backoff), prompt/completion tokens, cached read/write tokens,
+and fallback status. `decision` contains CALM's service timing and cache counters
+when the service reports them. These are also retained in round logs. Missing
+provider cache counts appear as zero, which does not prove caching was disabled.
+Check these counters on successive live rounds before claiming a speedup; tests
+use fake model responses and do not measure provider latency or cache hit rates.

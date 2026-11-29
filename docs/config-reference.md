@@ -178,6 +178,7 @@ Every run writes its full resolved configuration to `export/config.json`, with t
 | `llm.max_tokens` | `900` | Reply length cap per call |
 | `llm.timeout_s` | `60` | Per-call timeout in seconds |
 | `llm.retries` | `1` | Retries per failed call, with backoff |
+| `llm.prompt_cache` | `true` | Claude system-prefix cache breakpoint and stable OpenRouter routing; other models keep implicit provider caching |
 | `llm.budget_usd_per_run` | `0.1` | hard stop; key has a $2 limit |
 | `llm.mock` | `false` | True = canned outputs, no network, no cost |
 
