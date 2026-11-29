@@ -35,7 +35,7 @@ RUN_PARAMS = [
     ("stocks.knowledge_lag_rounds", "R&D lag, months", "int", 0, 36, "Months before R&D spend raises appeal."),
     ("strategy.discount_rate_yr", "Discount rate, per year", "float", 0, 1, "Firms maximise discounted profit."),
     ("dm.enabled", "Dungeon master on (prices moves, d20 check)", "bool", None, None, "Off = legacy evaluator flow."),
-    ("dm.dynamics.rater", "DM rater and precedent book", "bool", None, None, ""),
+    ("dm.dynamics.rater", "Move rater (decision model; language-model fallback) and precedent book", "bool", None, None, ""),
     ("dm.dynamics.events", "Outside-event pool on", "bool", None, None, "Off = no tariff, petition or disruption draws."),
     ("dm.external_max_pct", "Largest outside (unfunded) change, %", "float", 0, 100, ""),
     ("llm.budget_usd_per_run", "LLM spend cap per run, USD", "float", 0, 5, "Hard stop for live runs."),

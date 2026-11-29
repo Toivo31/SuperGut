@@ -83,7 +83,7 @@ Prices, market size, growth and tariffs cannot be bought from a firm's budget. P
 ## What changes the price during a run
 
 - **Stocks:** capacity and appeal prices scale with the current capacity and knowledge stocks; the access price rises with current access.
-- **Rater multiplier** (tier 1, `dm.dynamics.rater`): the rater can scale a move's price by a menu value from 0.33x to 3x. Code bounds it to a band (±ln 3 for new kinds of moves, ±ln 1.7 once 3 similar precedents exist; see `sim/precedents.py` and `sim/data/dm_params.json`).
+- **Rater multiplier** (tier 1, `dm.dynamics.rater`): the rater (the decision model, or the LLM rater as fallback) can scale a move's price by a menu value from 0.33x to 3x. Code bounds it to a band (±ln 3 for new kinds of moves, ±ln 1.7 once 3 similar precedents exist; see `sim/precedents.py` and `sim/data/dm_params.json`).
 - **Planned (tier 2):** learning curves (repeating a move type gets cheaper) and crowding (rivals chasing the same goal make it dearer).
 
 Sources: research report "Pricing strategic moves and stocks" (`docs/research/`), table "List prices", and `sim-backend/sim/config.py`. The numbers above were printed from the code at the starting state; rerun `python -c` on `Yardstick.price` to check them.

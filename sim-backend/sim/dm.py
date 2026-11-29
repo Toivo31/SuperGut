@@ -787,7 +787,7 @@ class DungeonMaster:
             odds = band_odds(c_odds, mod["m"], level, C)
             V = min(aim_list_value, u * B / mult) if aim_list_value > 0 else 0.0   # list-value euros delivered
             info[f] = {"firm_id": f, "paraphrase": mv["move_stripped"], "level": level, "modifiers": mod,
-                       "price_multiplier": mult, "rating": rt,
+                       "price_multiplier": mult, "rating": rt, "rater": (rt or {}).get("rater"),
                        "m": mod["m"], "budget_eur_m": B, "aim": aim, "aim_source": src,
                        "aim_list_value": aim_list_value, "u": u, "list_budget": L, "coverage": c, "coverage_for_odds": c_odds,
                        "allotment": V, "odds": odds, "headroom": mod["headroom"]}

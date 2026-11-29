@@ -144,6 +144,9 @@ class PlayerSimulation(Simulation):
         original_roll = getattr(gm, "roll_outcomes", None)
 
         def track_rate(t, nm, aims):
+            if gm.cfg.get("rater_source") == "decision_model":
+                set_progress(session, "scenario_generation", "Scenario generation",
+                             "The decision model is rating how hard each move is…", fallbacks=fallbacks)
             out = original_rate(t, nm, aims)
             try:
                 add_event(session, {"k": "rate", "ratings": {f: {"level": o.get("level"), "m": o.get("m_final")} for f, o in out.items()}})
@@ -172,7 +175,7 @@ class PlayerSimulation(Simulation):
                                   "budget_eur_m": budget if budget is not None else ""}), {}
             stage_for_role = {
                 "generator": ("scenario_generation", "Scenario generation", "The scenario model is drafting outcomes…"),
-                "dm_rater": ("scenario_generation", "Scenario generation", "The dungeon master is rating candidate moves…"),
+                "dm_rater": ("scenario_generation", "Scenario generation", "The language-model rater is rating the moves (the decision model was unavailable)…"),
                 "dm_narrator": ("scenario_generation", "Scenario generation", "The dungeon master is building possible outcomes…"),
                 "evaluator": ("effect_evaluation", "Effect evaluation", "The evaluator is checking scenario effects…"),
                 "dm_mapper": ("effect_evaluation", "Effect evaluation", "Mapping moves to model effects…"),
@@ -447,7 +450,7 @@ def round_response(sim, completed, rec, mode):
     ]
     response["effects"] = rec["applied"]["effects"]
     dm = rec.get("dm") or {}
-    response["dm"] = {firm: {key: info.get(key) for key in ("paraphrase", "aim", "budget_eur_m", "level", "odds", "no_roll", "headroom", "roll", "coverage_for_odds", "modifiers", "list_budget")
+    response["dm"] = {firm: {key: info.get(key) for key in ("paraphrase", "aim", "budget_eur_m", "level", "odds", "no_roll", "headroom", "roll", "coverage_for_odds", "modifiers", "list_budget", "rater")
                              if key in info}
                       for firm, info in (dm.get("moves") or {}).items()}
     response["events"] = [event.get("text") for event in ((rec.get("events") or {}).get("fired") or [])]

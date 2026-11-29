@@ -11,6 +11,7 @@ The decision model is one function: it receives a JSON object describing this mo
 - **Write:** a class with `evaluate(request) -> response`, or an HTTP endpoint that accepts the request as a POST body and returns the response.
 - **Return:** `probabilities` keyed by every `scenario_id` in the request, each 0 or more; renormalised if they do not sum to 1.
 - **Optional:** `x_override` to set a firm's inputs directly, and free-text `notes`.
+- **Optional second job, the DC rater:** a `rate_moves(request)` method lets the decision model also rate how hard each move is (see [Optional: rating moves](#optional-rating-moves-rate_moves)). The Project CALM bridge has one, and `configs/dm_dynamics.json` uses it.
 - **Safe to fail:** if the model errors, times out or returns a bad reply, the round uses the fallback (equal odds) and logs a warning; the run never stops.
 - **Switch:** `decision_model_enabled` turns the model on or off without touching anything else.
 - **What changes with the dungeon master (DM):** with `dm.enabled` on, the request becomes schema **0.2**. Every field of 0.1 stays. New fields describe each move (a neutral paraphrase, its aim, its list value, the allotment a success delivers, the budget and the firm's headroom) and each scenario's outcome tags and effect lines. The response format does not change. With the rater on (the live setup), that is all you get. With the rater off, the request also carries the code's own view: difficulty, coverage, band odds and a **code prior** per scenario.
@@ -135,6 +136,19 @@ All additive: a 0.1 model keeps working if it ignores them. `schema_version` is 
 
 Required: `schema_version`, `round`, `probabilities` (exactly the request's ids, each >= 0). Optional: `model_id`, `x_override` (`{firm_id: {market_id: {input: value}}}`, applied after the scenario as a permanent modifier), `notes`.
 
+## Optional: rating moves (`rate_moves`)
+
+Added 2026-11-29. With `dm.rater_source: "decision_model"` (on in `configs/dm_dynamics.json`), the DM asks the decision model, not the LLM rater, how hard each move is. The simulation calls `rate_moves(request)` on the same Python class (for a `python:` model) before the dice are rolled, once a month, with every move that needs a roll. The request is blind: labels instead of firm ids, a paraphrase with numbers and hype words removed, no budgets, no market state and no precedents.
+
+```json
+{"moves": {"A": {"move": "Open a sales and service office in Texas", "aims_at": ["market_access up"], "similar": 0}},
+ "levels": ["routine", "standard", "hard", "very_hard", "near_impossible"],
+ "dc_table": {"routine": 10, "standard": 15, "hard": 20, "very_hard": 25, "near_impossible": 30},
+ "multipliers": [0.33, 0.5, 0.7, 1.0, 1.4, 2.0, 3.0]}
+```
+
+Return, for every label, `level` (one of `levels`) and `multiplier` (snapped to the nearest menu value); optional extras such as `dc_expected` are kept in `ratings.json`. The Project CALM bridge (`examples/decision_model/project_calm.py`) asks two multiple-choice questions per move in one `/predict` call, "How hard is this move?" over the five levels and "How does its real cost compare with a typical project?" over the seven multipliers. It takes the level nearest the expected DC and the multiplier nearest the probability-weighted geometric mean. The simulation bounds the multiplier exactly as it bounds the LLM rater's (decision-model rulings count as novel). If the method is missing, raises, times out or returns a bad level, the LLM rater rates that month and `ratings.json` shows `rater: llm` with a `rater_note`. `python tools/try_dc_rater.py --url http://127.0.0.1:8765/predict` checks it against a running service.
+
 ## Errors and fallback
 
 The round uses the fallback when the model raises, the HTTP call fails or times out, `probabilities` is missing, an id is missing or unknown, a value is negative, or all sum to 0. The round record then has `decision_response.fallback_used: true` and `probability_warning` names the error. A sum other than 1 is renormalised with a warning.
@@ -143,6 +157,6 @@ The round uses the fallback when the model raises, the HTTP call fails or times 
 
 - Real requests: `sim-backend/examples/sonnet_3rounds/decision_round_00N_request.json` and `examples/live_3rounds/`.
 - Offline loop: `python run.py --mock --rounds 3 --decision python:examples.decision_model.my_model:MyDecisionModel`.
-- Tests: `python -m pytest tests/test_sim.py -k decision_model`.
+- Tests: `python -m pytest tests/test_sim.py -k decision_model`; the rater: `python -m pytest tests/test_dm_rater_source.py`.
 - `schema_version` is "0.1" with the DM off and "0.2" with it on; fields are only added, so read what you need and ignore the rest.
 - Schema 0.2 example (offline): `python run.py --mock --rounds 3 --config configs/dm_dynamics.json` (rater on), or `--dm` alone (rater off). The requests land in `runs/<run_id>/decision_round_NNN_request.json`.

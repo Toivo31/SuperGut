@@ -924,7 +924,7 @@ const SETUP_HELP={
   'stocks.knowledge_lag_rounds':'Months between research spending and its arrival. Paying for a project does not improve the product immediately.',
   'strategy.discount_rate_yr':'How strongly future profits are discounted. A higher rate makes distant payoffs worth less to the firm agents.',
   'dm.enabled':'Evaluates move difficulty, prices the funded changes and applies the rulebook. Turning it off selects the existing legacy flow.',
-  'dm.dynamics.rater':'Uses the move rater and past precedents to assess difficulty and cost consistently.',
+  'dm.dynamics.rater':'Rates each move’s difficulty and cost. The decision model does the rating; a language-model rater with past precedents takes over if it is unavailable.',
   'dm.dynamics.events':'Allows the outside-event pool to affect the market. Individual event switches below give finer control.',
   'dm.external_max_pct':'Caps the size of an outside change that was not funded by a firm’s own move.',
   'llm.budget_usd_per_run':'The configured model-spend limit for a connected run. It is separate from the simulated budgets, which are in euro millions.'

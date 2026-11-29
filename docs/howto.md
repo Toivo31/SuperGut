@@ -92,7 +92,7 @@ CALM runs as an HTTP service on an Apple Silicon Mac. A bridge class turns the s
 
 ### Option D: off
 
-`--no-decision-model`, or `{"strategy": {"decision_model_enabled": false}}`. Every round then uses the fallback. With the live DM config (rater on) that means equal odds over the scenarios, which still roughly follow the difficulty because the DM decides how many good, mixed and bad scenarios there are.
+`--no-decision-model`, or `{"strategy": {"decision_model_enabled": false}}`. Every round then uses the fallback. With the live DM config (rater on) that means equal odds over the scenarios, and the LLM rater sets difficulty instead of the decision model, which still roughly follow the difficulty because the DM decides how many good, mixed and bad scenarios there are.
 
 ### Check it worked
 

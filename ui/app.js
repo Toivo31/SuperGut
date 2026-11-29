@@ -253,7 +253,7 @@ function news(L) {
 
 /* ---------- running a month ---------- */
 const DM_STEPS = [
-  ['Firm moves', '3 firms in parallel', 4.5], ['Rater DC', 'scores how hard each move is', 5], ['d20 roll', 'code, instant', 0],
+  ['Firm moves', '3 firms in parallel', 4.5], ['Rater DC', 'the decision model rates how hard each move is', 30], ['d20 roll', 'code, instant', 0],
   ['Narrator', '4 possible stories', 16], ['Mapper', 'turns stories into changes', 14], ['Decision model', 'picks the story, prices set', 1]];
 function stepOf(p) {
   if (!p || !p.active_stage) return 0;
@@ -326,7 +326,7 @@ function showLive(m) {
 }
 
 /* ---------- Round report (one month; also used for past months) ---------- */
-const REPORT_STEPS = [['moves', 'Moves', 'what each firm ordered'], ['rolls', 'Rolls', 'difficulty and d20'], ['scenarios', 'Scenarios', 'possible stories, JEV pick'], ['effects', 'Effects', 'what changed, and when']];
+const REPORT_STEPS = [['moves', 'Moves', 'what each firm ordered'], ['rolls', 'Rolls', 'difficulty and d20'], ['scenarios', 'Scenarios', 'possible stories, decision model pick'], ['effects', 'Effects', 'what changed, and when']];
 function openReport(m, step = 'moves') { R.report = {round: m, step}; drawReport(); }
 function closeReport() { R.report = null; $('#overlay').innerHTML = ''; render(); }
 function drawReport() {
@@ -354,7 +354,7 @@ function repMoves(L) {
   }).join('') + '</div>';
 }
 function repRolls(L) {
-  return '<header><span class="label">Steps 2–3</span><h1>Difficulty and the d20</h1><p class="muted">A rater that doesn’t know which firm made the move scores how hard it is (the DC). The simulation then works out the odds from the DC, the firm’s stocks and its budget, and rolls a 20-sided die for each move.</p></header><div class="cols3">' + FIRMS.map(f => {
+  return '<header><span class="label">Steps 2–3</span><h1>Difficulty and the d20</h1><p class="muted">The decision model, which doesn’t know which firm made the move, rates how hard it is (the DC). If the decision model can’t be reached, a language-model rater does this instead. The simulation then works out the odds from the DC, the firm’s stocks and its budget, and rolls a 20-sided die for each move.</p></header><div class="cols3">' + FIRMS.map(f => {
     const dm = L.dm?.[f] || {}, r = dm.roll;
     if (!r) return '<div class="panel"><b style="font-family:var(--font-display)">' + FIRM_NAME[f] + '</b>' + tierTag('none') + '<p class="muted">No roll this month, because the firm kept its current course.</p></div>';
     const o = dm.odds || {};
@@ -382,9 +382,9 @@ function repScenarios(L) {
     (sc.preview?.F1 ? '<div class="kv"><span>Your profit this month if this happens</span><b class="num">€' + fmt(sc.preview.F1.profit, 2) + 'M</b></div>' : '') +
     '<details class="fold"' + (i === L.selected ? ' open' : '') + '><summary>' + (sc.rows?.length || 0) + ' changes</summary>' + rowsHtml(sc.rows) + '</details>';
   const others = L.scenarios.map((sc, i) => [sc, i]).filter(([, i]) => i !== L.selected).sort((x, y) => y[0].probability - x[0].probability);
-  return '<header><h1>What happened this month</h1><p class="muted">The narrator wrote several possible versions of the month around the dice results, and each was turned into concrete changes. ' + (by === 'jev' ? 'JEV gave each version a probability and this one was drawn.' : 'JEV was not running, so every version had equal odds and this one was drawn.') + '</p></header>' +
+  return '<header><h1>What happened this month</h1><p class="muted">The narrator wrote several possible versions of the month around the dice results, and each was turned into concrete changes. ' + (by === 'jev' ? 'The decision model gave each version a probability and this one was drawn.' : 'The decision model was not running, so every version had equal odds and this one was drawn.') + '</p></header>' +
     '<div class="panel picked chosen"><div class="row" style="justify-content:space-between;align-items:center"><h2>' + esc(pick.title || 'The month') + '</h2><span class="tier success">This happened</span></div>' + odds(pick, L.selected) + body(pick, L.selected) + '</div>' +
-    (others.length ? '<h2 class="mh" style="margin-top:22px">What could also have happened</h2><p class="muted">These versions were equally consistent with the dice, but were not drawn. The odds show how likely ' + (by === 'jev' ? 'JEV' : 'the fallback rule') + ' judged each one; hover them for details.</p>' +
+    (others.length ? '<h2 class="mh" style="margin-top:22px">What could also have happened</h2><p class="muted">These versions were equally consistent with the dice, but were not drawn. The odds show how likely ' + (by === 'jev' ? 'the decision model' : 'the fallback rule') + ' judged each one; hover them for details.</p>' +
       '<div class="cols2">' + others.map(([sc, i]) => '<div class="panel alt"><h3>' + esc(sc.title) + '</h3>' + odds(sc, i) + body(sc, i) + '</div>').join('') + '</div>' : '');
 }
 function repEffects(L) {
@@ -393,7 +393,7 @@ function repEffects(L) {
   const tbl = '<div class="tbl"><table><thead><tr><th>Firm</th><th class="n">Price</th><th class="n">Sales, units</th><th class="n">Profit, €M</th></tr></thead><tbody>' +
     FIRMS.map((f, i) => '<tr><th>' + (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) + '</th>' + cell(L.before[i][0], L.after[i][0], 3) + cell(L.before[i][1], L.after[i][1], 2) + cell(L.before[i][2], L.after[i][2], 2) + '</tr>').join('') + '</tbody></table></div>';
   return '<header><h1>' + esc(sc.title || 'Effects') + '</h1><p class="muted">These are the changes from the version of the month that happened, grouped by firm, with when each one takes effect. Changes under a firm come from its own move; changes under “Outside the firms” come from market events.' +
-    (L.warning ? ' JEV could not be reached this month, so every version had equal odds.' : '') + (L.llmFallbacks ? ' ' + L.llmFallbacks + ' model call(s) fell back to defaults.' : '') + '</p></header>' +
+    (L.warning ? ' The decision model could not be reached this month, so every version had equal odds.' : '') + (L.llmFallbacks ? ' ' + L.llmFallbacks + ' model call(s) fell back to defaults.' : '') + '</p></header>' +
     rowsHtml(rows) +
     '<h2 class="mh" style="margin-top:22px">The market before and after these changes</h2><p class="muted">The price game was solved again with the new numbers. Changes that arrive later will show up in the month they land.</p>' + tbl;
 }
@@ -511,7 +511,7 @@ function gmDrawer() {
     '<div class="gmf"><header><b>Status</b></header>' +
     '<div class="kv"><span>Run</span><b>' + (R.auto ? 'Auto-running' : R.busy ? 'Resolving month ' + m : S.log.length ? 'Paused before month ' + m : 'Ready for month 1') + '</b></div>' +
     '<div class="kv"><span>Dungeon master</span><b>' + (L ? (L.dmOff ? 'off' : 'on') : '—') + '</b></div>' +
-    '<div class="kv"><span>Story picker</span><b>' + (L ? (L.warning ? 'fallback' : 'JEV') : '—') + '</b></div>' +
+    '<div class="kv"><span>Story picker</span><b>' + (L ? (L.warning ? 'fallback' : 'Decision model') : '—') + '</b></div>' +
     (L?.warning ? '<p class="muted" style="font-size:12px">' + esc(L.warning) + '</p>' : '') +
     '<div class="kv"><span>Models last month</span><b>' + esc(L ? (L.models?.firm || '') : '—') + '</b></div>' +
     '<div class="kv"><span>New run or rules</span><a href="#setup" style="color:var(--accent)">Setup ›</a></div></div></div>';
@@ -627,14 +627,14 @@ function tipHtml(key) {
       '<p class="muted" style="margin:8px 0 0">The dashed ring is month 1. A point further out means the firm is stronger on this input' + (V.better === 'down' ? '. For this one a lower value is better, so a lower value points outward.' : '.') + '</p>'; }
   if (kind === 'odds') { const [, i, j] = key.split(':'), L2 = S.log[+i], sc = L2?.scenarios[+j]; if (!sc) return '';
     return '<header><div><b>' + Math.round(100 * sc.probability) + '% odds</b><small>' + esc(sc.title) + '</small></div></header>' +
-      (L2.warning ? 'JEV, the decision model, could not be reached this month, so every version got equal odds. One was then drawn at random.' : 'JEV, the decision model, came up with these odds. It read the market and all the versions the narrator wrote, and judged how plausible each one is. The simulation then drew one version using these odds.') +
+      (L2.warning ? 'The decision model could not be reached this month, so every version got equal odds. One was then drawn at random.' : 'The decision model came up with these odds. It read the market and all the versions the narrator wrote, and judged how plausible each one is. The simulation then drew one version using these odds.') +
       (+j === L2.selected ? '<p class="muted" style="margin:8px 0 0">This is the version that was drawn.</p>' : '<p class="muted" style="margin:8px 0 0">This version was not drawn.</p>'); }
   if (kind === 'roll') { const idx = +key.split(':')[2], dm = S.log[idx]?.dm?.[a] || {}, r = dm.roll; if (!r) return '';
     const md = dm.modifiers, pt = x => (x >= 0 ? '+' : '−') + fmt(Math.abs(x), 1);
     const parts = md ? [['Competent firm (base)', 4 + 5 * ((md.proficiency || 0) - 0.4)], ['Knowledge or customers compared with rivals', 5 * (md.stocks || 0)], ['Growing faster than 20% a year', -5 * (md.growth_penalty || 0)], ['Spending beyond headroom', -5 * (md.financing_penalty || 0)]].filter(([, x], i) => i === 0 || Math.abs(x) >= .05) : null;
     const miss = -r.margin, oc = r.outcome, res = oc === 'success' ? 'It met the DC, so the move is a success.' : oc === 'success_with_cost' ? 'It missed by ' + fmt(miss, 1) + ', which still counts as a success but with a cost overrun.' : oc === 'partial' ? 'It missed by ' + fmt(miss, 1) + ', which gives a partial result: half the planned change.' : 'It missed by ' + fmt(miss, 1) + ', which is a failure: about a tenth of the budget’s worth is delivered.';
     return '<header><div><b>How this roll worked</b><small>' + (a === 'F1' ? 'Vireon (you)' : FIRM_NAME[a]) + ' · month ' + (idx + 1) + '</small></div></header>' +
-      'The die showed ' + r.d20 + '. The firm’s modifier of ' + pt(r.modifier) + ' was added, for a total of ' + fmt(r.total, 1) + '. The rater judged the move ' + (LEVEL_NAME[r.level] || r.level) + ', which means it needs ' + r.dc + ' or more. ' + res +
+      'The die showed ' + r.d20 + '. The firm’s modifier of ' + pt(r.modifier) + ' was added, for a total of ' + fmt(r.total, 1) + '. ' + (dm.rater === 'llm' ? 'The language-model rater, standing in for the decision model,' : 'The decision model') + ' judged the move ' + (LEVEL_NAME[r.level] || r.level) + ', which means it needs ' + r.dc + ' or more. ' + res +
       (parts ? '<dl>' + parts.map(([l, x]) => '<dt>' + l + '</dt><dd>' + pt(x) + '</dd>').join('') + '<dt>Modifier</dt><dd class="now">' + pt(r.modifier) + '</dd></dl>' : '') +
       '<p class="muted" style="margin:8px 0 0">The margin is the total minus the DC. Missing by 1–2 is a success with a cost, 3–4 a partial result, 5 or more a failure.</p>'; }
   if (kind === 'card' || kind === 'move' || kind === 'land') { const d = L ? SGMap.firmAt(S.log, R.replay ?? S.log.length - 1, a) : null;

@@ -76,6 +76,19 @@ produce real market outcome probabilities. ANLI adaptation is entailment trainin
 do not treat an ANLI preview as an economic forecasting model. Activating this
 bridge is explicit; it does not change the simulator's default scorer or rulebook.
 
+### Second job: rating move difficulty
+
+Since 2026-11-29 the bridge also has `rate_moves(request)`, which the DM uses as its DC rater when `dm.rater_source` is `"decision_model"` (set in `configs/dm_dynamics.json`, so the dashboard uses it). It sends one `/predict` call per month with two questions per roll move, "How hard is this move?" over the five DC levels and "How does its real cost compare with a typical project?" over the seven price multipliers. The context is a short fixed description of the game, and each question holds the blind move paraphrase, its aim and how many rivals chase the same goal, so the input stays far below the 1536-token limit. The level is the one nearest the expected DC and the multiplier the one nearest the probability-weighted geometric mean. On any failure the LLM rater rates that month. The head was not trained on difficulty, so these are plausibility judgements, not calibrated odds.
+
+Check it against the running service:
+
+```bash
+cd sim-backend
+python tools/try_dc_rater.py --url http://127.0.0.1:8765/predict
+```
+
+It rates 10 sample moves (from a sales push to a plant on Mars), then runs one mock-LLM round with the real service for the rating and the scenario pick, and prints PASS only if both used CALM. On a MacBook Air the first run took 109 s for the 10 moves with a cold cache.
+
 ## Check that CALM is really used
 
 The simulator never stops when the decision model fails. It uses the fallback

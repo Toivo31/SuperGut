@@ -11,7 +11,7 @@ pip install -r requirements.txt
 python run.py --rounds 3          # live, OpenRouter mistral-nemo (~$0.0003 per round)
 python run.py --mock --rounds 3   # no network, no cost
 python -m pytest tests            # about 155 tests, no LLM calls (add -n auto to run in parallel)
-python run.py --mock --rounds 3 --config configs/dm_dynamics.json   # the live DM setup: rater, d20, event pool
+python run.py --mock --rounds 3 --config configs/dm_dynamics.json   # the live DM setup: decision-model rater (LLM fallback), d20, event pool
 python sanity_checks.py           # print the single-shock table and tariff pass-through
 python tools/render_llm_log.py runs/<run_id>   # readable log of every LLM call
 python calibrate.py --data-dir <vireon-data>   # optional: strategy-off calibration (docs/calibration.md)

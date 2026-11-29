@@ -308,6 +308,8 @@ def export_run(run_dir, status="complete", out_name="export"):
             rt = mi.get("rating")
             if rt:
                 rate_rows.append({"round": r["round"], "firm_id": f, "label": rt.get("label"), "level": rt["level"],
+                                  "rater": rt.get("rater", "llm"), "rater_note": rt.get("rater_note"),
+                                  "dc_expected": rt.get("dc_expected"),
                                   "m_llm": rt["multiplier"], "m_final": rt["m_final"], "decision": rt["audit"]["decision"],
                                   "precedent_id": rt.get("precedent_id"), "feature": rt.get("feature"),
                                   "reason": rt.get("reason"), "pid": rt.get("pid"),
@@ -320,7 +322,7 @@ def export_run(run_dir, status="complete", out_name="export"):
         dyn_files["events.json"] = "per round: outside events fired from the pool, regime state, every hazard draw (p, uniform, covariates)"
     if rate_rows:
         _write_json(os.path.join(out, "ratings.json"), rate_rows)
-        dyn_files["ratings.json"] = "per round x firm: rater level, menu multiplier, bounded final multiplier, precedent decision and audit"
+        dyn_files["ratings.json"] = "per round x firm: who rated (decision_model or llm), rater level, menu multiplier, bounded final multiplier, precedent decision and audit"
     for name, desc in (("precedents.json", "the precedent book at the end of the run (constitutional anchors + rulings)"),
                        ("parameters_used.json", "every DM-dynamics parameter the run read, with its label and source")):
         src = os.path.join(run_dir, name)

@@ -40,7 +40,7 @@ runs/
       report.html            human-readable run report: verdict, charts, turning points, health checks
       interventions.json .csv  human moves and shocks (only with human controls on)
       events.json            DM dynamics only: outside events fired and every hazard draw
-      ratings.json           DM rater only: difficulty class and price multiplier per move
+      ratings.json           DM rater only: difficulty class and price multiplier per move, and who rated it
       precedents.json        DM rater only: the precedent book at the end of the run
       parameters_used.json   DM dynamics only: every dm_params.json entry the run read
     round_001.json ...       raw engine records (internal, may change)
@@ -106,7 +106,7 @@ A self-contained page from `sim/report.py`, rebuilt after each export (`report: 
 Example: `sim-backend/examples/dm_dynamics_live_5/export/`. Background: [dm-overview.md](dm-overview.md).
 
 - **events.json**, one entry per round (with `dm.dynamics.events`): `round`, `fired` (list of `event_id`, `firm_id`, `text`, `detail`), `state` (`tariff_state`, `uncertainty_high`, `escalation_until`), and `draws`: every hazard draw with `mechanism`, `firm_id`, `p`, `draw` (the uniform number), `outcome` and `detail`. Event ids: `tariff_regime`, `uncertainty`, `ad_petition`, `supply_disruption`, `retaliation`.
-- **ratings.json**, one entry per round × firm (with `dm.dynamics.rater`): `round`, `firm_id`, `level` (routine | standard | hard | very_hard | near_impossible), `m_llm` (the rater's menu multiplier), `m_final` (after the band and the joint cap), `decision` (novel | follow | distinguish), `precedent_id`, `reason`, `pid`, `precedents_shown`, `coverage`, `odds` (`success`, `success_with_cost`, `partial`, `failure`), `blind_recheck` and `audit` (the bounding steps). With the rater on, the difficulty and odds are only here, not in the decision request.
+- **ratings.json**, one entry per round × firm (with `dm.dynamics.rater`): `round`, `firm_id`, `level` (routine | standard | hard | very_hard | near_impossible), `rater` (`decision_model` or `llm`), `rater_note` (why the decision model fell back, if it did), `dc_expected` (decision model only: the probability-weighted DC), `m_llm` (the rater's menu multiplier), `m_final` (after the band and the joint cap), `decision` (novel | follow | distinguish), `precedent_id`, `reason`, `pid`, `precedents_shown`, `coverage`, `odds` (`success`, `success_with_cost`, `partial`, `failure`), `blind_recheck` and `audit` (the bounding steps). With the rater on, the difficulty and odds are only here, not in the decision request.
 - **precedents.json**: the precedent book at the end of the run. Each entry has `pid`, `round` (0 for the anchors), `move`, `level`, `m_llm`, `m_final`, `decision`, `reason`, `outcome` and `status` (constitutional for the 24 anchors, active for rulings, unverified for a ruling that failed its blind recheck and is no longer shown).
 - **parameters_used.json**: `{name: {value, label, source}}` for every `dm_params.json` entry the run read. Labels and their meaning: [config-reference.md](config-reference.md), section 2.
 
