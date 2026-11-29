@@ -243,7 +243,8 @@ def brief_companies(sim, month, response):
 
     context = {name: {**response["companies"][i], "profit": response["after"][i][2],
                       "market_share_percent": 100 * response["shares"][i]}
-               for i, name in enumerate(("Vireon (F1)", "Firm 2 (F2)", "Firm 3 (F3)"))}
+               for i, name in enumerate(("Vireon (Firm 1, F1)", "Eastern Competitor (Firm 2, F2)",
+                                         "Western Newcomer (Firm 3, F3)"))}
     result, meta = sim.llm.call_json(
         "company_briefing",
         'Write a next-round market briefing in 3–4 short sentences, covering all firms and one trade-off for Vireon. '
