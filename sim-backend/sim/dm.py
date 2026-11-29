@@ -102,7 +102,7 @@ Rules you must follow:
 4. Never write money amounts, percentages or numbers of euros. You may say "over budget" or "scaled back".
 5. Never talk about prices, price cuts, price wars or market growth: the market sets those.
 6. Titles are neutral: no words like success, win, triumph, boom, breakthrough, disaster.
-7. Usually make at least one scenario a tail event: an unlikely, extreme turn of the moves, the rivals'
+7. Always make at least one scenario a tail event: an unlikely, extreme turn of the moves, the rivals'
    reactions or the outside risks listed below. Most tails are negative (a key customer walks, a plant fire,
    a product recall); sometimes one is positive (a surprise large order). More than one tail is allowed. A tail
    still follows rules 1-6 and the game's limits, and never invents an outside event beyond those given.
@@ -330,6 +330,8 @@ def die_check(scenarios, roll_firms, funded_firms, recent_types, kmin, kmax):
     v = []
     if not kmin <= len(scenarios) <= kmax:
         v.append(f"need {kmin}-{kmax} scenarios, got {len(scenarios)}")
+    if scenarios and not any(s.get("tail") in ("negative", "positive") for s in scenarios):
+        v.append('no tail scenario: make at least one scenario a tail event (tail "negative" or "positive")')
     for s in scenarios:
         for f in roll_firms:
             if s["tags"].get(f) not in TAGS:
@@ -443,6 +445,11 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax, moves
                 break
         else:
             sc = sc[:kmax]
+    if sc and not any(s.get("tail") in ("negative", "positive") for s in sc):   # last resort after the re-ask
+        cand = [s for s in sc if s["driver"] != "none"] or sc
+        pick = next((s for s in cand if any(t in SHORTFALL_TAGS for t in s["tags"].values())), cand[-1])
+        pick["tail"] = "negative"
+        filled.append(f"tail mark on {pick['title']}")
     return _renum(sc), filled
 
 
