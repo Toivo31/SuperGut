@@ -2,8 +2,8 @@
 
 `market_server.py` serves two browser UIs for the same runs and connects each submitted move to the simulator in this checkout:
 
-- **The war-room UI** at <http://127.0.0.1:8766/> (files in `ui/`). This is the default.
-- **The classic page** at <http://127.0.0.1:8766/legacy> (`MarketSimulation.html`). It still holds the round-log export, the folder browser and the LLM call log.
+- **The demo page** at <http://127.0.0.1:8766/> (`MarketSimulation.html`). One page, Market round: a short story about Vireon and the live simulation in a window, with Full screen and Open in a new tab. The old Setup and Market model pages are gone from the menu; the round log (exports and LLM calls) is still at `/#brief`, linked from the sim's Analysis → Exports.
+- **The live simulation** at <http://127.0.0.1:8766/sim> (files in `ui/`). With `?embed=1`, as inside the demo page, it uses the Daylight theme and shows only the Command and Manual pages; Setup and Analysis stay reachable at `/sim` on its own.
 
 The wrapper enables Project CALM as the scenario scorer; the separate CALM service must be running.
 
@@ -19,7 +19,7 @@ Each page has one job, and no action appears on two pages. Game-master controls 
 | Setup | Settings for a new run, and the only place that starts one. |
 | Manual | One page per topic in four groups: Intro (the big picture and the oligopoly core), Rules and mechanics (a month step by step, budgets and odds, the ten numbers, the map, glossary), Technical (dungeon master, market engine, JEV, outside events, who decides what) and Economics (the full model with equations, calibration and references, in `ui/econ.js`). |
 
-The map has two views: **Territory** (a hex map whose areas roughly follow market share, with a card per firm showing its six inputs as a radar and its four stocks as bars) and **Strategy space** (price against appeal × access, with equal-share lines).
+The map has two views: **Territory** (an isometric grid where each firm's raised cluster, in its muted player colour, grows with market share, with a card per firm showing its six inputs as a radar and its four stocks as bars) and **Strategy space** (price against appeal × access, with equal-share lines).
 
 **Themes.** Every colour, font, radius and shadow lives in `ui/theme.css` as a token inside a `[data-theme="…"]` block; components in `ui/app.css` and `ui/map.js` use only those tokens. To add a theme, copy a block, rename it, change the values and add it to `THEMES` in `ui/app.js`. The theme menu in the top bar switches between War room (default), Signal and Daylight. The variable definitions used by tooltips, dials, map cards and the Manual are in `ui/vars.js`. Colours follow one rule: each stock has its own colour (cash blue, knowledge violet, customers orange, plant green), and each input uses a shade of the stock that feeds it; the second input from the same stock is drawn hollow on the radar. The old `#gm` link opens the drawer on Command.
 

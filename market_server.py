@@ -21,7 +21,7 @@ import market_setup as ms
 CALM = "python:examples.decision_model.project_calm:ProjectCALM"
 HOST, PORT = "127.0.0.1", 8766
 RUNS = BACKEND / "runs"
-UI = ROOT / "ui"   # the command-center UI; the classic page stays at /legacy
+UI = ROOT / "ui"   # the live sim UI at /sim; the demo page (MarketSimulation.html) is at / and embeds it
 DM_CONFIG = BACKEND / "configs" / "dm_dynamics.json"   # the main DM: rulebook DC, pricing, payoff cap, event pool
 JUDGE_ROLES = ("generator", "evaluator", "dm_", "company_briefing")
 MODELS = [   # OpenRouter ids; cost per round is measured on this sim (~10k tokens in, ~3k out per round)
@@ -550,15 +550,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/setup":
             self.send_json(200, ms.setup_defaults(json.loads(DM_CONFIG.read_text())))
             return
-        if self.path in ("/", "/index.html"):
+        name = self.path.split("?")[0]
+        if name in ("/sim", "/sim/"):   # the live sim UI, shown on its own or inside the demo page (?embed=1)
             self.reply(200, (UI / "index.html").read_bytes(), "text/html; charset=utf-8")
             return
-        name = self.path.split("?")[0]
         if name.startswith("/ui/") and re.fullmatch(r"/ui/[a-z0-9_-]+\.(css|js)", name) and (UI / name[4:]).is_file():
             kind = "text/css" if name.endswith(".css") else "text/javascript"
             self.reply(200, (UI / name[4:]).read_bytes(), kind + "; charset=utf-8")
             return
-        if self.path in ("/legacy", "/MarketSimulation.html"):
+        if name in ("/", "/index.html", "/legacy", "/MarketSimulation.html"):   # the demo page, with the live sim embedded
             html = (ROOT / "MarketSimulation.html").read_bytes().replace(
                 b'<meta name="round-endpoint" content="">',
                 b'<meta name="round-endpoint" content="/api/round">', 1)
