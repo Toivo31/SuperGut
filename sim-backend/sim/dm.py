@@ -102,10 +102,12 @@ Rules you must follow:
 4. Never write money amounts, percentages or numbers of euros. You may say "over budget" or "scaled back".
 5. Never talk about prices, price cuts, price wars or market growth: the market sets those.
 6. Titles are neutral: no words like success, win, triumph, boom, breakthrough, disaster.
-7. Always make at least one scenario a tail event: an unlikely, extreme turn of the moves, the rivals'
-   reactions or the outside risks listed below. Most tails are negative (a key customer walks, a plant fire,
-   a product recall); sometimes one is positive (a surprise large order). More than one tail is allowed. A tail
-   still follows rules 1-6 and the game's limits, and never invents an outside event beyond those given.
+7. Always make at least one scenario (never the quiet one) a tail event: an unlikely, dramatic, concrete turn
+   that a reader would call a shock, not a routine delay. Tie it to a firm's move, its outcome or a rival's
+   reaction: a key customer walks out after a failed delivery, a fire at the new line, a product recall, staff
+   quitting en masse, or (rarely) a surprise large order. Name the shock in the title and in the narrative, and
+   say which firm it hits. Most tails are negative. A tail still follows rules 1-6 and never invents an outside
+   event beyond those given.
 8. Every narrative says what happens to EVERY firm's move, one clause per firm, and states plainly whether it
    was delivered, partly delivered, delayed or not delivered, matching its tag.
 9. Look at how the moves affect each other. When several firms draw on the same thing this month (R&D
@@ -331,8 +333,9 @@ def die_check(scenarios, roll_firms, funded_firms, recent_types, kmin, kmax):
     v = []
     if not kmin <= len(scenarios) <= kmax:
         v.append(f"need {kmin}-{kmax} scenarios, got {len(scenarios)}")
-    if scenarios and not any(s.get("tail") in ("negative", "positive") for s in scenarios):
-        v.append('no tail scenario: make at least one scenario a tail event (tail "negative" or "positive")')
+    if scenarios and not any(s.get("tail") in ("negative", "positive") and s.get("driver") != "none"
+                             for s in scenarios):
+        v.append('no tail scenario: make at least one non-quiet scenario a tail event (tail "negative" or "positive")')
     for s in scenarios:
         for f in roll_firms:
             if s["tags"].get(f) not in TAGS:
@@ -446,6 +449,9 @@ def template_fill(scenarios, roll_firms, funded_firms, recent_types, kmax, moves
                 break
         else:
             sc = sc[:kmax]
+    for s in sc:
+        if s.get("driver") == "none":
+            s["tail"] = "none"                    # the quiet scenario is never the tail
     if sc and not any(s.get("tail") in ("negative", "positive") for s in sc):   # last resort after the re-ask
         cand = [s for s in sc if s["driver"] != "none"] or sc
         pick = next((s for s in cand if any(t in SHORTFALL_TAGS for t in s["tags"].values())), cand[-1])
