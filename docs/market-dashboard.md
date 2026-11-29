@@ -17,7 +17,7 @@ Each page has one job, and no action appears on two pages. Game-master controls 
 | Round report | Opens after every month: Moves, Rolls (DC, d20, odds), Scenarios (with the one that happened) and Effects. While a month runs it shows the dungeon master's six steps live. Analysis → History reopens it for any past month. |
 | Analysis | Read only: overview charts, firm comparison, a ledger per firm, history, market conditions, the event log, and exports (a link to the classic page). |
 | Setup | Settings for a new run, and the only place that starts one. |
-| Manual | One page per topic in four groups: Intro (the big picture and the oligopoly core), Rules and mechanics (a month step by step, budgets and odds, the ten numbers, the map, glossary), Technical (dungeon master, market engine, JEV, outside events, who decides what) and Economics (the full model with equations, calibration and references, in `ui/econ.js`). |
+| Manual | One page per topic in four groups: Intro (the big picture and the oligopoly core), Rules and mechanics (a month step by step, budgets and odds, the ten numbers, the map, glossary), Technical (dungeon master, market engine, decision model, outside events, who decides what) and Economics (the full model with equations, calibration and references, in `ui/econ.js`). |
 
 The map has two views: **Territory** (an isometric grid where each firm's raised cluster, in its muted player colour, grows with market share, with a card per firm showing its six inputs as a radar and its four stocks as bars) and **Strategy space** (price against appeal × access, with equal-share lines).
 

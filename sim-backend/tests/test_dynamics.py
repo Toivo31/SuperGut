@@ -340,8 +340,9 @@ def test_roll_first_every_scenario_keeps_the_rolled_outcome(tmp_path):
     assert "ALREADY ROLLED" in nar["system"] and "wild" in nar["system"]
 
 
-def test_jev_without_roll_outcomes_falls_back_to_d20(tmp_path):
-    sim = _rolled_sim(tmp_path, "jev", rounds=1)
+@pytest.mark.parametrize("src", ["decision_model", "jev"])   # "jev" is the old alias
+def test_decision_model_without_roll_outcomes_falls_back_to_d20(tmp_path, src):
+    sim = _rolled_sim(tmp_path, src, rounds=1)
     sim.run()
     rolls = sim.history[0]["dm"]["log"]["rolls"]
     assert rolls and all("used d20" in r.get("note", "") for r in rolls.values())

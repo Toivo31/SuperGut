@@ -135,8 +135,9 @@ DEFAULT_CONFIG = {
                                               # same input this month, on that input), "pool_only" (none), "free"
         "collision_max_pct": 5,               # cap per line under "collision"
         "outcome_source": "scenarios",        # "scenarios": the DC shapes the scenario mix (tier 1); "d20": code rolls
-                                              # each move first, the judge writes what follows; "jev": the decision
-                                              # model's roll_outcomes(request), d20 if it has none
+                                              # each move first, the judge writes what follows; "decision_model": the
+                                              # decision model's roll_outcomes(request), d20 if it has none
+                                              # ("jev" is an old alias for "decision_model")
         "serendipity_max_pct": 2,             # roll-first: cap on a lucky side gain from a firm's own move               # decided: an outside event moves one input by at most 10%
         "recent_external_rounds": 2,
         "decision_model_when_uniform": "prior",

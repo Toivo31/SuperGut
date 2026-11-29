@@ -214,7 +214,7 @@ class PlayerSimulation(Simulation):
             try:
                 probs = response.get("probabilities", {}) or {}
                 titles = {sc.get("scenario_id"): sc.get("title", "") for sc in request.get("scenarios", [])}
-                add_event(session, {"k": "jev", "model": response.get("model_id", ""), "fallback": bool(response.get("fallback_used")),
+                add_event(session, {"k": "decision", "model": response.get("model_id", ""), "fallback": bool(response.get("fallback_used")),
                                     "probs": [{"title": titles.get(i, i), "p": float(p)} for i, p in sorted(probs.items(), key=lambda kv: -kv[1])]})
             except Exception:  # noqa: BLE001
                 pass

@@ -183,7 +183,17 @@ def mix_check(scenarios, mix):
     return v
 
 
-# ------------------------------------------------------------------ roll first (dm.outcome_source "d20" | "jev")
+# ------------------------------------------------------------------ roll first (dm.outcome_source "d20" | "decision_model")
+OUTCOME_SOURCE_ALIASES = {"jev": "decision_model"}   # old name, still accepted in configs
+ROLLED_SOURCES = ("d20", "decision_model")
+
+
+def outcome_source(C):
+    """dm.outcome_source with old aliases mapped to their current name."""
+    src = C.get("outcome_source", "scenarios")
+    return OUTCOME_SOURCE_ALIASES.get(src, src)
+
+
 def roll_d20(rng, level, mod_points):
     """One D&D check: d20 + modifier against the DC. Returns the roll record; degrees as in sim/rulebook.py."""
     if level == "no_roll":
@@ -601,8 +611,8 @@ class DungeonMaster:
         guessed = {f: guessed_aim(nm[f]["move"]) for f in sim.firm_ids}
         self.round_collisions = collisions(guessed, roll)   # who chases the same input this month (external rule)
         ratings, mix, rolls = {}, {}, {}
-        src = C.get("outcome_source", "scenarios")
-        rolled = src in ("d20", "jev")
+        src = outcome_source(C)
+        rolled = src in ROLLED_SOURCES
         if self.rater_on:
             ratings = self.rate(t, nm, guessed)
         if self.rater_on or rolled:
@@ -611,7 +621,7 @@ class DungeonMaster:
                 m = stock_modifier(sim, f, [a["input"] for a in guessed[f]], C, nm[f]["budget_eur_m"])["m"]
                 mix[f] = {"level": lvl, "dc": P("dc_table").get(lvl), "modifier_points": modifier_points(m - C["reference_m"]),
                           **scenario_mix(lvl, modifier_points(m - C["reference_m"]), kmax)}
-        if rolled:          # roll first: code (or JEV) decides each move's outcome, then the judge writes what follows
+        if rolled:          # roll first: code (or the decision model) decides each move's outcome, then the judge writes what follows
             rolls = self.roll_outcomes(t, nm, roll, mix, src)
             sysmsg = sysmsg.replace(RULE1, "1. Every firm's move has an outcome already rolled by the referee (see PLAN): "
                                     "use exactly that tag for the firm in every scenario.\n").replace(
@@ -691,10 +701,10 @@ class DungeonMaster:
         return {"normalised": nm, "scenarios": sc, "moves": move_info, "log": log, "ledger": ledger}
 
     def roll_outcomes(self, t, nm, roll, mix, src):
-        """Each move's outcome before the story. "d20": the D&D check in code. "jev": the decision model's
+        """Each move's outcome before the story. "d20": the D&D check in code. "decision_model": the decision model's
         roll_outcomes(request) if it has one (returns {firm: outcome}); otherwise d20, with a note."""
         rolls = {f: roll_d20(self.roll_rng, mix[f]["level"], mix[f]["modifier_points"]) for f in roll}
-        if src == "jev":
+        if src == "decision_model":
             dmodel = getattr(self.sim, "dm", None)
             fn = getattr(getattr(dmodel, "inner", dmodel), "roll_outcomes", None)
             req = {"round": t, "moves": {f: {"move": nm[f]["move_stripped"], "level": mix[f]["level"],
@@ -706,10 +716,10 @@ class DungeonMaster:
                 for f in roll:
                     if got.get(f) not in TAGS:
                         raise ValueError(f"bad outcome for {f}: {got.get(f)!r}")
-                    rolls[f] = {**rolls[f], "outcome": got[f], "source": "jev"}
+                    rolls[f] = {**rolls[f], "outcome": got[f], "source": "decision_model"}
             except Exception as e:  # noqa: BLE001 - never stop the run
                 for f in roll:
-                    rolls[f]["note"] = f"jev unavailable ({type(e).__name__}: {str(e)[:120]}); used d20"
+                    rolls[f]["note"] = f"decision model unavailable ({type(e).__name__}: {str(e)[:120]}); used d20"
         return rolls
 
     def price_moves(self, nm, sc, aims=None, ratings=None):
@@ -810,7 +820,7 @@ class DungeonMaster:
                 continue
             rule = C.get("external_rule", "collision")
             cls = "interaction"
-            serendip = (C.get("outcome_source", "scenarios") in ("d20", "jev") and ln["direction"] == "up"
+            serendip = (outcome_source(C) in ROLLED_SOURCES and ln["direction"] == "up"
                         and not nm[ln["firm_id"]]["no_roll"] and ln["input"] != "wildcard")
             if rule == "collision" and serendip and ln["firm_id"] not in getattr(self, "round_collisions", {}).get(
                     ln["input"], []):
