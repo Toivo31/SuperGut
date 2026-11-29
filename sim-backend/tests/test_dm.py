@@ -196,7 +196,7 @@ def test_c3_die_check_catches_and_template_repairs():
     v = dmm.die_check(bad, roll, funded, set(), 3, 6)
     text = " | ".join(v)
     for must in ("need 3-6", "success/failure word", "prices", "money amount", "F1: needs a partial",
-                 "F2: needs a partial", "no firm chose", "quiet"):
+                 "F2: needs a partial", "no firm chose", "quiet", "no tail scenario"):
         assert must in text, must
     fixed, filled = dmm.template_fill(bad, roll, funded, set(), 6)
     assert dmm.die_check(fixed, roll, funded, set(), 3, 6) == []
@@ -205,7 +205,7 @@ def test_c3_die_check_catches_and_template_repairs():
 
 def test_c3_recent_event_types_are_avoided():
     sc = [{"scenario_id": "s1", "cause": "c", "driver": "outside_event", "event_type": "logistics", "tags": {},
-           "mechanism": "", "narrative": "", "title": "Port strike"},
+           "mechanism": "", "narrative": "", "title": "Port strike", "tail": "negative"},
           {"scenario_id": "s2", "cause": "q", "driver": "none", "event_type": "none", "tags": {}, "mechanism": "",
            "narrative": "", "title": "Quiet"},
           {"scenario_id": "s3", "cause": "q", "driver": "moves", "event_type": "none", "tags": {}, "mechanism": "",
