@@ -73,13 +73,14 @@ const SNIP_BUDGET = 30;   // every move in the snippet spends €30M; the full s
 function renderSnippet(v) {
   ensureStart();
   const L = last(), P = S.log[S.log.length - 2], F = L?.firms.F1 || R.start?.firms.F1, Fp = P?.firms.F1;
+  const due = k => { const m = L?.firms.F1.arrivals?.[k]; return m ? '<small class="due" title="A funded change reaches this in month ' + m + '">change due M' + m + '</small>' : ''; };
   const stocks = STOCK_KEYS.map(k => {
     const x = F?.stocks[stockKey(k)], d = Fp && x != null ? x - Fp.stocks[stockKey(k)] : null;
     return '<div class="sst c-' + VARS[k].hue + '" data-tip="v:' + k + '">' + glyph(k, true) + '<span class="n">' + VARS[k].name + '</span><span class="v">' + (x == null ? '—' : fmt(x, VARS[k].d)) +
-      (d != null && Math.abs(d) >= Math.pow(10, -VARS[k].d) / 2 ? '<small class="' + (d < 0 ? 'bad' : '') + '">' + sgn(d, VARS[k].d) + '</small>' : '') + '</span></div>';
+      (d != null && Math.abs(d) >= Math.pow(10, -VARS[k].d) / 2 ? '<small class="' + (d < 0 ? 'bad' : '') + '">' + sgn(d, VARS[k].d) + '</small>' : '') + due(k) + '</span></div>';
   }).join('');
   const dials = INPUT_KEYS.filter(k => k !== 'wildcard').map(k => { const now = F?.x[k];
-    return '<div class="dial ci-' + VARS[k].ic + '" data-tip="v:' + k + '">' + glyph(k, true) + '<div class="lab">' + VARS[k].name + '</div><div class="val">' + (now == null ? '—' : fmt(now, VARS[k].d)) + '<small>' + esc(VARS[k].unit) + '</small></div></div>'; }).join('');
+    return '<div class="dial ci-' + VARS[k].ic + '" data-tip="v:' + k + '">' + glyph(k, true) + '<div class="lab">' + VARS[k].name + '</div><div class="val">' + (now == null ? '—' : fmt(now, VARS[k].d)) + '<small>' + esc(VARS[k].unit) + '</small></div>' + (due(k) ? '<div class="dialdue">' + due(k) + '</div>' : '') + '</div>'; }).join('');
   v.innerHTML = '<div class="snip">' +
     '<aside class="side l"><div class="ribbon">Vireon’s stocks</div><div class="ssts">' + stocks + '</div>' +
       '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div>' +

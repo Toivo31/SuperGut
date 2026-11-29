@@ -68,6 +68,23 @@ PLAIN = {"capacity": "Plant capacity", "appeal": "Product appeal", "marginal_cos
 
 
 # ------------------------------------------------------------------ setup page
+def _arrivals(F):
+    """Earliest month a queued change reaches each stock or input, keyed like the UI's cards."""
+    due = {}
+    def put(keys, rnd):
+        for k in keys:
+            due[k] = min(due.get(k, rnd), rnd)
+    for p in F["stocks"].get("knowledge_pipeline", []):
+        put(("knowledge", "appeal", "marginal_cost"), int(p["arrives_round"]))
+    for p in F["stocks"].get("capacity_pipeline", []):
+        put(("capacity_stock", "capacity"), int(p["arrives_round"]))
+    kinds = {"marginal_cost": ("marginal_cost",), "fixed_cost": ("fixed_cost",), "appeal": ("appeal",),
+             "customer_base_pct": ("customer_base",), "market_access_log": ("market_access",)}
+    for x in F.get("scheduled", []):
+        put(kinds.get(x["kind"], ()), int(x["round"]))
+    return due
+
+
 def _get(cfg, path):
     cur = cfg
     for part in path.split("."):
@@ -235,6 +252,8 @@ def firm_state(sim, rec):
             "pipeline": {"capacity_units": sum(p["units"] for p in F["stocks"]["capacity_pipeline"]),
                          "knowledge_eur_m": sum(p["amount"] * p.get("success", 1) for p in F["stocks"]["knowledge_pipeline"]),
                          "scheduled": len(F.get("scheduled", []))},
+            # month each pending change lands, per sidebar card (funded R&D and cost cuts take 12 months)
+            "arrivals": _arrivals(F),
             "tariff": rec["exogenous"][m]["tariff_pct"][f],
             "tariffNext": rec["exogenous_next"][m]["tariff_pct"][f] if rec.get("exogenous_next") else None,
             "profit": {k: rec["profit"][f].get(k, 0.0) for k in ("gross_profit", "fixed_cost", "wildcard", "other_income", "total")},
