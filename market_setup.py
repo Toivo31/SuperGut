@@ -258,6 +258,11 @@ def _split_note(note):
     return None, note.strip()
 
 
+def note_reason(note, prefix):
+    note = note or ""
+    return note[len(prefix) + 1:].strip() if note.startswith(prefix + ":") else note.strip()
+
+
 def _when(sim, t, effective_round):
     months = effective_round - t
     return "next month" if months <= 1 else f"from round {effective_round} (in {months} months)"
@@ -339,7 +344,11 @@ def effect_rows(sim, rec, effects):
         if row["kind"] == "funded" and tier in TIER_PAYOUT:
             # the funded line's note repeats the move's aim whatever the roll; say what the roll delivered instead
             row["aim"], row["reason"] = reason, TIER_PAYOUT[tier][0].upper() + TIER_PAYOUT[tier][1:] + "."
-        if tier == "external" or e.get("source") == "event_pool" or (row["kind"] == "outside" and tier is None):
+        if e.get("effect_class") in ("serendipity", "side_cost"):   # a side effect of the firm's own move
+            row["reason"] = note_reason(e.get("note"), e.get("effect_class"))
+            row.update(kind="side", causedBy="its own move (" + ("lucky side effect" if e["effect_class"] == "serendipity"
+                                                                 else "bad side effect") + ")")
+        elif tier == "external" or e.get("source") == "event_pool" or (row["kind"] == "outside" and tier is None):
             row["kind"] = "outside"
             others = [g for g in sim.firm_ids if g != f and g in reason]
             row["causedBy"] = ("event" if e.get("source") == "event_pool" else

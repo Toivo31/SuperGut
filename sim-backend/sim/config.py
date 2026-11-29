@@ -139,6 +139,8 @@ DEFAULT_CONFIG = {
         "outcome_source": "scenarios",        # "scenarios": the DC shapes the scenario mix (tier 1); "d20": code rolls
                                               # each move first, the judge writes what follows; "jev": the decision
                                               # model's roll_outcomes(request), d20 if it has none
+        "side_downside": True,                # roll-first: a firm's own move can also have a small bad side effect
+        "side_cost_max_pct": 5,               # cap on that bad side effect (same as collision_max_pct)
         "serendipity_max_pct": 2,             # roll-first: cap on a lucky side gain from a firm's own move               # decided: an outside event moves one input by at most 10%
         "recent_external_rounds": 2,
         "decision_model_when_uniform": "prior",

@@ -83,18 +83,21 @@ function renderSnippet(v) {
   v.innerHTML = '<div class="snip">' +
     '<aside class="side l"><div class="ribbon">Vireon’s stocks</div><div class="ssts">' + stocks + '</div>' +
       '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div>' +
-      '<div class="ribbon">Other money this month</div><div class="ssts">' +
-        '<div class="sst c-money">' + glyph('cash', true) + '<span class="n">Service income and interest</span><span class="v">' + (F?.profit?.other_income == null ? '—' : fmt(F.profit.other_income, 2)) + '</span></div>' +
+      '<div class="ribbon">One-off this month</div><div class="ssts">' +
         '<div class="sst c-' + VARS.wildcard.hue + '" data-tip="v:wildcard">' + glyph('wildcard', true) + '<span class="n">One-off payments (wildcard)</span><span class="v">' + (F?.x.wildcard == null ? '—' : fmt(F.x.wildcard, VARS.wildcard.d)) + '</span></div></div></aside>' +
-    '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><span class="snlinks">' + (S.log.length && !R.busy ? '<button type="button" id="snNew">Start over</button>' : '') + '<a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></span></header>' +
+    '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><span class="snlinks">' + (R.auto ? '<span class="snauto" role="status">Auto-running ' + Math.min(R.auto.done + 1, R.auto.n) + ' of ' + R.auto.n + '</span><button type="button" id="snAutoStop"' + (R.auto.stop ? ' disabled' : '') + '>' + (R.auto.stop ? 'Stopping…' : 'Stop') + '</button>'
+      : '<span class="snauto"><button type="button" id="snAuto"' + (R.busy ? ' disabled' : '') + ' title="The firm models play every firm, Vireon included, for this many months">Auto-run</button><input id="snAutoN" type="number" min="1" max="24" value="' + (S.autoN || 6) + '" aria-label="Months to auto-run"' + (R.busy ? ' disabled' : '') + '></span>') +
+      (S.log.length && !R.busy && !R.auto ? '<button type="button" id="snNew">Start over</button>' : '') + '<a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></span></header>' +
       '<form class="snorders" id="orders" autocomplete="off"><div class="sheet"><label for="move">What should Vireon do this month?</label>' +
         '<textarea id="move" maxlength="1000" placeholder="For example: open two distributors in Germany and train their sales teams.">' + esc(S.draft) + '</textarea></div>' +
-        '<button class="cta" id="end" type="submit"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Running…' : 'Run month') + '</button>' +
+        '<button class="cta" id="end" type="submit"' + (R.busy || R.auto ? ' disabled' : '') + '>' + (R.busy ? 'Running…' : 'Run month') + '</button>' +
         (R.notice ? '<p class="notice' + (R.bad ? ' bad' : '') + '" style="grid-column:1/-1" role="status">' + esc(R.notice) + '</p>' : '') + '</form>' +
       '<div id="prog" class="snprog"></div></section></div>';
   renderSnipProgress(R.lastProg, !R.busy && !R.lastProg);
   const mv = $('#move');
   mv.oninput = () => { S.draft = mv.value; save(); };
+  const ab = $('#snAuto'); if (ab) ab.onclick = () => { const n = Math.round(Number($('#snAutoN').value)); if (!(n >= 1 && n <= 24)) { $('#snAutoN').focus(); return; } S.autoN = n; save(); startAuto(n); };
+  const sb = $('#snAutoStop'); if (sb) sb.onclick = () => { if (R.auto) { R.auto.stop = true; render(); } };
   const nb = $('#snNew'); if (nb) nb.onclick = () => { S.log = []; S.session = ''; R.start = null; S.shocks = []; S.queued = {}; S.draft = ''; R.lastProg = null; R.notice = ''; save(); render(); };
   $('#orders').onsubmit = e => { e.preventDefault(); const t = mv.value.trim();
     if (words(t) > 60) { R.notice = 'Keep the move under 60 words.'; R.bad = true; return render(); }
