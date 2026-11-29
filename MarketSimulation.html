@@ -1016,7 +1016,7 @@ function renderCompare(){
             <text x="380" y="143">Firm 3</text>
             <rect x="126" y="209" width="248" height="41" rx="20"/>
             <text x="250" y="226">Strategic moves s₁, s₂, s₃</text>
-            <text class="model-flow-note" x="250" y="243">Each firm’s LLM chooses one move</text>
+            <text class="model-flow-note" x="250" y="243">You write Vireon’s move; LLMs play the rivals</text>
             <rect x="143" y="275" width="214" height="53" rx="26"/>
             <text x="250" y="297">Scenario LLM</text><text class="model-flow-note" x="250" y="315">Generate outcomes from moves</text>
             <rect x="69" y="371" width="102" height="45" rx="22"/>
@@ -1033,7 +1033,7 @@ function renderCompare(){
             <text class="model-flow-note" transform="translate(18 285) rotate(-90)">Next month</text>
           </g>
         </svg>
-        <figcaption>Three scenarios are shown for illustration. Their effects are evaluated and validated before the decision model assigns probabilities. The engine samples one scenario or combines effects by probability, then carries the updated inputs into the next month.</figcaption>
+        <figcaption>Each month has four scenarios; three are shown here for illustration. Their effects are evaluated and validated before the decision model assigns probabilities. The engine samples one scenario or combines effects by probability, then carries the updated inputs into the next month.</figcaption>
       </figure>
     </article>
     <article class="panel notes">
@@ -1067,7 +1067,7 @@ p_i^* &amp;= &#92;mathrm{MC}_i(q_i^*) &#92;frac{&#92;varepsilon_i^*}{&#92;vareps
         <dl>
           <dt>Demand</dt><dd>Firm <var>i</var> gets share <code>sᵢ = wᵢ pᵢ^(1−σ) / (A₀ + Σⱼ wⱼ pⱼ^(1−σ))</code>, with <code>wᵢ = appealᵢ × accessᵢ</code>. Demand is <code>qᵢ = sᵢ E / pᵢ</code>, where <var>E</var> is monthly market expenditure and <var>A₀</var> is the outside-option weight.</dd>
           <dt>Capacity pressure</dt><dd>Utilisation is <code>u = q / K</code>. The backend’s soft capacity cost uses <code>MC = c(1 + κu^ρ)</code>. The documented defaults are κ = 1 and ρ = 10, so marginal cost rises sharply near capacity.</dd>
-          <dt>Profit and cash</dt><dd>Total profit equals gross profit minus fixed cost plus wildcard income or expenses. Wildcard includes service income, interest on positive cash, and one-offs such as investment outlays. The cash balance carries profit forward; available cash limits new investment commitments.</dd>
+          <dt>Profit and cash</dt><dd>Total profit equals gross profit minus fixed cost plus other income plus wildcard income or expenses. Service income and interest on positive cash are booked as other income. The wildcard holds only one-offs, such as the move’s budget, and is capped at 12 months of revenue. The cash balance carries profit forward; available cash limits new investment commitments.</dd>
           <dt>Probability-weighted effects</dt><dd>A scenario with probability <var>p</var> contributes <code>p × v</code> for an additive change of <var>v</var>, and <code>1 + p(v − 1)</code> for a multiplier of <var>v</var>.</dd>
         </dl>
       </details>
