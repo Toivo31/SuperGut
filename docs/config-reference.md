@@ -131,6 +131,7 @@ Every run writes its full resolved configuration to `export/config.json`, with t
 | `dm.reference_m` | `0.4` | reference firm for the uplift table: average stocks, in-domain |
 | `dm.default_in_domain` | `true` | Used when the rater is off: every move counts as in-domain. With `dm.dynamics.rater` on, the rater decides |
 | `dm.default_level` | `"standard"` | Used when the rater is off: every roll move is rated standard. With the rater on, the rater sets the DC level |
+| `dm.rater_source` | `"llm"` | Who sets each move's DC level and price multiplier: `"llm"` (the `dm_rater` call) or `"decision_model"` (its `rate_moves()`, one batched call to the same service; the LLM rater runs if it fails). `configs/dm_dynamics.json` (the UI) uses `"decision_model"` |
 | `dm.modifier_weights.knowledge` | `0.5` | spec: 0.3-0.7, midpoint |
 | `dm.modifier_weights.customer_base` | `0.5` | spec: 0.3-0.7, midpoint |
 | `dm.modifier_weights.growth` | `1.0` | decided: one logit per unit of excess |

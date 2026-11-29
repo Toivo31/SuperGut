@@ -109,6 +109,8 @@ DEFAULT_CONFIG = {
         "reference_m": 0.4,                   # reference firm for the uplift table: average stocks, in-domain
         "default_in_domain": True,            # decided: Slice 1 has no rater, so every move counts as in-domain
         "default_level": "standard",          # decided: Slice 1 has no rater; every roll move is rated standard
+        "rater_source": "llm",                # DC rater: "llm" (the dm_rater LLM call) | "decision_model" (its
+                                              # rate_moves(); the LLM rater is the fallback if it fails)
         "modifier_weights": {"knowledge": 0.5, "customer_base": 0.5,   # spec: 0.3-0.7, midpoint
                              "growth": 1.0, "financing": 1.0},         # decided: one logit per unit of excess
         "modifier_clip": 1.0,

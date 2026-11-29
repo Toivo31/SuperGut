@@ -16,6 +16,7 @@ import copy
 import json
 import math
 import re
+import time
 import zlib
 
 import numpy as np
@@ -26,7 +27,7 @@ from .yardstick import (INPUTS, SHORTFALL_TAGS, SIZE_SCALE, SUCCESS_TAGS, TAGS, 
 from .params import P
 from .precedents import PrecedentBook, signs_of, tokens
 from .precedents import combine as pcombine
-from .rater import make_rater_validator, mock_rater, rater_system, rater_user
+from .rater import RATER_LEVELS, make_rater_validator, mock_rater, rater_system, rater_user
 from .rulebook import modifier_points, scenario_mix
 from .llm import SystemPrompt
 
@@ -555,6 +556,7 @@ class DungeonMaster:
         self.book = PrecedentBook(sim) if self.rater_on else None
         self.rate_rng = np.random.default_rng(sim.cfg["seed"] + 15485863)   # own stream for labels and re-checks
         self.ratings_log = []
+        self.rater_note = None       # why the decision-model rater fell back to the LLM, for the round log
         self.roll_rng = np.random.default_rng(sim.cfg["seed"] + 31337)       # own stream for the d20 rolls
 
     # --- firm side
@@ -880,7 +882,13 @@ class DungeonMaster:
         lab = [labels[f] for f in order]
         fb = {k: {"level": self.cfg["default_level"], "multiplier": 1.0, "decision": "novel", "precedent_id": None,
                   "feature": "none", "reason": "fallback"} for k in lab}
-        got, meta = self.sim.llm.call_json("dm_rater", rater_system(), rater_user(items), make_rater_validator(lab), fb)
+        got, meta = self.rate_with_decision_model(items, lab) if self.cfg.get("rater_source") == "decision_model" \
+            else (None, None)
+        if got is None:   # LLM rater: the default, and the fallback when the decision model fails
+            got, meta = self.sim.llm.call_json("dm_rater", rater_system(), rater_user(items), make_rater_validator(lab),
+                                               fb)
+            meta = {**meta, "rater": "llm", **({"rater_note": self.rater_note} if self.rater_note else {})}
+        self.rater_note = None
         d0 = LEVEL_D[self.cfg["default_level"]]
         out, recheck = {}, []
         for f in order:
@@ -895,7 +903,10 @@ class DungeonMaster:
             pid = self.book.add(rec) if not meta.get("fallback") else None
             out[f] = {**r, "label": k, "m_final": m_final, "audit": audit, "pid": pid,
                       "precedents_shown": [p["pid"] for p in it["precedents"]]}
-            if pid and self.rate_rng.random() < P("blind_reprice_share"):
+            out[f]["rater"] = meta.get("rater", "llm")
+            if meta.get("rater_note"):
+                out[f]["rater_note"] = meta["rater_note"]
+            if pid and meta.get("rater") == "llm" and self.rate_rng.random() < P("blind_reprice_share"):
                 recheck.append(f)
         if recheck:   # blind re-price without precedents before the ruling counts as case law
             sub = {labels[f]: {**items[labels[f]], "precedents": []} for f in recheck}
@@ -914,6 +925,37 @@ class DungeonMaster:
                 out[f]["blind_recheck"] = {"multiplier": g2[labels[f]]["multiplier"], "log_dev": dev, "kept": ok}
         self.ratings_log.append({"round": t, "ratings": {f: {k: v for k, v in o.items()} for f, o in out.items()}})
         return out
+
+    def rate_with_decision_model(self, items, labels):
+        """dm.rater_source "decision_model": the decision model's rate_moves(request) sets each move's level and
+        multiplier. Blind like the LLM rater (labels, paraphrases, no firm names or budgets); it does not see
+        precedents, so every ruling is "novel". Returns (None, None) on any failure, so the LLM rater runs."""
+        dmodel = getattr(self.sim, "dm", None)
+        fn = getattr(getattr(dmodel, "inner", dmodel), "rate_moves", None)
+        req = {"moves": {k: {"move": items[k]["move"],
+                             "aims_at": [f"{ln['input']} {ln['direction']}" for ln in items[k]["aim"]] or ["unclear"],
+                             "similar": items[k].get("similar", 0)} for k in labels},
+               "levels": list(RATER_LEVELS), "dc_table": dict(P("dc_table")), "multipliers": list(P("rater_menu"))}
+        try:
+            if fn is None:
+                raise ValueError("decision model has no rate_moves()")
+            t0 = time.perf_counter()
+            res = fn(req)
+            secs = time.perf_counter() - t0
+            got = {}
+            for k in labels:
+                r = res.get(k) or {}
+                if r.get("level") not in RATER_LEVELS:
+                    raise ValueError(f"bad level for {k}: {r.get('level')!r}")
+                m = min(P("rater_menu"), key=lambda v: abs(v - float(r.get("multiplier", 1.0))))
+                got[k] = {"level": r["level"], "multiplier": m, "decision": "novel", "precedent_id": None,
+                          "feature": "none", "dc_expected": r.get("dc_expected"),
+                          "reason": f"decision model: expected DC {r.get('dc_expected')}"}
+            meta = {"rater": "decision_model", "seconds": round(secs, 2), **(res.get("_meta") or {})}
+            return got, meta
+        except Exception as e:  # noqa: BLE001 - never stop the run
+            self.rater_note = f"decision model rater unavailable ({type(e).__name__}: {str(e)[:120]}); used LLM rater"
+            return None, None
 
     def record_outcomes(self, t, chosen, move_info, scenarios):
         """Write the drawn tag into each firm's precedent, so later rulings see how similar moves went."""
