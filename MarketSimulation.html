@@ -334,6 +334,12 @@ dialog::backdrop { background: #2021248a; }
 .setup-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .queued{margin:8px 0 0;padding-left:1.1rem;font-size:.84rem}
 @media (max-width:640px){.param-row{grid-template-columns:1fr}}
+.story { padding: 20px 24px; margin-top: 16px; } .story p { max-width: 72ch; }
+.sim-window { margin-top: 16px; }
+.story p { margin: 0 0 10px; line-height: 1.55; } .story p:last-child { margin-bottom: 0; }
+.sim-window .sim-tools { display: flex; gap: 8px; }
+.sim-window iframe { display: block; width: 100%; height: clamp(560px, 82vh, 980px); border: 0; background: var(--paper); }
+.sim-window iframe:fullscreen { height: 100%; }
 </style>
 
 </head>
@@ -345,9 +351,6 @@ dialog::backdrop { background: #2021248a; }
       <nav aria-label="Workspace">
         <p class="nav-label">MARKET WORKSPACE</p>
         <a class="nav-link" data-view="timeline" href="#timeline"><span data-icon="branch"></span>Market round</a>
-        <a class="nav-link" data-view="setup" href="#setup"><span data-icon="target"></span>Setup</a>
-        <a class="nav-link" data-view="compare" href="#compare"><span data-icon="columns"></span>Market model</a>
-        <a class="nav-link" data-view="brief" href="#brief"><span data-icon="file"></span>Round log</a>
       </nav>
       <div class="sidebar-foot"><span class="status-light"></span><div><strong>Prototype</strong><small>Strategy workspace</small></div></div>
     </aside>
@@ -382,7 +385,7 @@ const main = document.querySelector('main');
 const dialog = document.querySelector('#dialog');
 const sidebar = document.querySelector('#sidebar');
 const menu = document.querySelector('#menu');
-const views = { timeline: 'Market round', setup: 'Setup', compare: 'Market model', brief: 'Round log' };
+const views = { timeline: 'Market round', brief: 'Round log' };   // the round log has no nav link; the sim's Analysis → Exports opens it
 function fillIcons(root = document) {
   for (const element of root.querySelectorAll('[data-icon]')) {
     if (!element.firstChild && icons[element.dataset.icon]) {
@@ -865,7 +868,21 @@ function restoreRun(){
 }
 restoreRun();
 
+/* Market round: a short story, then the live simulation in a window (served at /sim, embed mode). */
 function renderTimeline() {
+  const sim = '/sim?embed=1';
+  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">THE GAME</p><h1>Market round</h1></div></section>' +
+    '<section class="panel story"><p>Vireon builds industrial pumps and separators in Europe and sells them into a market it shares with two rivals. Buyers compare price and appeal, a tariff can change overnight, and every move costs money that has to come from somewhere.</p>' +
+    '<p>You run Vireon one month at a time. Write what you want to do in plain words. The game master rates how hard it is, a die decides how well it goes, and the market settles on new prices where no firm can do better by changing its own. The other two firms play the same game against you.</p></section>' +
+    '<section class="panel sim-window"><header class="panel-head"><h3>Live simulation</h3><span class="sim-tools"><a class="button" href="/sim" target="_blank" rel="noopener">Open in a new tab</a><button class="button" type="button" id="simFull">Full screen</button></span></header>' +
+    '<iframe id="simFrame" src="' + sim + '" title="Live market simulation" allow="fullscreen"></iframe></section>';
+  const frame = main.querySelector('#simFrame');
+  main.querySelector('#simFull').addEventListener('click', () => {
+    const el = frame;
+    (el.requestFullscreen || el.webkitRequestFullscreen || (() => window.open('/sim', '_blank'))).call(el);
+  });
+}
+function renderTimelineLegacy() {
   const progressHtml=busy&&endpoint?'<div class="model-progress" aria-live="polite"><div class="model-progress-head"><strong data-progress-stage>'+esc(roundProgress.stage)+'</strong><span data-progress-percent>'+progressEtaLabel(roundProgress)+'</span></div><progress max="100" '+(roundProgress.percent===null?'':'value="'+roundProgress.percent+'"')+' aria-label="Simulation model progress"></progress><p class="model-progress-detail" data-progress-detail>'+esc(roundProgress.detail)+'</p></div>':'';
   main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round '+(log.length+1)+'…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><div class="decision-field"><textarea id="decision" rows="3"></textarea></div><div class="decision-controls"><label for="mode">Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label><label for="budget">Budget (€M) <input id="budget" type="number" min="0" max="1000" step="1" placeholder="From your move"></label>'+(endpoint?'<label for="firmModel">Firm model <select id="firmModel"></select></label><label for="judgeModel">Judge model <select id="judgeModel"></select></label>':'')+'<button class="button primary" id="run">Run month</button></div><p role="status" id="status"></p>'+progressHtml+'</section>';
   const city=document.createElement('section');
@@ -1962,8 +1979,6 @@ function renderView() {
   }
   if(view!=='timeline')main.classList.remove('presentation-view');
   if (view === 'timeline') renderTimeline();
-  if (view === 'setup') renderSetup();
-  if (view === 'compare') renderCompare();
   if (view === 'brief') renderBrief();
   closeMenu();
   fillIcons();
@@ -1979,7 +1994,7 @@ document.addEventListener('keydown',event=>{
 document.querySelector('#about').addEventListener('click', () => showDialog(
   'PROTOTYPE',
   'About this demo',
-  '<p>Play as Vireon and see how your strategy changes a three-firm market.</p><p>In preview mode, demo rules match moves to buyer responses. Scenarios are equally likely, and effects first enter the next month.</p><button type="button" class="button" data-open-demo-guide>How the demo works</button>'
+  '<p>Play as Vireon and see how your strategy changes a three-firm market.</p><p>The window on the Market round page is the live simulation. Use Full screen for a bigger view, or open it in its own tab. The Manual inside it explains the rules, the code and the economics.</p><span data-open-demo-guide hidden></span>'
 ));
 dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {

@@ -59,11 +59,11 @@ function renderHud() {
     '<div class="round"><b class="num">' + month() + '</b><small>Month<br>' + esc(status) + '</small></div>' + res + '<div class="sp"></div>' +
     (R.auto ? '<a class="kpi" href="#gm/auto" style="text-decoration:none;color:inherit"><small>Auto-run</small><span>' + R.auto.done + ' of ' + R.auto.n + ' ›</span></a>' : '') +
     kpi('profit', 'Profit', prof != null ? fmt(prof, 2) : '—', prof < 0) + kpi('share', 'Share', F?.share != null ? fmt(100 * F.share, 1) + '%' : '—') + kpi('price', 'Price', F?.price != null ? fmt(F.price, 3) : '—') +
-    '<nav class="modes" aria-label="Pages">' + [['command', 'Command'], ['analysis', 'Analysis'], ['setup', 'Setup'], ['manual', 'Manual']]
+    '<nav class="modes" aria-label="Pages">' + [['command', 'Command'], ['analysis', 'Analysis'], ['setup', 'Setup'], ['manual', 'Manual']].filter(([k]) => !window.EMBED || k === 'command' || k === 'manual')
       .map(([k, l]) => '<button data-go="' + k + '"' + (page === k ? ' aria-current="page"' : '') + '>' + l + '</button>').join('') + '</nav>' +
-    '<div class="modes"><select id="theme" aria-label="Theme" class="btn" style="padding:4px 6px">' + THEMES.map(([k, l]) => '<option value="' + k + '"' + (document.documentElement.dataset.theme === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>';
+    (window.EMBED ? '' : '<div class="modes"><select id="theme" aria-label="Theme" class="btn" style="padding:4px 6px">' + THEMES.map(([k, l]) => '<option value="' + k + '"' + (document.documentElement.dataset.theme === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>');
   $$('[data-go]', $('#hud')).forEach(b => b.onclick = () => location.hash = b.dataset.go);
-  $('#theme').onchange = e => { document.documentElement.dataset.theme = e.target.value; try { localStorage.setItem(THEME_KEY, e.target.value); } catch {} render(); };
+  if ($('#theme')) $('#theme').onchange = e => { document.documentElement.dataset.theme = e.target.value; try { localStorage.setItem(THEME_KEY, e.target.value); } catch {} render(); };
 }
 
 /* ---------- Command ---------- */
@@ -343,8 +343,8 @@ function renderAnalysis(v, sub) {
     S.log.map((L, i) => { const m = L.market || {}; return '<tr><td>M' + (i + 1) + '</td><td class="n">' + fmt(m.expenditure?.now, 1) + '</td><td class="n">' + fmt(m.growth_pct_yr?.now, 1) + '</td><td class="n">' + fmt(m.input_cost_index?.now, 3) + '</td><td class="n">' + fmt(m.fx_usd_per_eur?.now, 3) + '</td><td class="n">' + fmt(m.interest_rate_pct_yr?.now, 1) + '</td><td class="n">' + fmt(100 * (L.firms.F1.tariff || 0), 1) + '%</td></tr>'; }).join('') + '</tbody></table></div>' : empty);
   if (sub === 'events') { const rows = []; S.log.forEach((L, i) => { (L.events || []).forEach(e => rows.push([i + 1, 'Outside event', eventText(e)])); (L.shocks || []).forEach(s => rows.push([i + 1, 'Game-master shock', (s.headline || s.target) + ' · ' + s.target + ' ' + s.op + ' ' + s.value + (s.status && s.status !== 'applied' ? ' (' + s.status + ')' : '')])); Object.entries(L.moveSources || {}).forEach(([f, src]) => { if (src !== 'llm' && src !== 'human') rows.push([i + 1, 'Game-master decision', FIRM_NAME[f] + ': ' + (L.firms[f].move || '')]); }); });
     body = '<header><h1>Event log</h1><p class="muted">Everything that came from outside the firms: drawn outside events, and game-master shocks and decisions once applied.</p></header>' + (rows.length ? '<div class="tbl"><table><thead><tr><th>Month</th><th>Kind</th><th>What</th></tr></thead><tbody>' + rows.reverse().map(r => '<tr><td>M' + r[0] + '</td><td>' + r[1] + '</td><td>' + esc(r[2]) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="empty">No outside events or interventions yet.</p>'); }
-  if (sub === 'exports') body = '<header><h1>Exports and raw data</h1><p>Round logs, the folder export and every LLM call stay in the classic page, which reads the same run on the server.</p></header>' +
-    '<div class="panel"><a class="btn primary" href="/legacy" target="_blank" rel="noopener" style="width:max-content;text-decoration:none">Open the classic page ›</a><p class="muted">Your run in this browser: session <code>' + esc(S.session || 'not started') + '</code>, ' + n + ' month(s).</p>' +
+  if (sub === 'exports') body = '<header><h1>Exports and raw data</h1><p>Round logs, the folder export and every LLM call are on the round log page, which reads the same run on the server.</p></header>' +
+    '<div class="panel"><a class="btn primary" href="/#brief" target="_blank" rel="noopener" style="width:max-content;text-decoration:none">Open the round log ›</a><p class="muted">Your run in this browser: session <code>' + esc(S.session || 'not started') + '</code>, ' + n + ' month(s).</p>' +
     (n ? '<details class="fold"><summary>Latest month, raw JSON</summary><pre>' + esc(JSON.stringify(last(), null, 1)) + '</pre></details>' : '') + '</div>';
   v.innerHTML = '<div class="ws">' + nav + '<section class="page">' + body + '</section></div>';
   $$('[data-rep]', v).forEach(b => b.onclick = () => openReport(+b.dataset.rep, 'moves'));
