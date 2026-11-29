@@ -371,6 +371,7 @@ dialog::backdrop { background: #2021248a; }
       <nav aria-label="Workspace">
         <p class="nav-label">MARKET WORKSPACE</p>
         <a class="nav-link" data-view="timeline" href="#timeline"><span data-icon="branch"></span>Market round</a>
+        <a class="nav-link" data-view="compare" href="#compare"><span data-icon="columns"></span>Market model</a>
         <a class="nav-link" data-view="stories" href="#stories"><span data-icon="layers"></span>Stories</a>
         <a class="nav-link" data-view="case-study" href="#case-study"><span data-icon="file"></span>Case study</a>
       </nav>
@@ -410,7 +411,7 @@ const main = document.querySelector('main');
 const dialog = document.querySelector('#dialog');
 const sidebar = document.querySelector('#sidebar');
 const menu = document.querySelector('#menu');
-const views = { timeline: 'Market round', stories: 'Stories', 'case-study': 'Vireon case study' };
+const views = { timeline: 'Market round', compare: 'Market model', stories: 'Stories', 'case-study': 'Vireon case study' };
 function fillIcons(root = document) {
   for (const element of root.querySelectorAll('[data-icon]')) {
     if (!element.firstChild && icons[element.dataset.icon]) {
@@ -972,6 +973,117 @@ const STORY_CHAPTERS={
       {at:18,when:'Months 16–18',title:'A modest pile of coins, at last',body:'More restructuring follows. Cash recovers to €3.4M. The market price, however, finishes lower rather than higher: the solver never promised to follow the boss’s ambition.'}
     ]}
 };
+function renderCompare(){
+  main.innerHTML=`
+    <section class="subhead"><h1>Monthly market model</h1></section>
+    <article class="panel notes">
+      <h2>Monthly simulation pipeline</h2>
+      <figure class="model-flow">
+        <svg viewBox="0 0 500 632" role="img" aria-labelledby="pipeline-title pipeline-description">
+          <title id="pipeline-title">Monthly simulation pipeline from the whiteboard</title>
+          <desc id="pipeline-description">Market results inform three firms, each with its own LLM agent that chooses a strategic move. Those moves go to the scenario LLM. Candidate scenarios and their evaluated effects go to the decision model alongside the current simulation state. The model assigns probabilities. A sampled scenario or probability-weighted effects update the inputs for the next month.</desc>
+          <defs>
+            <marker id="pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#63635b"/>
+            </marker>
+          </defs>
+          <g class="model-flow-arrows">
+            <path d="M250 68 V86 M250 86 H130 Q120 86 120 96 V111"/>
+            <path d="M250 86 V111"/>
+            <path d="M250 86 H370 Q380 86 380 96 V111"/>
+            <path class="model-flow-join" d="M120 164 V176 Q120 186 130 186 H250"/>
+            <path d="M250 164 V208"/>
+            <path class="model-flow-join" d="M380 164 V176 Q380 186 370 186 H250"/>
+            <path d="M250 250 V274"/>
+            <path d="M250 345 H130 Q120 345 120 355 V370"/>
+            <path d="M250 328 V370"/>
+            <path d="M250 345 H370 Q380 345 380 355 V370"/>
+            <path d="M120 416 V429 Q120 439 130 439 H200 V461"/>
+            <path d="M250 416 V461"/>
+            <path d="M380 416 V429 Q380 439 370 439 H300 V461"/>
+            <path d="M357 42 H454 Q468 42 468 56 V472 Q468 488 452 488 H369"/>
+            <path d="M250 517 V563"/>
+            <path class="model-flow-return" d="M143 591 H43 Q30 591 30 578 V55 Q30 42 43 42 H142"/>
+          </g>
+          <g class="model-flow-node">
+            <rect x="143" y="16" width="214" height="52" rx="26"/>
+            <text x="250" y="38">Market</text><text class="model-flow-note" x="250" y="55">Nash prices · demand · profit</text>
+            <rect x="69" y="112" width="102" height="52" rx="26"/>
+            <text x="120" y="143">Firm 1</text>
+            <rect x="199" y="112" width="102" height="52" rx="26"/>
+            <text x="250" y="143">Firm 2</text>
+            <rect x="329" y="112" width="102" height="52" rx="26"/>
+            <text x="380" y="143">Firm 3</text>
+            <rect x="126" y="209" width="248" height="41" rx="20"/>
+            <text x="250" y="226">Strategic moves s₁, s₂, s₃</text>
+            <text class="model-flow-note" x="250" y="243">Each firm’s LLM chooses one move</text>
+            <rect x="143" y="275" width="214" height="53" rx="26"/>
+            <text x="250" y="297">Scenario LLM</text><text class="model-flow-note" x="250" y="315">Generate outcomes from moves</text>
+            <rect x="69" y="371" width="102" height="45" rx="22"/>
+            <text x="120" y="399">Scenario 1</text>
+            <rect x="199" y="371" width="102" height="45" rx="22"/>
+            <text x="250" y="399">Scenario 2</text>
+            <rect x="329" y="371" width="102" height="45" rx="22"/>
+            <text x="380" y="399">Scenario 3</text>
+            <rect class="model-flow-mode" x="132" y="462" width="236" height="55" rx="27"/>
+            <text x="250" y="485">Decision model</text><text class="model-flow-note" x="250" y="504">Assign scenario probabilities</text>
+            <rect x="143" y="564" width="214" height="54" rx="27"/>
+            <text x="250" y="587">Update market inputs</text><text class="model-flow-note" x="250" y="605">Sample or weight effects</text>
+            <text class="model-flow-note" transform="translate(454 285) rotate(-90)">Current simulation state</text>
+            <text class="model-flow-note" transform="translate(18 285) rotate(-90)">Next month</text>
+          </g>
+        </svg>
+        <figcaption>Three scenarios are shown for illustration. Their effects are evaluated and validated before the decision model assigns probabilities. The engine samples one scenario or combines effects by probability, then carries the updated inputs into the next month.</figcaption>
+      </figure>
+    </article>
+    <article class="panel notes">
+      <h2>How prices and profits are calculated</h2>
+      <p>Each firm chooses a price to maximise its own profit given rival prices. The solver iterates those best responses to find a Bertrand–Nash equilibrium. Buyers can choose an outside option, so firm shares need not add to 100%.</p>
+      <div class="model-equations">
+        <math display="block" aria-label="Each equilibrium price maximises firm profit with rival prices fixed">
+          <msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo>∈</mo>
+          <munder><mi mathvariant="normal">arg max</mi><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></munder>
+          <msub><mi>π</mi><mi>i</mi></msub><mo>(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo>
+          <msubsup><mi>p</mi><mrow><mo>−</mo><mi>i</mi></mrow><mo>*</mo></msubsup><mo>)</mo>
+        </math>
+        <math display="block" aria-label="At an interior solution, price equals marginal cost times epsilon over epsilon minus one">
+          <msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo>
+          <msub><mi mathvariant="normal">MC</mi><mi>i</mi></msub><mo>(</mo><msubsup><mi>q</mi><mi>i</mi><mo>*</mo></msubsup><mo>)</mo>
+          <mfrac><msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mrow><msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mo>−</mo><mn>1</mn></mrow></mfrac>
+          <mo>,</mo><mspace width="1em"/>
+          <msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><mi>σ</mi><mo>−</mo><mo>(</mo><mi>σ</mi><mo>−</mo><mn>1</mn><mo>)</mo><msubsup><mi>s</mi><mi>i</mi><mo>*</mo></msubsup>
+        </math>
+      </div>
+      <p>The first equation says every firm’s price is a best response to its rivals’ equilibrium prices. The second gives the markup condition at an interior solution. Here <var>ε</var> is the firm’s own-price demand elasticity in absolute value, and <var>s</var> is its share of total spending, including the outside option in the denominator.</p>
+      <details><summary>Copy the LaTeX equations</summary>
+        <pre><code>&#92;begin{aligned}
+p_i^* &amp;&#92;in &#92;operatorname*{arg&#92;,max}_{p_i&gt;0} &#92;pi_i(p_i,p_{-i}^*), &#92;quad i=1,2,3, &#92;&#92;
+p_i^* &amp;= &#92;mathrm{MC}_i(q_i^*) &#92;frac{&#92;varepsilon_i^*}{&#92;varepsilon_i^*-1},
+&#92;quad &#92;varepsilon_i^*=&#92;sigma-(&#92;sigma-1)s_i^*.
+&#92;end{aligned}</code></pre>
+      </details>
+      <details>
+        <summary>Demand, capacity and profit formulas</summary>
+        <dl>
+          <dt>Demand</dt><dd>Firm <var>i</var> gets share <code>sᵢ = wᵢ pᵢ^(1−σ) / (A₀ + Σⱼ wⱼ pⱼ^(1−σ))</code>, with <code>wᵢ = appealᵢ × accessᵢ</code>. Demand is <code>qᵢ = sᵢ E / pᵢ</code>, where <var>E</var> is monthly market expenditure and <var>A₀</var> is the outside-option weight.</dd>
+          <dt>Capacity pressure</dt><dd>Utilisation is <code>u = q / K</code>. The backend’s soft capacity cost uses <code>MC = c(1 + κu^ρ)</code>. The documented defaults are κ = 1 and ρ = 10, so marginal cost rises sharply near capacity.</dd>
+          <dt>Profit and cash</dt><dd>Total profit equals gross profit minus fixed cost plus wildcard income or expenses. Wildcard includes service income, interest on positive cash, and one-offs such as investment outlays. The cash balance carries profit forward; available cash limits new investment commitments.</dd>
+          <dt>Probability-weighted effects</dt><dd>A scenario with probability <var>p</var> contributes <code>p × v</code> for an additive change of <var>v</var>, and <code>1 + p(v − 1)</code> for a multiplier of <var>v</var>.</dd>
+        </dl>
+      </details>
+    </article>
+    <article class="panel notes">
+      <h2>Our decision model</h2>
+      <p>CALM is our decision model, trained on the causality task. It evaluates candidate outcomes in context: given the current state and a proposed action, which consequences are more plausible? The simulation uses its scores to weight scenarios before updating the market.</p>
+      <p>The decision model works alongside the agents that propose strategic moves and generate scenarios. It evaluates those scenarios; the market solver then calculates prices, demand and profits.</p>
+      <h3>Accuracy</h3>
+      <p>CALM achieved <strong>87.25% macro accuracy across 32 held-out task panels</strong> covering inference, question answering, commonsense, grounding and tool decisions. On ANLI—judging whether a claim follows from a passage—it scored <strong>73.0% overall across 3,200 examples</strong>. On synthetic causal-scenario plausibility, it scored <strong>100% on 196 held-out outcomes</strong>, classifying each as plausible or unsupported.</p>
+      <h3>Decision inference latency</h3>
+      <p>Local GPU vs API timings supplied by the team: CALM runs on an RTX PRO 6000, while Jev and Eevo are served via API. Median describes the typical request; p95 is the time within which 95% of measured requests completed.</p>
+      <div class="latency-table"><table aria-label="Decision model inference latency"><thead><tr><th>Model</th><th>Median</th><th>p95</th></tr></thead><tbody><tr><td>CALM<small>Local · RTX PRO 6000</small></td><td>314 ms</td><td>333 ms</td></tr><tr><td>Jev 1.14.0<small>API</small></td><td>270 ms</td><td>347 ms</td></tr><tr><td>Eevo-1, served as 1.4<small>API</small></td><td>737 ms</td><td>928 ms</td></tr></tbody></table></div>
+      <p class="hint" id="latency-comparison-note">CALM has a higher median than Jev (314 vs 270 ms), with a lower p95 (333 vs 347 ms). Against Eevo, CALM is about 2.35× faster at the median. Local inference and API serving use different execution paths; these latency figures do not measure decision quality.</p>
+    </article>`;
+}
 function renderStories(){
   const story=STORY_CHAPTERS[storyFirm];
   const final=PERSONA_STORIES.events.filter(event=>event.firm_id===storyFirm).at(-1);
@@ -1015,6 +1127,7 @@ function renderView() {
   }
   if(view!=='timeline')main.classList.remove('presentation-view');
   if (view === 'timeline') renderTimeline();
+  if (view === 'compare') renderCompare();
   if (view === 'stories') renderStories();
   if (view === 'case-study') renderCaseStudy();
   closeMenu();
