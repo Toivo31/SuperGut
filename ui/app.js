@@ -83,8 +83,7 @@ function renderSnippet(v) {
   v.innerHTML = '<div class="snip">' +
     '<aside class="side l"><div class="ribbon">Vireon’s stocks</div><div class="ssts">' + stocks + '</div>' +
       '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div>' +
-      '<div class="ribbon">Other money this month</div><div class="ssts">' +
-        '<div class="sst c-money">' + glyph('cash', true) + '<span class="n">Service income and interest</span><span class="v">' + (F?.profit?.other_income == null ? '—' : fmt(F.profit.other_income, 2)) + '</span></div>' +
+      '<div class="ribbon">One-off this month</div><div class="ssts">' +
         '<div class="sst c-' + VARS.wildcard.hue + '" data-tip="v:wildcard">' + glyph('wildcard', true) + '<span class="n">One-off payments (wildcard)</span><span class="v">' + (F?.x.wildcard == null ? '—' : fmt(F.x.wildcard, VARS.wildcard.d)) + '</span></div></div></aside>' +
     '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><span class="snlinks">' + (S.log.length && !R.busy ? '<button type="button" id="snNew">Start over</button>' : '') + '<a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></span></header>' +
       '<form class="snorders" id="orders" autocomplete="off"><div class="sheet"><label for="move">What should Vireon do this month?</label>' +
