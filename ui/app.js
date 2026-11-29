@@ -251,7 +251,7 @@ function news(L) {
 /* ---------- running a month ---------- */
 const DM_STEPS = [
   ['Firm moves', '3 firms in parallel', 4.5], ['Rater DC', 'scores how hard each move is', 5], ['d20 roll', 'code, instant', 0],
-  ['Narrator', '3–6 possible stories', 16], ['Mapper', 'turns stories into changes', 14], ['Decision model', 'picks the story, prices set', 1]];
+  ['Narrator', '4 possible stories', 16], ['Mapper', 'turns stories into changes', 14], ['Decision model', 'picks the story, prices set', 1]];
 function stepOf(p) {
   if (!p || !p.active_stage) return 0;
   const ks = (p.events || []).map(e => e.k);
