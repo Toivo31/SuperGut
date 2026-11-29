@@ -1,6 +1,6 @@
 # Simulation backend: technical spec
 
-Snapshot of the live doc (https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg), 2026-11-28, updated for code-side pricing and the dungeon master. The economics behind every choice is in [economic-model-design.md](economic-model-design.md).
+This repo file is the current version; the online doc (https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg) is an older snapshot. Checked against the code on 2026-11-29. The economics behind every choice is in [economic-model-design.md](economic-model-design.md).
 
 ## Brief
 
@@ -8,9 +8,9 @@ The backend runs the full monthly loop end to end: 3 identical firms, Nash price
 
 - **Code:** `sim-backend/` (Python 3, numpy, scipy, requests). Run `python run.py --rounds 3`.
 - **Price layer:** Bertrand-Nash with CES demand and an outside option, solved by iterated best responses. Calibrated to Vireon's equipment revenue (EUR 28.8M a month) and gross margin (31.6%).
-- **Strategy layer:** firm LLMs write free-text moves; a game-master LLM writes 3-6 scenarios; an evaluator LLM maps them to effects on x, stocks, the wildcard or exogenous variables. This legacy flow is the default.
-- **Dungeon master (DM), on by default since 2026-11-28 (`dm.enabled`):** firms add a budget, a narrator LLM tags each move's outcome, a mapper LLM names the inputs, and code prices every effect and sets the odds. Tier 1 (the live setup, `configs/dm_dynamics.json`) adds a rater LLM for the difficulty class, a precedent book, the d20 rulebook and an outside-event pool, and keeps the DM's odds out of the decision request. How it works now: [dm-overview.md](dm-overview.md). Original build spec: [dm-spec.md](dm-spec.md). Every setting: [config-reference.md](config-reference.md).
-- **Decision-model interface:** we send one JSON request per round (state + scenarios); the model returns scenario probabilities, and optionally x values. Schema 0.1 with the DM off, 0.2 (additive: code odds and priors) with it on. JSON Schemas are in `sim-backend/schemas/`.
+- **Strategy layer:** firm LLMs write free-text moves with a budget, and the dungeon master (below) turns them into scenarios and priced effects. The older flow (a game-master LLM writes 3-6 scenarios and an evaluator LLM maps them to effects) runs only with `dm.enabled: false`, and the engine warns when it does.
+- **Dungeon master (DM), on by default since 2026-11-28 (`dm.enabled`):** a rater LLM sets each move's difficulty class, code rolls a d20 per move, a narrator LLM writes 4 scenarios around the rolled outcomes, a mapper LLM names the inputs, and code prices every effect. Outside events come from a sourced pool. The live setup is `configs/dm_dynamics.json` (roll first, 4 scenarios), which the main UI uses; without it the code default is the earlier mode where the DC shapes the scenario mix (`dm.outcome_source: scenarios`, 3-6 scenarios). The DM's odds and rolls stay out of the decision request. How it works now: [dm-overview.md](dm-overview.md). Original build spec: [dm-spec.md](dm-spec.md). Every setting: [config-reference.md](config-reference.md).
+- **Decision-model interface:** we send one JSON request per round (state + scenarios); the model returns scenario probabilities, and optionally x values. Schema 0.1 with the DM off, 0.2 (additive: move aims, stakes and outcome tags) with it on; the DM's odds, rolls and priors are left out while the rater is on. JSON Schemas are in `sim-backend/schemas/`.
 - **Output:** clean JSON per round plus a summary time series, ready for the demo page.
 
 ## Decision model interface
@@ -56,7 +56,7 @@ Each effect is `{firm_id, market_id, target, op, value, note}`, with op `add` or
 7. Decision model: probabilities.
 8. Apply effects (code): sample or EV, then recompute x. Next month starts at step 1.
 
-With the DM on, steps 4-6 become: firm LLMs give a move and a budget; code normalises the budgets; the narrator LLM writes 3-6 scenarios with outcome tags; code runs the die check; the mapper LLM names the inputs; code prices the aims, computes coverage, odds, resized funded effects and (rater off) a prior per scenario. With tier 1 on, a rater sets each move's DC before the narrator writes, code draws outside events from the pool, and the DC sets how many of the 6 scenarios show each move working. Steps 1-3, 7 and 8 do not change.
+Steps 4-6 above are the old flow (`dm.enabled: false`). With the DM on (the default), they become: code draws outside events from the pool; firm LLMs give a move and a budget; code normalises the budgets; the rater LLM sets each move's DC; in the live setup code rolls a d20 per move and the narrator LLM writes 4 scenarios around those outcomes (in `scenarios` mode the DC instead sets how many scenarios show each move working); code runs the die check; the mapper LLM names the inputs; code prices the aims and resizes the funded, side and interaction effects. Steps 1-3, 7 and 8 do not change. Details: [dm-overview.md](dm-overview.md).
 
 Effects chosen in step 8 land in the next month: one-off money is paid then, x modifiers hold from then on, and investments enter the stock pipelines. The engine is `sim/engine.py`, and `Simulation.step()` runs one month.
 
@@ -98,7 +98,7 @@ Stocks update each month after profits; x is then recomputed from the stocks, an
 
 ## Strategy layer
 
-In the legacy flow each round makes 5 LLM calls: 3 firms in parallel, then the generator, then the evaluator. The DM flow also makes 5 (firms, narrator, mapper), plus at most one narrator re-ask. All go to OpenRouter's `mistralai/mistral-nemo` ($0.03 per million tokens) in JSON mode (`sim/agents.py`, `sim/llm.py`).
+The DM flow makes 6 LLM calls a round: 3 firms in parallel, then the rater, the narrator and the mapper, plus at most one narrator re-ask and an occasional blind rater re-check. The old flow makes 5 (firms, generator, evaluator). All go through OpenRouter in JSON mode (`sim/agents.py`, `sim/llm.py`). Firms use `llm.model` (default `anthropic/claude-haiku-5.5`); DM roles use `openai/gpt-4o-mini` unless a judge model is chosen (`llm.judge_model`; the main UI's picker defaults to Claude Haiku 5.5). A round costs about $0.002 to $0.003. Measured round time is about 40 s, mostly the narrator and mapper.
 
 | Role | Sees | Returns |
 | --- | --- | --- |
@@ -114,15 +114,15 @@ In the legacy flow each round makes 5 LLM calls: 3 firms in parallel, then the g
 - **Exogenous, permanent:** `expenditure`, `growth_pct_yr`, `input_cost_index`, `tariff_pct` (per firm), `interest_rate_pct_yr`, `outside_option_weight`, `fx_usd_per_eur`. Each change is written to a separate `exogenous_log`.
 - **Validation:** unknown targets and bad values are rejected and logged per scenario. `mul` is clipped to 0.5-2.0, one investment to 2 months of revenue, and wildcard money to 12 months of revenue (about EUR 345M). A wildcard must name a concrete cause in its note; luck words such as "windfall" are rejected. The prompt tells the evaluator that capacity or R&D build-ups must go through priced investments, not free multipliers; code does not check this in the legacy flow (the DM flow resizes funded effects itself). A `firm_id` of "all" expands to every firm.
 - **Wildcard share:** for each scenario and firm, |one-off money| / (|money| + |profit change from x and exogenous effects|), from a one-round counterfactual solve. It is logged in `impact_preview`.
-- **Failures:** an invalid LLM reply is retried once with the error, then replaced by a logged fallback (status-quo move, status-quo scenarios, or no effects). A run stops at $0.10 of LLM spend.
+- **Failures:** an invalid LLM reply is retried once with the error, then replaced by a logged fallback (status-quo move, status-quo scenarios, or no effects). A run stops at $0.50 of LLM spend (`llm.budget_usd_per_run`).
 - **EV mode:** each effect is weighted by its probability (mul: 1 + p(v-1); add: p·v). All current targets are continuous, so EV applies to all of them.
 
 **Dungeon-master pricing (DM flow, `sim/dm.py`, `sim/yardstick.py`, `sim/rulebook.py`, `sim/rater.py`).** The rule is "price the effects, not the moves". Code holds every number; the LLMs narrate and classify.
 
 - **List prices** per input are derived from the stock laws where they exist: capacity about EUR 2.0M per +1% (6 months of unit cost per unit), appeal via R&D about EUR 13M per +1% at the base knowledge stock. Marginal cost (EUR 4.1M per -1%), fixed cost (2.45M per -1%), customer base (3.2M per +1%) and market access (k = EUR 60M in k ln((1-n0)/(1-n1))) are set parameters. The firm prompt shows these prices.
-- **Odds (`odds_model: logistic`, the Slice 1 default):** coverage = budget ÷ list cost of the aim; z = ln(min(coverage, 4)) + stock modifiers − difficulty + logistic noise, cut at −1, 0 and +1 into failure, partial, success with extra cost and success. Stock modifiers: proficiency +0.4, knowledge or customer base against rivals (weight 0.5, clipped ±1), growth above 20%/yr and spending beyond headroom count against.
-- **Effects:** funded lines are resized to the allotment (full in either success, plus a drawn overrun in a success with extra cost; half in a partial; 10% of the budget in a failure) and booked through the capacity and knowledge pipelines or as scheduled modifiers after the input's lag. External lines are capped at 10% per input. The budget is paid next month in every outcome.
-- **Odds (`odds_model: d20`, the live setup):** d20 + modifier against the rater's DC (routine 10 to near impossible 30); meet it = success, miss by 1-2 = success at a cost, 3-4 = partial, 5+ = failure. Numbers in `sim/data/dm_params.json`; see [dm-overview.md](dm-overview.md) step 9.
+- **Odds (`odds_model: logistic`, the Slice 1 curve, no longer the default):** coverage = budget ÷ list cost of the aim; z = ln(min(coverage, 4)) + stock modifiers − difficulty + logistic noise, cut at −1, 0 and +1 into failure, partial, success with extra cost and success. Stock modifiers: proficiency +0.4, knowledge or customer base against rivals (weight 0.5, clipped ±1), growth above 20%/yr and spending beyond headroom count against.
+- **Effects:** funded lines are resized to the allotment (full in either success, plus a drawn overrun in a success with extra cost; half in a partial; 10% of the budget in a failure) and booked through the capacity and knowledge pipelines or as scheduled modifiers after the input's lag. Side consequences of a firm's own move are capped at +2% (lucky) and -5% (bad). Hits from another firm's move are kept only for firms whose moves chase the same input that month, at most 5% (`dm.external_rule: collision`; 10% under `free`). The budget is paid next month in every outcome.
+- **Odds (`odds_model: d20`, the default):** d20 + modifier against the rater's DC (routine 10 to near impossible 30); meet it = success, miss by 1-2 = success at a cost, 3-4 = partial, 5+ = failure. In the live setup code actually rolls this check for each move (`dm.outcome_source: d20`). Numbers in `sim/data/dm_params.json`; see [dm-overview.md](dm-overview.md).
 - **Priors (rater off only):** each scenario's code prior matches every move's band odds across the scenario set (iterative proportional fitting).
 - **Rater off:** every move that needs a roll is "standard" and in the firm's domain. `x_override` is ignored with the DM on.
 

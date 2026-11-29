@@ -3,14 +3,14 @@
 **In brief.** Every setting the backend reads, with its default and its source. It is meant for the UI builder and the decision-model builder, so neither has to read `config.py`. There are three places settings live:
 
 1. **`sim-backend/sim/config.py`** (`DEFAULT_CONFIG`): the defaults below. Override any key with a JSON file (`python run.py --config my.json`), or with `"config": {...}` in `POST /runs` (see [control-protocol.md](control-protocol.md)). Overrides are deep-merged, so a file needs only the keys it changes.
-2. **`sim-backend/configs/`**: ready-made override files. `dm_dynamics.json` is the live dungeon-master setup: `dm.enabled`, `dm.odds_model: "d20"`, `dm.dynamics.rater` and `dm.dynamics.events` all on. Since 2026-11-28 these are also the defaults, so the file only pins them.
+2. **`sim-backend/configs/`**: ready-made override files. `dm_dynamics.json` is the live dungeon-master setup, used by the main UI (`market_server.py`): the DM defaults plus `dm.outcome_source: "d20"` (roll first) and exactly 4 scenarios (`strategy.n_scenarios_min` and `max` = 4).
 
 **Models.** `llm.model` defaults to `anthropic/claude-haiku-5.5` (fast, about $0.003 a round). `llm.firm_model` sets the firm agents and `llm.judge_model` sets the judge (scenario writer, evaluator, every DM role and the briefing). Both override `llm.role_models`. CLI: `--firm-model`, `--judge-model`.
 3. **`sim-backend/sim/data/`**: the DM's data files, which are read when the DM is on.
    - `dm_params.json` is the parameter registry for the DM dynamics. Every value has a `label` (S sourced, S-dir sourced direction only, U unverified lead, D design value) and a `source`, and `tests/test_dynamics.py` fails on an unlabelled entry. Each run copies the entries it read to `export/parameters_used.json`.
    - `reference_moves.csv` holds the 24 human-levelled anchor moves that seed the precedent book.
 
-Every run writes its full resolved configuration to `export/config.json`, with the API key redacted. The tables below are generated from the code on main (2026-11-28). Comments in quotes are from the code.
+Every run writes its full resolved configuration to `export/config.json`, with the API key redacted. The tables below were checked against the code on 2026-11-29. Comments in quotes are from the code.
 
 ## 1. `DEFAULT_CONFIG` (sim/config.py)
 
@@ -101,8 +101,8 @@ Every run writes its full resolved configuration to `export/config.json`, with t
 | Key | Default | Meaning and source |
 | --- | --- | --- |
 | `strategy.discount_rate_yr` | `0.08` | Tuomas: parameter, arbitrary start 8% |
-| `strategy.n_scenarios_min` | `3` | Fewest scenarios per round (with the rater on, the DM writes exactly 6) |
-| `strategy.n_scenarios_max` | `6` | Most scenarios per round |
+| `strategy.n_scenarios_min` | `3` | Fewest scenarios per round (`dm_dynamics.json` sets 4) |
+| `strategy.n_scenarios_max` | `6` | Most scenarios per round (`dm_dynamics.json` sets 4) |
 | `strategy.apply_mode` | `"sample"` | "sample" one scenario, or "ev" (continuous effects only) |
 | `strategy.decision_model_enabled` | `true` | False = skip the decision model, use the fallback every round |
 | `strategy.decision_model` | `"uniform"` | "uniform" \| "random" \| "http" \| "python:module:ClassName" |
@@ -158,12 +158,18 @@ Every run writes its full resolved configuration to `export/config.json`, with t
 | `dm.lags_rounds.customer_base` | `1` | spec ranges, lower ends; capacity/appeal = engine |
 | `dm.max_reasks` | `1` | How often the narrator is asked again when the coverage rules fail, before the template fill |
 | `dm.external_targets` | `["marginal_cost", "appeal", "capacity", "market_access", ...` | Inputs an outside (unfunded) scenario line may move |
-| `dm.external_max_pct` | `10` | decided: an outside event moves one input by at most 10% |
+| `dm.external_max_pct` | `10` | Cap on an outside line under `external_rule: free` |
+| `dm.external_rule` | `"collision"` | Invented outside hits: `collision` keeps them only for firms whose moves chase the same input this month, on that input; `pool_only` drops them all; `free` is the old rule (any firm, up to `external_max_pct`) |
+| `dm.collision_max_pct` | `5` | Cap per line under `collision` |
+| `dm.outcome_source` | `"scenarios"` | `scenarios`: the DC shapes the scenario mix (tier 1). `d20` (set in `dm_dynamics.json`): code rolls each move first and the narrator writes what follows. The third value asks the decision model's `roll_outcomes(request)` and falls back to d20 |
+| `dm.side_downside` | `true` | Roll first: a firm's own move can also have a small bad side effect |
+| `dm.side_cost_max_pct` | `5` | Cap on that bad side effect, in % |
+| `dm.serendipity_max_pct` | `2` | Cap on a lucky side gain from a firm's own move, in % |
 | `dm.recent_external_rounds` | `2` | Outside event types used in this many recent rounds are discouraged, for variety |
 | `dm.decision_model_when_uniform` | `"prior"` | With the DM on, a `uniform` decision model or fallback is replaced by this. `prior` uses code priors; with the rater on the request carries no priors, so it picks uniformly |
-| `dm.odds_model` | `"logistic"` | `logistic` (Slice 1 bands) or `d20` (D&D check: DC ladder, d20 + modifier, degrees of success; `sim/rulebook.py`, numbers in `dm_params.json`). The live DM config uses `d20` |
-| `dm.dynamics.rater` | `false` | rater LLM: level + bounded price multiplier, precedent book |
-| `dm.dynamics.events` | `false` | outside events drawn in code from a written pool (`sim/events.py`, numbers in `dm_params.json`) |
+| `dm.odds_model` | `"d20"` | `d20` (the default since 2026-11-28: D&D check, DC ladder, d20 + modifier, degrees of success; `sim/rulebook.py`, numbers in `dm_params.json`) or `logistic` (the Slice 1 bands) |
+| `dm.dynamics.rater` | `true` | rater LLM: level + bounded price multiplier, precedent book |
+| `dm.dynamics.events` | `true` | outside events drawn in code from a written pool (`sim/events.py`, numbers in `dm_params.json`) |
 
 ### `llm`
 
@@ -171,15 +177,17 @@ Every run writes its full resolved configuration to `export/config.json`, with t
 | --- | --- | --- |
 | `llm.provider` | `"openrouter"` | Only `openrouter` is supported |
 | `llm.base_url` | `"https://openrouter.ai/api/v1/chat/completions"` | Chat-completions endpoint |
-| `llm.model` | `"mistralai/mistral-nemo"` | cheapest reliable paid model found, $0.03/M tokens |
-| `llm.role_models.dm_` | `"openai/gpt-4o-mini"` | role prefix -> model, longest prefix wins. DM roles on 4o-mini: nemo failed criterion 3 (84% vs 95%) |
+| `llm.model` | `"anthropic/claude-haiku-5.5"` | fast and cheap ($0.10/$0.50 per M tokens, about $0.002 a round); was mistral-nemo |
+| `llm.firm_model` | `null` | Optional model for the firm agents (role `firm:`); overrides `role_models`. CLI `--firm-model` |
+| `llm.judge_model` | `null` | Optional model for the judge roles (generator, evaluator, every DM role, briefing); overrides `role_models`. CLI `--judge-model`. The main UI's picker defaults to Claude Haiku 5.5 |
+| `llm.role_models.dm_` | `"openai/gpt-4o-mini"` | role prefix -> model, longest prefix wins. DM roles run on 4o-mini unless `llm.judge_model` is set |
 | `llm.api_key` | `null` | from env OPENROUTER_API_KEY or the git-ignored file .openrouter_key |
 | `llm.temperature` | `0.7` | Sampling temperature for all roles |
 | `llm.max_tokens` | `900` | Reply length cap per call |
 | `llm.timeout_s` | `60` | Per-call timeout in seconds |
 | `llm.retries` | `1` | Retries per failed call, with backoff |
 | `llm.prompt_cache` | `true` | Claude system-prefix cache breakpoint and stable OpenRouter routing; other models keep implicit provider caching |
-| `llm.budget_usd_per_run` | `0.1` | hard stop; key has a $2 limit |
+| `llm.budget_usd_per_run` | `0.5` | hard stop per run, in USD |
 | `llm.mock` | `false` | True = canned outputs, no network, no cost |
 
 ### `control`
@@ -263,7 +271,7 @@ All run from `sim-backend/`.
 | `ctl.py <run_dir>` | `status`, `list`, `view`, `pause [--at]`, `resume`, `move <firm> <text> [--budget EUR M] [--rationale] [--round] [--at moves\|review]`, `shock <target> <set\|add\|mul> <value> [--firm] [--market] [--duration rounds] [--headline] [--note] [--round] [--at]` | Human controls from the shell. `--duration` applies to exogenous targets only. Stop and cancel are API or control-file actions ([control-protocol.md](control-protocol.md) section 13) |
 | `calibrate.py` | `--data-dir` (or `VIREON_DATA_DIR`), `--out`, `--bootstrap N`, `--fit-rho`, `--fx-exposure`, `--price-lag` (months, default 1), `--no-sensitivity` | Optional strategy-off calibration ([calibration.md](calibration.md)) |
 | `sanity_checks.py` | none | Single-shock table and tariff pass-through |
-| `tools/verify_calm.py` | `--mock` or `--url` or `--run`, `--rounds`, `--dm`, `--out`, `--token-limit` (2048 for the base-30m head, 8192 for the ANLI preview) | Checks the CALM scorer hookup ([project-calm.md](project-calm.md)) |
+| `tools/verify_calm.py` | `--mock` or `--url` or `--run`, `--rounds`, `--dm`, `--out`, `--token-limit` (default 1536, the current CALM release's limit) | Checks the CALM scorer hookup ([project-calm.md](project-calm.md)) |
 | `tools/eval_dm.py` | `--repeats`, `--mock`, `--limit N` (first N situations), `--resume`, `--model`, `--workers`, `--out`, `--report`, `--live-run` | DM test harness ([dm-results.md](dm-results.md)) |
 | `tools/dm_label_tools.py` | `kappa <csv> [--rater]`, `stories <run> [--n] [--seed] [--out]`, `plaus <csv> [--judge]` | Human-label tools for the anchor moves and story plausibility |
 | `tools/render_llm_log.py <run>` | none | Readable log of every LLM call |

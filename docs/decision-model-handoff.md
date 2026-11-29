@@ -1,12 +1,12 @@
 # Decision model handoff: inputs, outputs and integration
 
-> **Current setup (2026-11-28, DM tier 1 merged).** The live demo runs the DM with the rater on (`sim-backend/configs/dm_dynamics.json`). In that mode the request does **not** carry the DM's difficulty, odds, coverage or code priors. Estimating how likely each scenario is belongs to the decision model alone. The DM's own view is kept in `export/ratings.json` for the audit. The fields marked *rater off only* below appear only with `dm.enabled` on and `dm.dynamics.rater` off. See [dm-overview.md](dm-overview.md).
+> **Current setup (checked 2026-11-29).** The main UI and the live demo run `sim-backend/configs/dm_dynamics.json`: the DM with the rater on, **roll first** and **4 scenarios** a month. Code rolls a d20 for each move before the stories are written, so every scenario carries the same outcome tag for a given firm. The 4 scenarios differ in what happens next (collisions, rival reactions, a tail event, side consequences). The request does **not** carry the DM's difficulty, odds, roll, coverage or code priors. Estimating how likely each scenario is belongs to the decision model alone. The DM's own view is kept in `export/ratings.json` for the audit. The fields marked *rater off only* below appear only with `dm.enabled` on and `dm.dynamics.rater` off. See [dm-overview.md](dm-overview.md).
 
 Snapshot of the online doc https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf (2026-11-28, updated for the dungeon-master design, schema 0.2). This repo copy is the current version; the online doc may lag behind. Related: [technical-spec.md](technical-spec.md), [output-protocol.md](output-protocol.md), [dm-spec.md](dm-spec.md).
 
 ## Brief
 
-The decision model is one function: it receives a JSON object describing this month's market, the firms' moves and 3 to 6 possible scenarios for next month, and returns a probability for each scenario. The simulation then draws one scenario with those odds (or, in expected-value mode, blends them) and applies its effects. Nothing else is required.
+The decision model is one function: it receives a JSON object describing this month's market, the firms' moves and the possible scenarios for next month, and returns a probability for each scenario (4 in the live setup, 3 to 6 in other configs). The simulation then draws one scenario with those odds (or, in expected-value mode, blends them) and applies its effects. Nothing else is required.
 
 - **Write:** a class with `evaluate(request) -> response`, or an HTTP endpoint that accepts the request as a POST body and returns the response.
 - **Return:** `probabilities` keyed by every `scenario_id` in the request, each 0 or more; renormalised if they do not sum to 1.
@@ -15,7 +15,7 @@ The decision model is one function: it receives a JSON object describing this mo
 - **Switch:** `decision_model_enabled` turns the model on or off without touching anything else.
 - **What changes with the dungeon master (DM):** with `dm.enabled` on, the request becomes schema **0.2**. Every field of 0.1 stays. New fields describe each move (a neutral paraphrase, its aim, its list value, the allotment a success delivers, the budget and the firm's headroom) and each scenario's outcome tags and effect lines. The response format does not change. With the rater on (the live setup), that is all you get. With the rater off, the request also carries the code's own view: difficulty, coverage, band odds and a **code prior** per scenario.
 
-**Status.** All of this is on main. Since 2026-11-28 the default config has the DM on with the rater (schema 0.2); `dm.enabled: false` gives the legacy schema 0.1. The demo config `configs/dm_dynamics.json` turns the DM and its rater on (schema 0.2 without code odds or priors). Fields marked **0.2** below exist only when `dm.enabled` is true.
+**Status.** Since 2026-11-28 the default config has the DM on with the rater (schema 0.2, without code odds or priors); `dm.enabled: false` gives the legacy schema 0.1. `configs/dm_dynamics.json` adds roll first and 4 scenarios. Project CALM's bridge trims the state to fit its 1,536-token input ([project-calm.md](project-calm.md)). Fields marked **0.2** below exist only when `dm.enabled` is true.
 
 Schemas: `sim-backend/schemas/decision_request.schema.json`, `decision_response.schema.json`. Interface code: `sim-backend/sim/decision.py`.
 
@@ -32,7 +32,7 @@ One round is one month. The model is called once per round, at step 7:
 
 With the DM on (schema 0.2), steps 5-6 are instead:
 
-5. Code reads each move's budget, caps it at cash, and marks small moves (under EUR 0.5M, or holding course) as **no roll**. The narrator LLM writes 3 to 6 scenarios. Each scenario tags every roll move as `success`, `success_with_cost`, `partial` or `failure`. A code **die check** makes sure every roll move can fail and can succeed. It also requires one outside or rival-driven scenario and exactly one quiet scenario. It allows one re-ask, then fills any gap from code templates.
+5. Code reads each move's budget, caps it at cash, and marks small moves (under EUR 0.5M, or holding course) as **no roll**. The rater LLM sets each move's difficulty. In the live setup code then rolls a d20 for each move, and the narrator LLM writes 4 scenarios around those fixed outcomes: one quiet, one with an outside or rival driver, at least one tail event. Each scenario tags every roll move as `success`, `success_with_cost`, `partial` or `failure` (with roll first, the rolled tag in every scenario). A code **die check** enforces these rules. It allows one re-ask, then repairs the set from code templates. (In `scenarios` mode there is no roll: the tags vary across scenarios and the DC sets how many show each move working.)
 6. The mapper LLM names which inputs each scenario changes, choosing sizes from a fixed scale. Code prices the move's aim at list price. It computes coverage (budget ÷ list budget) and the four band odds, then resizes every funded effect to what the money buys. It turns the odds into a **code prior** per scenario, runs ledger checks and computes the impact preview. No generative LLM sets an odd, a euro amount or a price; your decision model gives the final probabilities.
 7. **Decision model: request in, probabilities out.** The request is saved as `runs/<run_id>/decision_round_NNN_request.json`.
 8. Code draws one scenario with those probabilities (seeded) or blends all of them (`ev` mode), applies its effects for next month, and applies any `x_override`.
@@ -85,7 +85,7 @@ About 14 KB per round with 3 firms and 5 scenarios. Money is EUR million per mon
 | `state.firms[f]` | `cash`, `stocks`, `x` (marginal_cost, appeal, capacity, market_access, fixed_cost, wildcard), `last_profit`, `utilisation`, `profit_breakdown`, `npv_to_date` |
 | `state.parameters` | `sigma` (~3.3), `discount_rate_yr` (0.08), `round_length` |
 | `strategic_moves[f]` | `move`, `rationale`; from prompt v1 also `budget_eur_m`, `diagnosis`, `main_risk` |
-| `scenarios[]` | 3-6 scenarios, below |
+| `scenarios[]` | 4 scenarios in the live setup (3-6 otherwise), below |
 
 | Scenario field | Meaning |
 | --- | --- |
@@ -116,12 +116,13 @@ All additive: a 0.1 model keeps working if it ignores them. `schema_version` is 
 | `scenarios[].tags` | Outcome tag per roll move in this scenario |
 | `scenarios[].code_prior` *(rater off only)* | Code probability of the scenario, matching each move's band odds across the set; sums to 1. With the rater off, start from this |
 | `scenarios[].cause`, `driver`, `event_type`, `mechanism` | Narrator fields. `driver` is `moves`, `rival_reaction`, `outside_event` or `none` (the quiet scenario) |
-| `scenarios[].lines` | Effect lines: funded lines (`kind: funded`, `tag`, `share`, `eur_m` actually delivered) and external lines (`kind: external`, `size_pct`) |
+| `scenarios[].lines` | Effect lines: funded lines (`kind: funded`, `tag`, `share`, `eur_m` actually delivered, `pct_equiv`, `lag_months`), side lines for a firm's own move and external lines (`size_pct`, `effect_class`: `serendipity` at most +2%, `side_cost` at most -5%, `interaction` at most 5%) |
+| `scenarios[].tail` | `negative`, `positive` or `none`. At least one non-quiet scenario is a tail event; the label changes no numbers |
 | `scenarios[].effects[]` | As in 0.1, plus two targets: `dm_funded` (EUR M of list value turned into stock or input changes by the engine) and `dm_cash` (the budget, plus any overrun, paid next month) |
 | `scenarios[].overrun[f]` | In `success_with_cost`: drawn overrun multiplier and extra EUR M |
 | `scenarios[].source` | `narrator` or `template` (filled by code after a failed die check) |
 
-**What your model should do with 0.2.** *Rater on (the live setup):* you are the only judge of likelihood. Use the narrative, the outcome tags, the stakes (aim, allotment, budget against headroom) and the impact previews. The DM shaped the scenario mix by difficulty (for example, 4 of 6 scenarios show a standard move working), so equal odds is a reasonable baseline. *Rater off:* the code prior already holds the rulebook (difficulty, funding and stocks), and returning it is a good default when you have no view. In either mode, probabilities far from the baseline are allowed, but they change how often moves succeed, and the run report checks outcomes against the DM's odds.
+**What your model should do with 0.2.** *Rater on, roll first (the live setup):* the dice have already decided each move's own outcome, and you judge which of the 4 follow-on stories is most likely: the narratives, the side and interaction effects, the tail label and the impact previews. Equal odds is a reasonable baseline. A tail event is meant to be unlikely. *Rater on, `scenarios` mode:* you are the only judge of likelihood, and the DM shaped the scenario mix by difficulty (for example, 4 of 6 scenarios show a standard move working), so equal odds is again a baseline. *Rater off:* the code prior already holds the rulebook (difficulty, funding and stocks), and returning it is a good default when you have no view. In either mode, probabilities far from the baseline are allowed, but they change how often moves succeed, and the run report checks outcomes against the DM's odds.
 
 **`x_override` with the DM on** is ignored and logged, because it would create effects nobody paid for.
 

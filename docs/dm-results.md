@@ -1,6 +1,6 @@
 # DM Slice 1: results
 
-> **Historical (2026-11-28).** These are the Slice 1 results, with no rater and logistic odds. Tier 1 (rater, d20 rulebook, event pool; PR #14) has since changed how scenarios are drawn and removed the code priors from the decision request, so the criterion 9 gap below came from the old stand-in prior. Current design: [dm-overview.md](dm-overview.md).
+> **Historical (2026-11-28).** The live DM now rolls each move's outcome first and writes 4 scenarios ([dm-overview.md](dm-overview.md)). These are the Slice 1 results, with no rater and logistic odds. Tier 1 (rater, d20 rulebook, event pool; PR #14) has since changed how scenarios are drawn and removed the code priors from the decision request, so the criterion 9 gap below came from the old stand-in prior. Current design: [dm-overview.md](dm-overview.md).
 
 **Brief.** Slice 1 of the DM spec ([dm-spec.md](dm-spec.md), section 11) is built behind `dm.enabled` (default `false`), so the legacy flow, existing runs and the demo export don't change. Code sets every price, euro amount and odds. The LLMs write the stories and map them to inputs.
 

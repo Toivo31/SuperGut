@@ -104,7 +104,7 @@ Market-wide variables are one record per market, whatever `firm_id` a shock name
 | `fixed_cost` | Monthly overhead, EUR M | 11.87 | Set to give a 10% operating margin | Profit only, not prices | Scenario or DM effect (12-month lag); manual shock |
 | `wildcard` | One-off money with a named cause, EUR M | 0 | One-offs only (since 2026-11-29; service income about 7.2 and interest on cash are booked as `other_income` in profit) | Profit only | Named one-offs, capped at 12 months of revenue (about EUR 345M); manual shock |
 
-Multiplicative effects on one input in one round are clipped together to 0.5× to 2×. With the DM on, an outside (unfunded) scenario line moves one input by at most 10%.
+Multiplicative effects on one input in one round are clipped together to 0.5× to 2×. With the DM on, unfunded scenario lines are small: a lucky side consequence of a firm's own move at most +2%, a bad one at most −5%, and a hit from another firm's colliding move at most 5% (10% only under `dm.external_rule: free`).
 
 ## 4. Stocks (per firm)
 
@@ -123,7 +123,7 @@ Multiplicative effects on one input in one round are clipped together to 0.5× t
 | Share s, quantity q | CES share of market spending; units | 5%, 19.70 | `timeseries` |
 | Utilisation u | q / K | 60% | `timeseries`; raises disruption odds above 90% |
 | Gross profit | Revenue minus variable cost | EUR 9.11M | `timeseries` |
-| Profit | Gross profit − fixed cost + wildcard | about EUR 4.7M (9.11 − 11.87 + 7.16 service + 0.33 interest) | `timeseries`, then cash |
+| Profit | Gross profit − fixed cost + other income (service, interest) + wildcard (one-offs) | about EUR 4.7M (9.11 − 11.87 + 7.16 service + 0.33 interest) | `timeseries`, then cash |
 | NPV | Profit discounted at 8%/yr (`strategy.discount_rate_yr`) | | `manifest.final_npv`; impact previews over 120 months |
 
 Calibrated constants: σ = 3.32 (from the 31.6% equipment margin), c0 = 1.0, appeal0 = 1.0, access0 = 0.9, R0 = 97.9, B0 = 1,279, F0 = 11.87, service rate 0.0056. Each run records them in `manifest.calibration` and `calibration.json`.
@@ -134,15 +134,18 @@ The path from a move to an effect:
 
 1. A firm (LLM or human) writes a free-text move with a budget.
 2. The DM rates the move's difficulty class (DC: routine 10, standard 15, hard 20, very hard 25, near impossible 30).
-3. The narrator writes 6 scenarios. The DC sets how many of them show the move working: d20 chance × 6.
-4. Code prices what the move aims for at list price.
-5. The decision model gives each scenario a probability, and code samples one.
-6. The chosen scenario's effects enter x or the stocks through the lags above.
+3. Code rolls a d20 + modifier against the DC: success, success at a cost, partial or failure (the live setup, `dm.outcome_source: d20`).
+4. The narrator writes 4 scenarios around those outcomes: one quiet, one with an outside or rival driver, at least one tail event. They differ only in consequences.
+5. Code prices what the move delivers at list price, plus capped side and interaction effects.
+6. The decision model gives each scenario a probability, and code samples one.
+7. The chosen scenario's effects enter x or the stocks through the lags above.
+
+In `dm.outcome_source: scenarios` mode (the code default without `configs/dm_dynamics.json`) there is no roll: the DC sets how many scenarios show each move working, and the pick decides the outcome.
 
 | Variable | Default | Where set | Role |
 | --- | --- | --- | --- |
 | List prices | +1% capacity about EUR 2.0M; +1% appeal about EUR 13M via R&D; −1% marginal cost 4.1M; −1% fixed cost 2.45M; +1% customer base 3.2M; access k = 60M | `dm.list_price`, engine stock laws ([dm-yardstick.md](dm-yardstick.md)) | Converts a budget into an allotment |
-| d20 check | Modifier +4, plus 5 points per logit of ln(max(coverage, 1)) + stock terms; meet the DC = success; miss by 1-2 = success at a cost; 3-4 = partial; 5+ = failure | `sim/data/dm_params.json` (`dc_table`, `base_modifier`, `points_per_logit`, margins) | The DM's odds: shape the scenario mix and the stakes, kept in `ratings.json` |
+| d20 check | Modifier +4, plus 5 points per logit of ln(max(coverage, 1)) + stock terms; meet the DC = success; miss by 1-2 = success at a cost; 3-4 = partial; 5+ = failure | `sim/data/dm_params.json` (`dc_table`, `base_modifier`, `points_per_logit`, margins) | The odds of the roll (in `scenarios` mode: the scenario mix) and the stakes, kept in `ratings.json` |
 | Payout | Partial delivers 0.5 of the allotment; failure delivers 0.1 of the budget; overruns are lognormal (plant) or Pareto (novel) | `dm.*` in `config.py` | Money is conserved on average |
 | Rater multiplier | Menu 0.33× to 3×, bounded to ± ln 3 (narrower once a move type has 3 precedents), with a joint cap of 1.5 logits | `dm_params.json` | Moves the list price |
 | Precedent book | Half-life 24 months, top 4 shown, 10% blind re-pricing, 24 anchor moves | `dm_params.json`, `sim/data/reference_moves.csv` | Consistency across rounds |
@@ -164,7 +167,7 @@ Labels: S sourced, S-dir sourced direction only, U unverified lead, D design val
 
 | Source | Exogenous | x inputs | Stocks | Money |
 | --- | --- | --- | --- | --- |
-| Firm move → DM → chosen scenario | No (outside lines cannot target exogenous variables) | Funded lines (lagged) and outside lines (capped at 10%) | Through funded capacity, appeal or cost, and customer base | The budget is paid next month |
+| Firm move → DM → chosen scenario | No (outside lines cannot target exogenous variables) | Funded lines (lagged), side lines (+2% / −5%) and collision lines (5%) | Through funded capacity, appeal or cost, and customer base | The budget is paid next month |
 | Legacy flow (DM off) → evaluator → chosen scenario | Yes (all exogenous targets) | Yes, clipped to 0.5× to 2× | `invest_*`, `customer_base` | Wildcard |
 | Event pool | Tariff (all firms, or one firm via an AD duty) | Capacity and cost (disruption) | No | No |
 | Manual shock (`ctl.py shock`, `POST /shocks`) | `tariff_pct`, `input_cost_index`, `fx_usd_per_eur`, `interest_rate_pct_yr`, `growth_pct_yr`, `expenditure`; unlimited; optional duration | Labelled firm-input shocks, permanent | No | Wildcard (keeps its cap) |

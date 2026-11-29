@@ -1,6 +1,6 @@
 # Hooking the live simulation up to the demo UI
 
-For the person building the demo page. It shows how to start a live run, attach the UI, pause it, enter a firm's move or an outside shock, and draw the results. Field-level detail lives in two specs: [control-protocol.md](control-protocol.md) (steering a run) and [output-protocol.md](output-protocol.md) (what a run writes).
+For anyone building a UI on the backend's control API. The main UI (`MarketSimulation.html`) does not use this: it runs through `market_server.py`, which wraps the engine directly ([market-dashboard.md](market-dashboard.md)). Project CALM also defaults to port 8765, so pick another port for `serve.py` when both run. It shows how to start a live run, attach the UI, pause it, enter a firm's move or an outside shock, and draw the results. Field-level detail lives in two specs: [control-protocol.md](control-protocol.md) (steering a run) and [output-protocol.md](output-protocol.md) (what a run writes).
 
 **In short:** run `python serve.py` next to the UI. The UI talks to one local HTTP API. `POST /runs` starts a run. `GET /runs/<id>/status` is polled once a second. `POST /pause`, `POST /moves`, `POST /shocks` and `POST /resume` steer it. All charts come from `GET /runs/<id>/export/<file>`. The UI never imports Python or touches the engine.
 

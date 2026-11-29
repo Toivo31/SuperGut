@@ -90,6 +90,7 @@ JSON: one entry per round: `{round, chosen_scenario, scenarios: [...]}`. Each sc
 - `probability` from the decision model, `chosen` (true for the applied one; null for every scenario in `ev` mode)
 - `impact_preview` per firm: `delta_npv_horizon` (EUR m change in discounted profit over `horizon_months`, 120 by default), `delta_profit_from_x` (EUR m per month), `one_off_money`
 - the DM narrator (dm.enabled) adds `driver` (moves | rival_reaction | outside_event | none, where none is the quiet scenario), `event_type`, `cause`, `mechanism` and an outcome tag per firm (success | success_with_cost | partial | failure). The legacy flow leaves these null.
+- with the DM, also `tail` (negative | positive | none; at least one non-quiet scenario is a tail), `lines` (the mapper's lines after code sizing, each with `effect_class`: individual, serendipity, side_cost, interaction or event), `overrun` (success at a cost only) and `source` (narrator | template). Each effect also carries `effect_class`, and funded effects carry `pct_equiv` (the % change, or access points, at list price; negative for a cost cut) and `lag_months`. In the live setup (roll first) every scenario carries the same outcome tag for a given firm. The roll itself (d20, modifier, DC, margin, outcome) is in the round record `runs/<id>/round_NNN.json` under `dm.moves[f].roll`, not in the export.
 
 CSV: one row per round × scenario with `title`, `driver`, `probability`, `chosen`, `n_effects`, `n_rejected`, `narrative`, `delta_npv_<firm>`.
 

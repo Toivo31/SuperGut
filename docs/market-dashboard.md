@@ -1,25 +1,30 @@
 # Market dashboard
 
-`market_server.py` serves two browser UIs for the same runs and connects each submitted move to the simulator in this checkout:
+`market_server.py` serves the main UI and the live simulation, and connects each submitted move to the simulator in this checkout. Checked against the code on 2026-11-29.
 
-- **The demo page** at <http://127.0.0.1:8766/> (`MarketSimulation.html`). One page, Market round: a short story about Vireon and the live simulation snippet in a window, with Full screen. The old Setup and Market model pages are gone from the menu; the round log (exports and LLM calls) is still at `/#brief`, linked from the sim's Analysis → Exports.
-- **The live simulation** at <http://127.0.0.1:8766/sim> (files in `ui/`). With `?embed=1`, as inside the demo page, it shows only a snippet in the Daylight theme: Vireon's four stocks and six inputs in a sidebar, a move box with a budget and Run month, and the live round as each step finishes. An Open full sim link at the top right opens the whole game at `/sim`.
+- **The main UI** at <http://127.0.0.1:8766/> (`MarketSimulation.html`, the legacy demo page). Its menu has four pages:
+  - **Market round**: a short story about Vireon with the live simulation snippet in a window (with Full screen). The snippet shows Vireon's four stocks and six inputs in a sidebar, a move box with Run month (every snippet move spends EUR 10M), a small auto-run control (N months, Stop), and the live round as each step finishes: firm decisions, dungeon master scenarios, decision model, optimise prices.
+  - **Market model**: the full round view. Firm LLMs choose the moves, and you can write Vireon's yourself. It shows the 4 scenarios, firm state, auto-run and shocks (details below).
+  - **Stories**: prerecorded stories.
+  - **Case study**: the Vireon case.
+  The round log (exports and LLM calls) is still at `/#brief`.
+- **The live simulation** at <http://127.0.0.1:8766/sim> (files in `ui/`). With `?embed=1` it is the snippet inside Market round. Without it, it opens the full war-room UI (below). The war-room redesign was abandoned on 2026-11-29 and is no longer developed; the main UI is the legacy page.
 
-The wrapper enables Project CALM as the scenario scorer; the separate CALM service must be running.
+The wrapper enables Project CALM as the decision model; the separate CALM service must be running.
 
-## The war-room UI
+## The full sim at /sim (abandoned war-room redesign)
 
-Each page has one job, and no action appears on two pages. Game-master controls live in a drawer on Command rather than on a page of their own:
+This view still works but is no longer developed. Each page has one job:
 
 | Page | What it is for |
 |---|---|
-| Command (default) | Play Vireon for one month. Your six inputs (read only) and what is coming up, the market map, your rivals and this month's news. The actions are **End month** and **Skip · hold course**; an empty move also holds course with a budget of 0. The **Game master** button pulls up a drawer over the map with four tabs: Rival moves (write a move for Firm 2 or Firm 3 instead of its AI), Shocks, Auto-run (separate from End month, with an optional fixed Vireon move) and Engine & status. Nothing is injected unless you add it there. |
-| Round report | Opens after every month: Moves, Rolls (DC, d20, odds), Scenarios (with the one that happened) and Effects. While a month runs it shows the dungeon master's six steps live. Analysis → History reopens it for any past month. |
-| Analysis | Read only: overview charts, firm comparison, a ledger per firm, history, market conditions, the event log, and exports (a link to the classic page). |
-| Setup | Settings for a new run, and the only place that starts one. |
-| Manual | One page per topic in four groups: Intro (the big picture and the oligopoly core), Rules and mechanics (a month step by step, budgets and odds, the ten numbers, the map, glossary), Technical (dungeon master, market engine, JEV, outside events, who decides what) and Economics (the full model with equations, calibration and references, in `ui/econ.js`). |
+| Command (default) | Play Vireon for one month: your six inputs, the market map, your rivals and this month's news. The actions are **End month** and **Skip · hold course**. A **Game master** drawer has four tabs: Rival moves (write a move for Firm 2 or Firm 3), Shocks, Auto-run and Engine & status. |
+| Round report | Opens after every month: Moves, Rolls (DC, d20, odds), Scenarios (with the one that happened) and Effects. While a month runs, it shows the steps live. |
+| Analysis | Read only: charts, firm comparison, a ledger per firm, history, market conditions, the event log and exports. |
+| Setup | Settings for a new run, and the only place in this view that starts one. |
+| Manual | Intro, rules and mechanics, technical pages (dungeon master, market engine, the decision model, outside events, who decides what) and economics (`ui/econ.js`). |
 
-The map has two views: **Territory** (an isometric grid where each firm's raised cluster, in its muted player colour, grows with market share, with a card per firm showing its six inputs as a radar and its four stocks as bars) and **Strategy space** (price against appeal × access, with equal-share lines).
+The map has two views: **Territory** (an isometric grid where each firm's cluster grows with market share) and **Strategy space** (price against appeal × access).
 
 **Themes.** Every colour, font, radius and shadow lives in `ui/theme.css` as a token inside a `[data-theme="…"]` block; components in `ui/app.css` and `ui/map.js` use only those tokens. To add a theme, copy a block, rename it, change the values and add it to `THEMES` in `ui/app.js`. The theme menu in the top bar switches between War room (default), Signal and Daylight. The variable definitions used by tooltips, dials, map cards and the Manual are in `ui/vars.js`. Colours follow one rule: each stock has its own colour (cash blue, knowledge violet, customers orange, plant green), and each input uses a shade of the stock that feeds it; the second input from the same stock is drawn hollow on the radar. The old `#gm` link opens the drawer on Command.
 
@@ -58,14 +63,14 @@ Open <http://127.0.0.1:8766/> and leave the server running while using the UI. T
 - **Restarts.** The run is checkpointed after every month, so a restarted server continues the same session.
 - **Warning.** If a run ever has the DM off, the round outcome shows a warning.
 
-## What the classic page shows and lets you do
+## What the Market model page shows and lets you do
 
 - **What happened to each firm's move.** At the top of each round result: did the move work (success, success at a cost, partial, failure), what it cost, the odds of full success, and the real change it buys (for example "Product appeal +3.4% from round 14"), plus any hit from another firm or an event.
 - **Scenario cards.** Each candidate scenario is a collapsed card with its probability, a one-line summary and an outcome badge per firm. Click it to open a full-width drawer with one column per firm: each funded change as now → after, % change and when it takes effect; the move cost as its own cash line; outside effects marked with their cause (a rival or an event); and the scenario's next-month profit change and long-run NPV. Funded lines show what the roll delivered, not the move's aim, so a failure reads as a failure.
 - **Firm state.** Pick a firm to see its inputs x (unit cost, appeal, capacity, market access, fixed cost, wildcard money, tariff) this month and next month, its stocks (capacity, knowledge, customer base, cash), this month's result, what is in the pipeline, the change since last round, market-wide variables and a per-round history.
 - **Auto-run.** Run 1 to 100 rounds where the agents decide for every firm, Vireon included. Stop ends the run after the current round. Live runs cost about $0.003 a round and take about a minute each with the DM.
 - **Shocks.** Queue a manual shock for the start of the next round: a tariff (one firm or all), the input-cost index, market size, growth, FX, the interest rate, a permanent change to one firm's input, or one-off money (capped, needs a headline). "Random shock" fills the form from a list of plausible shocks. Shocks go through the control protocol's validation (`sim/shocks.py`); the round result lists the shocks applied.
-- **Setup page** (`#setup`). Settings for the next new run, kept in the browser: the main run parameters, the outside-event pool (edit any probability or size, or switch an event off), the DM rulebook parameters, the full default config (read only) and a calibration toggle. Switching an event off sets its trigger odds to zero, so the other events keep their random numbers.
+- **Setup** (no longer in the menu). Settings for the next new run, kept in the browser, still apply to new runs: the main run parameters, the outside-event pool (edit any probability or size, or switch an event off), the DM rulebook parameters, the full default config (read only) and a calibration toggle. Switching an event off sets its trigger odds to zero, so the other events keep their random numbers.
 - **Calibration toggle.** Starts the run from the price layer fitted to the Vireon data with the strategy layer off (`sim/calibration`): σ 3.71 and utilisation 0.775. The fit is cached in `sim-backend/sim/data/vireon_calibration.json`; "Re-run calibration" refits it (about 20 s) when the Vireon CSVs are on the machine. Read [calibration](calibration.md) for its limits: at 0.775 utilisation the tariff pass-through is lower than at the default 0.60.
 
 Server endpoints: `POST /api/round` (with `auto: true` for an agent round, and `setup` used when the run starts), `POST /api/shock` (queue or `cancel`), `GET /api/setup`, `POST /api/calibrate`. The helpers live in `market_setup.py`.
