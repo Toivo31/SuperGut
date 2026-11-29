@@ -50,7 +50,7 @@ function radar(cx, cy, R, vals, f, labels) {
   // each input has its own colour: a tinted spoke out to a coloured point, and a larger invisible target for the hover label
   vals.forEach((v, i) => { const p = P(i, R * v), e = P(i, R), c = 'fi-' + VARS[INPUT_KEYS[i]].ic;
     s += '<line class="m-spoke ' + c + '" x1="' + cx + '" y1="' + cy + '" x2="' + e[0] + '" y2="' + e[1] + '"/>';
-    s += '<circle class="' + c + '" cx="' + p[0] + '" cy="' + p[1] + '" r="4.2"/>';
+    s += '<circle class="' + c + (VARS[INPUT_KEYS[i]].alt ? ' alt' : '') + '" cx="' + p[0] + '" cy="' + p[1] + '" r="4.2"/>';
     s += '<circle class="m-hit" data-tip="spoke:' + f + ':' + INPUT_KEYS[i] + '" cx="' + p[0] + '" cy="' + p[1] + '" r="10"/>'; });
   if (labels) INPUT_KEYS.forEach((key, i) => { const p = P(i, R + 10); s += '<text class="m-dim" font-size="9" x="' + p[0] + '" y="' + (p[1] + 3) + '" text-anchor="middle">' + VARS[key].name + '</text>'; });
   return s;

@@ -9,20 +9,19 @@ The wrapper enables Project CALM as the scenario scorer; the separate CALM servi
 
 ## The war-room UI
 
-Each page has one job, and no action appears on two pages:
+Each page has one job, and no action appears on two pages. Game-master controls live in a drawer on Command rather than on a page of their own:
 
 | Page | What it is for |
 |---|---|
-| Command (default) | Play Vireon for one month. Your six inputs (read only) and what is coming up, the market map, your rivals and this month's news. The only actions are **End month** and **Skip · hold course**. An empty move also holds course with a budget of 0. |
+| Command (default) | Play Vireon for one month. Your six inputs (read only) and what is coming up, the market map, your rivals and this month's news. The actions are **End month** and **Skip · hold course**; an empty move also holds course with a budget of 0. The **Game master** button pulls up a drawer over the map with four tabs: Rival moves (write a move for Firm 2 or Firm 3 instead of its AI), Shocks, Auto-run (separate from End month, with an optional fixed Vireon move) and Engine & status. Nothing is injected unless you add it there. |
 | Round report | Opens after every month: Moves, Rolls (DC, d20, odds), Scenarios (with the one that happened) and Effects. While a month runs it shows the dungeon master's six steps live. Analysis → History reopens it for any past month. |
 | Analysis | Read only: overview charts, firm comparison, a ledger per firm, history, market conditions, the event log, and exports (a link to the classic page). |
-| Game master | Changes what happens next: auto-run for N months (with stop), decisions written for Firm 2 or Firm 3 (and for Vireon during auto-run), shocks, the effects mode and the models. |
 | Setup | Settings for a new run, and the only place that starts one. |
-| Manual | How the sim works, including the dungeon master diagram, the ten variables, the price equations and how to read the map. |
+| Manual | One page per topic in four groups: Intro (the big picture and the oligopoly core), Rules and mechanics (a month step by step, budgets and odds, the ten numbers, the map, glossary), Technical (dungeon master, market engine, JEV, outside events, who decides what) and Economics (the full model with equations, calibration and references, in `ui/econ.js`). |
 
 The map has two views: **Territory** (a hex map whose areas roughly follow market share, with a card per firm showing its six inputs as a radar and its four stocks as bars) and **Strategy space** (price against appeal × access, with equal-share lines).
 
-**Themes.** Every colour, font, radius and shadow lives in `ui/theme.css` as a token inside a `[data-theme="…"]` block; components in `ui/app.css` and `ui/map.js` use only those tokens. To add a theme, copy a block, rename it, change the values and add it to `THEMES` in `ui/app.js`. The theme menu in the top bar switches between War room (default), Signal and Daylight. The variable definitions used by tooltips, dials, map cards and the Manual are in `ui/vars.js`.
+**Themes.** Every colour, font, radius and shadow lives in `ui/theme.css` as a token inside a `[data-theme="…"]` block; components in `ui/app.css` and `ui/map.js` use only those tokens. To add a theme, copy a block, rename it, change the values and add it to `THEMES` in `ui/app.js`. The theme menu in the top bar switches between War room (default), Signal and Daylight. The variable definitions used by tooltips, dials, map cards and the Manual are in `ui/vars.js`. Colours follow one rule: each stock has its own colour (cash blue, knowledge violet, customers orange, plant green), and each input uses a shade of the stock that feeds it; the second input from the same stock is drawn hollow on the radar. The old `#gm` link opens the drawer on Command.
 
 **Game-master decisions.** `POST /api/round` accepts `overrides: {"F2": {"move": "...", "budget": 15}}`. Those firms skip their AI for that month and the DM prices the written move like any other. F1 can be overridden only in an auto round. The response marks each move's `moveSource` as `human`, `game_master` or `llm`, and `dm[firm].roll` carries the d20 details.
 
