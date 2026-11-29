@@ -109,6 +109,7 @@ Every run writes its full resolved configuration to `export/config.json`, with t
 | `strategy.decision_model_url` | `null` | for "http": POST the request JSON here |
 | `strategy.decision_model_timeout_s` | `60` | for "http" |
 | `strategy.decision_model_fallback` | `"uniform"` | used when disabled, and for any round where the model fails |
+| `strategy.firm_personas` | `{}` | Optional firm ID → private persona object with `name`, `instructions`, and `active_from_round`; market and budget rules still apply |
 | `strategy.move_max_words` | `60` | Word limit for a firm's move text |
 | `strategy.limits.mul_min` | `0.5` | Smallest multiplicative effect on one input in one round |
 | `strategy.limits.mul_max` | `2.0` | Largest multiplicative effect on one input in one round |
