@@ -2,8 +2,8 @@
 
 Project CALM is the public name for our experimental 30M candidate-scoring head
 with a Qwen3-8B encoder. Model repository: **[Toivo31/Project-CALM](https://huggingface.co/Toivo31/Project-CALM)**.
-The current public release default is `broad-step400`, an intermediate broad
-training LoRA/head pair using `C|CQA`, with a 1536-token limit. The release pointer
+The current public release default is `broad-step1293`, the completed run’s best development
+LoRA/head pair using `C|CQA`, with a 1536-token limit. The release pointer
 can change as completed weights are published. `fetch-public` without `--model`
 resolves `release.json` at one Hub commit and fetches that exact default pair.
 Use an explicit `--model` and `--revision` for a reproducible older release when
@@ -16,6 +16,20 @@ memory. Qwen3-8B uses affine 4-bit/group-64 quantization; the head stays FP32.
 The weights published here contain the small head and optional adapters, not a
 second copy of the 8B encoder. The exact encoder revision is
 `b968826d9c46dd6066d109eabc6255188de91218`.
+
+The [pinned release record](project-calm-release.json) contains the exact Hub
+revision, model parameters and artifact checksums. To fetch this best pair into a
+new local directory:
+
+```bash
+python -m mac_inference fetch-public --model broad-step1293 \
+  --revision ac4f0cea340bd9e7436803863f9739acad010d94 --output bundles/calm-best
+```
+
+Serve with `--bundle bundles/calm-best`, or use the existing `/switch` endpoint
+after placing the paired bundle under the running service’s bundles directory.
+Existing downloaded bundles and active services keep their current weights until
+explicitly switched or restarted with the new bundle.
 
 ## Run the service
 
@@ -68,7 +82,7 @@ as choices. It excludes code priors, outcome effects, impact previews, scenario
 IDs, and rationale/source metadata from model input. The existing simulation
 fallback handles service failures and inputs exceeding the model token limit.
 Every serialized input is limited by its bundle: 1536 tokens for the current
-`broad-step400` release; inspect `bundle.json` for future versions. Inputs are rejected rather than silently truncated;
+`broad-step1293` release; inspect `bundle.json` for future versions. Inputs are rejected rather than silently truncated;
 reduce a large state deliberately for this experimental integration.
 
 This is wiring for experimentation. The head has not been trained or validated to
@@ -96,7 +110,7 @@ each round needs `decision_model_id` starting with `project-calm:`,
 Common causes of a silent fallback:
 - service not running, or on another port (`PROJECT_CALM_URL`); the controls
   `serve.py` also defaults to 8765, so run one of them on another port;
-- the context is over the bundle limit (1536 tokens for broad-step400); the state is
+- the context is over the bundle limit (1536 tokens for broad-step1293); the state is
   about 1,000 tokens at the start with 3 firms, and the tool prints the estimate per round;
 - the `--decision python:examples.decision_model.project_calm:ProjectCALM` flag was left out.
 
