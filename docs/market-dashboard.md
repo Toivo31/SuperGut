@@ -1,6 +1,32 @@
-# Market dashboard prototype
+# Market dashboard
 
-`MarketSimulation.html` is a browser dashboard for stepping through monthly firm decisions, scenario probabilities, outcomes and company state. `market_server.py` serves the page and connects each submitted move to the simulator in this checkout. The wrapper enables Project CALM as the scenario scorer; the separate CALM service must be running.
+`market_server.py` serves two browser UIs for the same runs and connects each submitted move to the simulator in this checkout:
+
+- **The war-room UI** at <http://127.0.0.1:8766/> (files in `ui/`). This is the default.
+- **The classic page** at <http://127.0.0.1:8766/legacy> (`MarketSimulation.html`). It still holds the round-log export, the folder browser and the LLM call log.
+
+The wrapper enables Project CALM as the scenario scorer; the separate CALM service must be running.
+
+## The war-room UI
+
+Each page has one job, and no action appears on two pages:
+
+| Page | What it is for |
+|---|---|
+| Command (default) | Play Vireon for one month. Your six inputs (read only) and what is coming up, the market map, your rivals and this month's news. The only actions are **End month** and **Skip · hold course**. An empty move also holds course with a budget of 0. |
+| Round report | Opens after every month: Moves, Rolls (DC, d20, odds), Scenarios (with the one that happened) and Effects. While a month runs it shows the dungeon master's six steps live. Analysis → History reopens it for any past month. |
+| Analysis | Read only: overview charts, firm comparison, a ledger per firm, history, market conditions, the event log, and exports (a link to the classic page). |
+| Game master | Changes what happens next: auto-run for N months (with stop), decisions written for Firm 2 or Firm 3 (and for Vireon during auto-run), shocks, the effects mode and the models. |
+| Setup | Settings for a new run, and the only place that starts one. |
+| Manual | How the sim works, including the dungeon master diagram, the ten variables, the price equations and how to read the map. |
+
+The map has two views: **Territory** (a hex map whose areas roughly follow market share, with a card per firm showing its six inputs as a radar and its four stocks as bars) and **Strategy space** (price against appeal × access, with equal-share lines).
+
+**Themes.** Every colour, font, radius and shadow lives in `ui/theme.css` as a token inside a `[data-theme="…"]` block; components in `ui/app.css` and `ui/map.js` use only those tokens. To add a theme, copy a block, rename it, change the values and add it to `THEMES` in `ui/app.js`. The theme menu in the top bar switches between War room (default), Signal and Daylight. The variable definitions used by tooltips, dials, map cards and the Manual are in `ui/vars.js`.
+
+**Game-master decisions.** `POST /api/round` accepts `overrides: {"F2": {"move": "...", "budget": 15}}`. Those firms skip their AI for that month and the DM prices the written move like any other. F1 can be overridden only in an auto round. The response marks each move's `moveSource` as `human`, `game_master` or `llm`, and `dm[firm].roll` carries the d20 details.
+
+**Pausing.** The UI always stops between months. Stopping inside a month (after the moves, or before the market update) needs the control server in `docs/control-protocol.md`; this server does not offer it.
 
 ## Start it
 
@@ -31,7 +57,7 @@ Open <http://127.0.0.1:8766/> and leave the server running while using the UI. T
 - **Restarts.** The run is checkpointed after every month, so a restarted server continues the same session.
 - **Warning.** If a run ever has the DM off, the round outcome shows a warning.
 
-## What the UI shows and lets you do
+## What the classic page shows and lets you do
 
 - **What happened to each firm's move.** At the top of each round result: did the move work (success, success at a cost, partial, failure), what it cost, the odds of full success, and the real change it buys (for example "Product appeal +3.4% from round 14"), plus any hit from another firm or an event.
 - **Scenario cards.** Each candidate scenario is a collapsed card with its probability, a one-line summary and an outcome badge per firm. Click it to open a full-width drawer with one column per firm: each funded change as now → after, % change and when it takes effect; the move cost as its own cash line; outside effects marked with their cause (a rival or an event); and the scenario's next-month profit change and long-run NPV. Funded lines show what the roll delivered, not the move's aim, so a failure reads as a failure.

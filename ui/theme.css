@@ -1,0 +1,99 @@
+/* ==========================================================================
+   SuperGut UI · THEME TOKENS
+   Every colour, font, radius, border and shadow the app uses lives here.
+   Components (app.css, map.js) refer to these tokens only.
+   To add a theme: copy one [data-theme] block, rename it, change the values,
+   and add it to THEMES in app.js. The theme is picked by <html data-theme="…">.
+   ========================================================================== */
+
+/* ---------- structure (shared by all themes) ---------- */
+:root{
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:20px; --fs-xl:28px; --fs-xxl:40px;
+  --hud-h:56px;
+}
+
+/* ---------- Theme: Parchment Orders (war room) · default ---------- */
+:root,[data-theme="parchment"]{
+  color-scheme:dark;
+  /* surfaces */
+  --page:#0b141d; --bg:#0c1620; --panel:#132131; --panel2:#18293b; --raise:#21364c;
+  --line:#24384d; --line2:#355069;
+  /* text */
+  --fg:#f1e7d0; --muted:#b3a789; --faint:#7d7560; --strong:#fbf3e0;
+  /* accents */
+  --accent:#e0bf78; --accent2:#c9a45c; --accent-ink:#1d1408;
+  --cta-bg:#8a2a1e; --cta-ink:#f6e6c8; --cta-ring:#b8574a; --cta-shadow:0 6px 18px #0008;
+  --ribbon-bg:linear-gradient(90deg,#c9a45c,#a9853f); --ribbon-ink:#1d1408; --ribbon-cut:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%);
+  --orders-surface:#efe3c6; --orders-ink:#2a1f10; --orders-label:#7a5a24; --orders-field:#f7eedb; --orders-line:#c6ad7d; --orders-glow:inset 0 0 30px #c9b28a;
+  --orders-italic:italic;
+  /* the ten variables (hue = domain) */
+  --v-money:#6fa8dc; --v-cost:#d98b4a; --v-prod:#7fb77e; --v-know:#5fc4c0; --v-market:#b49ad8;
+  --risk:#e0605a; --risk-bg:#2a1716; --good:#a8c59a;
+  /* firms: you vs rivals (tone, not hue) */
+  --you:#f1e7d0; --rival:#7d93a8;
+  /* map materials */
+  --map-bg:radial-gradient(ellipse at 50% 50%,#17293b 0%,#0b141d 75%);
+  --map-you:#efe3c6; --map-you-edge:#b3a585; --map-rival:#4b6680; --map-rival-edge:#334759;
+  --map-open:#13233a; --map-open-edge:#0b1624; --map-grid:#1b2d40; --map-text:#f1e7d0; --map-dim:#7d7560;
+  --card-bg:#132131; --card-line:#355069;
+  /* type */
+  --font-display:"Spectral SC",Georgia,serif;
+  --font-body:"Spectral",Georgia,serif;
+  --font-ui:"Source Sans 3",system-ui,sans-serif;
+  --font-num:"Spectral",Georgia,serif;
+  --num-features:lining-nums tabular-nums;
+  --display-weight:600; --label-spacing:.1em;
+  /* shape */
+  --radius:4px; --radius-lg:6px; --pill:50%/40%; --stamp-tilt:rotate(-3deg);
+  --shadow:0 12px 40px #000a;
+}
+
+/* ---------- Theme: Signal (indigo glass) ---------- */
+[data-theme="signal"]{
+  color-scheme:dark;
+  --page:#0d1230; --bg:#0b1029; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.06); --raise:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.17);
+  --fg:#eef1ff; --muted:#a3abd6; --faint:#6b74a3; --strong:#ffffff;
+  --accent:#8f84ff; --accent2:#22d3ee; --accent-ink:#ffffff;
+  --cta-bg:linear-gradient(135deg,#6d5dfc,#22d3ee); --cta-ink:#fff; --cta-ring:transparent; --cta-shadow:0 10px 30px #6d5dfc55;
+  --ribbon-bg:transparent; --ribbon-ink:#a3abd6; --ribbon-cut:none;
+  --orders-surface:rgba(5,8,25,.55); --orders-ink:#eef1ff; --orders-label:#a3abd6; --orders-field:rgba(255,255,255,.06); --orders-line:rgba(255,255,255,.17); --orders-glow:none;
+  --orders-italic:normal;
+  --v-money:#4f8cff; --v-cost:#ff9f43; --v-prod:#2ee59d; --v-know:#22d3ee; --v-market:#c084fc;
+  --risk:#ff5c7a; --risk-bg:#3a1530; --good:#2ee59d;
+  --you:#eef1ff; --rival:#6b74a3;
+  --map-bg:radial-gradient(ellipse at 30% 30%,#2a2f7a55 0%,transparent 55%),radial-gradient(ellipse at 75% 70%,#0e7c9a40 0%,transparent 55%),#0d1230;
+  --map-you:#eceeff; --map-you-edge:#9ca4dc; --map-rival:#4b5396; --map-rival-edge:#33396b;
+  --map-open:#161c44; --map-open-edge:#0e1230; --map-grid:#1c2250; --map-text:#eef1ff; --map-dim:#6b74a3;
+  --card-bg:#141a40; --card-line:#3a4180;
+  --font-display:"Sora",system-ui,sans-serif; --font-body:"Manrope",system-ui,sans-serif; --font-ui:"Manrope",system-ui,sans-serif;
+  --font-num:"JetBrains Mono",ui-monospace,monospace; --num-features:tabular-nums;
+  --display-weight:600; --label-spacing:.12em;
+  --radius:12px; --radius-lg:16px; --pill:99px; --stamp-tilt:none;
+}
+
+/* ---------- Theme: Nordic daylight (light) ---------- */
+[data-theme="daylight"]{
+  color-scheme:light;
+  --page:#e7ecee; --bg:#f6f8f9; --panel:#ffffff; --panel2:#f2f5f7; --raise:#e4eaee;
+  --line:#dce3e7; --line2:#c6d0d6;
+  --fg:#13212b; --muted:#5b6b76; --faint:#8c9aa3; --strong:#0b151c;
+  --accent:#1f6fd1; --accent2:#13212b; --accent-ink:#ffffff;
+  --cta-bg:#13212b; --cta-ink:#ffffff; --cta-ring:transparent; --cta-shadow:0 6px 18px #13212b33;
+  --ribbon-bg:transparent; --ribbon-ink:#5b6b76; --ribbon-cut:none;
+  --orders-surface:#ffffff; --orders-ink:#13212b; --orders-label:#5b6b76; --orders-field:#f6f8f9; --orders-line:#c6d0d6; --orders-glow:none;
+  --orders-italic:normal;
+  --v-money:#1f6fd1; --v-cost:#c46a16; --v-prod:#1f9a5e; --v-know:#0f8f99; --v-market:#7b4fd6;
+  --risk:#d93636; --risk-bg:#fdecec; --good:#1f9a5e;
+  --you:#13212b; --rival:#8c9aa3;
+  --map-bg:radial-gradient(ellipse at 50% 45%,#ffffff 0%,#e7ecee 75%);
+  --map-you:#2a4a63; --map-you-edge:#183041; --map-rival:#c3cdd3; --map-rival-edge:#9eabb4;
+  --map-open:#f8fafb; --map-open-edge:#d6dde1; --map-grid:#e3e9ec; --map-text:#13212b; --map-dim:#8c9aa3;
+  --card-bg:#ffffff; --card-line:#c6d0d6;
+  --font-display:"Schibsted Grotesk",system-ui,sans-serif; --font-body:"IBM Plex Sans",system-ui,sans-serif; --font-ui:"IBM Plex Sans",system-ui,sans-serif;
+  --font-num:"JetBrains Mono",ui-monospace,monospace; --num-features:tabular-nums;
+  --display-weight:700; --label-spacing:.1em;
+  --radius:10px; --radius-lg:12px; --pill:99px; --stamp-tilt:none;
+  --shadow:0 12px 40px #13212b33;
+}
