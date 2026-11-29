@@ -425,7 +425,7 @@ def round_response(sim, completed, rec, mode):
          "effects": [effect_view(e) for e in scenario.get("effects", [])],
          "rejected": len(scenario.get("rejected", [])),
          "rows": ms.effect_rows(sim, rec, scenario.get("effects", [])),
-         "source": scenario.get("source"),
+         "source": scenario.get("source"), "tail": scenario.get("tail", "none"),
          "preview": {firm: {"profit": p.get("delta_profit_from_x", 0) + p.get("one_off_money", 0),
                             "npv": p.get("delta_npv_horizon")}
                      for firm, p in (scenario.get("impact_preview") or {}).items()}}

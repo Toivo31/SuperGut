@@ -24,7 +24,7 @@ class ProjectCALM:
         # Stable state serialization permits cache reuse for unchanged state/moves.
         # Exclude outcomes, IDs, impact previews, code priors and source metadata.
         context = json.dumps({
-            'state': request['state'],
+            'state': compact(request['state']),
             'strategic_moves': {key: {'move': value['move']}
                                 for key, value in request.get('strategic_moves', {}).items()},
             'horizon': 'next month',
@@ -56,6 +56,18 @@ class ProjectCALM:
                 'probabilities': {key: p / total for key, p in zip(ids, row)},
                 'inference': {key: result[key] for key in ('timing_ms', 'cache') if key in result},
                 'notes': 'Experimental candidate-relative scores; uncalibrated for market outcomes.'}
+
+
+def compact(value, digits=4):
+    """Round floats and drop the per-firm profit breakdown so the state fits the scorer's 1536-token limit."""
+    if isinstance(value, float):
+        return float(f"{value:.{digits}g}") if math.isfinite(value) else value
+    if isinstance(value, dict):
+        # profit_breakdown repeats last_profit in detail and costs ~90 tokens per firm.
+        return {key: compact(item, digits) for key, item in value.items() if key != 'profit_breakdown'}
+    if isinstance(value, list):
+        return [compact(item, digits) for item in value]
+    return value
 
 
 def effects_line(scenario, limit=12):
