@@ -17,7 +17,7 @@ function dmDiagram() {
   return '<div class="flow" role="img" aria-label="Round flow: firm moves in parallel, then rater, d20 roll, narrator, mapper, JEV pick and market update in sequence">' +
     '<div class="flowpar"><span class="label">In parallel · 4.5 s</span>' + ['Firm 1 move', 'Firm 2 move', 'Firm 3 move'].map(x => '<div class="flowbox sm"><b>' + x + '</b></div>').join('') + '</div><span class="flowarrow">→</span>' +
     box('Rater DC', 'blind difficulty', '5 s') + '<span class="flowarrow">→</span>' + box('d20 roll', 'code', '0 s', 'code') + '<span class="flowarrow">→</span>' +
-    box('Narrator', '3–6 scenarios', '16 s') + '<span class="flowarrow">→</span>' + box('Mapper', 'x and stock changes', '14 s') + '<span class="flowarrow">→</span>' +
+    box('Narrator', '4 scenarios', '16 s') + '<span class="flowarrow">→</span>' + box('Mapper', 'x and stock changes', '14 s') + '<span class="flowarrow">→</span>' +
     box('JEV pick', 'picks a scenario', '') + '<span class="flowarrow">→</span>' + box('Market update', 'price game', '~1 s', 'code') + '</div>' +
     '<p class="muted" style="font-size:12px">A month takes about 40 seconds. The three firms decide at the same time, and the other steps run one after another. Boxes with a highlighted edge are run by the simulation code; the others use a language model.</p>';
 }

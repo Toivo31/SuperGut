@@ -85,15 +85,20 @@ function renderSnippet(v) {
       '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div>' +
       '<div class="ribbon">One-off this month</div><div class="ssts">' +
         '<div class="sst c-' + VARS.wildcard.hue + '" data-tip="v:wildcard">' + glyph('wildcard', true) + '<span class="n">One-off payments (wildcard)</span><span class="v">' + (F?.x.wildcard == null ? '—' : fmt(F.x.wildcard, VARS.wildcard.d)) + '</span></div></div></aside>' +
-    '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><span class="snlinks">' + (S.log.length && !R.busy ? '<button type="button" id="snNew">Start over</button>' : '') + '<a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></span></header>' +
+    '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><span class="snlinks">' + (R.auto ? '<span class="snauto" role="status">Auto-running ' + Math.min(R.auto.done + 1, R.auto.n) + ' of ' + R.auto.n + '</span><button type="button" id="snAutoStop"' + (R.auto.stop ? ' disabled' : '') + '>' + (R.auto.stop ? 'Stopping…' : 'Stop') + '</button>'
+      : '<span class="snauto"><button type="button" id="snAuto"' + (R.busy ? ' disabled' : '') + ' title="The firm models play every firm, Vireon included, for this many months">Auto-run</button><input id="snAutoN" type="number" min="1" max="60" value="' + (S.autoN || 6) + '" aria-label="Months to auto-run"' + (R.busy ? ' disabled' : '') + '></span>') +
+      (S.log.length && !R.busy && !R.auto ? '<button type="button" id="snNew">Start over</button>' : '') + '<a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></span></header>' +
       '<form class="snorders" id="orders" autocomplete="off"><div class="sheet"><label for="move">What should Vireon do this month?</label>' +
         '<textarea id="move" maxlength="1000" placeholder="For example: open two distributors in Germany and train their sales teams.">' + esc(S.draft) + '</textarea></div>' +
-        '<button class="cta" id="end" type="submit"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Running…' : 'Run month') + '</button>' +
+        '<button class="cta" id="end" type="submit"' + (R.busy || R.auto ? ' disabled' : '') + '>' + (R.busy ? 'Running…' : 'Run month') + '</button>' +
         (R.notice ? '<p class="notice' + (R.bad ? ' bad' : '') + '" style="grid-column:1/-1" role="status">' + esc(R.notice) + '</p>' : '') + '</form>' +
       '<div id="prog" class="snprog"></div></section></div>';
   renderSnipProgress(R.lastProg, !R.busy && !R.lastProg);
   const mv = $('#move');
   mv.oninput = () => { S.draft = mv.value; save(); };
+  const ab = $('#snAuto'); if (ab) ab.onclick = () => { const n = Math.round(Number($('#snAutoN').value)); if (!(n >= 1 && n <= 60)) { $('#snAutoN').focus(); return; } S.autoN = n; save(); startAuto(n); };
+  const sb = $('#snAutoStop'); if (sb) sb.onclick = () => { if (R.auto) { R.auto.stop = true; keepAuto(); render(); } };
+  const an = $('#snAutoN'); if (an) { an.oninput = () => { const n = Math.round(Number(an.value)); if (n >= 1 && n <= 60) { S.autoN = n; save(); } }; an.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#snAuto')?.click(); } }; }
   const nb = $('#snNew'); if (nb) nb.onclick = () => { S.log = []; S.session = ''; R.start = null; S.shocks = []; S.queued = {}; S.draft = ''; R.lastProg = null; R.notice = ''; save(); render(); };
   $('#orders').onsubmit = e => { e.preventDefault(); const t = mv.value.trim();
     if (words(t) > 60) { R.notice = 'Keep the move under 60 words.'; R.bad = true; return render(); }
@@ -103,6 +108,7 @@ function renderSnippet(v) {
 
 /* The snippet's live round: the four steps, then the firms' decisions (left) beside the scenario that happened (right),
    a button for the other scenarios, and the price changes. All texts are shown in full. */
+const tailTag = sc => sc?.tail && sc.tail !== 'none' ? '<span class="tailtag ' + (sc.tail === 'positive' ? 'pos' : 'neg') + '" title="A rare, high-impact outcome (' + esc(sc.tail) + ' tail)">Tail event</span>' : '';
 function vireonFx(sc) {   // the changes a scenario makes for Vireon (its own rows and outside events), folded
   const mine = (sc.rows || []).filter(x => x.firm === 'F1' || x.kind === 'outside');
   return '<details class="fold"><summary>Effects for Vireon</summary>' + (mine.length ? rowsHtml(mine) : '<p class="muted">Nothing changes for Vireon in this scenario.</p>') + '</details>';
@@ -129,7 +135,7 @@ function renderSnipProgress(p, idle = false) {
   if (L) {
     const pick = L.scenarios[L.selected] || {};
     const evs = (L.events || []).map(e => typeof e === 'string' ? e : e.headline || e.title || e.narration || '').filter(Boolean);
-    story = '<div class="snpick"><h3>' + esc(vir(pick.title || 'The month')) + '</h3><p>' + esc(vir(pick.impact || '')) + '</p>' +
+    story = '<div class="snpick"><h3>' + esc(vir(pick.title || 'The month')) + tailTag(pick) + '</h3><p>' + esc(vir(pick.impact || '')) + '</p>' +
       (evs.length ? '<p class="muted">Outside event: ' + evs.map(e => esc(vir(e))).join(' ') + '</p>' : '') +
       vireonFx(pick) + '</div>';
   } else story = '<p class="wait">' + (st >= 1 ? 'The dungeon master is writing what happens' : 'Waiting for the decisions') + '<i>.</i><i>.</i><i>.</i></p>';
@@ -137,7 +143,7 @@ function renderSnipProgress(p, idle = false) {
   if (L) {
     const others = L.scenarios.map((sc, i) => [sc, i]).filter(([, i]) => i !== L.selected).sort((a, b) => b[0].probability - a[0].probability);
     if (others.length) alts = '<button type="button" class="btn snaltbtn" id="snAlt" aria-expanded="' + !!R.snAlt + '">' + (R.snAlt ? 'Hide' : 'Show') + ' alternative scenarios (' + others.length + ')</button>' +
-      (R.snAlt ? '<div class="snalts">' + others.map(([sc]) => '<div class="snalt"><div class="snpt"><h3>' + esc(vir(sc.title)) + '</h3><span class="snodds">' + Math.round(100 * (sc.probability || 0)) + '% odds</span></div><p>' + esc(vir(sc.impact || '')) + '</p>' + vireonFx(sc) + '</div>').join('') + '</div>' : '');
+      (R.snAlt ? '<div class="snalts">' + others.map(([sc]) => '<div class="snalt"><div class="snpt"><h3>' + esc(vir(sc.title)) + tailTag(sc) + '</h3><span class="snodds">' + Math.round(100 * (sc.probability || 0)) + '% odds</span></div><p>' + esc(vir(sc.impact || '')) + '</p>' + vireonFx(sc) + '</div>').join('') + '</div>' : '');
     // three small bar columns side by side: price, profit and market share, each with its change from last month
     const P = S.log[S.log.length - 2];
     const col = (title, get, d, unit) => { const vals = FIRMS.map((f, i) => get(f, i)), mx = Math.max(...vals.map(v => Math.abs(v[1]))) || 1;
@@ -250,7 +256,7 @@ function news(L) {
 /* ---------- running a month ---------- */
 const DM_STEPS = [
   ['Firm moves', '3 firms in parallel', 4.5], ['Rater DC', 'scores how hard each move is', 5], ['d20 roll', 'code, instant', 0],
-  ['Narrator', '3–6 possible stories', 16], ['Mapper', 'turns stories into changes', 14], ['Decision model', 'picks the story, prices set', 1]];
+  ['Narrator', '4 possible stories', 16], ['Mapper', 'turns stories into changes', 14], ['Decision model', 'picks the story, prices set', 1]];
 function stepOf(p) {
   if (!p || !p.active_stage) return 0;
   const ks = (p.events || []).map(e => e.k);
@@ -379,9 +385,9 @@ function repScenarios(L) {
     '<details class="fold"' + (i === L.selected ? ' open' : '') + '><summary>' + (sc.rows?.length || 0) + ' changes</summary>' + rowsHtml(sc.rows) + '</details>';
   const others = L.scenarios.map((sc, i) => [sc, i]).filter(([, i]) => i !== L.selected).sort((x, y) => y[0].probability - x[0].probability);
   return '<header><h1>What happened this month</h1><p class="muted">The narrator wrote several possible versions of the month around the dice results, and each was turned into concrete changes. ' + (by === 'jev' ? 'JEV gave each version a probability and this one was drawn.' : 'JEV was not running, so every version had equal odds and this one was drawn.') + '</p></header>' +
-    '<div class="panel picked chosen"><div class="row" style="justify-content:space-between;align-items:center"><h2>' + esc(pick.title || 'The month') + '</h2><span class="tier success">This happened</span></div>' + odds(pick, L.selected) + body(pick, L.selected) + '</div>' +
+    '<div class="panel picked chosen"><div class="row" style="justify-content:space-between;align-items:center"><h2>' + esc(pick.title || 'The month') + tailTag(pick) + '</h2><span class="tier success">This happened</span></div>' + odds(pick, L.selected) + body(pick, L.selected) + '</div>' +
     (others.length ? '<h2 class="mh" style="margin-top:22px">What could also have happened</h2><p class="muted">These versions were equally consistent with the dice, but were not drawn. The odds show how likely ' + (by === 'jev' ? 'JEV' : 'the fallback rule') + ' judged each one; hover them for details.</p>' +
-      '<div class="cols2">' + others.map(([sc, i]) => '<div class="panel alt"><h3>' + esc(sc.title) + '</h3>' + odds(sc, i) + body(sc, i) + '</div>').join('') + '</div>' : '');
+      '<div class="cols2">' + others.map(([sc, i]) => '<div class="panel alt"><h3>' + esc(sc.title) + tailTag(sc) + '</h3>' + odds(sc, i) + body(sc, i) + '</div>').join('') + '</div>' : '');
 }
 function repEffects(L) {
   const sc = L.scenarios[L.selected] || {}, rows = [...(sc.rows || [])].sort((x, y) => (x.kind === 'outside') - (y.kind === 'outside') || String(x.firm).localeCompare(String(y.firm)));
@@ -457,11 +463,20 @@ const RANDOM_SHOCKS = [
   {target: 'appeal', op: 'mul', value: 1.08, firm_id: 'F3', headline: 'Firm 3 wins a design award and buyers take notice'},
   {target: 'marginal_cost', op: 'mul', value: 1.06, firm_id: 'F1', headline: 'Key supplier to Vireon raises component prices 6%'},
   {target: 'wildcard', op: 'add', value: -5, firm_id: 'F2', headline: 'Firm 2 pays a warranty settlement to a utility customer'}];
-async function startAuto(n) {
-  R.auto = {n, done: 0, stop: false}; render();
-  try { while (R.auto.done < R.auto.n && !R.auto.stop) { await runRound({}, true); R.auto.done++; render(); } R.notice = 'Auto-run finished ' + R.auto.done + ' of ' + n + ' month(s).'; R.bad = false; }
-  catch (e) { R.notice = 'Auto-run stopped after ' + R.auto.done + ' month(s): ' + e.message; R.bad = true; }
-  R.auto = null; render();
+const AUTO_KEY = 'supergut-auto-v1';   // per tab, so an auto-run carries on when the host page reloads the snippet
+const keepAuto = () => { try { R.auto && !R.auto.stop ? sessionStorage.setItem(AUTO_KEY, JSON.stringify({n: R.auto.n, done: R.auto.done, session: S.session})) : sessionStorage.removeItem(AUTO_KEY); } catch {} };
+async function startAuto(n, done = 0) {
+  if (R.auto) return;
+  R.auto = {n, done, stop: false}; keepAuto(); render();
+  try {
+    while (R.auto.done < R.auto.n && !R.auto.stop) {
+      if (R.busy) { await new Promise(r => setTimeout(r, 500)); continue; }   // a month is still running: wait for it, do not count it
+      const rec = await runRound({}, true);
+      if (rec) { R.auto.done++; keepAuto(); render(); }
+    }
+    R.notice = 'Auto-run finished ' + R.auto.done + ' of ' + n + ' month(s).'; R.bad = false;
+  } catch (e) { R.notice = 'Auto-run stopped after ' + R.auto.done + ' month(s): ' + e.message; R.bad = true; }
+  R.auto = null; keepAuto(); render();
 }
 /* Game master drawer: pulled up from the Command page. Nothing is injected unless you add it here. */
 function gmCount() { return Object.keys(S.queued).length + S.shocks.length; }
@@ -535,7 +550,7 @@ function wireGM(v) {
   if ($('#shTarget')) wireShock(v);
   const an = $('#autoN'); if (an) an.onchange = e => { S.autoN = Math.max(1, Math.min(60, +e.target.value || 1)); save(); };
   const sa = $('#startAuto'); if (sa) sa.onclick = () => startAuto(S.autoN);
-  const so = $('#stopAuto'); if (so) so.onclick = () => { R.auto.stop = true; so.disabled = true; so.textContent = 'Stopping after this month…'; };
+  const so = $('#stopAuto'); if (so) so.onclick = () => { R.auto.stop = true; keepAuto(); so.disabled = true; so.textContent = 'Stopping after this month…'; };
   const md = $('#mode'); if (md) md.onchange = e => { S.mode = e.target.value; save(); };
   const mf = $('#mFirm'); if (mf) mf.onchange = e => { S.models.firm = e.target.value || undefined; save(); };
   const mj = $('#mJudge'); if (mj) mj.onchange = e => { S.models.judge = e.target.value || undefined; save(); };
@@ -667,5 +682,6 @@ if (window.EMBED && window.parent !== window && 'ResizeObserver' in window) {
   let lastH = 0;
   new ResizeObserver(() => { const h = Math.ceil(document.documentElement.scrollHeight); if (h !== lastH) { lastH = h; window.parent.postMessage({type: 'supergut-sim-height', height: h}, '*'); } }).observe(document.getElementById('app'));
 }
+try { const a = JSON.parse(sessionStorage.getItem(AUTO_KEY) || 'null'); if (a && a.session === S.session && a.done < a.n) startAuto(a.n, a.done); } catch {}
 api('/api/models').then(m => { R.modelList = m; if (R.gmOpen) render(); }).catch(() => {});
 api('/api/setup').then(d => { R.setupDefaults ||= d; }).catch(() => {});

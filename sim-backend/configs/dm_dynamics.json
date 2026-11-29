@@ -1,3 +1,4 @@
 {
- "dm": {"enabled": true, "odds_model": "d20", "outcome_source": "d20", "dynamics": {"rater": true, "events": true}}
+ "dm": {"enabled": true, "odds_model": "d20", "outcome_source": "d20", "dynamics": {"rater": true, "events": true}},
+ "strategy": {"n_scenarios_min": 4, "n_scenarios_max": 4}
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A workspace for rehearsing strategic decisions.">
   <meta name="theme-color" content="#202124">
-  <title>Market simulation</title>
+  <title>STRATEGYMASTER</title>
   <meta name="round-endpoint" content="">
   <style>:root {
   color-scheme: light;
@@ -283,8 +283,8 @@ dialog::backdrop { background: #2021248a; }
 .city-tools label { display:flex; flex:1 1 230px; align-items:center; gap:8px; }
 .city-tools input { flex:1; min-width:60px; accent-color:#318779; }
 .city-tools output { min-width:4.5rem; font-size:.85rem; }
-.tower-key button { font:inherit; color:var(--ink); background:transparent; border:0; border-left:5px solid var(--firm); padding:3px 6px; }
-.tower-key button:first-child { font-weight:700; background:#fff3c6; }
+.tower-key button,.tower-key span { font:inherit; color:var(--ink); background:transparent; border:0; border-left:5px solid var(--firm); padding:3px 6px; }
+.tower-key button:first-child,.tower-key span:first-child { font-weight:700; background:var(--selection); }
 .tower-key button:hover,.tower-key button:focus-visible { background:var(--selection); }
 .round-dashboard [data-chart-firm] { transition:opacity .15s; }
 .presentation-view > :not(.market-city):not(.round-dashboard) { display:none; }
@@ -334,12 +334,32 @@ dialog::backdrop { background: #2021248a; }
 .setup-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .queued{margin:8px 0 0;padding-left:1.1rem;font-size:.84rem}
 @media (max-width:640px){.param-row{grid-template-columns:1fr}}
-.story { padding: 20px 24px; margin-top: 16px; } .story p { max-width: 72ch; }
-.sim-window { margin-top: 16px; }
-.story p { margin: 0 0 10px; line-height: 1.55; } .story p:last-child { margin-bottom: 0; }
-.sim-window .sim-tools { display: flex; gap: 8px; }
-.sim-window iframe { display: block; width: 100%; height: 680px; border: 0; background: var(--paper); }
-.sim-window iframe:fullscreen { height: 100%; }
+
+/* Frontend detail layer: retain the existing navy, paper and teal palette. */
+.sidebar .workspace{background:color-mix(in srgb,var(--sidebar),white 7%);border-color:color-mix(in srgb,var(--sidebar),white 22%)}
+.sidebar .nav-link:hover{background:color-mix(in srgb,var(--sidebar),white 8%)}
+.sidebar .nav-link[aria-current="page"]{background:color-mix(in srgb,var(--sidebar),var(--selection-border) 28%);border-color:color-mix(in srgb,var(--sidebar),white 25%);box-shadow:inset 2px 0 var(--selection-border)}
+.resource-overview{padding:18px;margin:16px 0}.resource-overview h2{font-size:1.05rem}.resource-overview>p{color:var(--muted);font-size:.875rem;line-height:1.6}
+.resource-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.resource-card{border-top:3px solid var(--resource);padding:12px;background:var(--page);min-width:0}
+.resource-card h3{font-size:.9rem}.resource-value{display:block;font-size:1.3rem;font-weight:650;margin:8px 0;font-variant-numeric:tabular-nums}.resource-card p,.resource-card summary,.resource-card details{font-size:.875rem;line-height:1.55}.resource-card p{margin:6px 0;color:var(--muted)}.resource-card summary{cursor:pointer}.resource-unavailable{font-size:.9rem;font-weight:500;color:var(--muted)}
+.setup-navigation,.report-steps,.story-controls{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.setup-section .hint,.round-narrative .hint{font-size:.875rem;line-height:1.6}.setup-section{scroll-margin-top:18px}.setup-group{margin-top:18px}.setup-group h3{font-size:.95rem}.setup-group>p{font-size:.875rem;color:var(--muted);line-height:1.55}.setup-grid label{font-size:.875rem}.setup-grid small{font-size:.875rem;line-height:1.5}.event-description{font-size:.875rem;color:var(--muted);line-height:1.6;margin:8px 0}
+.report-steps span{background:var(--page);padding:8px 11px;font-size:.875rem;color:var(--muted);border-left:2px solid var(--selection-border)}
+.round-narrative{margin-top:16px}.round-report-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}.round-report-head h2{font-size:1.15rem}.round-mode{color:var(--muted);font-size:.875rem}.round-section{padding:15px 0;border-top:1px solid var(--line);margin-top:12px}.round-section>h3,.round-section>summary{font-weight:650;font-size:.95rem;cursor:pointer;margin-bottom:10px}.move-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.move-note{border-left:3px solid var(--selection-border);padding:0 12px;min-width:0}.move-note h4{margin:0;font-size:.9rem}.move-note p{font-size:.875rem;line-height:1.6;margin:8px 0}.move-note dl{font-size:.875rem;display:block}.move-note dt{font-weight:600}.move-note dd{margin:2px 0 8px}.round-selected{padding:14px;background:var(--selection);border-left:3px solid var(--selection-border)}.round-selected p{line-height:1.6}.round-log-record{margin-top:14px}.round-log-record>summary{padding:16px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;cursor:pointer;font-weight:600}.round-log-record>div>.round-narrative{border:0;margin:0}.round-log-record[open]>summary{border-bottom:1px solid var(--line)}.export-help{font-size:.875rem;color:var(--muted);line-height:1.6}.story-intro{max-width:78ch;color:var(--muted);line-height:1.6}.story-controls{justify-content:space-between;align-items:end}.story-controls label{display:grid;gap:6px;font-size:.875rem}.story-controls select{font:inherit;padding:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}.story-tabs{display:flex;gap:7px;flex-wrap:wrap}.story-tabs button[aria-pressed="true"]{background:var(--selection);border-color:var(--selection-border)}.story-status{font-size:.875rem;line-height:1.6;color:var(--muted)}.story-overview{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0;font-size:.875rem}.story-overview strong{display:block;color:var(--ink);font-size:1.2rem;font-variant-numeric:tabular-nums}.story-overview span{color:var(--muted)}.story-timeline{list-style:none;padding:0;margin:24px 0 0}.story-event{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px}.story-time{font:500 .8rem var(--mono);color:var(--muted);padding-top:3px}.story-event-body{position:relative;border-left:2px solid var(--line);padding:0 0 24px 20px}.story-event-body:before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--selection-border);left:-5px;top:6px}.story-event h3{font-size:1rem;line-height:1.5}.story-event p,.story-event details{font-size:.875rem;line-height:1.6;margin:8px 0}.story-event summary{cursor:pointer;color:var(--muted)}.story-metrics{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}.story-roll{font-size:.8rem;color:var(--secondary-ink);font-weight:600}.story-activation{color:var(--selection-border);font-weight:600;font-size:.8rem;display:block;margin-bottom:6px}.story-phases{font-size:.875rem;line-height:1.6}.story-phases li{margin:6px 0}
+@media(max-width:1000px){.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.move-grid{grid-template-columns:1fr}}
+@media(max-width:540px){.resource-grid{grid-template-columns:1fr}.story-event{grid-template-columns:62px minmax(0,1fr)}.param-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.param-row .src{grid-column:1/-1}.round-report-head h2{font-size:1rem}}
+
+
+/* Curated stories and the evidence-led Vireon case study. */
+.story-book-heading{margin:26px 0 18px}.story-book-heading h2{font-size:clamp(1.5rem,3vw,2.05rem);letter-spacing:-.04em;line-height:1.15;max-width:26ch;margin-top:7px}
+.story-brief{border-left:3px solid var(--selection-border);background:var(--page);padding:15px 18px}.story-brief h3{font-size:.95rem}.story-brief p{font-size:1rem;line-height:1.7;max-width:78ch;margin:8px 0}.story-event p{font-size:1rem;line-height:1.7;max-width:75ch}.story-event h3{font-size:1.1rem}.story-time{line-height:1.6}.story-ending{background:var(--selection);padding:18px;margin:6px 0 20px}.story-ending h3{font-size:1.2rem;margin-top:8px}.story-ending p{line-height:1.65;max-width:76ch}
+.case-verdict{background:var(--selection)}.case-verdict h2{font-size:1.5rem;letter-spacing:-.03em;margin:8px 0}.case-verdict p{line-height:1.7;max-width:82ch}.case-findings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.case-findings article{padding:16px;background:var(--paper);border:1px solid var(--line)}.case-findings strong{display:block;font-size:1.65rem;font-weight:650;letter-spacing:-.04em;margin-bottom:7px;font-variant-numeric:tabular-nums}.case-findings span{font-size:.875rem;line-height:1.6;color:var(--muted)}
+.case-recommendation{margin:16px 0}.case-recommendation>h2{font-size:1.25rem;letter-spacing:-.025em;margin:8px 0 18px}.case-columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}.case-columns h3{font-size:.95rem}.case-columns p{font-size:.95rem;line-height:1.75;margin:9px 0}.case-columns section{min-width:0}.case-columns section:last-child{padding-left:20px;border-left:2px solid var(--selection-border)}.case-owner{color:var(--muted)}.case-sources{margin-top:16px;font-size:.875rem;line-height:1.7}.case-sources summary,.case-method summary{cursor:pointer}.case-sources code{overflow-wrap:anywhere}.case-method{margin-top:16px}.case-method li,.case-method p{font-size:.95rem;line-height:1.75}.case-method details{border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
+@media(max-width:850px){.case-findings{grid-template-columns:repeat(2,minmax(0,1fr))}.case-columns{grid-template-columns:1fr;gap:15px}.case-columns section:last-child{padding-left:14px}}
+@media(max-width:540px){.story-event{grid-template-columns:68px minmax(0,1fr)}.story-time{font-size:.75rem}.case-findings{gap:8px}.case-findings article{padding:12px}.case-findings strong{font-size:1.4rem}.story-brief{padding:12px}}
+
+.latency-table{overflow-x:auto;margin:16px 0}.latency-table table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}.latency-table th,.latency-table td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}.latency-table td:not(:first-child),.latency-table th:not(:first-child){white-space:nowrap;text-align:right}.latency-table small{display:block;color:var(--muted);font-size:.875rem;margin-top:5px}.latency-table tbody tr:first-child{background:var(--selection)}
+.case-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}.case-option{border:1px solid var(--line);padding:18px;background:var(--paper)}.case-option-selected{border:2px solid var(--selection-border);background:var(--selection)}.case-option h3{font-size:1.1rem;margin:10px 0}.case-option p{font-size:1rem;line-height:1.7}.case-reasons{padding-left:22px}.case-reasons li{padding-left:4px;margin:12px 0;line-height:1.7}.case-method code{overflow-wrap:anywhere}@media(max-width:900px){.case-options{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -347,10 +367,13 @@ dialog::backdrop { background: #2021248a; }
   <a class="skip" href="#main">Skip to workspace</a>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
-      <div class="workspace"><span class="workspace-icon" data-icon="layers"></span><span><strong>Strategy lab</strong><small>Atenos challenge</small></span></div>
+      <div class="workspace"><span class="workspace-icon" data-icon="layers"></span><span><strong>STRATEGYMASTER</strong><small>Atenos challenge</small></span></div>
       <nav aria-label="Workspace">
         <p class="nav-label">MARKET WORKSPACE</p>
         <a class="nav-link" data-view="timeline" href="#timeline"><span data-icon="branch"></span>Market round</a>
+        <a class="nav-link" data-view="compare" href="#compare"><span data-icon="columns"></span>Market model</a>
+        <a class="nav-link" data-view="stories" href="#stories"><span data-icon="layers"></span>Stories</a>
+        <a class="nav-link" data-view="case-study" href="#case-study"><span data-icon="file"></span>Case study</a>
       </nav>
       <div class="sidebar-foot"><span class="status-light"></span><div><strong>Prototype</strong><small>Strategy workspace</small></div></div>
     </aside>
@@ -365,6 +388,9 @@ dialog::backdrop { background: #2021248a; }
   </div>
   <dialog id="dialog" aria-labelledby="dialog-title"><article class="dialog-inner"><button class="icon-button dialog-close" aria-label="Close dialog" data-icon="close"></button><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><div id="dialog-body"></div></article></dialog>
 
+<script type="application/json" id="preview-setup-data">{"run":[{"path":"seed","label":"Random seed","kind":"int","min":0,"max":1000000000,"help":"Same seed and same moves give the same run.","value":42},{"path":"demand.sigma","label":"Price elasticity σ (blank = calibrate to the 31.6% margin)","kind":"float_or_null","min":1.2,"max":12,"help":"Higher σ means buyers switch more on price.","value":null},{"path":"base_firm.target_utilisation","label":"Starting plant utilisation","kind":"float","min":0.3,"max":0.95,"help":"Sets the capacity curve; 0.60 gives ~0.9 tariff pass-through.","value":0.6},{"path":"base_firm.cash_months_of_revenue","label":"Starting cash (months of revenue)","kind":"float","min":0,"max":24,"help":"","value":3.0},{"path":"markets.0.growth_pct_yr","label":"Market growth, %/yr","kind":"float","min":-50,"max":50,"help":"Data: 2.8-3.1%/yr.","value":3.0},{"path":"markets.0.interest_rate_pct_yr","label":"Interest on cash, %/yr","kind":"float","min":-5,"max":50,"help":"","value":3.0},{"path":"markets.0.tariff_pct","label":"Starting tariff on every firm, %","kind":"float","min":0,"max":200,"help":"Default 0: no built-in tariff.","value":0.0},{"path":"stocks.customer_churn_yr","label":"Customer churn, share per year","kind":"float","min":0,"max":1,"help":"Lit + data: 15-19%/yr.","value":0.17},{"path":"stocks.capacity_depreciation_yr","label":"Capacity depreciation, share per year","kind":"float","min":0,"max":1,"help":"","value":0.1},{"path":"stocks.knowledge_depreciation_yr","label":"Knowledge depreciation, share per year","kind":"float","min":0,"max":1,"help":"","value":0.15},{"path":"stocks.knowledge_lag_rounds","label":"R&D lag, months","kind":"int","min":0,"max":36,"help":"Months before R&D spend raises appeal.","value":12},{"path":"strategy.discount_rate_yr","label":"Discount rate, per year","kind":"float","min":0,"max":1,"help":"Firms maximise discounted profit.","value":0.08},{"path":"dm.enabled","label":"Dungeon master on (prices moves, d20 check)","kind":"bool","min":null,"max":null,"help":"Off = legacy evaluator flow.","value":true},{"path":"dm.dynamics.rater","label":"DM rater and precedent book","kind":"bool","min":null,"max":null,"help":"","value":true},{"path":"dm.dynamics.events","label":"Outside-event pool on","kind":"bool","min":null,"max":null,"help":"Off = no tariff, petition or disruption draws.","value":true},{"path":"dm.external_max_pct","label":"Largest outside (unfunded) change, %","kind":"float","min":0,"max":100,"help":"","value":10},{"path":"llm.budget_usd_per_run","label":"LLM spend cap per run, USD","kind":"float","min":0,"max":5,"help":"Hard stop for live runs.","value":0.5}],"events":[{"event_id":"tariff_regime","cause":"US trade policy moves the tariff on EU equipment","affects":"tariff_pct (all firms)","params":[{"name":"tariff_regime_levels_pp","value":[0,10,25],"label":"D","source":"states baseline / +10pp / +25pp on top of the configured tariff"},{"name":"tariff_regime_monthly_transitions","value":[[0.975,0.02,0.005],[0.03,0.96,0.01],[0.01,0.03,0.96]],"label":"D","source":"2-6 major US tariff announcements a year (USITC 2018 summary, inference); rows sum to 1"}]},{"event_id":"uncertainty","cause":"a policy-uncertainty shock: tariff changes become twice as likely","affects":"odds of tariff changes","params":[{"name":"uncertainty_on_monthly","value":0.028,"label":"S","source":"about one uncertainty shock every 36 months (Bloom 2009)"},{"name":"uncertainty_persistence_monthly","value":0.71,"label":"S","source":"half-life about 2 months (Bloom 2009)"},{"name":"uncertainty_hazard_multiplier","value":2.0,"label":"S-dir","source":"high state: volatility doubles (Bloom 2009); applied to tariff-change odds"}]},{"event_id":"ad_petition","cause":"a US rival files an anti-dumping petition after the firm's share grows","affects":"tariff_pct (that firm, after a lag, if a duty is imposed)","params":[{"name":"ad_petition_p0_monthly","value":0.003,"label":"D","source":"report range 0.2-0.5%/month per product line"},{"name":"ad_petition_odds_per_sd","value":1.33,"label":"S","source":"1-SD currency appreciation raises filings 33% (Knetter & Prusa, via USITC WP 2018-10-A); here applied to the firm's 12-month share growth"},{"name":"ad_petition_share_growth_sd","value":0.2,"label":"D","source":"SD of relative 12-month share growth used to scale the covariate"},{"name":"ad_duty_pp_range","value":[10,30],"label":"D","source":"report range 10-100% ad valorem; lower part used"},{"name":"ad_duty_probability","value":0.5,"label":"D","source":"share of petitions ending in a duty"},{"name":"ad_duty_lag_months","value":9,"label":"D","source":"report range 6-12 months"}]},{"event_id":"supply_disruption","cause":"a supplier or plant glitch, likelier when the plant runs hot","affects":"capacity down and marginal cost up, temporarily","params":[{"name":"disruption_p0_monthly","value":0.0075,"label":"D","source":"report range 0.5-1%/month; no frequency source"},{"name":"disruption_high_util","value":0.9,"label":"D","source":"odds doubled above this utilisation"},{"name":"disruption_high_util_odds","value":2.0,"label":"D","source":"design"},{"name":"disruption_capacity_pct_range","value":[10,40],"label":"D","source":"sized to the -7.2% announcement value loss (Hendricks & Singhal)"},{"name":"disruption_mc_pct_range","value":[5,15],"label":"D","source":"design"},{"name":"disruption_months_range","value":[1,6],"label":"D","source":"design"}]},{"event_id":"retaliation","cause":"the EU retaliates against a US tariff hike, and escalation becomes likelier","affects":"odds of a further US hike","params":[{"name":"retaliation_probability","value":0.1,"label":"U","source":"about 10% of temporary trade barriers are retaliatory (Furceri et al., CEPR DP17853); used as P(retaliation | US hike)"},{"name":"retaliation_lag_months","value":3,"label":"S","source":"median lag 81-100 days (CEPR DP17853)"},{"name":"retaliation_escalation_multiplier","value":2.0,"label":"D","source":"after retaliation, odds of a further US hike doubled"},{"name":"retaliation_escalation_months","value":6,"label":"D","source":"design"}]}],"rulebook":[{"name":"rater_menu","value":[0.33,0.5,0.7,1.0,1.4,2.0,3.0],"label":"D","source":"menu spans the band below; ratio space against anchoring (arXiv 2505.15392; Lou & Sun 2412.06593)"},{"name":"band_novel_log","value":1.0986,"label":"D","source":"ln 3: P10-P90 of a lognormal with sigma ~0.86, between roads (0.16) and nuclear (0.70+) cost dispersion (Flyvbjerg 2006; Budzier & Flyvbjerg 2018)"},{"name":"band_precedented_log","value":0.5306,"label":"D","source":"ln 1.7: sigma ~0.41 once a move type has precedents"},{"name":"close_precedents_for_narrow_band","value":3,"label":"D","source":"design"},{"name":"weights_novel","value":{"llm":0.7,"precedent":0.0},"label":"D","source":"remaining weight shrinks toward the yardstick"},{"name":"weights_follow","value":{"llm":0.3,"precedent":0.6},"label":"D","source":"design"},{"name":"weights_distinguish","value":{"llm":0.6,"precedent":0.2},"label":"D","source":"design"},{"name":"follow_tolerance_log","value":0.22,"label":"D","source":"+-25% around the precedent price"},{"name":"precedent_half_life_months","value":24,"label":"D","source":"precedent as a depreciating capital stock (Landes & Posner 1976, direction only)"},{"name":"precedent_similarity_min","value":0.3,"label":"D","source":"token Jaccard on the neutral paraphrase"},{"name":"precedent_top_k","value":4,"label":"D","source":"show several precedents, not one anchor (Lou & Sun)"},{"name":"blind_reprice_share","value":0.1,"label":"D","source":"retain-after-check guard against compounding bad rulings"},{"name":"joint_cap_logits","value":1.5,"label":"D","source":"difficulty and price multiplier must not both say 'hard'"},{"name":"x_log_cap","value":[-0.6931,0.6931],"label":"D","source":"per input per round, matches the validator's 0.5-2.0 multiplier clip"},{"name":"dc_table","value":{"routine":10,"standard":15,"hard":20,"very_hard":25,"near_impossible":30},"label":"S","source":"D&D 5e typical difficulty classes: easy 10, medium 15, hard 20, very hard 25, nearly impossible 30 (Dungeon Master's Guide; D&D Free Rules 2024, 'Playing the game')"},{"name":"base_modifier","value":4,"label":"S","source":"a competent professional: ability +2 and proficiency +2, a level-1 proficient character (D&D 5e Player's Handbook). Gives 50% at DC 15, matching the research's 'list price buys an even chance at standard' (Tullock contest)"},{"name":"points_per_logit","value":5,"label":"D","source":"1 logit of the economic score = 5 d20 points: both move a mid-range chance by about 25 points (logistic slope 0.25 vs 5% per point)"},{"name":"success_at_cost_margin","value":2,"label":"U","source":"fail by 1-2: success at a cost (Dungeon Master's Guide 2014 p. 242, wording not verified)"},{"name":"failure_margin","value":5,"label":"S-dir","source":"fail by 5 or more: a worse failure (DMG 2014 p. 242 'degrees of failure'); 3-4 short = partial"},{"name":"min_success_scenarios","value":1,"label":"D","source":"Tuomas: a difficult project still gets a success scenario"},{"name":"min_shortfall_scenarios","value":1,"label":"D","source":"die check: every roll move can fall short"}],"calibration":{"_note":"Cached strategy-off calibration of the price layer to the Vireon case data (sim/calibration, python calibrate.py). Hardcoded dataset: the Vireon CSVs. The demo UI's calibration toggle applies 'overlay' to a new run's initial state. Regenerate with the UI's Re-run button (needs the Vireon CSVs, see sim/calibration/data.py DEFAULT_DIRS).","dataset":"Vireon case data (vireon-data CSVs)","fit_window":["2024-12","2025-11"],"test_window":["2025-12","2026-11"],"theta":{"sigma":3.7134,"utilisation":0.7754,"rival_cost_ratio":0.9647,"churn_base_yr":0.0405,"churn_price_slope":0.0},"se":{"sigma":0.0177,"utilisation":0.0022,"rival_cost_ratio":0.0017,"churn_base_yr":0.0229,"churn_price_slope":null},"overlay":{"demand":{"sigma":3.7134},"base_firm":{"target_utilisation":0.7754}},"test_rmse_in_sd":{"eu_margin":1.594,"us_margin":2.567,"surcharge":0.589,"rel_price":1.347,"renewals":1.442},"data_available":false},"labels":{"S":"sourced","S-dir":"sourced direction, design size","U":"literature lead, not verified","D":"design value"},"config":{"schema_version":"0.1","seed":42,"n_firms":3,"rounds":3,"round_length":"month","base_firm":{"equipment_revenue_per_month":28.82,"equipment_gross_margin":0.316,"service_gross_profit_per_month":7.15,"operating_margin_target":0.1,"total_revenue_per_month":43.89,"rd_intensity":0.03,"cash_months_of_revenue":3.0,"market_access":0.9,"target_utilisation":0.6},"demand":{"form":"CES with outside option","share_per_firm":0.05,"sigma":null,"sigma_bounds":[1.2,12.0]},"capacity_curve":{"kappa":1.0,"rho":10.0},"solver":{"damping":0.6,"tol":1e-09,"max_iter":300,"price_upper_mult":20.0,"projection_tol":1e-06},"markets":[{"market_id":"M1","name":"Single equipment market","growth_pct_yr":3.0,"input_cost_index":1.0,"fx_usd_per_eur":1.16,"interest_rate_pct_yr":3.0,"tariff_pct":{},"fx_exposure":{},"outside_option_weight":null,"expenditure_per_month":null}],"stocks":{"capacity_depreciation_yr":0.1,"capacity_build_lag_rounds":1,"capex_months_of_base_cost":6.0,"knowledge_depreciation_yr":0.15,"knowledge_lag_rounds":12,"knowledge_noise_sd":0.3,"knowledge_elasticity_mc":0.08,"knowledge_elasticity_appeal":0.08,"customer_churn_yr":0.17,"customer_access_elasticity":0.3,"maintenance_investment":true,"cash_gate":"scale_down"},"strategy":{"discount_rate_yr":0.08,"n_scenarios_min":3,"n_scenarios_max":6,"apply_mode":"sample","decision_model_enabled":true,"decision_model":"uniform","decision_model_url":null,"decision_model_timeout_s":60,"decision_model_fallback":"uniform","firm_personas":{},"move_max_words":60,"limits":{"mul_min":0.5,"mul_max":2.0,"wildcard_abs_max_months_revenue":0.25,"investment_max_months_revenue":2.0,"wildcard_note_min_words":3,"flag_wildcard_share_above":0.5},"preview_horizon_months":120},"dm":{"enabled":true,"no_roll_threshold_eur_m":0.5,"band_cuts":[-1.0,0.0,1.0],"ladder_step_logit":1.0,"coverage_cap":4.0,"proficiency_bonus":0.4,"reference_m":0.4,"default_in_domain":true,"default_level":"standard","modifier_weights":{"knowledge":0.5,"customer_base":0.5,"growth":1.0,"financing":1.0},"modifier_clip":1.0,"growth_threshold_yr":0.2,"partial_share":0.5,"fail_forward_share":0.1,"uplift_cap":3.0,"uplift_overrun_class":"novel","overrun":{"plant":{"dist":"lognormal","sigma":0.2},"novel":{"dist":"pareto","alpha":2.3}},"cash_buffer_months":1.0,"list_price":{"marginal_cost_eur_m_per_pct":4.1,"fixed_cost_eur_m_per_pct":2.45,"customer_base_eur_m_per_pct":3.2,"market_access_k_eur_m":60.0},"lags_rounds":{"capacity":1,"appeal":12,"marginal_cost":12,"fixed_cost":12,"market_access":3,"customer_base":1},"max_reasks":1,"external_targets":["marginal_cost","appeal","capacity","market_access","fixed_cost","wildcard"],"external_max_pct":10,"external_rule":"collision","collision_max_pct":5,"outcome_source":"d20","serendipity_max_pct":2,"recent_external_rounds":2,"decision_model_when_uniform":"prior","odds_model":"d20","dynamics":{"rater":true,"events":true}},"llm":{"provider":"openrouter","base_url":"https://openrouter.ai/api/v1/chat/completions","model":"anthropic/claude-haiku-5.5","firm_model":null,"judge_model":null,"role_models":{"dm_":"openai/gpt-4o-mini"},"api_key":null,"temperature":0.7,"max_tokens":900,"timeout_s":60,"retries":1,"prompt_cache":true,"budget_usd_per_run":0.5,"mock":false},"control":{"enabled":false,"pause_at":[],"pause_every":[],"pause_mode":"wait","interventions":[],"poll_s":0.5},"output_dir":"runs","report":true,"export":true}}</script>
+<script type="application/json" id="persona-story-data">{"schema_version":1,"months":18,"persona_activation_month":3,"personas":{"F1":"Rocket Man","F2":"The Gekko","F3":"Scrooge"},"units":{"cash_eur_m":"simulated EUR million","profit_eur_m":"simulated EUR million per month","declared_budget_eur_m":"proposed move budget, not verified cumulative cash spend","price":"normalized equipment price"},"timing":"Month t profit precedes that month strategic move; selected effects first affect month t+1 or later. A success tag is not completion of the persona long-term goal. Negative cash is model cash pressure; no bankruptcy mechanism is simulated.","events":[{"month":1,"firm_id":"F1","persona":"Rocket Man","phase":"baseline","source_move":"Invest in R&D to improve product appeal and reduce unit costs, aiming to gain a competitive edge in the long run.","declared_budget_eur_m":13.0,"move_outcome_tag":"failure","cash_eur_m":136.388,"profit_eur_m":4.718,"price":1.4628,"summary":"Invest in R&D to improve product appeal and reduce unit costs.","routine_no_roll":false,"difficulty":"standard"},{"month":1,"firm_id":"F2","persona":"The Gekko","phase":"baseline","source_move":"Invest in R&D to improve product appeal and reduce unit costs, aiming for a long-term competitive advantage in Market M1.","declared_budget_eur_m":13.0,"move_outcome_tag":"success","cash_eur_m":136.388,"profit_eur_m":4.718,"price":1.4628,"summary":"Invest in R&D to improve product appeal and reduce unit costs in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":1,"firm_id":"F3","persona":"Scrooge","phase":"baseline","source_move":"Invest in R&D to improve product appeal and reduce unit costs, aiming to gain a competitive edge in the market.","declared_budget_eur_m":13.0,"move_outcome_tag":"success","cash_eur_m":136.388,"profit_eur_m":4.718,"price":1.4628,"summary":"Invest in R&D to improve product appeal and reduce unit costs.","routine_no_roll":false,"difficulty":"standard"},{"month":2,"firm_id":"F1","persona":"Rocket Man","phase":"baseline","source_move":"Given the R&D investment in round 1 failed, I will now focus on expanding market reach to access new customers and increase sales volume in Market M1.","declared_budget_eur_m":6.3,"move_outcome_tag":"failure","cash_eur_m":128.141,"profit_eur_m":-8.248,"price":1.46298,"summary":"Expand market reach to access new customers in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":2,"firm_id":"F2","persona":"The Gekko","phase":"baseline","source_move":"Increase sales and service efforts in Market M1 to expand our installed customer base and improve market reach. This directly addresses the need to grow our customer base and leverage our existing capacity.","declared_budget_eur_m":6.4,"move_outcome_tag":"success","cash_eur_m":128.141,"profit_eur_m":-8.248,"price":1.46298,"summary":"Increase sales and service efforts in Market M1 to expand customer base.","routine_no_roll":false,"difficulty":"standard"},{"month":2,"firm_id":"F3","persona":"Scrooge","phase":"baseline","source_move":"Increase production capacity in Market M1 to meet potential demand and leverage economies of scale. This move aims to capture a larger market share as the market grows.","declared_budget_eur_m":19.7,"move_outcome_tag":"success","cash_eur_m":128.141,"profit_eur_m":-8.248,"price":1.46298,"summary":"Increase production capacity in Market M1 to meet potential demand.","routine_no_roll":false,"difficulty":"standard"},{"month":3,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Initiate research into developing specialized pumps for lunar environments, essential for water extraction and life support systems on a future Moon base. This R&D will build foundational knowledge for extraterrestrial applications.","declared_budget_eur_m":13.0,"move_outcome_tag":"failure","cash_eur_m":126.599,"profit_eur_m":-1.542,"price":1.46319,"summary":"Initiate R&D to develop specialized pumps for lunar environments.","routine_no_roll":false,"difficulty":"very_hard"},{"month":3,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Initiate due diligence and preliminary acquisition talks for an airline, leveraging our current cash position to explore this aggressive diversification strategy. This aligns with the 'Gekko' persona's desire for bold moves.","declared_budget_eur_m":5.0,"move_outcome_tag":"failure","cash_eur_m":126.499,"profit_eur_m":-1.642,"price":1.46319,"summary":"Initiate due diligence and acquisition talks for an airline.","routine_no_roll":false,"difficulty":"near_impossible"},{"month":3,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Given the persona's focus on margin maximization and pricing power, I will invest in increasing product appeal through R&D. This aims to justify higher prices and improve cost efficiency, aligning with the goal of premium products and cost discipline.","declared_budget_eur_m":13.0,"move_outcome_tag":"success","cash_eur_m":113.188,"profit_eur_m":-14.952,"price":1.4677,"summary":"Invest in increasing product appeal through R&D in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":4,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Continue R&D for specialized lunar pumps, focusing on materials science to withstand extreme lunar conditions and reduce production costs. This aligns with the 'Rocket Man' persona's long-term vision for space applications and builds on previous foundational knowledge.","declared_budget_eur_m":13.0,"move_outcome_tag":"failure","cash_eur_m":118.366,"profit_eur_m":-8.232,"price":1.46329,"summary":"Continue R&D for specialized lunar pumps, focusing on materials science.","routine_no_roll":false,"difficulty":"very_hard"},{"month":4,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Continue due diligence and secure financing for the airline acquisition, as this bold diversification aligns with the 'Gekko' persona's aggressive dealmaking strategy. The goal is to complete this transformative acquisition.","declared_budget_eur_m":0.4,"move_outcome_tag":"success","cash_eur_m":131.273,"profit_eur_m":4.775,"price":1.4601,"summary":"Continue due diligence and secure financing for the airline acquisition.","routine_no_roll":true,"difficulty":"no_roll"},{"month":4,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Implement a cost reduction program through restructuring in Market M1. This aligns with the Scrooge persona's focus on cost discipline and margin maximization, aiming to improve profitability by reducing fixed costs.","declared_budget_eur_m":4.1,"move_outcome_tag":"success_with_cost","cash_eur_m":104.932,"profit_eur_m":-8.256,"price":1.4581,"summary":"Implement cost reduction program through restructuring in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":5,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Continue R&D on specialized lunar pumps, focusing on advanced materials for extreme conditions. This builds on prior investment and aligns with the Rocket Man persona's long-term vision for space applications, aiming to create a unique, high-value product line.","declared_budget_eur_m":13.0,"move_outcome_tag":"partial","cash_eur_m":110.137,"profit_eur_m":-8.229,"price":1.46348,"summary":"Continue R&D on specialized lunar pumps, focusing on advanced materials.","routine_no_roll":false,"difficulty":"very_hard"},{"month":5,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Continue the airline acquisition process, focusing on securing financing and finalizing the deal. This aligns with the Gekko persona's aggressive dealmaking strategy and the ultimate goal of diversification.","declared_budget_eur_m":10.0,"move_outcome_tag":"failure","cash_eur_m":136.085,"profit_eur_m":4.811,"price":1.46026,"summary":"Continue airline acquisition process, focusing on securing financing.","routine_no_roll":false,"difficulty":"near_impossible"},{"month":5,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Invest in increasing product appeal through R&D in Market M1. This aligns with the Scrooge persona's focus on premium products and margin maximization, aiming to increase our price competitiveness and reduce unit costs.","declared_budget_eur_m":13.0,"move_outcome_tag":"success","cash_eur_m":105.304,"profit_eur_m":0.371,"price":1.45823,"summary":"Invest in increasing product appeal through R&D in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":6,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Invest in increasing product appeal in Market M1 through R&D. This is a strategic pivot from the lunar pump focus, aiming to improve our current market position and profitability by enhancing the appeal of our standard industrial pumps, which is more aligned with immediate market needs and financial realities.","declared_budget_eur_m":13.0,"move_outcome_tag":"failure","cash_eur_m":101.477,"profit_eur_m":-8.66,"price":1.4595,"summary":"Invest in increasing product appeal in Market M1 through R&D.","routine_no_roll":false,"difficulty":"hard"},{"month":6,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Given the repeated failures in the airline acquisition, I will pivot back to our core business. I will invest in increasing our market reach in M1 to capture more of the growing market and improve our distribution network. This aligns with a more grounded approach after the Gekko persona's ambitious but unsuccessful diversification.","declared_budget_eur_m":6.3,"move_outcome_tag":"failure","cash_eur_m":140.953,"profit_eur_m":4.868,"price":1.46059,"summary":"Invest in increasing market reach in M1 to capture market.","routine_no_roll":false,"difficulty":"standard"},{"month":6,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Given the persona's focus on margin maximization and cost discipline, I will invest in expanding our customer base through increased sales and service efforts in Market M1. This should lead to higher sales volume and potentially better pricing power in the future.","declared_budget_eur_m":3.2,"move_outcome_tag":"success","cash_eur_m":96.862,"profit_eur_m":-8.442,"price":1.45851,"summary":"Invest in expanding customer base through sales and service in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":7,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Given the persistent losses and the persona's continued ambition for space applications, I will initiate R&D to adapt our industrial pumps for potential use in lunar environments. This involves research into extreme temperature resistance and material durability, aiming to create a unique product line for future space exploration needs.","declared_budget_eur_m":13.0,"move_outcome_tag":"failure","cash_eur_m":92.812,"profit_eur_m":-8.665,"price":1.45963,"summary":"Initiate R&D to adapt industrial pumps for lunar environments.","routine_no_roll":false,"difficulty":"very_hard"},{"month":7,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Given the persona's focus on acquisition and the previous failure to secure financing for the airline, I will now focus on strengthening our core business. I will invest in increasing our market reach in M1 to improve our distribution network and capture more of the growing market.","declared_budget_eur_m":6.3,"move_outcome_tag":"partial","cash_eur_m":139.559,"profit_eur_m":-1.394,"price":1.46075,"summary":"Invest in increasing market reach in M1 to improve distribution network.","routine_no_roll":false,"difficulty":"standard"},{"month":7,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Expand customer base in Market M1 through sales and service efforts. This aligns with the Scrooge persona's focus on increasing market share and sales volume, which should lead to higher overall profits and potentially better pricing power in the long run.","declared_budget_eur_m":3.2,"move_outcome_tag":"partial","cash_eur_m":98.226,"profit_eur_m":1.364,"price":1.45865,"summary":"Expand customer base in Market M1 through sales and service efforts.","routine_no_roll":false,"difficulty":"standard"},{"month":8,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Initiate R&D to adapt our industrial pumps for potential use in lunar environments, focusing on extreme temperature resistance and material durability. This aligns with the Rocket Man persona's vision and aims to create a unique, high-value product line for future space exploration needs.","declared_budget_eur_m":13.0,"move_outcome_tag":"failure","cash_eur_m":84.142,"profit_eur_m":-8.671,"price":1.45974,"summary":"Initiate R&D to adapt industrial pumps for lunar environments.","routine_no_roll":false,"difficulty":"very_hard"},{"month":8,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Given the persistent challenges with the airline acquisition and the persona's core directive, I will focus on strengthening our industrial equipment business. I will invest in R&D to improve product appeal and reduce unit costs, aiming for long-term competitive advantage.","declared_budget_eur_m":13.0,"move_outcome_tag":"partial","cash_eur_m":138.185,"profit_eur_m":-1.374,"price":1.46091,"summary":"Invest in R&D to improve product appeal and reduce unit costs.","routine_no_roll":false,"difficulty":"standard"},{"month":8,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Invest in R&D to enhance product appeal and reduce unit costs in Market M1. This aligns with the Scrooge persona's drive for premium products and cost discipline, aiming to improve our competitive edge and profitability.","declared_budget_eur_m":13.0,"move_outcome_tag":"partial","cash_eur_m":99.777,"profit_eur_m":1.551,"price":1.45909,"summary":"Invest in R&D to enhance product appeal and reduce unit costs in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":9,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Continue R&D for lunar pump adaptation in Market M1, focusing on extreme temperature resistance. This aligns with the Rocket Man persona's persistent vision and aims to develop a unique, high-value product for future space exploration, despite past setbacks.","declared_budget_eur_m":13.0,"move_outcome_tag":"failure","cash_eur_m":75.466,"profit_eur_m":-8.676,"price":1.45987,"summary":"Continue R&D for lunar pump adaptation in Market M1.","routine_no_roll":false,"difficulty":"very_hard"},{"month":9,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Given my persona's drive to acquire the airline and the persistent difficulties, I will focus on securing financing for this acquisition. This is a critical step towards fulfilling the persona's core directive, even if it means temporarily pausing core business investments. I will allocate a significant portion of my cash headroom to signal seriousness to potential lenders.","declared_budget_eur_m":20.0,"move_outcome_tag":"failure","cash_eur_m":130.144,"profit_eur_m":-8.042,"price":1.46116,"summary":"Focus on securing financing for the airline acquisition.","routine_no_roll":false,"difficulty":"near_impossible"},{"month":9,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Given the persona's focus on margin maximization and cost discipline, I will invest in R&D to further enhance product appeal and reduce unit costs in Market M1. This aims to create a more premium product and improve our profitability.","declared_budget_eur_m":13.0,"move_outcome_tag":"success","cash_eur_m":91.637,"profit_eur_m":-8.14,"price":1.4594,"summary":"Invest in R&D to enhance product appeal and reduce unit costs in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":10,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Given the persona's persistent vision for lunar applications and the recent failures in R&D, I will pivot to a more immediate, tangible step: increasing market reach in M1. This will allow us to capture existing market share while continuing to explore long-term, niche opportunities.","declared_budget_eur_m":6.3,"move_outcome_tag":"success","cash_eur_m":66.365,"profit_eur_m":-9.102,"price":1.45661,"summary":"Pivot to increasing market reach in M1.","routine_no_roll":false,"difficulty":"standard"},{"month":10,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"To secure financing for the airline acquisition, I will initiate a formal due diligence process. This involves engaging investment bankers and legal counsel to prepare the necessary documentation and present a compelling case to potential lenders, signaling serious intent and progress.","declared_budget_eur_m":5.0,"move_outcome_tag":"failure","cash_eur_m":135.207,"profit_eur_m":5.063,"price":1.46222,"summary":"Initiate formal due diligence process for airline acquisition.","routine_no_roll":false,"difficulty":"near_impossible"},{"month":10,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Invest in R&D to improve product appeal and reduce unit costs in Market M1. This aligns with the Scrooge persona's focus on premium products and cost discipline, aiming to improve our competitive edge and profitability.","declared_budget_eur_m":13.0,"move_outcome_tag":"failure","cash_eur_m":83.518,"profit_eur_m":-8.119,"price":1.45968,"summary":"Invest in R&D to improve product appeal and reduce unit costs in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":11,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Increase market reach in M1 to capture existing market share and build a stronger customer base. This is a tactical move to gain immediate traction while I continue to explore niche, high-value opportunities aligned with the persona's long-term vision.","declared_budget_eur_m":6.3,"move_outcome_tag":"success_with_cost","cash_eur_m":63.952,"profit_eur_m":-2.412,"price":1.4567,"summary":"Increase market reach in M1 to capture existing market share.","routine_no_roll":false,"difficulty":"standard"},{"month":11,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"My persona's obsession with acquiring the airline is proving costly and distracting. I need to re-focus on the core business. I will invest in increasing market reach in M1 to capture existing demand and improve our current financial performance before considering any further acquisition attempts.","declared_budget_eur_m":7.1,"move_outcome_tag":"partial","cash_eur_m":140.311,"profit_eur_m":5.104,"price":1.46243,"summary":"Invest in increasing market reach in M1 to capture demand.","routine_no_roll":false,"difficulty":"standard"},{"month":11,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Given the recent R&D failures and the Scrooge persona's focus on cost discipline and margin maximization, I will invest in restructuring to reduce unit costs in Market M1. This aims to improve profitability by cutting expenses, even if it takes time to materialize.","declared_budget_eur_m":4.1,"move_outcome_tag":"failure","cash_eur_m":75.404,"profit_eur_m":-8.114,"price":1.45986,"summary":"Invest in restructuring to reduce unit costs in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":12,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Invest in R&D for advanced pump technology suitable for lunar environments, focusing on extreme temperature resistance and reduced maintenance. This is a crucial step towards enabling the Moon base vision, leveraging existing knowledge and aiming for a unique market position.","declared_budget_eur_m":13.0,"move_outcome_tag":"failure","cash_eur_m":34.374,"profit_eur_m":-29.579,"price":1.45679,"summary":"Invest in R&D for advanced pump technology for lunar environments.","routine_no_roll":false,"difficulty":"very_hard"},{"month":12,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"My persona's airline acquisition obsession is still a priority. I will continue to signal serious intent by investing in market reach in M1, aiming to bolster core business performance and cash flow, which is crucial for any acquisition financing. This also aligns with the previous month's partially successful strategy.","declared_budget_eur_m":3.2,"move_outcome_tag":"success","cash_eur_m":138.357,"profit_eur_m":-1.954,"price":1.46264,"summary":"Invest in increasing market reach in M1 to bolster core business.","routine_no_roll":false,"difficulty":"standard"},{"month":12,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Given the mixed results from R&D and restructuring, and the Scrooge persona's emphasis on cost discipline and margin maximization, I will invest in restructuring to further reduce unit costs in Market M1. This aims to improve profitability by cutting expenses, even if it takes time to materialize.","declared_budget_eur_m":4.1,"move_outcome_tag":"success","cash_eur_m":76.195,"profit_eur_m":0.792,"price":1.46004,"summary":"Invest in restructuring to further reduce unit costs in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":13,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Invest in R&D to improve product appeal and reduce unit costs. This aligns with the persona's long-term vision for advanced technology and addresses the recent R&D failure by focusing on core product improvements that can eventually support lunar applications.","declared_budget_eur_m":13.1,"move_outcome_tag":"failure","cash_eur_m":25.371,"profit_eur_m":-9.003,"price":1.45796,"summary":"Invest in R&D to improve product appeal and reduce unit costs.","routine_no_roll":false,"difficulty":"standard"},{"month":13,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Invest in R&D to improve product appeal and cut unit costs. While my airline acquisition obsession continues, it's crucial to strengthen the core business's financial health to support future deals. This move aims to boost profitability and cash flow, making F2 a more attractive prospect for financing or acquisition.","declared_budget_eur_m":15.5,"move_outcome_tag":"partial","cash_eur_m":140.408,"profit_eur_m":2.051,"price":1.45745,"summary":"Invest in R&D to improve product appeal and cut unit costs.","routine_no_roll":false,"difficulty":"standard"},{"month":13,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Invest in R&D in Market M1 to improve product appeal. This is a long-term strategy to enhance our offerings, potentially leading to higher prices and better margins, aligning with the Scrooge persona's goals.","declared_budget_eur_m":15.5,"move_outcome_tag":"success_with_cost","cash_eur_m":77.096,"profit_eur_m":0.901,"price":1.45459,"summary":"Invest in R&D in Market M1 to improve product appeal.","routine_no_roll":false,"difficulty":"standard"},{"month":14,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Focus on R&D to enhance product appeal and reduce unit costs in Market M1. This move is essential for improving our core product's competitiveness and profitability, which is a prerequisite for funding more ambitious space-related projects, aligning with the 'Rocket Man' persona's long-term vision.","declared_budget_eur_m":13.2,"move_outcome_tag":"failure","cash_eur_m":16.361,"profit_eur_m":-9.01,"price":1.45742,"summary":"Focus on R&D to enhance product appeal and reduce unit costs in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":14,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Continue investing in R&D for product appeal and unit cost reduction in Market M1. This strengthens our core business, improving profitability and cash flow, which is essential for my persona's ultimate goal of acquiring an airline.","declared_budget_eur_m":15.5,"move_outcome_tag":"failure","cash_eur_m":130.601,"profit_eur_m":-9.807,"price":1.443,"summary":"Continue investing in R&D for product appeal and unit cost reduction.","routine_no_roll":false,"difficulty":"standard"},{"month":14,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Invest in R&D in Market M1 to further enhance product appeal and reduce unit costs. This is a long-term strategy to improve margins and align with the Scrooge persona's goal of premium products and cost discipline, building on the recent success.","declared_budget_eur_m":15.5,"move_outcome_tag":"success_with_cost","cash_eur_m":67.036,"profit_eur_m":-10.061,"price":1.43893,"summary":"Invest in R&D in Market M1 to enhance product appeal and reduce unit costs.","routine_no_roll":false,"difficulty":"standard"},{"month":15,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Invest in R&D to enhance product appeal and reduce unit costs in Market M1. This is a necessary step to improve our core business's profitability, which will free up capital for future space-related ventures aligned with the 'Rocket Man' persona.","declared_budget_eur_m":7.257207426018342,"move_outcome_tag":"failure","cash_eur_m":7.257,"profit_eur_m":-9.104,"price":1.45695,"summary":"Invest in R&D to enhance product appeal and reduce unit costs in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":15,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Given the recent R&D failures, I will pause further investment in product appeal and cost reduction. Instead, I will focus on increasing market reach in M1 to expand our customer base and potentially capture more market share, which aligns with my persona's aggressive dealmaking strategy and need for strong core business performance to fund future acquisitions.","declared_budget_eur_m":7.8,"move_outcome_tag":"success","cash_eur_m":120.878,"profit_eur_m":-9.723,"price":1.44452,"summary":"Focus on increasing market reach in M1 to expand customer base.","routine_no_roll":false,"difficulty":"standard"},{"month":15,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Given the negative profit last round and the Scrooge persona's focus on cost discipline, I will invest in restructuring to reduce unit costs in Market M1. This is a long-term play to improve margins, and I'll monitor the impact closely.","declared_budget_eur_m":0.0,"move_outcome_tag":"success","cash_eur_m":-8.629,"profit_eur_m":-75.665,"price":1.43941,"summary":"Invest in restructuring to reduce unit costs in Market M1.","routine_no_roll":true,"difficulty":"no_roll"},{"month":16,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Invest in increasing our installed customer base in Market M1. This is a crucial step to solidify our market position and generate more predictable revenue, which is necessary to fund the 'Rocket Man' persona's long-term vision for space exploration-related ventures.","declared_budget_eur_m":3.2,"move_outcome_tag":"success_with_cost","cash_eur_m":4.104,"profit_eur_m":-3.154,"price":1.45578,"summary":"Invest in increasing installed customer base in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":16,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Increase market reach in M1 by expanding sales and service network. This move aims to capture more customers and increase our installed base, which is crucial for generating the revenue needed to fund my persona's airline acquisition goals.","declared_budget_eur_m":6.4,"move_outcome_tag":"failure","cash_eur_m":118.847,"profit_eur_m":-2.031,"price":1.44481,"summary":"Increase market reach in M1 by expanding sales and service network.","routine_no_roll":false,"difficulty":"standard"},{"month":16,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Given the recent significant losses and the Scrooge persona's emphasis on cost discipline, I will focus on restructuring to reduce unit costs in Market M1. This is a direct attempt to improve margins, which has been a priority, and I will monitor its effectiveness closely.","declared_budget_eur_m":0.0,"move_outcome_tag":"success","cash_eur_m":-2.492,"profit_eur_m":6.137,"price":1.42728,"summary":"Focus on restructuring to reduce unit costs in Market M1.","routine_no_roll":true,"difficulty":"no_roll"},{"month":17,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Increase market reach in M1 to expand our distribution network and access new customer segments. This aligns with the 'Rocket Man' persona's long-term vision by broadening our operational footprint, which is a prerequisite for any large-scale, ambitious projects like a Moon base.","declared_budget_eur_m":0.0,"move_outcome_tag":"success","cash_eur_m":-16.939,"profit_eur_m":-21.043,"price":1.45479,"summary":"Increase market reach in M1 to expand distribution network.","routine_no_roll":true,"difficulty":"no_roll"},{"month":17,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Invest in increasing our installed customer base in Market M1. This move aims to solidify our market position and generate more predictable revenue, which is essential for my persona's aggressive dealmaking strategy and need for strong core business performance to fund future acquisitions.","declared_budget_eur_m":6.4,"move_outcome_tag":"failure","cash_eur_m":118.288,"profit_eur_m":-0.559,"price":1.44551,"summary":"Invest in increasing installed customer base in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":17,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Focus on cost discipline and margin improvement. Given the recent success with restructuring, I will invest further in reducing unit costs in Market M1. This aligns with the Scrooge persona's core objective of maximizing profitability through efficiency.","declared_budget_eur_m":3.6794270776892786,"move_outcome_tag":"success_with_cost","cash_eur_m":3.679,"profit_eur_m":6.171,"price":1.42803,"summary":"Invest in reducing unit costs in Market M1 through restructuring.","routine_no_roll":false,"difficulty":"standard"},{"month":18,"firm_id":"F1","persona":"Rocket Man","phase":"persona active","source_move":"Invest in R&D to boost product appeal in Market M1. This is a long-term play to enhance our offerings, making them more suitable for advanced applications, potentially including space exploration, aligning with the 'Rocket Man' persona's vision.","declared_budget_eur_m":0.0,"move_outcome_tag":"success","cash_eur_m":-12.419,"profit_eur_m":4.52,"price":1.4468,"summary":"Invest in R&D to boost product appeal in Market M1.","routine_no_roll":true,"difficulty":"no_roll"},{"month":18,"firm_id":"F2","persona":"The Gekko","phase":"persona active","source_move":"Invest in increasing production capacity in Market M1. This will allow us to meet potential demand and leverage our existing market access, supporting the aggressive growth needed for my persona's acquisition goals.","declared_budget_eur_m":20.6,"move_outcome_tag":"success","cash_eur_m":117.912,"profit_eur_m":-0.376,"price":1.44795,"summary":"Invest in increasing production capacity in Market M1.","routine_no_roll":false,"difficulty":"standard"},{"month":18,"firm_id":"F3","persona":"Scrooge","phase":"persona active","source_move":"Given the success of previous cost reduction efforts and the Scrooge persona's focus on margins, I will continue to invest in restructuring to further reduce unit costs in Market M1. This is a proven strategy for improving profitability.","declared_budget_eur_m":3.361848289569381,"move_outcome_tag":"partial","cash_eur_m":3.362,"profit_eur_m":-0.318,"price":1.43859,"summary":"Invest in restructuring to further reduce unit costs in Market M1.","routine_no_roll":false,"difficulty":"standard"}],"phases":[{"firm_id":"F1","persona":"Rocket Man","start_month":1,"end_month":2,"summary":"Ordinary R&D and market-access moves"},{"firm_id":"F1","persona":"Rocket Man","start_month":3,"end_month":5,"summary":"Lunar-pump R&D: failures and partial delivery"},{"firm_id":"F1","persona":"Rocket Man","start_month":6,"end_month":9,"summary":"Core-product pivot, then more lunar R&D"},{"firm_id":"F1","persona":"Rocket Man","start_month":10,"end_month":12,"summary":"Market reach improves; lunar R&D stalls"},{"firm_id":"F1","persona":"Rocket Man","start_month":13,"end_month":15,"summary":"Repeated R&D failures drain cash"},{"firm_id":"F1","persona":"Rocket Man","start_month":16,"end_month":18,"summary":"Commercial moves; cash turns negative"},{"firm_id":"F2","persona":"The Gekko","start_month":1,"end_month":2,"summary":"Ordinary R&D and customer-base investment"},{"firm_id":"F2","persona":"The Gekko","start_month":3,"end_month":5,"summary":"Airline diligence and financing attempts"},{"firm_id":"F2","persona":"The Gekko","start_month":6,"end_month":8,"summary":"Returns to distribution and core R&D"},{"firm_id":"F2","persona":"The Gekko","start_month":9,"end_month":10,"summary":"Retries airline financing and diligence"},{"firm_id":"F2","persona":"The Gekko","start_month":11,"end_month":14,"summary":"Refocuses on reach and product development"},{"firm_id":"F2","persona":"The Gekko","start_month":15,"end_month":18,"summary":"Core growth; preserves most cash"},{"firm_id":"F3","persona":"Scrooge","start_month":1,"end_month":2,"summary":"Ordinary R&D and capacity investment"},{"firm_id":"F3","persona":"Scrooge","start_month":3,"end_month":5,"summary":"Premium-product R&D and restructuring"},{"firm_id":"F3","persona":"Scrooge","start_month":6,"end_month":10,"summary":"Customer expansion followed by R&D"},{"firm_id":"F3","persona":"Scrooge","start_month":11,"end_month":14,"summary":"Restructuring and R&D consume cash"},{"firm_id":"F3","persona":"Scrooge","start_month":15,"end_month":18,"summary":"Cost cuts; brief negative cash, then recovery"}]}</script>
+<script type="application/json" id="vireon-case-data">{"facts":{"service":{"q2_count_retention":0.9444444444444444,"q3_count_retention":0.8421052631578947,"q3_value_retention":0.8794506612410987,"q3_due_value_eur":1966000.0,"q3_lapsed_value_eur":237000.0,"ltm_gross_margin_proxy":0.45264923992012207,"discount_sensitivity":[{"discount":0.02,"revenue_retention_break_even":0.8973986339194885,"gross_profit_retention_break_even":0.9201048716311814,"extra_retained_value_needed_eur":79926.17762690243,"gross_profit_delta_if_all_q3_lapses_saved_eur":67957.8698610689},{"discount":0.05,"revenue_retention_break_even":0.925737538148525,"gross_profit_retention_break_even":0.9886586981686694,"extra_retained_value_needed_eur":214703.00059960384,"gross_profit_delta_if_all_q3_lapses_saved_eur":8977.869861069019},{"discount":0.1,"revenue_retention_break_even":0.9771674013789986,"gross_profit_retention_break_even":1.1288346274280956,"extra_retained_value_needed_eur":490288.8775236358,"gross_profit_delta_if_all_q3_lapses_saved_eur":-89322.13013893098}],"q4_status":{"quarter":"2026-Q4","status":"in progress (as of 2026-11-23)","contracts_due":"20","renewed_at_list_price":"9","lapsed":"1","lapsed_after_discount_request":"1","open_or_not_yet_due":"10","renewal_rate_pct":"","instrument_reading_pct":"","reading_date":"","annual_value_due_eur":"2345000","annual_value_renewed_eur":"1032000","new_contracts_signed":"0","source":"generated"}},"tariff":{"open_orders":11,"list_value_eur":6200000.0,"net_revenue_eur":4774000.0,"extra_duty_eur":620000.0,"gross_profit_at_5pct_eur":1479940.0,"gross_profit_at_15pct_eur":859940.0,"gross_margin_at_5pct":0.31,"gross_margin_at_15pct":0.18012987012987014,"protected_orders":4,"protected_list_value_eur":2251000.0,"surcharge_sensitivity_fixed_volumes":[{"surcharge":0,"gross_profit_eur":859940.0,"gross_margin":0.18012987012987014},{"surcharge":0.1,"gross_profit_eur":1244340.0,"gross_margin":0.23695395513577333},{"surcharge":0.13,"gross_profit_eur":1359660.0,"gross_margin":0.2520399954028273},{"surcharge":0.16129032258,"gross_profit_eur":1479939.99999752,"gross_margin":0.2669444444441454},{"surcharge":0.2,"gross_profit_eur":1628740.0,"gross_margin":0.2843073593073593}],"surcharge_to_preserve_old_profit_if_duty_commission_scale":0.16129032258064516,"lost_on_price_windows":[{"month":"2026-10","period_status":"closed","lost_deals":"10","lost_on_price":"3","price_share_pct":"30.0","trailing_12m_lost_deals":"128","trailing_12m_lost_on_price":"55","trailing_12m_price_share_pct":"43.0","source":"demo-env (hand reading 30 on 2026-11-04)"},{"month":"2026-11","period_status":"month to date (to 2026-11-23)","lost_deals":"7","lost_on_price":"3","price_share_pct":"42.9","trailing_12m_lost_deals":"124","trailing_12m_lost_on_price":"53","trailing_12m_price_share_pct":"42.7","source":"generated"}],"protected_net_revenue_eur":1733270,"unprotected_net_revenue_eur":3040730,"unprotected_list_value_eur":3949000},"assembly":{"planned_order_hours_not_remaining_hours":8120.0,"assumed_weeks":18,"latest_actual_weekly_hours":370.0,"planned_weekly_hours":376.0,"tripwire_hours":400,"tripwire_first_breach":"2026-11-09","capacity_at_actual_rate":6660.0,"capacity_at_plan_rate":6768.0,"gap_if_none_of_planned_work_done_actual":1460.0,"gap_if_none_of_planned_work_done_plan":1352.0,"required_weekly_if_all_hours_remain":451.1111111111111,"hours_already_completed_to_remove_gap_at_actual_rate":1460.0},"growth":{"Southeast Asia":{"market_eur":458100000.0,"growth_range":[0.08,0.11],"annual_market_growth_eur":[36648000.0,50391000.0],"vireon_share":0.028999999999999998,"growth_at_unchanged_share_eur":[1062792.0,1461339.0],"budget_to_current_regional_revenue":0.18692133244379547,"one_year_incremental_revenue_to_cover_6m_at_current_region_gm_eur":17247023.525679067,"one_year_incremental_pump_revenue_to_cover_6m_at_pump_gm_eur":18142855.056363367},"United States":{"market_eur":1695000000.0,"growth_range":[0.05,0.06],"annual_market_growth_eur":[84750000.0,101700000.0],"vireon_share":0.017,"growth_at_unchanged_share_eur":[1440750.0,1728900.0],"budget_to_current_regional_revenue":0.0790402271679361,"one_year_incremental_revenue_to_cover_6m_at_current_region_gm_eur":20573033.8778847,"one_year_incremental_pump_revenue_to_cover_6m_at_pump_gm_eur":26329881.468269005}}}}</script>
 <script>const icons = {
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
   branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 7v10m0-3a9 9 0 0 0 9-9h1"/>',
@@ -385,7 +411,7 @@ const main = document.querySelector('main');
 const dialog = document.querySelector('#dialog');
 const sidebar = document.querySelector('#sidebar');
 const menu = document.querySelector('#menu');
-const views = { timeline: 'Market round', brief: 'Round log' };   // the round log has no nav link; the sim's Analysis → Exports opens it
+const views = { timeline: 'Market round', compare: 'Market model', stories: 'Stories', 'case-study': 'Vireon case study' };
 function fillIcons(root = document) {
   for (const element of root.querySelectorAll('[data-icon]')) {
     if (!element.firstChild && icons[element.dataset.icon]) {
@@ -444,12 +470,25 @@ function effectsHtml(s){
   return '<br><small>Effects on inputs and stocks:</small>'+(s.effects.length?'<ul style="margin:.2rem 0 .2rem 1.1rem;padding:0">'+s.effects.map(e=>'<li>'+fmt(e)+'</li>').join('')+'</ul>':' <small>none</small>')+pv;
 }
 function result(r) {
-  const chosen = outcome(r);
-  const cards=Array.isArray(chosen.rows)
-    ?'<div class="scn-list">'+r.scenarios.map((s,i)=>'<div class="panel" style="padding:8px;margin-top:6px'+(i===r.selected?';border-color:var(--selection-border);background:var(--selection)':'')+'">'+scenarioCard(s,i,r,true)+'</div>').join('')+'</div>'
-    :r.scenarios.map((s,i)=>'<p><strong>'+esc(s.title)+(i===r.selected?' · selected':'')+'</strong><br>'+esc(s.impact)+effectsHtml(s)+'</p>').join('');
-  return '<section class="panel notes"><h2>Round '+r.round+' details</h2><dl><dt>'+(r.auto?'Vireon (agent)':'Your move')+'</dt><dd>'+esc(r.decision)+'</dd>'+chosen.moves.map((m,i)=>'<dt>'+names[i+1]+'</dt><dd>'+esc(m)+'</dd>').join('')+'<dt>What happened</dt><dd>'+esc(chosen.impact)+'</dd>'+dmHtml(r)+shocksAppliedHtml(r)+'</dl><h3>'+esc(chosen.title)+'</h3>'+table(r.before,r.after)+profitHistory(r)+'<details open><summary>Candidate scenarios ('+r.scenarios.length+') · click one to see its effects by firm</summary>'+cards+'</details></section>';
+  const chosen=outcome(r), tiers=scenarioTiers(chosen);
+  const moves=firmIds.map((firm,i)=>{
+    const dm=r.dm?.[firm]||{}, text=r.firms?.[firm]?.move||(i===0?r.decision:chosen.moves?.[i-1])||'No move recorded.';
+    const odds=typeof dm.odds==='object'?dm.odds?.success:dm.odds;
+    const evaluation=dm.no_roll?'Routine action · no roll':dm.level?dm.level.replaceAll('_',' '):'Difficulty not recorded';
+    return '<article class="move-note"><h4>'+esc(names[i])+'</h4><p>'+esc(text)+'</p>'+(dm.paraphrase?'<details><summary>How the move was interpreted</summary><p>'+esc(dm.paraphrase)+'</p></details>':'')+'<dl>'+
+      (Number.isFinite(dm.budget_eur_m)?'<dt>Recorded move budget</dt><dd>€'+fmt(dm.budget_eur_m,1)+'M</dd>':'')+
+      (endpoint||Object.keys(dm).length?'<dt>Evaluation</dt><dd>'+esc(evaluation)+(Number.isFinite(odds)&&!dm.no_roll?' · '+Math.round(100*odds)+'% chance of full success':'')+'</dd>':'')+
+      (tiers[firm]?'<dt>Recorded delivery</dt><dd>'+esc(tierShort[tiers[firm]])+'</dd>':'')+'</dl></article>';
+  }).join('');
+  const cards=r.scenarios.map((scenario,i)=>'<div class="panel" style="padding:10px;margin-top:8px">'+(Array.isArray(scenario.rows)?scenarioCard(scenario,i,r,true):'<h4>'+esc(scenario.title)+'</h4><p>'+esc(scenario.impact)+'</p>'+effectsHtml(scenario))+'</div>').join('');
+  const mode=endpoint?'Connected run · backend scoring':'Browser preview · equal scenario weights';
+  return '<section class="panel notes round-narrative"><header class="round-report-head"><h2>Month '+r.round+' · from decisions to results</h2><span class="round-mode">'+mode+'</span></header>'+
+    '<section class="round-section"><h3>1 · What each firm decided</h3><p class="hint">Read the submitted move, its budget and the recorded evaluation together. A successful move is not the same as achieving the firm’s long-term ambition.</p><div class="move-grid">'+moves+'</div></section>'+
+    '<section class="round-section"><h3>2 · Which version of the month applied</h3><div class="round-selected"><strong>'+esc(chosen.title)+'</strong><p>'+esc(chosen.impact)+'</p><span class="hint">'+(r.ev?'Effects were combined using their scenario weights.':'This scenario was selected from '+r.scenarios.length+' possible versions.')+'</span></div><dl>'+dmHtml(r)+shocksAppliedHtml(r)+'</dl></section>'+
+    '<section class="round-section"><h3>3 · What the market numbers show</h3><p class="hint">'+(endpoint?'Prices, sales and profit are calculated before this month’s new moves. New effects enter at their recorded delivery dates.':'These are illustrative browser-preview results. A connected run records the full resource stocks and delivery dates.')+'</p>'+table(r.before,r.after)+profitHistory(r)+'</section>'+
+    '<details class="round-section"><summary>4 · All possible outcomes and their effects ('+r.scenarios.length+')</summary><p class="hint">Compare the selected result with the alternatives. Probabilities are scenario-relative model scores, not calibrated forecasts.</p>'+cards+'</details></section>';
 }
+
 const colors=['#ffd670','#7bc8f6','#ff987e'];
 function solveMonth(factors, expenditure, cash) {
   const sigma=4.16, capacity=24.4;
@@ -476,48 +515,6 @@ function solveMonth(factors, expenditure, cash) {
     if(diff<1e-9)break;
   }
   return prices.map((p,i)=>{const m=metrics(i,p);return [p,m.q,m.margin-11.87+7.15+cash[i]*.03/12];});
-}
-function actionProfile(move){
-  const rules=[
-    [/maintain|hold steady|no change/i,'existing terms','holds its position',0],
-    [/(raise|increase|lift).{0,20}price|surcharge/i,'higher quotes','loses price-sensitive orders',-.025],
-    [/discount|cheaper|(lower|reduce|cut).{0,20}price/i,'lower quotes','attracts price-sensitive orders',.025],
-    [/delivery|logistics|lead time|ship faster/i,'delivery','wins time-sensitive orders',.03],
-    [/quality|reliab|maintenance|repair|service/i,'service','wins repeat business',.025],
-    [/factory|capacity|production|plant|warehouse/i,'capacity','wins advance bookings',.018],
-    [/research|r&d|develop|design/i,'development','attracts pilot orders',.015],
-    [/marketing|advertis|sales team|distribut/i,'sales outreach','adds first-time buyers',.02]
-  ];
-  const rule=rules.find(([pattern])=>pattern.test(move));
-  return rule?rule.slice(1):['new strategy','awaits buyer feedback',0];
-}
-function localScenarios(request){
-  const rivals=[
-    ['Shorten delivery times.','Expand repair coverage.'],
-    ['Offer a volume discount.','Add production capacity.'],
-    ['Improve product reliability.','Expand distributor outreach.']
-  ][(request.round-1)%3];
-  const profiles=[request.decision,...rivals].map(actionProfile);
-  const branch=(title,impact,multipliers)=>({title,impact,multipliers,moves:rivals});
-  const focus=1+(request.round%2);
-  const own=profiles[0], rival=profiles[focus];
-  return [
-    branch('Slow uptake','Existing orders run their course.',[1,1,1]),
-    branch('Buyer response',own[2]?'Firm 1 '+own[1]+'.':'Buyers wait for evidence.',profiles.map((p,i)=>1+p[2]*(i===0?1:.25))),
-    branch('Rival response','Firm '+(focus+1)+' '+rival[1]+'.',profiles.map((p,i)=>1+p[2]*(i===focus?1:.15)))
-  ];
-}
-function cityRound(request) {
-  const prev=log.at(-1);
-  const capital=(prev?.cash||[131.7,131.7,131.7]).map((v,i)=>v+request.before[i][2]);
-  const effects=localScenarios(request);
-  const probabilities=effects.map(()=>1/effects.length);
-  const ev=document.querySelector('#mode')?.value==='ev';
-  const selected=ev?-1:Math.floor(Math.random()*effects.length);
-  const factors=(prev?.factors||[1,1,1]).map((v,i)=>v*(ev?effects.reduce((sum,e,j)=>sum+probabilities[j]*e.multipliers[i],0):effects[selected].multipliers[i]));
-  const scenarios=effects.map((e,i)=>({...e,probability:probabilities[i]}));
-  const after=solveMonth(factors,monthlyExpenditure(request.round),capital);
-  return {selected,scenarios,after,factors,cash:capital,ev};
 }
 function outcome(r){
   return r.ev?{title:'Probability-weighted effects',impact:'Applied each scenario’s effects at its probability weight.',moves:r.scenarios[0].moves}:r.scenarios[r.selected];
@@ -732,7 +729,7 @@ function drawCity(canvas,market,previous,onFirmHover) {
   }
   function rotate(delta){cityAngle+=delta*.01;draw();}
   function home(){cityAngle=initialCityAngle;draw();}
-  canvas.parentElement.querySelector('.center-city').onclick=home;
+  const centerBtn=canvas.parentElement.querySelector('.center-city'); if(centerBtn)centerBtn.onclick=home;
   canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);};
   canvas.onpointermove=e=>{
     if(drag===null){
@@ -781,7 +778,7 @@ const demoGuide = `
       <li><strong>Choose Vireon’s move.</strong> Enter a strategy such as “Shorten delivery times” or “Offer a volume discount.” The other two firms make their own moves.</li>
       <li><strong>Run the month.</strong> Sample one scenario to see a single outcome, or apply probability-weighted effects to blend the scenario changes.</li>
       <li><strong>Review the outcome.</strong> Step through Moves, Scenarios, Selection, and Market update. Compare price, demand, and profit in the results. Taller towers show higher monthly profit, and dashed outlines show the previous heights when they change.</li>
-      <li><strong>Try another move.</strong> Continue to the next round with the updated market. Use the <a href="#brief">Round log</a> to revisit completed rounds.</li>
+      <li><strong>Try another move.</strong> Continue to the next round with the updated market. Explore the <a href="#stories">prerecorded Stories</a> for the turning points in three very different strategies.</li>
     </ol>
     <p>Drag the city to rotate it. For the pricing equations and pipeline, open the <a href="#compare">Market model</a>.</p>
   </details>`;
@@ -792,678 +789,27 @@ function openDemoGuide(){
   guide.querySelector('summary').focus({preventScroll:true});
   guide.scrollIntoView({block:'start'});
 }
-function companySummary(round){
-  const percent=value=>Number.isFinite(value)?exportNumber(value*100)+'%':'—';
-  const cards=names.map((name,i)=>{
-    const [price,quantity,profit]=round.after[i];
-    const company=round.companies?.[i];
-    const metrics=[['Profit (€M)',exportNumber(profit)],['Market share',percent(round.shares?.[i]??(!endpoint?price*quantity/monthlyExpenditure(round.round):null))],
-      ['Price',exportNumber(price)],['Units sold',exportNumber(quantity)]];
-    if(company)metrics.push(['Cash (€M)',exportNumber(company.cash)],['Capacity next month',exportNumber(company.capacity)],
-      ['Utilisation this month',percent(company.utilisation)],['Appeal next month',exportNumber(company.appeal)],
-      ['Marginal cost next month',exportNumber(company.marginalCost)],['One-offs due next month (€M)',exportNumber(company.pending)]);
-    return '<article class="performance-card" style="--series:'+colors[i]+'"><strong>'+esc(name)+'</strong><dl>'+
-      metrics.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></article>';
-  }).join('');
-  const chosen=outcome(round);
-  const effects=Array.isArray(outcome(round)?.rows)?'':round.effects?.length?'<details><summary>Effects applied for next month</summary><ul>'+
-    round.effects.map(effect=>'<li>'+esc(effect.firm_id)+' · '+esc(effect.target.replaceAll('_',' '))+' · '+
-      (effect.op==='mul'?'× ':'Add ')+exportNumber(effect.spend_after_cash_gate??effect.value)+
-      (effect.note?' · '+esc(effect.note):'')+'</li>').join('')+'</ul></details>':'';
-  return '<header class="performance-header"><h3>Company state after round '+round.round+'</h3></header>'+
-    '<p>'+esc(roundTakeaway(round))+(round.round===1?' All firms start identical, and every move first changes inputs next month, so round 1 results are the same for all three.':'')+'</p><p><strong>'+esc(chosen.title)+'</strong> · '+esc(chosen.impact)+'</p>'+
-    '<details><summary>All three firms side by side</summary><div class="performance-cards">'+cards+'</div></details>'+effects;
-}
-function roundTakeaway(round){
-  const delta=round.after[0][2]-round.before[0][2];
-  const describe=(change,label,unit)=>{
-    const value=Math.abs(change).toFixed(3);
-    return Number(value)===0?label+' was steady':label+(change>0?' rose ':' fell ')+value+' '+unit;
-  };
-  const profit=describe(delta,'profit','€M');
-  if(endpoint){
-    if(round.round===1)return 'Vireon earned €'+exportNumber(round.after[0][2])+'M in the opening month. This round’s effects enter the next month.';
-    const prior=log[round.round-2]?.shares?.[0];
-    const current=round.shares?.[0];
-    const changes=Number.isFinite(prior)&&Number.isFinite(current)?
-      ', and '+describe(100*(current-prior),'market share','percentage points'):'';
-    return 'Vireon’s '+profit+changes+'. These results precede this round’s newly applied effects.';
-  }
-  const share=(rows,month)=>rows[0][0]*rows[0][1]/monthlyExpenditure(month);
-  const shareDelta=100*(share(round.after,round.round)-share(round.before,round.round-1));
-  return 'Vireon’s '+profit+', and '+describe(shareDelta,'market share','percentage points')+'.';
-}
-function renderRoundDashboard(dashboard,through){
-  const rows=demoPerformanceRows(through);
-  const events=new Map(log.filter(r=>r.round<=through).map(r=>[r.round,outcome(r).title]));
-  dashboard.innerHTML='<div class="chart-controls"><label>Chart round <select aria-label="Chart round">'+
-    [...new Set(rows.map(row=>row.round))].map(round=>'<option value="'+round+'">'+(round===0?'Baseline':'Round '+round)+'</option>').join('')+
-    '</select></label><span class="chart-event"></span></div><div data-performance></div>';
-  const select=dashboard.querySelector('select');
-  const draw=()=>{
-    const round=Number(select.value);
-    dashboard.querySelector('[data-performance]').innerHTML=firmPerformanceChart(rows,names,round,events);
-    dashboard.querySelector('.chart-event').textContent=events.has(round)?'Applied scenario · '+events.get(round):'Starting market';
-  };
-  select.value=String(through);
-  select.onchange=draw;
-  draw();
-}
 const runStorageKey='market-simulation-run-v1';
 let liveSession='';
-function saveRun(){
-  try{localStorage.setItem(runStorageKey,JSON.stringify({decision,log,reviewing,endpoint,liveSession}));}
-  catch{ /* The run remains usable when browser storage is unavailable. */ }
-}
-function restoreRun(){
-  try{
-    const saved=JSON.parse(localStorage.getItem(runStorageKey));
-    if(saved?.endpoint!==endpoint||!Array.isArray(saved.log)||typeof saved.decision!=='string')return;
-    if(!saved.log.every((r,i)=>r?.round===i+1&&Array.isArray(r.before)&&Array.isArray(r.after)&&Array.isArray(r.scenarios)))return;
-    log.push(...saved.log);
-    decision=saved.decision;
-    liveSession=typeof saved.liveSession==='string'?saved.liveSession:'';
-    reviewing=Boolean(saved.reviewing&&log.length);
-  }catch{ /* Ignore an unavailable or unreadable save. */ }
-}
-restoreRun();
 
-/* Market round: a short story, then the live simulation in a window (served at /sim, embed mode). */
 function renderTimeline() {
-  const sim = '/sim?embed=1';
-  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">THE GAME</p><h1>Market round</h1></div></section>' +
-    '<section class="panel story"><p>Vireon builds industrial pumps and separators in Europe and sells them into a market it shares with two rivals. Buyers compare price and appeal, a tariff can change overnight, and every move costs money that has to come from somewhere.</p>' +
-    '<p>You run Vireon one month at a time. Write what you want to do in plain words. The game master rates how hard it is, a die decides how well it goes, and the market settles on new prices where no firm can do better by changing its own. The other two firms play the same game against you.</p></section>' +
-    '<section class="panel sim-window"><header class="panel-head"><h3>Live simulation</h3><span class="sim-tools"><button class="button" type="button" id="simFull">Full screen</button></span></header>' +
-    '<iframe id="simFrame" src="' + sim + '" title="Live market simulation" allow="fullscreen"></iframe></section>';
-  const frame = main.querySelector('#simFrame');
-  addEventListener('message', e => { if (e.source === frame.contentWindow && e.data?.type === 'supergut-sim-height') frame.style.height = e.data.height + 'px'; });
-  main.querySelector('#simFull').addEventListener('click', () => {
-    const el = frame;
-    (el.requestFullscreen || el.webkitRequestFullscreen || (() => window.open('/sim', '_blank'))).call(el);
-  });
-}
-function renderTimelineLegacy() {
-  const progressHtml=busy&&endpoint?'<div class="model-progress" aria-live="polite"><div class="model-progress-head"><strong data-progress-stage>'+esc(roundProgress.stage)+'</strong><span data-progress-percent>'+progressEtaLabel(roundProgress)+'</span></div><progress max="100" '+(roundProgress.percent===null?'':'value="'+roundProgress.percent+'"')+' aria-label="Simulation model progress"></progress><p class="model-progress-detail" data-progress-detail>'+esc(roundProgress.detail)+'</p></div>':'';
-  main.innerHTML = '<section class="subhead market-heading"><div><p class="eyebrow">ROUND '+(reviewing?log.length:log.length+1)+'</p><h1>Market round</h1></div><span class="round-state">'+(busy?'Running round '+(log.length+1)+'…':reviewing?'Results':'Awaiting decision')+'</span></section><section class="panel notes"><h2><label for="decision">'+(log.length?'Given this outcome, what do you do next?':'What should Vireon do?')+'</label></h2><div class="decision-field"><textarea id="decision" rows="3"></textarea></div><div class="decision-controls"><label for="mode">Apply effects <select id="mode"><option value="sample">Sample one scenario</option><option value="ev">Probability-weighted effects</option></select></label><label for="budget">Budget (€M) <input id="budget" type="number" min="0" max="1000" step="1" placeholder="From your move"></label>'+(endpoint?'<label for="firmModel">Firm model <select id="firmModel"></select></label><label for="judgeModel">Judge model <select id="judgeModel"></select></label>':'')+'<button class="button primary" id="run">Run month</button></div><p role="status" id="status"></p>'+progressHtml+'</section>';
+  /* Market round: the heading, the guide text, the city drawn on its own (starting market, drag to rotate), then the live snippet. */
+  main.innerHTML='<section class="subhead market-heading"><div><h1>Market round</h1></div></section>';
+  main.querySelector('.subhead').insertAdjacentHTML('afterend',demoGuide);
   const city=document.createElement('section');
   city.className='panel market-city';
-  const dashboard=document.createElement('section');
-  dashboard.className='panel round-dashboard';
-  const companyPanel=document.createElement('section');
-  companyPanel.className='panel notes company-state';
-  companyPanel.hidden=true;
-  let companyRound=0;
-  const pendingSummaries=new Set();
-  function showCompanies(round){
-    companyRound=round;
-    const record=log[round-1];
-    companyPanel.hidden=!record;
-    if(!record)return;
-    companyPanel.innerHTML=companySummary(record);
-    if(!endpoint||!liveSession||record.companies||pendingSummaries.has(round))return;
-    pendingSummaries.add(round);
-    fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      session:liveSession,round,decision:record.decision,mode:record.ev?'ev':'sample',inspect:true
-    })}).then(response=>response.ok?response.json():null).then(state=>{
-      if(!state?.companies||log[round-1]!==record)return;
-      Object.assign(record,{companies:state.companies,effects:state.effects});
-      saveRun();
-      if(companyPanel.isConnected&&companyRound===round)companyPanel.innerHTML=companySummary(record);
-    }).catch(()=>{}).finally(()=>pendingSummaries.delete(round));
-  }
-  city.innerHTML='<header class="panel-head"><h3>Tower height represents monthly profit</h3><span class="indicator">Drag to rotate</span><button class="button center-city" type="button">Reset view</button></header><canvas tabindex="0" aria-label="Square 3D city with white fog spreading outward from the map edges across the surrounding black canvas. The buildings and streets remain clear. Drag horizontally or use the left and right arrow keys to rotate. Press Home to reset the view. Tower heights amplify monthly profit changes around the starting level. A dashed outline marks the previous roof." style="width:100%;height:clamp(230px,37vw,390px);display:block;touch-action:none;cursor:grab"></canvas><div class="tower-key" aria-label="Tower colors">'+names.map((name,i)=>'<button type="button" style="--firm:'+colors[i]+'">'+esc(name)+'</button>').join('')+'</div><div class="detail"><strong>Demand by firm</strong><p></p></div>';
-  const last=log.at(-1);
-  city.insertAdjacentHTML('afterbegin','<div class="city-tools"><label>Replay month <input type="range" min="0" max="'+log.length+
-    '" step="1" value="'+log.length+'" aria-label="Replay month"'+(!last?' disabled':'')+'><output></output></label>'+
-    '<button class="button" type="button" data-present aria-pressed="false">Presentation mode</button>'+
-    '<button class="button" type="button" data-new-run'+(busy?' disabled':'')+'>New run</button></div>');
-  const scrubber=city.querySelector('input[type="range"]');
-  const monthLabel=city.querySelector('output');
-  const present=city.querySelector('[data-present]');
-  const setPresentation=enabled=>{
-    main.classList.toggle('presentation-view',enabled);
-    present.setAttribute('aria-pressed',String(enabled));
-    present.textContent=enabled?'Exit presentation':'Presentation mode';
-  };
-  setPresentation(main.classList.contains('presentation-view'));
-  present.onclick=()=>setPresentation(!main.classList.contains('presentation-view'));
-  city.querySelector('[data-new-run]').onclick=()=>{
-    if((log.length||decision.trim())&&!confirm('Start a new run and clear the current rounds and draft?'))return;
-    clearTimeout(timer);
-    log.length=0;liveSession='';decision='';notice='';reviewing=false;animateNextCity=false;cityAngle=initialCityAngle;
-    saveRun();
-    setPresentation(false);
-    renderTimeline();
-    main.querySelector('#decision').focus();
-  };
-  let highlightedFirm=null;
-  const applyHighlight=()=>dashboard.querySelectorAll('[data-chart-firm]').forEach(group=>{
-    group.style.opacity=highlightedFirm===null||Number(group.dataset.chartFirm)===highlightedFirm?'1':'.22';
-  });
-  const highlight=i=>{highlightedFirm=i;applyHighlight();};
-  city.querySelectorAll('.tower-key button').forEach((button,i)=>{
-    button.onpointerenter=button.onfocus=()=>highlight(i);
-    button.onpointerleave=()=>{if(document.activeElement!==button)highlight(null);};
-    button.onblur=()=>highlight(null);
-  });
-  let scrubbing=false;
-  function showMonth(round,market,previous){
-    const panelRound=scrubbing?round:log.length;   // the replay animates the city only; panels stay on the latest round
-    showCompanies(panelRound);
-    scrubber.value=String(round);
-    const label=round===0?'Baseline':'Round '+round;
-    monthLabel.textContent=label;
-    scrubber.setAttribute('aria-valuetext',label);
-    const old=city.querySelector('canvas'), canvas=old.cloneNode(false);
-    old.replaceWith(canvas);
-    drawCity(canvas,market,previous,highlight);
-    if(dashboard.dataset.round!==String(panelRound)){
-      renderRoundDashboard(dashboard,panelRound);
-      dashboard.dataset.round=String(panelRound);
-      applyHighlight();
-    }
-  }
-  const detail=city.querySelector('.detail');
-  detail.className='city-flow replay';
-  const stages=['Moves','Scenarios','Selection','Market update'];
-  detail.innerHTML='<div class="replay-content" aria-live="polite"></div><nav aria-label="Round replay">'+stages.map((name,i)=>'<button data-stage="'+i+'" '+(!last?'disabled':'')+'>'+name+'</button>').join('')+'<button data-play '+(!last?'disabled':'')+'>Replay</button></nav>';
-  const pane=detail.firstElementChild;
-  let timer;
-  let visibleStage;
-  function stage(index,playing){
-    scrubbing=false;
-    clearTimeout(timer);
-    detail.querySelectorAll(".beat-progress").forEach(bar=>bar.remove());
-    if(!city.isConnected)return;
-    const chosen=last && outcome(last);
-    const moves=last?[last.decision,...chosen.moves]:[decision||'Enter your move below.','Awaiting round.','Awaiting round.'];
-    if(index===0) pane.innerHTML='<div class="firm-moves">'+names.map((n,i)=>'<article style="--firm:'+colors[i]+'"><strong>'+n+'</strong><p>'+esc(moves[i])+'</p></article>').join('')+'</div>';
-    else if(index<3) pane.innerHTML='<div class="scenario-heading"><strong>'+(index===2&&last.ev?'Probability-weighted effects applied':'Possible outcomes')+'</strong><span class="scenario-probability-note">'+(last.ev?'Effects are weighted using these probabilities.':'One scenario is sampled using these probabilities.')+'</span></div><div class="paths shared-scenarios">'+last.scenarios.map((v,i)=>'<div class="'+(index===2&&i===last.selected?'selected':'')+'">'+scenarioCard(v,i,last,index===2,true)+'</div>').join('')+'</div>';
-    else {
-      const gains=last.after.map((r,i)=>Math.round((r[2]-last.before[i][2])*100));
-      const best=Math.max(...gains);
-      const winners=gains.map((v,i)=>v===best?i:-1).filter(i=>i>=0);
-      pane.innerHTML='<strong class="gain-title">'+esc(roundTakeaway(last))+'</strong>'+(last.warning?'<p>'+esc(last.warning)+'</p>':'')+(last.llmFallbacks?'<p>Agent fallbacks: '+last.llmFallbacks+'</p>':'')+table(last.before,last.after);
-      if(best>0)winners.forEach(i=>pane.querySelectorAll('tbody tr')[i].classList.add('gain-row'));
-    }
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(last && !reduced && index!==visibleStage){
-      const timing={duration:500,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'};
-      if(index===0 || index===1){
-        const cards=pane.querySelectorAll(index===0?'article':'.paths>div');
-        cards.forEach((card,i)=>{
-          const shift=index===1?(1-i)*30:0;
-          card.animate([{opacity:0,transform:`translate(${shift}px,14px) scale(.96)`},{opacity:1,transform:'none'}],{...timing,delay:90*i});
-        });
-      }else if(index===2){
-        pane.querySelectorAll('.paths>div').forEach(card=>{
-          if(card.classList.contains('selected'))card.animate([{backgroundColor:'#273f49',color:'#fff',transform:'scale(.96)'},{backgroundColor:'#fff0ae',color:'#202124',transform:'scale(1.025)'},{transform:'none'}],{...timing,duration:740});
-          else card.animate([{opacity:1},{opacity:.65}],{...timing,fill:'forwards'});
-        });
-      }else{
-        pane.querySelectorAll('strong,tr').forEach((row,i)=>row.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{...timing,delay:90*i}));
-      }
-    }
-    visibleStage=index;
-    pane.scrollTop=0;
-    detail.querySelectorAll('[data-stage]').forEach((button,i)=>{
-      button.setAttribute('aria-pressed',String(index===i));
-      button.onclick=()=>stage(i,false);
-    });
-    const play=detail.querySelector('[data-play]');
-    play.textContent=playing && index<3?'Pause':'Replay';
-    play.onclick=()=>playing && index<3?stage(index,false):stage(0,true);
-    const activeRound=last?(index===3?last.round:last.round-1):0;
-    showMonth(activeRound,index===3?last.after:(last?.before||initial),index===3?last.before:null);
-    if(playing&&index<3){
-      const duration=[6000,8000,6000][index];
-      const tab=detail.querySelector('[aria-pressed="true"]');
-      if(!reduced){
-        const progress=document.createElement('span');
-        progress.className='beat-progress';
-        tab.append(progress);
-        progress.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration,fill:'forwards'});
-      }
-      timer=setTimeout(()=>stage(index+1,true),duration);
-    }
-  }
-  scrubber.oninput=()=>{
-    scrubbing=true;
-    clearTimeout(timer);
-    detail.querySelectorAll('.beat-progress').forEach(bar=>bar.remove());
-    const round=Number(scrubber.value);
-    if(round===log.length&&last){stage(3,false);return;}
-    const record=log[round-1];
-    detail.querySelectorAll('[data-stage]').forEach(button=>button.setAttribute('aria-pressed','false'));
-    pane.textContent=round===0?'Viewing the starting market.':'Viewing completed round '+round+'.';
-    const play=detail.querySelector('[data-play]');
-    play.textContent='Replay';
-    play.onclick=()=>stage(0,true);
-    showMonth(round,record?.after??initial,null);
-  };
-  main.querySelector('.subhead').insertAdjacentHTML('afterend',demoGuide);
-  const decisionPanel=main.querySelector('#decision').closest('section');
-  decisionPanel.before(city,companyPanel);
-  if(last)city.insertAdjacentHTML('afterend',outcomeHeadline(last));
-  decisionPanel.after(dashboard);
-  if(endpoint){
-    const firmPanel=document.createElement('section');
-    firmPanel.className='panel tool-panel firm-state';
-    mountFirmPanel(firmPanel);
-    companyPanel.after(firmPanel);
-    const tools=document.createElement('section');
-    tools.className='panel tool-panel';
-    tools.innerHTML=autoPanelHtml()+'<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">'+shockPanelHtml()+'<p class="hint">Run settings: '+esc(setupSummary())+' · <a href="#setup">Setup</a></p>';
-    decisionPanel.after(tools);
-    wireShockPanel(tools);
-    tools.querySelector('#autoRun').onclick=()=>{const n=Math.round(Number(tools.querySelector('#autoN').value));if(!(n>=1&&n<=100)){tools.querySelector('#autoStatus').textContent='Choose 1 to 100 rounds.';return;}autoRun(n);};
-    tools.querySelector('#autoStop').onclick=()=>{autoStop=true;tools.querySelector('#autoStatus').textContent='Stopping after this round…';};
-  }
-  main.insertAdjacentHTML('beforeend', (log.length?result(log[log.length-1]):'<section class="panel notes"><h2>Starting market</h2><p>Month 1 calibration · three identical firms, 5% share each and 80% utilisation. Prices and quantities are normalised.</p>'+table(initial)+'</section>'));
-  if(animateNextCity || busy) city.scrollIntoView({block:'start',behavior:'instant'});
-  const autoplay=animateNextCity && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  stage(last&&!autoplay?3:0,autoplay);
-  animateNextCity=false;
-  const input = main.querySelector('#decision'), run = main.querySelector('#run');
-  if(reviewing){
-    const controls=input.closest('section');
-    controls.innerHTML='<button class="button primary" id="advance">Go to round '+(log.length+1)+'</button>';
-    const advance=controls.querySelector('#advance');
-    advance.onclick=async()=>{
-      advance.disabled=true;
-      if(endpoint&&liveSession&&!last.briefing){
-        advance.textContent='Preparing company briefing…';
-        try{
-          const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-            session:liveSession,round:last.round,decision:last.decision,mode:last.ev?'ev':'sample',brief:true
-          })});
-          const data=await response.json();
-          if(response.ok&&data.briefing)last.briefing=data.briefing;
-          else last.briefingError=data.error||'The agent briefing is unavailable.';
-        }catch{last.briefingError='The agent briefing is unavailable. Check that the local dashboard server is running.';}
-      }
-      if(log.at(-1)!==last||!advance.isConnected)return;
-      reviewing=false;
-      saveRun();
-      renderTimeline();
-      main.querySelector('#decision').focus({preventScroll:true});
-    };
-    return;
-  }
-  if(last?.briefing||last?.briefingError){
-    input.closest('section').insertAdjacentHTML('beforebegin','<section class="panel notes company-state"><h3>Round '+
-      (last.round+1)+' briefing</h3><p>'+esc(last.briefing||last.briefingError)+'</p></section>');
-  }
-  input.value = decision;
-  input.disabled = busy;
-  const sync = () => { run.disabled = busy || !decision.trim(); };
-  input.oninput = () => { decision = input.value; saveRun(); const draftNode=city.querySelector('[data-draft-move]'); if(draftNode)draftNode.textContent=decision || 'Awaiting your decision.'; if (!last) detail.querySelector("article p").textContent=decision || "Enter your move below."; sync(); };
-  main.querySelector('#status').textContent = busy?'Running round '+(log.length+1)+'…'+(log.length?' The page shows round '+log.length+' until it finishes.':''):notice || (endpoint?'Local SuperGut · CALM':'Preview mode');
-  run.onclick = executeRound;
-  setupModelPickers();
-  sync();
+  city.innerHTML='<header class="panel-head"><h3>Tower height represents monthly profit</h3><span class="indicator">Drag to rotate</span></header><canvas tabindex="0" aria-label="Square 3D city with white fog spreading outward from the map edges across the surrounding black canvas. The buildings and streets remain clear. Drag horizontally or use the left and right arrow keys to rotate. Press Home to reset the view. Tower heights amplify monthly profit changes around the starting level. A dashed outline marks the previous roof." style="width:100%;height:clamp(230px,37vw,390px);display:block;touch-action:none;cursor:grab"></canvas><div class="tower-key" aria-label="Tower colors">'+names.map((name,i)=>'<span style="--firm:'+colors[i]+'">'+esc(name)+'</span>').join('')+'</div>';
+  main.append(city);
+  drawCity(city.querySelector('canvas'),initial,null,()=>{});
+  const sim=document.createElement('section');
+  sim.className='panel sim-snippet';
+  sim.innerHTML='<iframe id="simFrame" src="/sim?embed=1" title="Live market simulation" style="display:block;width:100%;height:700px;border:0"></iframe>';
+  main.append(sim);
+  const frame=sim.querySelector('iframe');
+  window.onmessage=e=>{ if(e.source===frame.contentWindow&&e.data?.type==='supergut-sim-height') frame.style.height=e.data.height+'px'; };
 }
 let modelList=null, chosenModels={firm:null,judge:null};
-async function setupModelPickers(){
-  const pickers={firm:main.querySelector('#firmModel'),judge:main.querySelector('#judgeModel')};
-  if(!pickers.firm||!pickers.judge)return;
-  if(!modelList){try{const r=await fetch('/api/models');modelList=await r.json();}catch(e){return;}}
-  for(const [role,el] of Object.entries(pickers)){
-    el.innerHTML=modelList.models.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.label)+' · ~$'+m.usd_per_round+'/round</option>').join('');
-    el.value=chosenModels[role]||modelList.default;
-    el.onchange=()=>{chosenModels[role]=el.value;};
-  }
-}
-function formatDuration(seconds) {
-  if(seconds===null||seconds===undefined||!Number.isFinite(seconds))return null;
-  const value=Math.max(0,Math.ceil(seconds));
-  return value<60?value+'s':Math.floor(value/60)+'m '+String(value%60).padStart(2,'0')+'s';
-}
-function progressEtaLabel(progress) {
-  const eta=formatDuration(progress.eta_seconds);
-  return progress.percent===null?'Estimating timing · ETA learning':progress.complete?'Complete · 0s':progress.percent+'% · ETA ~'+(eta||'…');
-}
-function startProgressPolling(session) {
-  const update=async()=>{
-    try{
-      const response=await fetch('/api/progress?session='+encodeURIComponent(session),{cache:'no-store'});
-      if(!response.ok)return;
-      roundProgress=await response.json();
-      const panel=main.querySelector('.model-progress');
-      if(!panel)return;
-      panel.querySelector('[data-progress-stage]').textContent=roundProgress.stage;
-      panel.querySelector('[data-progress-percent]').textContent=progressEtaLabel(roundProgress);
-      const bar=panel.querySelector('progress');
-      if(roundProgress.percent===null)bar.removeAttribute('value');else bar.value=roundProgress.percent;
-      const calmEta=roundProgress.stage==='Decision model · CALM'&&formatDuration(roundProgress.stage_eta_seconds)
-        ?' · CALM estimate ~'+formatDuration(roundProgress.stage_eta_seconds)+' remaining':'';
-      panel.querySelector('[data-progress-detail]').textContent=roundProgress.detail+calmEta+
-        (roundProgress.fallbacks?' · '+roundProgress.fallbacks+' fallback'+(roundProgress.fallbacks===1?'':'s')+' so far':'');
-      if(roundProgress.complete){clearInterval(progressTimer);progressTimer=null;}
-    }catch{ /* Keep the visible phase steady while the local runner is busy. */ }
-  };
-  update();
-  clearInterval(progressTimer);
-  progressTimer=setInterval(update,350);
-}
-async function executeRound() {
-  if (busy || !decision.trim()) return;
-  busy = true;
-  liveSession ||= crypto.randomUUID();
-  roundProgress={percent:null,eta_seconds:null,stage_eta_seconds:null,stage:'Starting',detail:'Preparing the model pipeline…',fallbacks:0};
-  const request = {round:log.length+1, firms:names, before:state(), decision:decision.trim(), history:log.slice()};
-  const mode=main.querySelector('#mode').value;
-  const budgetText=(main.querySelector('#budget')?.value||'').trim(), budget=budgetText===''?null:Number(budgetText);
-  for(const role of ['firm','judge']){const el=main.querySelector(role==='firm'?'#firmModel':'#judgeModel');if(el&&el.value)chosenModels[role]=el.value;}
-  renderTimeline();
-  main.querySelector('#mode').value=mode;
-  try {
-    let roundData;
-    if (endpoint) {
-      saveRun();
-      const roundRequest=fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({session:liveSession,round:request.round,decision:request.decision,mode,budget,models:chosenModels,setup})});
-      startProgressPolling(liveSession);
-      const response=await roundRequest;
-      roundData=await response.json();
-      if(!response.ok)throw Error(roundData.error||'The round could not finish.');
-    } else roundData=cityRound(request);
-    const {scenarios,selected,after}=roundData;
-    const nonempty = s => typeof s === 'string' && s.trim().length;
-    if (!Array.isArray(scenarios) || !Number.isInteger(selected) || (!scenarios[selected] && !(roundData.ev && selected===-1 && scenarios.length)) ||
-        !scenarios.every(s => s && nonempty(s.title) && nonempty(s.impact) && Array.isArray(s.moves) && s.moves.length===2 && s.moves.every(nonempty)) ||
-        !Array.isArray(after) || after.length!==3 || !after.every(row=>Array.isArray(row) && row.length===3 && row.every(Number.isFinite) && row[0]>=0 && row[1]>=0)) throw Error();
-    reviewing=true;
-    animateNextCity=true;
-    log.push({...roundData,round:request.round,before:roundData.before??request.before,decision:request.decision,scenarios,selected,after});
-    queuedShocks=[];
-    decision = ''; notice = '';
-    saveRun();
-  } catch(error) { notice = (endpoint?error.message+' ':'')+'Your decision is still available to retry.'; }
-  finally { clearInterval(progressTimer);progressTimer=null;busy = false; renderView(); }
-}
-function renderCompare(){
-  main.innerHTML=`
-    <section class="subhead"><h1>Monthly market model</h1></section>
-    <article class="panel notes">
-      <h2>Monthly simulation pipeline</h2>
-      <figure class="model-flow">
-        <svg viewBox="0 0 500 632" role="img" aria-labelledby="pipeline-title pipeline-description">
-          <title id="pipeline-title">Monthly simulation pipeline from the whiteboard</title>
-          <desc id="pipeline-description">Market results inform three firms, each with its own LLM agent that chooses a strategic move. Those moves go to the scenario LLM. Candidate scenarios and their evaluated effects go to the decision model alongside the current simulation state. The model assigns probabilities. A sampled scenario or probability-weighted effects update the inputs for the next month.</desc>
-          <defs>
-            <marker id="pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M0 0 L10 5 L0 10 Z" fill="#63635b"/>
-            </marker>
-          </defs>
-          <g class="model-flow-arrows">
-            <path d="M250 68 V86 M250 86 H130 Q120 86 120 96 V111"/>
-            <path d="M250 86 V111"/>
-            <path d="M250 86 H370 Q380 86 380 96 V111"/>
-            <path class="model-flow-join" d="M120 164 V176 Q120 186 130 186 H250"/>
-            <path d="M250 164 V208"/>
-            <path class="model-flow-join" d="M380 164 V176 Q380 186 370 186 H250"/>
-            <path d="M250 250 V274"/>
-            <path d="M250 345 H130 Q120 345 120 355 V370"/>
-            <path d="M250 328 V370"/>
-            <path d="M250 345 H370 Q380 345 380 355 V370"/>
-            <path d="M120 416 V429 Q120 439 130 439 H200 V461"/>
-            <path d="M250 416 V461"/>
-            <path d="M380 416 V429 Q380 439 370 439 H300 V461"/>
-            <path d="M357 42 H454 Q468 42 468 56 V472 Q468 488 452 488 H369"/>
-            <path d="M250 517 V563"/>
-            <path class="model-flow-return" d="M143 591 H43 Q30 591 30 578 V55 Q30 42 43 42 H142"/>
-          </g>
-          <g class="model-flow-node">
-            <rect x="143" y="16" width="214" height="52" rx="26"/>
-            <text x="250" y="38">Market</text><text class="model-flow-note" x="250" y="55">Nash prices · demand · profit</text>
-            <rect x="69" y="112" width="102" height="52" rx="26"/>
-            <text x="120" y="143">Firm 1</text>
-            <rect x="199" y="112" width="102" height="52" rx="26"/>
-            <text x="250" y="143">Firm 2</text>
-            <rect x="329" y="112" width="102" height="52" rx="26"/>
-            <text x="380" y="143">Firm 3</text>
-            <rect x="126" y="209" width="248" height="41" rx="20"/>
-            <text x="250" y="226">Strategic moves s₁, s₂, s₃</text>
-            <text class="model-flow-note" x="250" y="243">Each firm’s LLM chooses one move</text>
-            <rect x="143" y="275" width="214" height="53" rx="26"/>
-            <text x="250" y="297">Scenario LLM</text><text class="model-flow-note" x="250" y="315">Generate outcomes from moves</text>
-            <rect x="69" y="371" width="102" height="45" rx="22"/>
-            <text x="120" y="399">Scenario 1</text>
-            <rect x="199" y="371" width="102" height="45" rx="22"/>
-            <text x="250" y="399">Scenario 2</text>
-            <rect x="329" y="371" width="102" height="45" rx="22"/>
-            <text x="380" y="399">Scenario 3</text>
-            <rect class="model-flow-mode" x="132" y="462" width="236" height="55" rx="27"/>
-            <text x="250" y="485">Decision model</text><text class="model-flow-note" x="250" y="504">Assign scenario probabilities</text>
-            <rect x="143" y="564" width="214" height="54" rx="27"/>
-            <text x="250" y="587">Update market inputs</text><text class="model-flow-note" x="250" y="605">Sample or weight effects</text>
-            <text class="model-flow-note" transform="translate(454 285) rotate(-90)">Current simulation state</text>
-            <text class="model-flow-note" transform="translate(18 285) rotate(-90)">Next month</text>
-          </g>
-        </svg>
-        <figcaption>Three scenarios are shown for illustration. Their effects are evaluated and validated before the decision model assigns probabilities. The engine samples one scenario or combines effects by probability, then carries the updated inputs into the next month.</figcaption>
-      </figure>
-    </article>
-    <article class="panel notes">
-      <h2>How prices and profits are calculated</h2>
-      <p>Each firm chooses a price to maximise its own profit given rival prices. The solver iterates those best responses to find a Bertrand–Nash equilibrium. Buyers can choose an outside option, so firm shares need not add to 100%.</p>
-      <div class="model-equations">
-        <math display="block" aria-label="Each equilibrium price maximises firm profit with rival prices fixed">
-          <msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo>∈</mo>
-          <munder><mi mathvariant="normal">arg max</mi><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></munder>
-          <msub><mi>π</mi><mi>i</mi></msub><mo>(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo>
-          <msubsup><mi>p</mi><mrow><mo>−</mo><mi>i</mi></mrow><mo>*</mo></msubsup><mo>)</mo>
-        </math>
-        <math display="block" aria-label="At an interior solution, price equals marginal cost times epsilon over epsilon minus one">
-          <msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo>
-          <msub><mi mathvariant="normal">MC</mi><mi>i</mi></msub><mo>(</mo><msubsup><mi>q</mi><mi>i</mi><mo>*</mo></msubsup><mo>)</mo>
-          <mfrac><msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mrow><msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mo>−</mo><mn>1</mn></mrow></mfrac>
-          <mo>,</mo><mspace width="1em"/>
-          <msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><mi>σ</mi><mo>−</mo><mo>(</mo><mi>σ</mi><mo>−</mo><mn>1</mn><mo>)</mo><msubsup><mi>s</mi><mi>i</mi><mo>*</mo></msubsup>
-        </math>
-      </div>
-      <p>The first equation says every firm’s price is a best response to its rivals’ equilibrium prices. The second gives the markup condition at an interior solution. Here <var>ε</var> is the firm’s own-price demand elasticity in absolute value, and <var>s</var> is its share of total spending, including the outside option in the denominator.</p>
-      <details><summary>Copy the LaTeX equations</summary>
-        <pre><code>&#92;begin{aligned}
-p_i^* &amp;&#92;in &#92;operatorname*{arg&#92;,max}_{p_i&gt;0} &#92;pi_i(p_i,p_{-i}^*), &#92;quad i=1,2,3, &#92;&#92;
-p_i^* &amp;= &#92;mathrm{MC}_i(q_i^*) &#92;frac{&#92;varepsilon_i^*}{&#92;varepsilon_i^*-1},
-&#92;quad &#92;varepsilon_i^*=&#92;sigma-(&#92;sigma-1)s_i^*.
-&#92;end{aligned}</code></pre>
-      </details>
-      <details>
-        <summary>Demand, capacity and profit formulas</summary>
-        <dl>
-          <dt>Demand</dt><dd>Firm <var>i</var> gets share <code>sᵢ = wᵢ pᵢ^(1−σ) / (A₀ + Σⱼ wⱼ pⱼ^(1−σ))</code>, with <code>wᵢ = appealᵢ × accessᵢ</code>. Demand is <code>qᵢ = sᵢ E / pᵢ</code>, where <var>E</var> is monthly market expenditure and <var>A₀</var> is the outside-option weight.</dd>
-          <dt>Capacity pressure</dt><dd>Utilisation is <code>u = q / K</code>. The backend’s soft capacity cost uses <code>MC = c(1 + κu^ρ)</code>. The documented defaults are κ = 1 and ρ = 10, so marginal cost rises sharply near capacity.</dd>
-          <dt>Profit and cash</dt><dd>Total profit equals gross profit minus fixed cost plus wildcard income or expenses. Wildcard includes service income, interest on positive cash, and one-offs such as investment outlays. The cash balance carries profit forward; available cash limits new investment commitments.</dd>
-          <dt>Probability-weighted effects</dt><dd>A scenario with probability <var>p</var> contributes <code>p × v</code> for an additive change of <var>v</var>, and <code>1 + p(v − 1)</code> for a multiplier of <var>v</var>.</dd>
-        </dl>
-      </details>
-    </article>
-    <article class="panel notes">
-      <h2>Reading the demo</h2>
-      <p>The interactive preview uses three firms, rule-based responses and uniform scenario probabilities. Its solver starts with €576.4M in monthly expenditure and a substitution elasticity of 4.16. The backend specification documents a separate calibration. For a particular backend run, use the calibration in its manifest.</p>
-      <p>In the <a href="#brief">Round log</a>, reported prices are indexed to the starting unit cost. Profit is in €M per month and cash is a stock in €M. When a run has multiple markets, firm-level profit, NPV and cash repeat across market rows. Use one row per firm and round for firm totals.</p>
-      <p><a href="https://github.com/Toivo31/SuperGut/blob/demo-output/docs/technical-spec.md">Backend technical specification</a> · <a href="https://github.com/Toivo31/SuperGut/blob/demo-output/docs/output-protocol.md">Output protocol</a></p>
-    </article>`;
-}
 const exportLog={entries:[],source:null,selected:'',data:null,round:null,market:null,timer:null,request:0,message:''};
-async function exportFile(source,name){
-  if(source instanceof Map){
-    const file=source.get(name);
-    if(!file)throw Error('Missing '+name);
-    return file.text();
-  }
-  const response=await fetch(new URL(name,source),{cache:'no-store'});
-  if(!response.ok)throw Error('Could not read '+name+' (HTTP '+response.status+')');
-  return response.text();
-}
-async function exportJson(source,name){return JSON.parse(await exportFile(source,name));}
-function readRunIndex(index){
-  const entries=Array.isArray(index)?index:index?.runs;
-  if(!Array.isArray(entries))throw Error('Invalid runs index.');
-  return entries.filter(row=>row&&typeof row.run_id==='string').map(row=>{
-    const path=row.manifest_path??row.manifest??row.path_to_manifest??row.path;
-    const folder=typeof row.folder==='string'?row.folder.replace(/^\.?\/?runs\//,'').replace(/\/$/,''):row.run_id;
-    const fallback=folder.split('/').map(encodeURIComponent).join('/')+'/export/manifest.json';
-    const relative=typeof path==='string'&&/(^|\/)manifest\.json$/.test(path)?path.replace(/^\.?\/?runs\//,''):fallback;
-    const url=new URL(relative,new URL('runs/index.json',location.href));
-    return {id:row.run_id,source:new URL('./',url)};
-  });
-}
-function localRunSources(files){
-  const groups=new Map();
-  for(const file of files){
-    const path=file.webkitRelativePath||file.name;
-    const folder=path.slice(0,path.lastIndexOf('/')+1);
-    if(!groups.has(folder))groups.set(folder,new Map());
-    groups.get(folder).set(file.name,file);
-  }
-  return [...groups].filter(([,files])=>files.has('manifest.json')).map(([folder,source])=>({id:folder.replace(/\/$/,'')||'Local export',source}));
-}
-function checkExportManifest(manifest){
-  if(manifest?.protocol!=='supergut-sim-output'||String(manifest.protocol_version)!=='1.0'){
-    throw Error('Expected supergut-sim-output protocol 1.0.');
-  }
-  if(!Array.isArray(manifest.firms)||!Array.isArray(manifest.markets)||!Number.isInteger(manifest.rounds_completed)){
-    throw Error('Invalid export manifest.');
-  }
-}
-function parseExportCsv(text){
-  const records=[];
-  let record=[],field='',quoted=false;
-  for(let i=0;i<text.length;i++){
-    const char=text[i];
-    if(char==='"'){
-      if(quoted&&text[i+1]==='"'){field+='"';i++;}
-      else if(quoted||!field)quoted=!quoted;
-      else field+=char;
-    }else if(!quoted&&(char===','||char==='\n'||char==='\r')){
-      record.push(field);field='';
-      if(char===',')continue;
-      if(char==='\r'&&text[i+1]==='\n')i++;
-      records.push(record);record=[];
-    }else field+=char;
-  }
-  if(quoted)throw Error('Unclosed quoted field in effects_applied.csv.');
-  if(record.length||field)records.push([...record,field]);
-  const headers=records.shift();
-  if(!headers)return [];
-  headers[0]=headers[0].replace(/^﻿/,'');
-  return records.filter(row=>row.some(Boolean)).map(row=>Object.fromEntries(headers.map((key,i)=>[key,row[i]??''])));
-}
-async function loadExport(source,previous=null){
-  const manifest=await exportJson(source,'manifest.json');
-  checkExportManifest(manifest);
-  if(previous && manifest.exported_at && manifest.exported_at===previous.manifest.exported_at &&
-      manifest.rounds_completed===previous.manifest.rounds_completed && manifest.status===previous.manifest.status)return previous;
-  const names=['rounds','timeseries','markets','scenarios','decisions','llm_calls','config'];
-  const [entries,effects]=await Promise.all([
-    Promise.all(names.map(async name=>[name,await exportJson(source,name+'.json')])),
-    exportFile(source,'effects_applied.csv').then(parseExportCsv)
-  ]);
-  const result={...Object.fromEntries(entries),effects};
-  for(const key of ['rounds','timeseries','markets','scenarios','llm_calls']){
-    if(!Array.isArray(result[key]))throw Error('Invalid '+key+'.json.');
-    result[key]=result[key].filter(row=>row.round<=manifest.rounds_completed);
-  }
-  if(!(source instanceof Map)){
-    const latest=await exportJson(source,'manifest.json');
-    if(latest.exported_at!==manifest.exported_at||latest.rounds_completed!==manifest.rounds_completed||latest.status!==manifest.status){
-      throw Error('The export changed while loading. Retrying on the next refresh.');
-    }
-  }
-  result.rounds.sort((a,b)=>b.round-a.round);
-  return {...result,manifest};
-}
-function exportText(value){return value==null?'—':esc(value);}
-function exportNumber(value){
-  return typeof value==='number'&&Number.isFinite(value)
-    ?new Intl.NumberFormat('en-GB',{maximumFractionDigits:3}).format(value):'—';
-}
-function exportTable(headers,rows){
-  return '<div class="export-table"><table><thead><tr>'+headers.map(v=>'<th>'+esc(v)+'</th>').join('')+
-    '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-}
-function exportDetails(label,value){
-  return '<details><summary>'+esc(label)+'</summary><pre>'+esc(typeof value==='string'?value:JSON.stringify(value,null,2)??'')+'</pre></details>';
-}
-function performanceScale(values){
-  const min=Math.min(...values),max=Math.max(...values);
-  const padding=max===min?Math.max(Math.abs(min)*.015,.005):(max-min)*.10;
-  const rough=(max-min+padding*2)/3;
-  const magnitude=10**Math.floor(Math.log10(rough));
-  const step=[1,2,2.5,5,10].find(n=>n*magnitude>=rough)*magnitude;
-  const low=Math.floor((min-padding)/step)*step;
-  return {low,high:low+4*step,step};
-}
-function firmPerformanceChart(rows,firms,selectedRound,events=new Map()){
-  const rounds=[...new Set(rows.map(row=>row.round).filter(Number.isFinite))].sort((a,b)=>a-b);
-  const profit=rows.map(row=>row.profit_total).filter(Number.isFinite);
-  const share=rows.map(row=>row.share).filter(Number.isFinite);
-  if(!rounds.length||(!profit.length&&!share.length))return '';
-  const first=rounds[0],last=rounds.at(-1);
-  const x=round=>first===last?320:68+(round-first)/(last-first)*504;
-  const metrics=[
-    {key:'profit_total',label:'Profit',...performanceScale(profit.length?profit:[0]),suffix:'M'},
-    {key:'share',label:'Market share',...performanceScale(share.length?share.map(value=>value*100):[0]),suffix:'%'}
-  ];
-  const formatTick=(v,m)=>new Intl.NumberFormat('en-GB',{
-    maximumFractionDigits:3
-  }).format(Number(v.toPrecision(12)))+m.suffix;
-  const valueOf=(row,m)=>row[m.key]*(m.key==='share'?100:1);
-  const y=(v,m)=>190-(v-m.low)/(m.high-m.low)*144;
-  const solid=['#805400','#005d8a','#a23926'];
-  const lighter=['#ad771d','#3387b0','#cb6754'];
-  const swatch=(i,j)=>(j===0?solid:lighter)[i%solid.length];
-  let series='';
-  for(const [i,firm] of firms.entries()){
-    const own=rows.filter(row=>row.firm_id===firm);
-    series+='<g data-chart-firm="'+i+'">';
-    for(const [j,metric] of metrics.entries()){
-      const points=new Map(own.filter(row=>Number.isFinite(row[metric.key])).map(row=>[row.round,valueOf(row,metric)]));
-      let penDown=false;
-      const path=rounds.map(round=>{
-        if(!points.has(round)){penDown=false;return '';}
-        const command=penDown?'L':'M';
-        penDown=true;
-        return command+x(round)+' '+y(points.get(round),metric);
-      }).join(' ');
-      const color=swatch(i,j);
-      series+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.4"'+(j?' stroke-dasharray="6 4"':'')+'/>';
-      series+=[...points].map(([round,value])=>'<circle cx="'+x(round)+'" cy="'+y(value,metric)+'" r="3" fill="'+color+
-        '"><title>'+esc(firm)+' · Round '+round+' · '+metric.label+' '+formatTick(value,metric)+'</title></circle>').join('');
-    }
-    series+='</g>';
-  }
-  const ticks=[0,.25,.5,.75,1].map(t=>{
-    const sy=190-t*144;
-    return '<path d="M68 '+sy+'H572" stroke="#e5e9eb"/>'+metrics.map((metric,j)=>
-      '<text x="'+(j?580:60)+'" y="'+(sy+4)+'" text-anchor="'+(j?'start':'end')+'">'+
-      formatTick(metric.low+t*(metric.high-metric.low),metric)+'</text>').join('');
-  }).join('');
-  const shownRound=rounds.includes(selectedRound)?selectedRound:last;
-  const cards=firms.map((firm,i)=>{
-    const row=rows.find(row=>row.firm_id===firm&&row.round===shownRound);
-    const value=m=>Number.isFinite(row?.[m.key])?formatTick(valueOf(row,m),m):'—';
-    return '<article class="performance-card" style="--series:'+swatch(i,0)+';--share:'+swatch(i,1)+'"><strong>'+esc(firm)+
-      '</strong><dl><div><dt>Profit (€M)</dt><dd>'+value(metrics[0])+'</dd></div><div><dt>Market share</dt><dd class="share">'+
-      value(metrics[1])+'</dd></div></dl></article>';
-  }).join('');
-  return '<section class="firm-performance"><header class="performance-header"><h3>Firm performance</h3><span>'+
-    (shownRound===0?'Baseline':'Round '+shownRound)+'</span></header>'+
-    '<div class="performance-cards">'+cards+'</div><div class="performance-plot">'+
-    '<svg viewBox="0 0 640 230" role="img" aria-label="Monthly profit and market share by firm and round">'+
-    '<text x="68" y="24">Profit (€M)</text><text x="572" y="24" text-anchor="end">Market share (%)</text>'+ticks+
-    rounds.map(round=>'<path d="M'+x(round)+' 46V190" stroke="'+(round===shownRound?'#66717a':'#adb5bd')+
-      '" stroke-dasharray="1 4" stroke-linecap="round"><title>'+(round===0?'Baseline':'Round '+round)+
-      (events.has(round)?' · '+esc(events.get(round)):'')+'</title></path>').join('')+
-    series+rounds.filter((round,i)=>i===0||i===rounds.length-1||i%Math.ceil(rounds.length/7)===0)
-      .map(round=>'<text x="'+x(round)+'" y="213" text-anchor="middle">'+(round===0?'Baseline':'R'+round)+'</text>').join('')+
-    '</svg></div><p class="performance-note">Solid lines show profit. Dashed lines show market share. Each axis is scaled to its observed range. Dotted gray guides mark each round.</p></section>';
-}
 const productionInputs=[
   ['x_marginal_cost','Marginal cost'],
   ['x_appeal','Product appeal'],
@@ -1472,256 +818,17 @@ const productionInputs=[
   ['x_fixed_cost','Fixed cost'],
   ['x_wildcard','Wildcard income or expense']
 ];
-function productionCharts(data,market,selectedRound){
-  const rows=data.timeseries.filter(row=>row.market_id===market);
-  const rounds=[...new Set(rows.map(row=>row.round).filter(Number.isFinite))].sort((a,b)=>a-b);
-  if(!rounds.length)return '';
-  const first=rounds[0],last=rounds.at(-1);
-  const x=round=>first===last?180:50+(round-first)/(last-first)*260;
-  const legend=data.manifest.firms.map((id,i)=>
-    '<span style="--series:'+colors[i%colors.length]+'">'+esc(id)+'</span>').join('');
-  const charts=productionInputs.map(([field,label])=>{
-    const samples=rows.filter(row=>Number.isFinite(row.round)&&Number.isFinite(row[field]));
-    if(!samples.length)return '<article><h4>'+label+'</h4><p>Unavailable in this export.</p></article>';
-    const values=samples.map(row=>row[field]);
-    const low=Math.min(...values),high=Math.max(...values);
-    const y=value=>low===high?58:98-(value-low)/(high-low)*80;
-    const series=data.manifest.firms.map((id,i)=>{
-      const points=new Map(samples.filter(row=>row.firm_id===id).map(row=>[row.round,row[field]]));
-      const color=colors[i%colors.length];
-      let started=false;
-      const path=rounds.map(round=>{
-        if(!points.has(round)){started=false;return '';}
-        const command=started?'L':'M';
-        started=true;
-        return command+x(round)+' '+y(points.get(round));
-      }).join(' ');
-      return '<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2"/>'+
-        [...points].map(([round,value])=>'<circle cx="'+x(round)+'" cy="'+y(value)+'" r="3" fill="'+color+
-          '"><title>'+esc(id)+' · Round '+round+' · '+exportNumber(value)+'</title></circle>').join('');
-    }).join('');
-    const ticks=low===high?[low]:[high,low];
-    return '<article><h4>'+label+'</h4><svg viewBox="0 0 330 125" role="img" aria-label="'+label+' by firm and round">'+
-      '<path d="M50 18V98H310" fill="none" stroke="#65747c"/>'+
-      (rounds.includes(selectedRound)?'<path d="M'+x(selectedRound)+' 18V98" stroke="#7e8d94" stroke-dasharray="3 3"/>':'')+
-      ticks.map(value=>'<text x="44" y="'+(y(value)+4)+'" text-anchor="end">'+exportNumber(value)+'</text>').join('')+
-      '<text x="'+x(first)+'" y="116" text-anchor="middle">R'+first+'</text>'+
-      (last===first?'':'<text x="310" y="116" text-anchor="middle">R'+last+'</text>')+
-      series+'</svg></article>';
-  }).join('');
-  return '<section class="production-charts"><h3>Production and market inputs</h3>'+
-    '<p>Each chart shows one model input at the start of each round. Dashed lines mark the selected round.</p>'+
-    '<div class="production-legend" aria-label="Firms">'+legend+'</div><div class="production-grid">'+charts+'</div></section>';
-}
-function renderExportRound(panel){
-  const data=exportLog.data;
-  const select=panel.querySelector('[data-round]');
-  const market=panel.querySelector('[data-market]');
-  const content=panel.querySelector('[data-story]');
-  if(!data){
-    select.disabled=market.disabled=true;
-    content.innerHTML='';
-    return;
-  }
-  const m=data.manifest;
-  market.disabled=!m.markets.length;
-  select.innerHTML=data.rounds.map(r=>'<option value="'+esc(r.round)+'">Round '+esc(r.round)+'</option>').join('');
-  select.disabled=!data.rounds.length;
-  market.innerHTML=m.markets.map(id=>'<option value="'+esc(id)+'">'+exportText(m.market_names?.[id]??id)+'</option>').join('');
-  market.value=exportLog.market;
-  const round=data.rounds.find(r=>r.round===exportLog.round)??data.rounds[0];
-  if(!round){content.innerHTML='<p>Waiting for the first completed round.</p>';return;}
-  select.value=round.round;
-  const rows=data.timeseries.filter(row=>row.round===round.round&&row.market_id===exportLog.market);
-  const story=data.scenarios.find(row=>row.round===round.round);
-  const scenarios=story?.scenarios??[];
-  const chosen=round.chosen_scenario??story?.chosen_scenario;
-  const ev=(round.apply_mode??m.apply_mode)==='ev';
-  const recordedEffects=data.effects.filter(row=>Number(row.round)===round.round);
-  const effects=recordedEffects.length?recordedEffects:Array.isArray(round.applied_effects)?round.applied_effects:[];
-  const history=Object.create(null);
-  for(const row of data.timeseries){
-    if(row.market_id===exportLog.market)(history[row.round]??=[]).push(row);
-  }
-  content.innerHTML=firmPerformanceChart(data.timeseries.filter(row=>row.market_id===exportLog.market),m.firms,round.round)+productionCharts(data,exportLog.market,round.round)+'<h3>Round '+round.round+' decisions</h3><div class="export-cards">'+m.firms.map(id=>{
-    const decision=data.decisions?.[id]?.find(item=>item.round===round.round);
-    return '<article><strong>'+esc(id)+'</strong><p>'+exportText(decision?.move??round.moves?.[id])+'</p>'+
-      (decision?.rationale?'<p>'+esc(decision.rationale)+'</p>':'')+(decision?exportDetails('Decision record',decision):'')+'</article>';
-  }).join('')+'</div><h3>Scenarios</h3><p>'+ (ev?'Probability-weighted effects':chosen?'Applied scenario '+esc(chosen):'No chosen scenario recorded')+
-  '</p>'+(round.probability_warning?'<p>'+esc(round.probability_warning)+'</p>':'')+
-  '<div class="export-cards">'+scenarios.map(s=>{
-    const probability=Number.isFinite(s.probability)?Math.max(0,Math.min(1,s.probability)):null;
-    const selected=!ev&&(s.chosen===true||s.scenario_id===chosen);
-    return '<article'+(selected?' class="export-chosen"':'')+'><strong>'+exportText(s.title??s.scenario_id)+'</strong>'+
-      (selected?' <span>· Chosen</span>':'')+(probability==null?'':'<div><meter min="0" max="1" value="'+probability+'"></meter> '+exportNumber(probability*100)+'%</div>')+
-      '<p>'+exportText(s.narrative)+'</p>'+exportDetails('Effects, rejected effects and impact',s)+'</article>';
-  }).join('')+'</div><h3>Applied effects</h3>'+
-  (effects.length?exportTable(['Target','Firm','Market','Operation','Value','Clipped','Affordable spend (€M)','Note'],effects.map(e=>[
-    exportText(e.target),exportText(e.firm_id||'All'),exportText(e.market_id),exportText(e.op),exportText(e.value),exportText(e.clipped),exportText(e.spend_after_cash_gate),exportText(e.note)
-  ])): '<p>No applied effects listed for this round.</p>')+
-  '<h3>Market results</h3>'+exportTable(['Firm','Price','Demand','Share','Profit (€M)','NPV (€M)','Cash (€M)','Capacity','Utilisation','Knowledge','Customer base'],
-    rows.map(r=>[esc(r.firm_id),exportNumber(r.price),exportNumber(r.quantity),Number.isFinite(r.share)?exportNumber(r.share*100)+'%':'—',
-      ...['profit_total','npv_cumulative','stock_cash','stock_capacity','utilisation','stock_knowledge','stock_customer_base'].map(key=>exportNumber(r[key]))]))+
-  exportDetails('Market variables for this round',data.markets.find(row=>row.round===round.round&&row.market_id===exportLog.market))+
-  '<details><summary>Price, share and NPV history</summary>'+exportTable(['Round','Firm','Price','Share (%)','NPV (€M)'],
-    Object.keys(history).sort((a,b)=>Number(a)-Number(b)).flatMap(key=>history[key].map(r=>[esc(key),esc(r.firm_id),exportNumber(r.price),exportNumber(Number.isFinite(r.share)?r.share*100:null),exportNumber(r.npv_cumulative)])))+'</details>'+
-  '<details><summary>LLM calls for this round</summary>'+data.llm_calls.filter(call=>call.round===round.round).map(call=>exportDetails(call.role??'Call',call)).join('')+'</details>'+
-  exportDetails('Round record',round)+exportDetails('Run configuration',data.config)+exportDetails('Run manifest',m)+exportDetails('Full firm metrics for this market and round',rows);
-}
-function paintExportLog(panel){
-  const run=panel.querySelector('[data-run]');
-  run.innerHTML='<option value="">Choose a run</option>'+exportLog.entries.map((entry,i)=>'<option value="'+i+'">'+esc(entry.id)+'</option>').join('');
-  run.value=exportLog.selected;
-  const m=exportLog.data?.manifest;
-  const meta=m?m.run_id+' · '+m.status+' · '+m.rounds_completed+'/'+m.rounds_planned+' rounds · '+(m.llm_mock?'Mock':m.llm_model??'Model unlisted'):'';
-  panel.querySelector('[role="status"]').textContent=[meta,exportLog.message].filter(Boolean).join(' · ');
-  renderExportRound(panel);
-}
-function refreshExportStatus(panel){
-  const meta=exportLog.data?.manifest;
-  panel.querySelector('[role="status"]').textContent=[meta?meta.run_id+' · '+meta.status+' · '+meta.rounds_completed+'/'+meta.rounds_planned+' rounds':'',exportLog.message].filter(Boolean).join(' · ');
-}
-async function refreshExportRun(panel){
-  clearTimeout(exportLog.timer);
-  if(!panel.isConnected||!exportLog.source)return;
-  const request=++exportLog.request;
-  const previous=exportLog.data;
-  try{
-    const data=await loadExport(exportLog.source,previous);
-    if(request!==exportLog.request||!panel.isConnected)return;
-    exportLog.data=data;
-    if(!data.manifest.markets.includes(exportLog.market))exportLog.market=data.manifest.markets[0];
-    if(!previous||exportLog.round===previous.rounds[0]?.round)exportLog.round=data.rounds[0]?.round??null;
-    const hadMessage=Boolean(exportLog.message);
-    exportLog.message='';
-    if(data!==previous)paintExportLog(panel);
-    else if(hadMessage)refreshExportStatus(panel);
-  }catch(error){
-    if(request!==exportLog.request||!panel.isConnected)return;
-    exportLog.message=error.message;
-    refreshExportStatus(panel);
-  }
-  if(!(exportLog.source instanceof Map)&&exportLog.data?.manifest.status!=='complete'){
-    exportLog.timer=setTimeout(()=>refreshExportRun(panel),4000);
-  }
-}
-function chooseExportRun(panel,index){
-  exportLog.request++;
-  clearTimeout(exportLog.timer);
-  exportLog.selected=index;
-  exportLog.source=index===''?null:exportLog.entries[Number(index)]?.source;
-  exportLog.data=null;exportLog.round=null;exportLog.market=null;
-  exportLog.message=exportLog.source?'Loading export…':'';
-  paintExportLog(panel);
-  if(exportLog.source)void refreshExportRun(panel);
-}
-async function discoverExportRuns(panel){
-  const request=++exportLog.request;
-  try{
-    const index=await exportJson(new URL('runs/',location.href),'index.json');
-    if(!panel.isConnected||request!==exportLog.request)return;
-    exportLog.entries=readRunIndex(index);
-    chooseExportRun(panel,exportLog.entries.length?'0':'');
-  }catch{
-    if(!panel.isConnected||request!==exportLog.request)return;
-    exportLog.message='Open an export folder, or serve this page beside runs/index.json.';
-    paintExportLog(panel);
-  }
-}
-function demoPerformanceRows(through=Infinity){
-  return [{round:0,after:endpoint?(log[0]?.before??initial):initial},...log].filter(({round})=>round<=through).flatMap(({round,after,shares})=>
-    after.map(([price,quantity,profit],i)=>({round,firm_id:names[i],profit_total:profit,
-      share:endpoint?(shares?.[i]??null):price*quantity/monthlyExpenditure(round)})));
-}
-function renderBrief(){
-  const demoRows=demoPerformanceRows();
-  main.innerHTML='<section class="subhead"><h1>Round log</h1></section>'+
-    '<section class="panel notes export-log"><h2>Simulation exports</h2><div class="export-controls">'+
-    '<label>Run <select data-run></select></label><label>Open export or runs folder <input type="file" webkitdirectory multiple data-folder></label>'+
-    '<label>Round <select data-round aria-label="Round"></select></label><label>Market <select data-market aria-label="Market"></select></label>'+
-    '</div><p role="status"></p><div data-story></div></section>'+
-    (log.length?'<section class="subhead"><h2>Interactive demo rounds</h2></section>'+(demoRows.length?'<article class="panel notes">'+firmPerformanceChart(demoRows,names,log.at(-1).round)+'</article>':'')+log.map(result).join(''):'');
-  const panel=main.querySelector('.export-log');
-  panel.querySelector('[data-run]').onchange=e=>chooseExportRun(panel,e.target.value);
-  panel.querySelector('[data-round]').onchange=e=>{exportLog.round=Number(e.target.value);renderExportRound(panel);};
-  panel.querySelector('[data-market]').onchange=e=>{exportLog.market=e.target.value;renderExportRound(panel);};
-  panel.querySelector('[data-folder]').onchange=e=>{
-    if(!e.target.files.length)return;
-    const entries=localRunSources(e.target.files);
-    if(!entries.length){
-      exportLog.message='No manifest.json found in the selected folder.';
-      refreshExportStatus(panel);
-      return;
-    }
-    exportLog.entries=entries;
-    chooseExportRun(panel,'0');
-  };
-  paintExportLog(panel);
-  if(exportLog.source)void refreshExportRun(panel);
-  else if(!exportLog.entries.length)void discoverExportRuns(panel);
-}
 /* ---------- UI additions: setup, firm state, auto-run, shocks, readable scenarios ---------- */
 const firmIds=['F1','F2','F3'];
 const firmIndex=f=>firmIds.indexOf(f);
 const setupKey='market-simulation-setup-v1';
 let setup={run:{},params:{},events_off:[],calibrate:false};
 try{const saved=JSON.parse(localStorage.getItem(setupKey));if(saved&&typeof saved==='object')setup={...setup,...saved};}catch{}
-function saveSetup(){try{localStorage.setItem(setupKey,JSON.stringify(setup));}catch{}}
 let setupDefaults=null, selectedFirm='F1', autoStop=false, autoRunning=false, queuedShocks=[];
 const fmt=(v,d=3)=>typeof v==='number'&&Number.isFinite(v)?new Intl.NumberFormat('en-GB',{maximumFractionDigits:d}).format(v):'—';
 const tierLabel={success:'✓ success',success_with_cost:'✓ with cost',partial:'◐ partial',failure:'✗ failure'};
-function deltaHtml(now,prev,pct=true){
-  if(typeof now!=='number'||typeof prev!=='number')return '<span class="flat">—</span>';
-  const d=now-prev; if(Math.abs(d)<1e-6*Math.max(1,Math.abs(prev)))return '<span class="flat">0</span>';
-  const rel=pct&&Math.abs(prev)>1e-9?' ('+(d/Math.abs(prev)*100>=0?'+':'')+(d/Math.abs(prev)*100).toFixed(1)+'%)':'';
-  return '<span class="'+(d>0?'up':'down')+'">'+(d>0?'+':'')+fmt(d)+rel+'</span>';
-}
 
 /* Firm state panel: stocks and x inputs of the selected firm, this month, next month, change */
-function firmPanelHtml(){
-  const rounds=log.filter(r=>r.firms);
-  if(!rounds.length)return '<h2>Firm state</h2><p class="hint">Run a round to see each firm’s stocks and inputs.</p>';
-  const r=rounds.at(-1), prevR=rounds.length>1?rounds.at(-2):null;
-  const F=r.firms[selectedFirm], P=prevR?.firms?.[selectedFirm];
-  const tabs='<div class="firm-tabs" role="group" aria-label="Firm">'+firmIds.map((f,i)=>'<button type="button" data-firm="'+f+'" style="--firm:'+colors[i]+'" aria-pressed="'+(f===selectedFirm)+'">'+esc(names[i])+'</button>').join('')+'</div>';
-  const row=(label,now,next,prev,unit='')=>'<tr><th>'+label+(unit?' <small class="flat">'+unit+'</small>':'')+'</th><td>'+fmt(now)+'</td><td>'+fmt(next)+'</td><td>'+deltaHtml(next,now)+'</td><td>'+deltaHtml(now,prev)+'</td></tr>';
-  const x=F.x, xn=F.xNext, px=P?.x;
-  const body=
-    '<tr class="grp"><th colspan="5">Inputs x (what the price game uses)</th></tr>'+
-    row('Unit cost (marginal cost)',x.marginal_cost,xn.marginal_cost,px?.marginal_cost,'index, base 1')+
-    row('Product appeal',x.appeal,xn.appeal,px?.appeal,'index, base 1')+
-    row('Capacity',x.capacity,xn.capacity,px?.capacity,'units/month')+
-    row('Market access',x.market_access,xn.market_access,px?.market_access,'share of buyers')+
-    row('Fixed cost',x.fixed_cost,xn.fixed_cost,px?.fixed_cost,'€M/month')+
-    row('Wildcard money',x.wildcard,null,px?.wildcard,'€M this month')+
-    row('Tariff',F.tariff,F.tariffNext,P?.tariff,'%')+
-    '<tr class="grp"><th colspan="5">Stocks (carry the past forward)</th></tr>'+
-    row('Capacity stock',F.stocks.capacity,null,P?.stocks.capacity,'units/month')+
-    row('Knowledge (R&D)',F.stocks.knowledge,null,P?.stocks.knowledge,'€M')+
-    row('Customer base',F.stocks.customer_base,null,P?.stocks.customer_base,'customers')+
-    row('Cash',F.stocks.cash,null,P?.stocks.cash,'€M')+
-    '<tr class="grp"><th colspan="5">This month’s result</th></tr>'+
-    row('Price',F.price,null,P?.price)+row('Units sold',F.quantity,null,P?.quantity)+
-    row('Market share',F.share*100,null,P?P.share*100:null,'%')+row('Utilisation',F.utilisation*100,null,P?P.utilisation*100:null,'%')+
-    row('Profit',F.profit.total,null,P?.profit.total,'€M');
-  const pipe='In the pipeline: '+fmt(F.pipeline.capacity_units)+' capacity units, €'+fmt(F.pipeline.knowledge_eur_m,1)+'M of R&D, '+F.pipeline.scheduled+' scheduled DM changes.';
-  const m=r.market||{};
-  const mk=[['Market size (€M/month)','expenditure'],['Growth (%/yr)','growth_pct_yr'],['Input-cost index','input_cost_index'],['USD per EUR','fx_usd_per_eur'],['Interest (%/yr)','interest_rate_pct_yr']]
-    .map(([l,k])=>m[k]?'<tr><th>'+l+'</th><td>'+fmt(m[k].now)+'</td><td>'+fmt(m[k].next)+'</td><td>'+deltaHtml(m[k].next,m[k].now)+'</td></tr>':'').join('');
-  const hist=rounds.map(rr=>{const g=rr.firms[selectedFirm];return '<tr><th>'+rr.round+'</th><td>'+fmt(g.price)+'</td><td>'+fmt(g.share*100,2)+'%</td><td>'+fmt(g.profit.total,2)+'</td><td>'+fmt(g.stocks.cash,1)+'</td><td>'+fmt(g.x.capacity,2)+'</td><td>'+fmt(g.stocks.knowledge,1)+'</td><td>'+fmt(g.stocks.customer_base,0)+'</td><td>'+fmt(g.x.appeal)+'</td><td>'+fmt(g.x.marginal_cost)+'</td><td>'+fmt(g.x.market_access)+'</td><td>'+fmt(g.tariff,1)+'</td><td>'+esc(g.moveSource||'')+'</td></tr>';}).join('');
-  const key=[['Cash','€M',F.stocks.cash,P?.stocks.cash],['Profit this month','€M',F.profit.total,P?.profit.total],['Market share','%',F.share*100,P?P.share*100:null],
-    ['Capacity','units/month',xn.capacity,P?.xNext?.capacity],['Appeal','index',xn.appeal,P?.xNext?.appeal],['Unit cost','index',xn.marginal_cost,P?.xNext?.marginal_cost],['Market access','share',xn.market_access,P?.xNext?.market_access]];
-  const cards='<div class="performance-cards">'+key.map(([l,u,v,pv])=>'<article class="performance-card" style="--series:'+colors[firmIndex(selectedFirm)]+'"><strong>'+l+'</strong><dl><div><dt>'+u+(l==='Cash'||l.startsWith('Profit')||l==='Market share'?'':' (next month)')+'</dt><dd>'+fmt(v,2)+'</dd></div><div><dt>vs last round</dt><dd>'+deltaHtml(v,pv)+'</dd></div></dl></article>').join('')+'</div>';
-  return '<header class="performance-header"><h2>Firm state · after round '+r.round+'</h2></header>'+tabs+cards+
-    '<details><summary>All inputs and stocks (full table)</summary><div class="scroll-x"><table class="state-table"><thead><tr><th></th><th>This month</th><th>Next month</th><th>Change into next month</th><th>Change since last round</th></tr></thead><tbody>'+body+'</tbody></table></div></details>'+
-    '<p class="hint">'+pipe+' Move this round: '+esc(F.move||'—')+(F.moveSource?' ('+esc(F.moveSource)+')':'')+'</p>'+
-    (mk?'<details><summary>Market-wide variables</summary><div class="scroll-x"><table class="state-table"><thead><tr><th></th><th>This month</th><th>Next month</th><th>Change</th></tr></thead><tbody>'+mk+'</tbody></table></div></details>':'')+
-    '<details><summary>History for '+esc(names[firmIndex(selectedFirm)])+' ('+rounds.length+' rounds)</summary><div class="scroll-x"><table class="state-table"><thead><tr><th>Round</th><th>Price</th><th>Share</th><th>Profit €M</th><th>Cash €M</th><th>Capacity</th><th>Knowledge €M</th><th>Customers</th><th>Appeal</th><th>Unit cost</th><th>Access</th><th>Tariff %</th><th>Move by</th></tr></thead><tbody>'+hist+'</tbody></table></div></details>';
-}
-function mountFirmPanel(panel){
-  panel.innerHTML=firmPanelHtml();
-  panel.querySelectorAll('[data-firm]').forEach(b=>b.onclick=()=>{selectedFirm=b.dataset.firm;mountFirmPanel(panel);});
-}
 
 /* Readable scenarios: collapsed cards, full-width drawer split by firm */
 function scenarioTiers(s){
@@ -1775,48 +882,10 @@ function scenarioCard(s,i,r,highlight,compact){
   if(compact)return '<div class="scn"><div class="scn-summary">'+head+'<div class="scn-line" style="font-size:.82rem">'+esc(first)+'</div>'+badgesHtml(s)+'</div></div>';
   return '<details class="scn"><summary>'+head+'<span class="scn-open">Show effects ▾</span><span class="scn-line">'+esc(first)+'</span>'+badgesHtml(s)+'</summary>'+scenarioDrawer(s)+'</details>';
 }
-function readableEffects(r){
-  const s=outcome(r);
-  if(!s||!Array.isArray(s.rows))return '';
-  return '<details><summary>Effects applied for next month, by firm</summary>'+scenarioDrawer(s)+'</details>';
-}
 
 /* Requests that carry the setup, so a new run starts with it */
-async function api(path,body){
-  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,setup})});
-  const data=await response.json().catch(()=>({error:'The local server did not answer.'}));
-  if(!response.ok)throw Error(data.error||'Request failed.');
-  return data;
-}
 
 /* Auto-run: agents decide for every firm, Vireon included */
-function autoPanelHtml(){
-  const cost=modelList?.models?.find(m=>m.id===(chosenModels.judge||modelList.default))?.usd_per_round;
-  return '<h2>Auto-run</h2><div class="tool-row"><label>Rounds (1–100)<input id="autoN" type="number" min="1" max="100" step="1" value="5" style="width:6em"></label>'+
-    '<button class="button primary" id="autoRun"'+(busy||autoRunning?' disabled':'')+'>Run with agents for all firms</button><button class="button" id="autoStop"'+(autoRunning?'':' disabled')+'>Stop after this round</button></div>'+
-    '<p class="hint" id="autoStatus">The firm agents choose every move, F1 included. Mock mode costs nothing; live runs cost about $'+(cost??0.003)+' per round and take about a minute each with the DM on.</p>';
-}
-async function autoRun(n){
-  if(busy||autoRunning)return;
-  autoRunning=true;autoStop=false;busy=true;reviewing=false;
-  liveSession ||= crypto.randomUUID(); saveRun();
-  const mode=main.querySelector('#mode')?.value||'sample';
-  let done=0, error='';
-  renderTimeline();
-  for(let k=0;k<n&&!autoStop;k++){
-    const status=main.querySelector('#autoStatus'); if(status)status.textContent='Auto-run: round '+(log.length+1)+' ('+(k+1)+' of '+n+')…';
-    try{
-      const data=await api(endpoint,{session:liveSession,round:log.length+1,decision:'',auto:true,mode,models:chosenModels});
-      log.push({...data,round:log.length+1,decision:data.decision,auto:true});
-      queuedShocks=[];
-      saveRun(); done++;
-      animateNextCity=false; busy=true; renderTimeline();
-    }catch(e){error=e.message;break;}
-  }
-  autoRunning=false;busy=false;
-  notice='Auto-run finished '+done+' of '+n+' rounds.'+(error?' Stopped: '+error:'');
-  renderView();
-}
 
 /* Shocks: queued for the start of the next round */
 const shockTargets=[['tariff_pct','Tariff (% on unit cost)','firm-or-all'],['input_cost_index','Input-cost index (all firms)','market'],['expenditure','Market size, €M/month','market'],['growth_pct_yr','Market growth, %/yr','market'],['fx_usd_per_eur','USD per EUR','market'],['interest_rate_pct_yr','Interest rate, %/yr','market'],
@@ -1832,146 +901,224 @@ const randomShocks=[
   {target:'appeal',op:'mul',value:1.08,firm_id:'F3',headline:'Firm 3 wins a design award and buyers take notice'},
   {target:'marginal_cost',op:'mul',value:1.06,firm_id:'F1',headline:'Key supplier to Vireon raises component prices 6%'},
   {target:'wildcard',op:'add',value:-5,firm_id:'F2',headline:'Firm 2 pays a warranty settlement to a utility customer'}];
-function shockPanelHtml(){
-  return '<details id="shockPanel"'+(queuedShocks.length?' open':'')+'><summary><strong>Inject a shock</strong> · applies at the start of round '+(log.length+1)+'</summary>'+
-    '<div class="tool-row" style="margin-top:8px"><label>What changes<select id="shTarget">'+shockTargets.map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join('')+'</select></label>'+
-    '<label id="shFirmWrap">Firm<select id="shFirm"><option value="*">All firms</option>'+firmIds.map((f,i)=>'<option value="'+f+'">'+esc(names[i])+'</option>').join('')+'</select></label>'+
-    '<label>How<select id="shOp"><option value="add">Add</option><option value="mul">Multiply by</option><option value="set">Set to</option></select></label>'+
-    '<label>Value<input id="shValue" type="number" step="any" value="10" style="width:7em"></label>'+
-    '<label id="shDurWrap">For rounds (blank = permanent)<input id="shDur" type="number" min="1" step="1" style="width:6em"></label>'+
-    '<label style="flex:1;min-width:14em">Headline (shown to the agents)<input id="shHead" maxlength="200" placeholder="e.g. US raises tariffs by 10 points"></label></div>'+
-    '<div class="tool-row" style="margin-top:8px"><button class="button" id="shRandom" type="button">Random shock</button><button class="button primary" id="shQueue" type="button">Queue shock</button></div>'+
-    '<p class="hint" id="shStatus">Firm-input shocks are permanent; market shocks can last a set number of rounds. One-off money needs a headline and is capped at a quarter of monthly revenue.</p>'+
-    (queuedShocks.length?'<ul class="queued">'+queuedShocks.map(q=>'<li>'+esc(q.headline||q.target)+' · '+esc(q.target)+' '+esc(q.op)+' '+fmt(q.value)+(q.firm?' · '+esc(q.firm):'')+(q.duration?' · '+q.duration+' rounds':'')+' <button class="button" data-cancel="'+esc(q.id)+'" type="button">Cancel</button></li>').join('')+'</ul>':'')+'</details>';
-}
-function wireShockPanel(root){
-  const t=root.querySelector('#shTarget'); if(!t)return;
-  const sync=()=>{const kind=shockTargets.find(x=>x[0]===t.value)[2];
-    root.querySelector('#shFirmWrap').hidden=kind==='market';
-    const allOpt=root.querySelector('#shFirm option[value="*"]'); allOpt.disabled=kind==='firm';
-    if(kind==='firm'&&root.querySelector('#shFirm').value==='*')root.querySelector('#shFirm').value='F1';
-    root.querySelector('#shDurWrap').hidden=kind==='firm';
-    if(t.value==='wildcard')root.querySelector('#shOp').value='add';};
-  t.onchange=sync; sync();
-  const status=root.querySelector('#shStatus');
-  root.querySelector('#shRandom').onclick=()=>{
-    const r=randomShocks[Math.floor(Math.random()*randomShocks.length)];
-    t.value=r.target; sync();
-    if(r.firm_id)root.querySelector('#shFirm').value=r.firm_id;
-    root.querySelector('#shOp').value=r.op; root.querySelector('#shValue').value=r.value;
-    root.querySelector('#shDur').value=r.duration_rounds||''; root.querySelector('#shHead').value=r.headline;
-    status.textContent='A random shock is filled in. Edit it or press Queue shock.';
-  };
-  root.querySelector('#shQueue').onclick=async()=>{
-    const kind=shockTargets.find(x=>x[0]===t.value)[2];
-    const shock={target:t.value,op:root.querySelector('#shOp').value,value:Number(root.querySelector('#shValue').value),
-      headline:root.querySelector('#shHead').value.trim()};
-    if(kind!=='market')shock.firm_id=root.querySelector('#shFirm').value;
-    const dur=root.querySelector('#shDur').value; if(dur&&kind!=='firm')shock.duration_rounds=Number(dur);
-    try{liveSession ||= crypto.randomUUID(); saveRun();
-      const data=await api('/api/shock',{session:liveSession,shock,models:chosenModels});
-      queuedShocks=data.queued; renderTimeline(); main.querySelector('#shStatus').textContent='Queued for round '+data.nextRound+'.';}
-    catch(e){status.textContent=e.message;}
-  };
-  root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{
-    try{const data=await api('/api/shock',{session:liveSession,cancel:b.dataset.cancel});queuedShocks=data.queued;renderTimeline();}
-    catch(e){status.textContent=e.message;}
-  });
-}
 function shocksAppliedHtml(r){
   if(!Array.isArray(r.shocks)||!r.shocks.length)return '';
   return '<dt>Manual shocks</dt><dd>'+r.shocks.map(s=>esc((s.kind==='shock_end'?'Ended: ':'')+(s.headline||s.target))+' · '+esc(s.target)+(s.firm?' '+esc(s.firm):'')+(s.status!=='applied'?' ('+esc(s.status)+': '+esc(s.reason||'')+')':'')).join('<br>')+'</dd>';
 }
 
 /* Setup page */
-function setupChanged(){return Object.keys(setup.run).length||Object.keys(setup.params).length||setup.events_off.length||setup.calibrate;}
-function showSetupError(){
-  const section=main.querySelector('.setup-section');
-  section.innerHTML='<div class="setup-error" role="alert"><p>Could not load the setup settings. Start the dashboard from the repository root with <code>python3 market_server.py --mock</code>, then try again. The server should be available at <code>127.0.0.1:8766</code>.</p><button class="button" id="retrySetup" type="button">Retry</button></div>';
-  section.querySelector('#retrySetup').onclick=()=>{setupDefaults=null;renderSetup();};
-}
-async function renderSetup(){
-  main.innerHTML='<section class="subhead"><p class="eyebrow">NEW RUN</p><h1>Setup</h1></section><section class="panel setup-section"><p>Loading parameters…</p></section>';
-  if(!endpoint){showSetupError();return;}
-  if(!setupDefaults){try{const response=await fetch('/api/setup');if(!response.ok)throw new Error('HTTP '+response.status);setupDefaults=await response.json();if(!setupDefaults?.run||!setupDefaults?.calibration)throw new Error('Invalid setup response');}catch{showSetupError();return;}}
-  const d=setupDefaults, cal=d.calibration;
-  const val=(name,def)=>Object.hasOwn(setup.params,name)?setup.params[name]:def;
-  const paramRow=p=>{const v=val(p.name,p.value);const changed=Object.hasOwn(setup.params,p.name);
-    return '<div class="param-row"><div><code>'+esc(p.name)+'</code> <span class="badge" title="'+esc(d.labels[p.label]||'')+'">'+esc(p.label)+'</span></div><input class="param-input'+(changed?' changed':'')+'" data-param="'+esc(p.name)+'" value="'+esc(JSON.stringify(v))+'" aria-label="'+esc(p.name)+'"><div class="src">'+esc(p.source)+'</div></div>';};
-  const runField=p=>{const v=Object.hasOwn(setup.run,p.path)?setup.run[p.path]:p.value;const ch=Object.hasOwn(setup.run,p.path)?' changed':'';
-    const input=p.kind==='bool'?'<select data-run="'+p.path+'" class="'+ch+'"><option value="true"'+(v?' selected':'')+'>On</option><option value="false"'+(!v?' selected':'')+'>Off</option></select>'
-      :'<input data-run="'+p.path+'" class="'+ch+'" type="number" step="any"'+(p.min!=null?' min="'+p.min+'"':'')+(p.max!=null?' max="'+p.max+'"':'')+' value="'+(v==null?'':v)+'"'+(p.kind==='float_or_null'?' placeholder="calibrated"':'')+'>';
-    return '<label>'+esc(p.label)+input+(p.help?'<small>'+esc(p.help)+'</small>':'')+'</label>';};
-  const theta=Object.entries(cal.theta).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+fmt(v,4)+'</td><td>'+(cal.se?.[k]!=null?'± '+fmt(cal.se[k],4):'')+'</td></tr>').join('');
-  const overlay=Object.entries(cal.overlay).flatMap(([g,o])=>Object.entries(o).map(([k,v])=>esc(g+'.'+k)+' = '+fmt(v,4))).join(', ');
-  main.innerHTML='<section class="subhead"><p class="eyebrow">NEW RUN</p><h1>Setup</h1><p>These settings apply when a new run starts. The current run keeps the settings it started with.</p>'+
-    '<div class="setup-actions"><button class="button primary" id="applySetup">Apply and start a new run</button><button class="button" id="resetSetup">Reset to defaults</button><span id="setupStatus" role="status" class="hint">'+(setupChanged()?'You have changed settings (highlighted).':'All settings are at their defaults.')+'</span></div></section>'+
-    '<section class="panel setup-section"><h2>Calibration</h2><label><input type="checkbox" id="calToggle"'+(setup.calibrate?' checked':'')+'> Calibrate the initial state to the Vireon data</label>'+
-    '<p class="hint">Dataset (hardcoded): '+esc(cal.dataset)+'. Fit '+esc(cal.fit_window.join(' to '))+', checked on '+esc(cal.test_window.join(' to '))+'. The fit runs with the strategy layer off, so only the price layer is matched to the data. When on, a new run starts with '+overlay+'. Edited run parameters below still win.</p>'+
-    '<div class="scroll-x"><table class="state-table"><thead><tr><th>Fitted parameter</th><th>Value</th><th>Std. error</th></tr></thead><tbody>'+theta+'</tbody></table></div>'+
-    (cal.data_available?'<button class="button" id="calRerun" style="margin-top:8px">Re-run calibration (about 20 s)</button>':'<p class="hint">The Vireon CSVs are not on this computer, so the cached fit is used.</p>')+'</section>'+
-    '<section class="panel setup-section"><h2>Run parameters</h2><div class="setup-grid">'+d.run.map(runField).join('')+'</div></section>'+
-    '<section class="panel setup-section"><h2>Outside-event pool</h2><p class="hint">Code draws these events every month; the LLM only narrates what fired. Edit a probability or switch an event off. Labels: S sourced, S-dir sourced direction, U unverified lead, D design value.</p>'+
-    d.events.map(e=>{const off=setup.events_off.includes(e.event_id);return '<article class="event-card'+(off?' off':'')+'"><header><div><strong>'+esc(e.event_id.replaceAll('_',' '))+'</strong> · '+esc(e.cause)+'<br><small class="flat">Affects '+esc(e.affects)+'</small></div><label><input type="checkbox" data-event="'+e.event_id+'"'+(off?'':' checked')+'> Enabled</label></header>'+e.params.map(paramRow).join('')+'</article>';}).join('')+'</section>'+
-    '<section class="panel setup-section"><details><summary><strong>DM rulebook parameters</strong> ('+d.rulebook.length+')</summary>'+d.rulebook.map(paramRow).join('')+'</details></section>'+
-    '<section class="panel setup-section"><details><summary><strong>Full default config</strong> (read only)</summary><pre style="overflow:auto;font-size:.75rem">'+esc(JSON.stringify(d.config,null,1))+'</pre></details></section>';
-  const status=main.querySelector('#setupStatus');
-  const mark=()=>{status.textContent=setupChanged()?'You have changed settings (highlighted). Press Apply to use them.':'All settings are at their defaults.';saveSetup();};
-  main.querySelector('#calToggle').onchange=e=>{setup.calibrate=e.target.checked;mark();};
-  main.querySelectorAll('[data-run]').forEach(el=>el.onchange=()=>{
-    const p=d.run.find(x=>x.path===el.dataset.run);
-    let v=p.kind==='bool'?el.value==='true':el.value===''?(p.kind==='float_or_null'?null:p.value):Number(el.value);
-    if(JSON.stringify(v)===JSON.stringify(p.value))delete setup.run[p.path];else setup.run[p.path]=v;
-    el.classList.toggle('changed',Object.hasOwn(setup.run,p.path));mark();});
-  const allParams=[...d.events.flatMap(e=>e.params),...d.rulebook];
-  main.querySelectorAll('[data-param]').forEach(el=>el.onchange=()=>{
-    const p=allParams.find(x=>x.name===el.dataset.param);
-    try{const v=JSON.parse(el.value);if(JSON.stringify(v)===JSON.stringify(p.value))delete setup.params[p.name];else setup.params[p.name]=v;el.classList.toggle('changed',Object.hasOwn(setup.params,p.name));mark();}
-    catch{status.textContent='Not valid: '+p.name+' needs a number or a list like [0, 10, 25].';}});
-  main.querySelectorAll('[data-event]').forEach(el=>el.onchange=()=>{
-    const id=el.dataset.event;setup.events_off=setup.events_off.filter(x=>x!==id);if(!el.checked)setup.events_off.push(id);
-    el.closest('.event-card').classList.toggle('off',!el.checked);mark();});
-  main.querySelector('#resetSetup').onclick=()=>{setup={run:{},params:{},events_off:[],calibrate:false};saveSetup();renderSetup();};
-  const rerun=main.querySelector('#calRerun');
-  if(rerun)rerun.onclick=async()=>{rerun.disabled=true;rerun.textContent='Calibrating…';
-    try{const c=await api('/api/calibrate',{});setupDefaults.calibration=c;renderSetup();}catch(e){status.textContent=e.message;rerun.disabled=false;}};
-  main.querySelector('#applySetup').onclick=async()=>{
-    // the server validates the setup when the first round of the new run starts; check it now with a dry shock-free call
-    if((log.length||decision.trim())&&!confirm('Start a new run with these settings? The current rounds are cleared.'))return;
-    log.length=0;liveSession='';decision='';notice=setupChanged()?'New run: your setup applies from round 1.':'New run with default settings.';reviewing=false;queuedShocks=[];
-    saveRun();saveSetup();location.hash='timeline';
-  };
-}
-function setupSummary(){
-  const parts=[];
-  if(setup.calibrate)parts.push('calibrated to Vireon data');
-  if(Object.keys(setup.run).length)parts.push(Object.keys(setup.run).length+' run parameter(s) changed');
-  if(Object.keys(setup.params).length)parts.push(Object.keys(setup.params).length+' DM parameter(s) changed');
-  if(setup.events_off.length)parts.push('events off: '+setup.events_off.join(', '));
-  return parts.length?parts.join(' · '):'default settings';
-}
 /* Outcome headline: did each firm's move work, what did it cost, what really changes */
-function outcomeHeadline(r){
-  const s=outcome(r); if(!s||!Array.isArray(s.rows))return '';
-  const items=firmIds.map((f,i)=>{
-    const rows=s.rows.filter(x=>x.firm===f), funded=rows.filter(x=>x.kind==='funded'), cost=rows.find(x=>x.kind==='cost'), outside=rows.filter(x=>x.kind==='outside');
-    const dm=r.dm?.[f]||{}, tier=funded[0]?.tier;
-    const spent=cost?-(cost.after-cost.now):0;
-    const odds=dm.odds&&typeof dm.odds==='object'?dm.odds.success:dm.odds;
-    const verdict=tier?'<span class="badge '+tier+'">'+tierShort[tier]+'</span>':'<span class="badge">'+(dm.no_roll?'Held course (no roll)':'No funded move')+'</span>';
-    const delivers=funded.map(x=>esc(x.change)+' '+esc(x.what.toLowerCase())+' '+esc(x.when)).join(' and ');
-    let line=(spent?'€'+fmt(spent,1)+'M spent':'Nothing spent')+(delivers?', delivers '+delivers+(tierShare[tier]||''):'')+'.';
-    if(odds!=null&&tier&&!dm.no_roll)line+=' Odds of full success were '+Math.round(100*odds)+'%.';
-    if(outside.length)line+=' Hit from outside: '+outside.map(x=>esc(x.what.toLowerCase())+' '+esc(x.change)+' (caused by '+esc(x.causedBy)+')').join('; ')+'.';
-    const warn=cost&&cost.now>0&&spent/cost.now>=0.5?'<br><strong class="down">⚠ This move uses '+Math.round(100*spent/cost.now)+'% of its cash (€'+fmt(cost.now,1)+'M → €'+fmt(cost.after,1)+'M).</strong>':'';
-    return '<li style="border-left:4px solid '+colors[i]+';padding-left:8px;margin:8px 0"><strong>'+esc(names[i])+'</strong> '+verdict+
-      (dm.paraphrase?' <span class="flat">'+esc(dm.paraphrase)+'</span>':'')+'<br>'+line+warn+'</li>';
-  }).join('');
-  return '<section class="panel tool-panel outcome-headline"><h2>What happened to each firm’s move · round '+r.round+'</h2><p class="hint" style="margin:0 0 4px">Scenario drawn: <strong>'+esc(s.title)+'</strong></p><ul style="list-style:none;padding:0;margin:0">'+items+'</ul></section>';
+
+/* Readable frontend descriptions; the engine, API contract and calculations stay unchanged. */
+const SETUP_HELP={
+  seed:'Controls repeatable draws. Keep it fixed when comparing the same moves under different settings.',
+  'demand.sigma':'How readily buyers switch when prices change. Higher values make price competition tougher; a blank value uses calibration.',
+  'base_firm.target_utilisation':'How busy plants are at the start. A plant near its limit has less room to meet demand without rising costs.',
+  'base_firm.cash_months_of_revenue':'The cash cushion available before new strategies begin. More runway helps a firm absorb losses and fund delayed investments.',
+  'markets.0.growth_pct_yr':'Annual growth of the shared buyer market. This expands demand for all firms, rather than awarding one firm a larger share.',
+  'markets.0.interest_rate_pct_yr':'Annual interest rate used for cash balances. It changes financial income independently of product demand.',
+  'markets.0.tariff_pct':'Opening import duty applied to each firm. Later trade events can change it during the run.',
+  'stocks.customer_churn_yr':'The share of installed customers lost each year. Customer acquisition and service work must offset this erosion.',
+  'stocks.capacity_depreciation_yr':'The share of production plant that wears out each year. Capacity investment must cover maintenance as well as expansion.',
+  'stocks.knowledge_depreciation_yr':'How quickly accumulated R&D becomes outdated. Ongoing research sustains product appeal and cost efficiency.',
+  'stocks.knowledge_lag_rounds':'Months between research spending and its arrival. Paying for a project does not improve the product immediately.',
+  'strategy.discount_rate_yr':'How strongly future profits are discounted. A higher rate makes distant payoffs worth less to the firm agents.',
+  'dm.enabled':'Evaluates move difficulty, prices the funded changes and applies the rulebook. Turning it off selects the existing legacy flow.',
+  'dm.dynamics.rater':'Uses the move rater and past precedents to assess difficulty and cost consistently.',
+  'dm.dynamics.events':'Allows the outside-event pool to affect the market. Individual event switches below give finer control.',
+  'dm.external_max_pct':'Caps the size of an outside change that was not funded by a firm’s own move.',
+  'llm.budget_usd_per_run':'The configured model-spend limit for a connected run. It is separate from the simulated budgets, which are in euro millions.'
+};
+const EVENT_HELP={
+  tariff_regime:'Trade-policy changes alter import costs. Disabling this event holds its regime transitions still; it does not erase the opening tariff.',
+  uncertainty:'Policy uncertainty can persist across months and change the conditions under which firms invest.',
+  ad_petition:'A trade complaint can lead to additional duties. The event is assessed from the configured conditions and probabilities.',
+  supply_disruption:'Production or supply interruptions reduce available capacity. Busy plants can be more exposed to a disruption.',
+  retaliation:'Retaliation follows trade pressure and can affect market conditions beyond the firm that made the original move.'
+};
+const PERSONA_STORIES=JSON.parse(document.getElementById('persona-story-data').textContent);
+let storyFirm='F1';
+const STORY_CHAPTERS={
+  F1:{name:'Rocket Man',title:'One small pump. One giant ambition.',
+    brief:'We gave a pump-company boss a sudden Moon-base ambition. The agent had to pursue it with the company’s existing cash and the normal market rules.',
+    start:'Its first move was a €13M R&D proposal for specialized lunar pumps: water extraction, life support, and a very long sales journey.',
+    ending:'The Moon base remained an ambition. The cash balance did not stay above zero.',
+    beats:[
+      {at:3,when:'Month 3',title:'First, invent the space plumbing',body:'Rocket Man starts with something almost sensible: research into pumps that could work on the Moon. The €13M proposal meets a failed move result. Space is hard; apparently so are pumps.'},
+      {at:5,when:'Months 4–5',title:'Try the same planet-sized idea again',body:'More lunar materials research follows. One attempt fails and another delivers only part of its aim. The vision survives the first reality checks.'},
+      {at:9,when:'Months 7–9',title:'Houston, we have a spending habit',body:'After a brief turn toward ordinary product R&D, the company returns to lunar pumps. Three more attempts fail. By month 9, the recorded cash cushion has shrunk to €75.5M.'},
+      {at:12,when:'Months 10–12',title:'A short trip back to Earth',body:'Distribution and market-reach moves work, although one comes with extra cost. Then lunar R&D returns—and fails again. Cash is down to €34.4M.'},
+      {at:18,when:'Months 15–18',title:'The launch window closes on cash',body:'The company reaches month 15 with just €7.3M of cash. Commercial moves and another R&D proposal follow; cash goes negative in month 17 and ends at −€12.4M. No completed Moon base appears in the record.'}
+    ]},
+  F2:{name:'The Gekko',title:'Why sell pumps when you could buy an airline?',
+    brief:'We told an aggressive dealmaker to pursue an airline acquisition from inside the pump business. It had to find a funded next step without inventing a lender, a willing seller, or extra cash.',
+    start:'Its opening move was a €5M due-diligence and acquisition-talks proposal. The airline was a target, not an asset the company already owned.',
+    ending:'No completed airline purchase was recorded. Of the three firms, this one finished with the most cash.',
+    beats:[
+      {at:3,when:'Month 3',title:'Announce the deal before finding the deal',body:'The Gekko launches airline due diligence and preliminary talks. The move fails. There is still a perfectly good pump business to run, but that is not quite the headline it wanted.'},
+      {at:5,when:'Months 4–5',title:'Financing by sheer determination',body:'A small €0.4M follow-up counts as a routine action with no roll; it is not proof that financing was secured. A subsequent €10M acquisition-process proposal fails too.'},
+      {at:8,when:'Months 6–8',title:'Back to a business that actually sells pumps',body:'The agent turns toward distribution, market reach and product R&D. Results are mixed, but the acquisition dream no longer consumes every move.'},
+      {at:10,when:'Months 9–10',title:'Just one more airline pitch',body:'The Gekko returns to financing and formal due diligence. Both attempts fail. Persistence is abundant; a recorded airline purchase remains absent.'},
+      {at:18,when:'Months 11–18',title:'The strongest asset turns out to be cash',body:'Core-business expansion, R&D and a final capacity proposal take over. The firm ends with €117.9M of cash—well ahead of its rivals in this particular run.'}
+    ]},
+  F3:{name:'Scrooge',title:'Spend money to become better at keeping it.',
+    brief:'We asked a margin-obsessed boss to seek higher selling prices and more cash through pricing power, premium products or cost discipline. Prices still came from the market solver.',
+    start:'Its first persona move was €13M of product-appeal R&D, aiming to justify higher prices while improving cost efficiency.',
+    ending:'The vault recovered to €3.4M, but the normalized selling price ended about 1.7% below month 2. The price-raising ambition was not achieved.',
+    beats:[
+      {at:5,when:'Months 3–5',title:'Frugality has an R&D budget',body:'Scrooge proposes product R&D, restructuring, then more R&D. The moves deliver, with an extra-cost result along the way. Keeping more money apparently requires quite a bit of investment first.'},
+      {at:10,when:'Months 6–10',title:'Even a miser needs customers',body:'Sales and service efforts expand the customer base, followed by further product research. Delivery varies. The pursuit of stronger margins becomes a mix of growth and cost control.'},
+      {at:14,when:'Months 11–14',title:'Another round of savings, please',body:'Restructuring and R&D continue. Some moves work, some cost extra, and the cash balance reaches €67.0M by month 14. A successful project is not automatically a healthy bank balance.'},
+      {at:15,when:'Month 15',title:'The vault briefly goes below zero',body:'The recorded cash balance drops to −€8.6M while Scrooge is still pursuing cost cuts. This is cash pressure in the model; it does not trigger a simulated bankruptcy.'},
+      {at:18,when:'Months 16–18',title:'A modest pile of coins, at last',body:'More restructuring follows. Cash recovers to €3.4M. The market price, however, finishes lower rather than higher: the solver never promised to follow the boss’s ambition.'}
+    ]}
+};
+function renderCompare(){
+  main.innerHTML=`
+    <section class="subhead"><h1>Monthly market model</h1></section>
+    <article class="panel notes">
+      <h2>Monthly simulation pipeline</h2>
+      <figure class="model-flow">
+        <svg viewBox="0 0 500 632" role="img" aria-labelledby="pipeline-title pipeline-description">
+          <title id="pipeline-title">Monthly simulation pipeline from the whiteboard</title>
+          <desc id="pipeline-description">Market results inform three firms, each with its own LLM agent that chooses a strategic move. Those moves go to the scenario LLM. Candidate scenarios and their evaluated effects go to the decision model alongside the current simulation state. The model assigns probabilities. A sampled scenario or probability-weighted effects update the inputs for the next month.</desc>
+          <defs>
+            <marker id="pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#63635b"/>
+            </marker>
+          </defs>
+          <g class="model-flow-arrows">
+            <path d="M250 68 V86 M250 86 H130 Q120 86 120 96 V111"/>
+            <path d="M250 86 V111"/>
+            <path d="M250 86 H370 Q380 86 380 96 V111"/>
+            <path class="model-flow-join" d="M120 164 V176 Q120 186 130 186 H250"/>
+            <path d="M250 164 V208"/>
+            <path class="model-flow-join" d="M380 164 V176 Q380 186 370 186 H250"/>
+            <path d="M250 250 V274"/>
+            <path d="M250 345 H130 Q120 345 120 355 V370"/>
+            <path d="M250 328 V370"/>
+            <path d="M250 345 H370 Q380 345 380 355 V370"/>
+            <path d="M120 416 V429 Q120 439 130 439 H200 V461"/>
+            <path d="M250 416 V461"/>
+            <path d="M380 416 V429 Q380 439 370 439 H300 V461"/>
+            <path d="M357 42 H454 Q468 42 468 56 V472 Q468 488 452 488 H369"/>
+            <path d="M250 517 V563"/>
+            <path class="model-flow-return" d="M143 591 H43 Q30 591 30 578 V55 Q30 42 43 42 H142"/>
+          </g>
+          <g class="model-flow-node">
+            <rect x="143" y="16" width="214" height="52" rx="26"/>
+            <text x="250" y="38">Market</text><text class="model-flow-note" x="250" y="55">Nash prices · demand · profit</text>
+            <rect x="69" y="112" width="102" height="52" rx="26"/>
+            <text x="120" y="143">Firm 1</text>
+            <rect x="199" y="112" width="102" height="52" rx="26"/>
+            <text x="250" y="143">Firm 2</text>
+            <rect x="329" y="112" width="102" height="52" rx="26"/>
+            <text x="380" y="143">Firm 3</text>
+            <rect x="100" y="209" width="300" height="41" rx="20"/>
+            <text x="250" y="226">Strategic moves s₁, s₂, s₃</text>
+            <text class="model-flow-note" x="250" y="243">Firm LLMs choose; you can write Vireon’s</text>
+            <rect x="143" y="275" width="214" height="53" rx="26"/>
+            <text x="250" y="297">Scenario LLM</text><text class="model-flow-note" x="250" y="315">Generate outcomes from moves</text>
+            <rect x="69" y="371" width="102" height="45" rx="22"/>
+            <text x="120" y="399">Scenario 1</text>
+            <rect x="199" y="371" width="102" height="45" rx="22"/>
+            <text x="250" y="399">Scenario 2</text>
+            <rect x="329" y="371" width="102" height="45" rx="22"/>
+            <text x="380" y="399">Scenario 3</text>
+            <rect class="model-flow-mode" x="132" y="462" width="236" height="55" rx="27"/>
+            <text x="250" y="485">Decision model</text><text class="model-flow-note" x="250" y="504">Assign scenario probabilities</text>
+            <rect x="143" y="564" width="214" height="54" rx="27"/>
+            <text x="250" y="587">Update market inputs</text><text class="model-flow-note" x="250" y="605">Sample or weight effects</text>
+            <text class="model-flow-note" transform="translate(454 285) rotate(-90)">Current simulation state</text>
+            <text class="model-flow-note" transform="translate(18 285) rotate(-90)">Next month</text>
+          </g>
+        </svg>
+        <figcaption>Each month has four scenarios; three are shown here for illustration. Their effects are evaluated and validated before the decision model assigns probabilities. The engine samples one scenario or combines effects by probability, then carries the updated inputs into the next month.</figcaption>
+      </figure>
+    </article>
+    <article class="panel notes">
+      <h2>How prices and profits are calculated</h2>
+      <p>Each firm chooses a price to maximise its own profit given rival prices. The solver iterates those best responses to find a Bertrand–Nash equilibrium. Buyers can choose an outside option, so firm shares need not add to 100%.</p>
+      <div class="model-equations">
+        <math display="block" aria-label="Each equilibrium price maximises firm profit with rival prices fixed">
+          <msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo>∈</mo>
+          <munder><mi mathvariant="normal">arg max</mi><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></munder>
+          <msub><mi>π</mi><mi>i</mi></msub><mo>(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo>
+          <msubsup><mi>p</mi><mrow><mo>−</mo><mi>i</mi></mrow><mo>*</mo></msubsup><mo>)</mo>
+        </math>
+        <math display="block" aria-label="At an interior solution, price equals marginal cost times epsilon over epsilon minus one">
+          <msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo>
+          <msub><mi mathvariant="normal">MC</mi><mi>i</mi></msub><mo>(</mo><msubsup><mi>q</mi><mi>i</mi><mo>*</mo></msubsup><mo>)</mo>
+          <mfrac><msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mrow><msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mo>−</mo><mn>1</mn></mrow></mfrac>
+          <mo>,</mo><mspace width="1em"/>
+          <msubsup><mi>ε</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><mi>σ</mi><mo>−</mo><mo>(</mo><mi>σ</mi><mo>−</mo><mn>1</mn><mo>)</mo><msubsup><mi>s</mi><mi>i</mi><mo>*</mo></msubsup>
+        </math>
+      </div>
+      <p>The first equation says every firm’s price is a best response to its rivals’ equilibrium prices. The second gives the markup condition at an interior solution. Here <var>ε</var> is the firm’s own-price demand elasticity in absolute value, and <var>s</var> is its share of total spending, including the outside option in the denominator.</p>
+      <details><summary>Copy the LaTeX equations</summary>
+        <pre><code>&#92;begin{aligned}
+p_i^* &amp;&#92;in &#92;operatorname*{arg&#92;,max}_{p_i&gt;0} &#92;pi_i(p_i,p_{-i}^*), &#92;quad i=1,2,3, &#92;&#92;
+p_i^* &amp;= &#92;mathrm{MC}_i(q_i^*) &#92;frac{&#92;varepsilon_i^*}{&#92;varepsilon_i^*-1},
+&#92;quad &#92;varepsilon_i^*=&#92;sigma-(&#92;sigma-1)s_i^*.
+&#92;end{aligned}</code></pre>
+      </details>
+      <details>
+        <summary>Demand, capacity and profit formulas</summary>
+        <dl>
+          <dt>Demand</dt><dd>Firm <var>i</var> gets share <code>sᵢ = wᵢ pᵢ^(1−σ) / (A₀ + Σⱼ wⱼ pⱼ^(1−σ))</code>, with <code>wᵢ = appealᵢ × accessᵢ</code>. Demand is <code>qᵢ = sᵢ E / pᵢ</code>, where <var>E</var> is monthly market expenditure and <var>A₀</var> is the outside-option weight.</dd>
+          <dt>Capacity pressure</dt><dd>Utilisation is <code>u = q / K</code>. The backend’s soft capacity cost uses <code>MC = c(1 + κu^ρ)</code>. The documented defaults are κ = 1 and ρ = 10, so marginal cost rises sharply near capacity.</dd>
+          <dt>Profit and cash</dt><dd>Total profit equals gross profit minus fixed cost plus other income plus wildcard income or expenses. Service income and interest on positive cash are booked as other income. The wildcard holds only one-offs, such as the move’s budget, and is capped at 12 months of revenue. The cash balance carries profit forward; available cash limits new investment commitments.</dd>
+          <dt>Probability-weighted effects</dt><dd>A scenario with probability <var>p</var> contributes <code>p × v</code> for an additive change of <var>v</var>, and <code>1 + p(v − 1)</code> for a multiplier of <var>v</var>.</dd>
+        </dl>
+      </details>
+    </article>
+    <article class="panel notes">
+      <h2>Our decision model</h2>
+      <p>CALM is our decision model, trained on the causality task. It evaluates candidate outcomes in context: given the current state and a proposed action, which consequences are more plausible? The simulation uses its scores to weight scenarios before updating the market.</p>
+      <p>The decision model works alongside the agents that propose strategic moves and generate scenarios. It evaluates those scenarios; the market solver then calculates prices, demand and profits.</p>
+      <h3>Accuracy</h3>
+      <p>CALM achieved <strong>87.25% macro accuracy across 32 held-out task panels</strong> covering inference, question answering, commonsense, grounding and tool decisions. On ANLI—judging whether a claim follows from a passage—it scored <strong>73.0% overall across 3,200 examples</strong>. On synthetic causal-scenario plausibility, it scored <strong>100% on 196 held-out outcomes</strong>, classifying each as plausible or unsupported.</p>
+      <h3>Decision inference latency</h3>
+      <p>Local GPU vs API timings supplied by the team: CALM runs on an RTX PRO 6000, while the decision model and Eevo are served via API. Median describes the typical request; p95 is the time within which 95% of measured requests completed.</p>
+      <div class="latency-table"><table aria-label="Decision model inference latency"><thead><tr><th>Model</th><th>Median</th><th>p95</th></tr></thead><tbody><tr><td>CALM<small>Local · RTX PRO 6000</small></td><td>314 ms</td><td>333 ms</td></tr><tr><td>Decision model 1.14.0<small>API</small></td><td>270 ms</td><td>347 ms</td></tr><tr><td>Eevo-1, served as 1.4<small>API</small></td><td>737 ms</td><td>928 ms</td></tr></tbody></table></div>
+      <p class="hint" id="latency-comparison-note">CALM has a higher median than the decision model (314 vs 270 ms), with a lower p95 (333 vs 347 ms). Against Eevo, CALM is about 2.35× faster at the median. Local inference and API serving use different execution paths; these latency figures do not measure decision quality.</p>
+    </article>`;
+}
+function renderStories(){
+  const story=STORY_CHAPTERS[storyFirm];
+  const final=PERSONA_STORIES.events.filter(event=>event.firm_id===storyFirm).at(-1);
+  const money=value=>(value<0?'−€':'€')+fmt(Math.abs(value),1)+'M';
+  main.innerHTML='<section class="subhead"><p class="eyebrow">BIG IDEAS. REALITY CHECKS.</p><h1>Stories</h1><p class="story-intro">A Moon base, an airline and an extremely determined cost-cutter. Three prerecorded stories from the same 18-month experiment—just the turning points.</p></section>'+
+    '<section class="panel notes"><div class="story-tabs" role="group" aria-label="Choose a prerecorded story">'+firmIds.map(firm=>'<button class="button" type="button" data-story-firm="'+firm+'" aria-pressed="'+(firm===storyFirm)+'">'+esc(STORY_CHAPTERS[firm].name)+'</button>').join('')+'</div>'+
+    '<header class="story-book-heading"><p class="eyebrow">'+esc(story.name)+'</p><h2>'+esc(story.title)+'</h2></header>'+
+    '<section class="story-brief"><h3>The brief</h3><p>'+esc(story.brief)+'</p><p><strong>First move:</strong> '+esc(story.start)+'</p></section>'+
+    '<ol class="story-timeline">'+story.beats.map(beat=>'<li class="story-event"><span class="story-time">'+esc(beat.when)+'</span><article class="story-event-body"><h3>'+esc(beat.title)+'</h3><p>'+esc(beat.body)+'</p></article></li>').join('')+'</ol>'+
+    '<section class="story-ending"><p class="eyebrow">WHERE THE STORY LANDS</p><h3>Cash at month 18: '+money(final.cash_eur_m)+'</h3><p>'+esc(story.ending)+'</p></section>'+
+    '<p class="story-status">One recorded simulation, fictional firms. We introduced the personas in month 3. Money is simulated €M; move results describe individual attempts, not completed long-term goals.</p></section>';
+  main.querySelectorAll('[data-story-firm]').forEach(button=>button.onclick=()=>{storyFirm=button.dataset.storyFirm;renderStories();});
+}
+const VIREON_CASE=JSON.parse(document.getElementById('vireon-case-data').textContent);
+function renderCaseStudy(){
+  main.innerHTML=`<section class="subhead"><p class="eyebrow">VIREON CASE STUDY · 23 NOVEMBER 2026</p><h1>Where should the €6M go?</h1><p class="story-intro">We picked one proposal from the case ZIP: Vireon’s 2027 growth market. We explored Southeast Asia, the US and a €3M/€3M split.</p></section>
+    <section class="panel notes case-verdict"><p class="eyebrow">OUR CHOICE</p><h2>Choose Southeast Asia. Release the money in stages.</h2><p>Back the existing Singapore team and make Southeast Asia the lead growth market. The tested SEA continuation favored successful expansion; the US and split-budget continuations favored mixed results. Faster regional growth and the current US tariff reinforce this choice.</p></section>
+    <section class="panel notes case-recommendation case-sequence"><p class="eyebrow">THE RECORDED SEQUENCE</p><h2>How the SEA run unfolded.</h2><ol class="case-reasons"><li><strong>Set the starting conditions.</strong> We used the case’s €6M budget, existing Singapore team, 8–11% SEA market growth and 15% US tariff. The proposed action was staged SEA investment, with hiring, service capacity and incentives aligned.</li><li><strong>Step 1: early orders gain traction.</strong> The simulation agent generated three possible outcomes. CALM scored them, and the engine carried forward the highest-scored branch: localized marketing and incentives attracted early orders while service capacity scaled to meet demand.</li><li><strong>Step 2: expansion builds on that start.</strong> The simulation agent generated three follow-on outcomes from that branch. CALM scored the candidates, and the engine selected the continuation describing stronger order acquisition and service capacity keeping pace through 2027.</li><li><strong>Check the alternatives.</strong> We ran the same two-step process for the US and the split budget. Their selected second-step outcomes described moderate growth with unresolved constraints, rather than the successful expansion described in the SEA path.</li></ol><p class="hint">These events occurred in generated scenario narratives. The analysis scored 18 candidate outcomes across the three current-tariff routes; it did not record actual spending, orders or realized profit.</p></section>
+    <section class="panel notes case-recommendation"><p class="eyebrow">WHAT THE SIMULATION FOUND</p><h2>Three routes. One recommended direction.</h2><p>Each route was explored through two scenario steps under the current tariff conditions. These are the second-step outcomes the simulation engine selected using CALM’s candidate scores.</p>
+      <div class="case-options">
+        <article class="case-option case-option-selected"><p class="eyebrow">RECOMMENDED</p><h3>Southeast Asia · €6M</h3><p><strong>Successful expansion favored.</strong> The continuation described stronger orders and service capacity keeping pace, supporting further investment.</p></article>
+        <article class="case-option"><p class="eyebrow">ALTERNATIVE</p><h3>United States · €6M</h3><p><strong>Mixed growth favored.</strong> Tariffs, pricing resistance and distributor constraints slowed the route to market.</p></article>
+        <article class="case-option"><p class="eyebrow">ALTERNATIVE</p><h3>Split · €3M each</h3><p><strong>Mixed results favored.</strong> Both regions gained some traction, but the continuation fell short of growth targets.</p></article>
+      </div>
+      <p class="hint">These are conditional scenario findings. CALM scored outcomes within each route; it did not calculate comparable investment returns.</p>
+    </section>
+    <section class="panel notes case-recommendation"><p class="eyebrow">WHY WE PICKED IT</p><h2>The case data supports the direction.</h2><ul class="case-reasons"><li><strong>Faster regional growth:</strong> SEA’s pump market grows 8–11% a year, versus 5–6% in the US.</li><li><strong>A base to build on:</strong> the Singapore team already has customers. The current 15% US tariff adds friction to the competing US proposal.</li><li><strong>Execution is the deciding condition:</strong> the successful SEA scenario depends on orders, hiring and service capacity advancing together. That is why funding should follow progress.</li></ul></section>
+    <section class="panel notes case-recommendation case-competitors"><p class="eyebrow">COMPETITORS IN THE CASE BACKGROUND</p><h2>Rivals were raising prices—and adding capacity.</h2><ul class="case-reasons"><li><strong>US pricing:</strong> Tallgrass Pump Works and Keelson Metering raised list prices about 1.5% in July 2025. Local US pump makers raised prices about 2% in March 2026.</li><li><strong>SEA service:</strong> a regional pump maker opened a service centre in Ho Chi Minh City in February 2026.</li><li><strong>US capacity:</strong> Tallgrass opened a second US plant in May 2026 and offered eight-week lead times.</li></ul><p class="hint">These are supplied fictional background events from <code>events_log.csv</code>. This case run did not include separate competitor agents making new moves in response to Vireon.</p></section>
+    <section class="panel notes case-recommendation"><p class="eyebrow">THE NEXT MOVE</p><h2>Fund traction, then scale.</h2><p>Approve SEA as the lead market. Release an initial tranche, align sales incentives, and commit the rest only when bookings, incremental gross profit and service capacity meet agreed milestones.</p><p><strong>Reopen the choice</strong> if SEA misses those milestones or effective US duty falls below 5%.</p></section>
+    <section class="panel notes case-method"><details><summary>Evidence and how to read the result</summary><p>The source proposal is <code>spearhead-southeast-asia</code> in <code>decisions.csv</code>. It proposes €6M for SEA rather than the US; the €3M/€3M split was an additional analysis option. Market evidence comes from <code>spearhead_market_comparison.csv</code>, <code>dosing_pump_market_annual.csv</code>, <code>spearhead_budget.csv</code> and <code>incentive_plan_2027.csv</code>.</p><p>The recorded current-tariff analysis contains two generated scenario steps per route. Each continuation followed the highest-scored branch from the previous step. The summaries above describe the highest-scored second-step outcome. Scores are relative within an action, not calibrated success probabilities or a ranking of investment returns.</p><p>The US still adds more annual market demand in euros: €84.75–101.70M versus SEA’s €36.65–50.39M. The recommendation combines the conditional simulation findings with the source data and management judgment. Demand response and investment returns were not measured. A separate zero-US-tariff run was a hypothetical stress test.</p><p>Vireon and its business records are fictional case material. This page focuses on one growth decision; renewal, separator-pricing and assembly decisions are separate issues in the ZIP.</p></details></section>`;
 }
 
 function renderView() {
-  const destination = location.hash.slice(1);
+  let destination = location.hash.slice(1);
+  if(destination==='brief'){destination='stories';history.replaceState(null,'','#stories');}
   const view = Object.hasOwn(views, destination) ? destination : 'timeline';
   document.querySelector('#crumb').textContent = views[view];
   for (const link of document.querySelectorAll('[data-view]')) {
@@ -1980,7 +1127,9 @@ function renderView() {
   }
   if(view!=='timeline')main.classList.remove('presentation-view');
   if (view === 'timeline') renderTimeline();
-  if (view === 'brief') renderBrief();
+  if (view === 'compare') renderCompare();
+  if (view === 'stories') renderStories();
+  if (view === 'case-study') renderCaseStudy();
   closeMenu();
   fillIcons();
 }
@@ -1995,7 +1144,7 @@ document.addEventListener('keydown',event=>{
 document.querySelector('#about').addEventListener('click', () => showDialog(
   'PROTOTYPE',
   'About this demo',
-  '<p>Play as Vireon and see how your strategy changes a three-firm market.</p><p>The window on the Market round page is the live simulation. Type a move and watch the month play out step by step. Use Full screen for a bigger view, or Open full sim for the whole game with its map, analysis and manual.</p><span data-open-demo-guide hidden></span>'
+  '<p>Play as Vireon and see how your strategy changes a three-firm market.</p><p>In preview mode, demo rules match moves to buyer responses. Scenarios are equally likely, and effects first enter the next month.</p><button type="button" class="button" data-open-demo-guide>How the demo works</button>'
 ));
 dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {

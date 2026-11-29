@@ -370,3 +370,34 @@ def test_roll_first_prompt_drops_the_mix_rules(tmp_path):
     sim.run()
     nar = [c for c in sim.llm.calls if c["role"] == "dm_narrator"][-1]["system"]
     assert "already rolled by the referee" in nar and "needs at least one scenario where its move" not in nar
+
+
+def test_side_effects_of_own_move_and_budget_always_paid(tmp_path):
+    """Live UI run 2026-11-29: a near-impossible move (empty aim) was never charged, and narrated side
+    consequences never became effects, so every scenario had the same rows."""
+    sim = _rolled_sim(tmp_path, rounds=1)
+    gm = sim.gm
+    gm.round_collisions = {}
+    nm = gm.normalise({"F1": {"move": "Build a moon base.", "budget_raw": 10, "rationale": "t"},
+                       "F2": {"move": "Hold course.", "budget_raw": 0, "rationale": "t"},
+                       "F3": {"move": "F3 funds R&D for a new pump.", "budget_raw": 10, "rationale": "t"}})
+    s = {"scenario_id": "s9", "driver": "moves", "cause": "t", "tags": {"F1": "failure", "F3": "failure"},
+         "rejected": [], "lines_llm": [
+             {"firm_id": "F1", "input": "customer_base", "direction": "down", "size_pct": 10, "kind": "side",
+              "cause_quote": "the failure hurts its reputation"},
+             {"firm_id": "F3", "input": "customer_base", "direction": "up", "size_pct": 5, "kind": "side",
+              "cause_quote": "test rig draws an aerospace customer"},
+             {"firm_id": "F2", "input": "customer_base", "direction": "down", "size_pct": 5, "kind": "side",
+              "cause_quote": "F2 did nothing"}]}
+    info = gm.price_moves(nm, [], {"F1": ([], "none"), "F2": ([], "none"), "F3": ([], "t")}, {})
+    eff, _ = gm.build_effects(1, s, nm, info)
+    cash = {e["firm_id"]: e["value"] for e in eff if e["target"] == "dm_cash"}
+    assert cash["F1"] == pytest.approx(-10) and "F2" not in cash       # empty aim: budget still paid
+    side = {e["firm_id"]: e for e in eff if e.get("effect_class") in ("serendipity", "side_cost")}
+    assert side["F1"]["value"] == pytest.approx(0.95) and side["F1"]["effect_class"] == "side_cost"
+    assert side["F3"]["value"] == pytest.approx(1.02) and side["F3"]["effect_class"] == "serendipity"
+    assert "F2" not in side and s["rejected"]                          # a firm that held course is not hit
+    gm.cfg["side_downside"] = False
+    s["rejected"] = []
+    eff, _ = gm.build_effects(1, s, nm, info)
+    assert not [e for e in eff if e.get("effect_class") == "side_cost"]
