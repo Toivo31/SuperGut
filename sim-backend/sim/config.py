@@ -87,6 +87,7 @@ DEFAULT_CONFIG = {
         "decision_model_url": None,           # for "http": POST the request JSON here
         "decision_model_timeout_s": 60,       # for "http"
         "decision_model_fallback": "uniform", # used when disabled, and for any round where the model fails
+        "firm_personas": {},                  # optional private persona per firm, with active_from_round
         "move_max_words": 60,
         "limits": {"mul_min": 0.5, "mul_max": 2.0,
                    "wildcard_abs_max_months_revenue": 0.25,   # set parameter: one-off money cap, ~EUR 7M

@@ -316,7 +316,18 @@ class Simulation:
 
         def ask(f):
             view = {"public": pub, "private": self.private_view(f)}
-            return self.llm.call_json(f"firm:{f}", sys_firm(f), agents.firm_user(view), val_firm, fb_firm)
+            system = sys_firm(f)
+            persona = self.cfg["strategy"].get("firm_personas", {}).get(f)
+            if persona and t >= persona.get("active_from_round", 1):
+                view["private"]["persona"] = persona
+                suffix = ("\n\nAdopt the persistent persona in your private data when choosing your strategy. "
+                          "Its ambitions do not grant extra money or override the market rules.")
+                if hasattr(system, "cache_prefix_length"):
+                    system = dmmod.SystemPrompt(system[:system.cache_prefix_length],
+                                               system[system.cache_prefix_length:] + suffix)
+                else:
+                    system += suffix
+            return self.llm.call_json(f"firm:{f}", system, agents.firm_user(view), val_firm, fb_firm)
         ask_ids = [f for f in self.firm_ids if f not in human]
         res = {}
         if ask_ids:
