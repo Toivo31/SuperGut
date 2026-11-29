@@ -210,8 +210,9 @@ def scenario_plan_rolled(roll, k, rolls, coll):
               "Be inventive with side consequences, including wild but plausible ones (a failed pump project leaves a "
               "test rig that draws an unexpected aerospace customer; a rival's success poaches your engineers). "
               "Side consequences are small: they never undo or reverse a rolled outcome.",
-              "Every scenario except the quiet one adds at least one concrete consequence for a named firm beyond the "
-              "rolled outcomes: something that changes its customers, capacity, costs, reach or product appeal. "
+              "Every scenario except the quiet one gives EVERY firm listed above one concrete side consequence of its "
+              "own outcome, different from scenario to scenario: something that changes its customers, capacity, costs, "
+              "reach or product appeal (a failed project can still leave something useful, or cost goodwill). "
               "Winning or losing market share alone is not a consequence: the market works that out.",
               'One scenario is quiet: driver "none", nothing happens beyond the rolled outcomes. At least one is '
               "driven by something no firm chose (outside_event or rival_reaction)."]
@@ -489,6 +490,13 @@ For each scenario, list the changes it implies as lines:
 - "side": a side consequence of a firm's OWN move or its outcome, good or bad, in any tag (a failed project's
   test rig draws a new customer: customer_base up; a public failure hurts the firm's reputation: customer_base
   down). Only for the firm whose OWN move causes it: a hit to F3 caused by F2's move is "external" for F3.
+  A change for a firm caused by its own project, failure or success is ALWAYS "side", never "external".
+  Pick the input the story names: lost credibility, goodwill or customers -> customer_base down; new customers
+  or orders -> customer_base up; stretched or departing staff, rework -> marginal_cost up; a useful by-product
+  (a technology, a contact) -> appeal or market_access up; plant damage or idle lines -> capacity down.
+  Do not copy the same line for a firm into every scenario: follow what each narrative says.
+- In every scenario except the quiet one, give EVERY firm with a budget at least one "side" or "external" line
+  for what its narrative says happens to it next (credibility, customers, staff, by-products), even after a failure.
   Never wildcard.
 - The scenarios often share the same move outcomes and differ only in what happens next. Map every concrete
   consequence the narrative names for a firm, so that scenarios with different stories get different lines.
@@ -550,6 +558,13 @@ def clean_line(ln, firm_ids):
         return None, "funded lines must improve the firm's own input"
     return {"firm_id": f, "input": inp, "direction": dirn, "size_pct": size, "kind": kind,
             "cause_quote": str(ln.get("cause_quote", ""))[:200]}, None
+
+
+OWN_MOVE = re.compile(r"\b(its|their|own) (project|move|plan|programme|program|initiative|push|venture)|"
+                      r"\bfail\w*|\bfalter\w*|\bsetback|\bdelay\w*|\bstall\w*|\bproject\b|reputation|credibility|"
+                      r"goodwill|\bsucce\w*", re.I)
+_STOP = {"with", "that", "this", "from", "into", "their", "they", "will", "have", "move", "firm", "month", "build",
+         "builds", "make", "makes", "more", "over", "also", "very", "such"}
 
 
 def improving(inp, dirn):
@@ -833,6 +848,17 @@ class DungeonMaster:
             effects.append({"target": "dm_cash", "op": "add", "value": -spend, "firm_id": f, "market_id": "all",
                             "note": f"{f} move budget" + (" + overrun" if spend > B else ""), "clipped": False,
                             "effect_class": "individual"})
+        # an "external" line whose quote names only the firm itself is a side effect of its own move (live runs:
+        # "F1's moon base project fails" came back as external and was dropped by the collision rule)
+        for ln in s["lines_llm"]:
+            if ln["kind"] == "external" and not nm[ln["firm_id"]]["no_roll"] and ln["input"] != "wildcard":
+                q = ln.get("cause_quote", "")
+                named = set(re.findall(r"\bF\d+\b", q))
+                own_words = {w for w in re.findall(r"[a-z]{4,}", nm[ln["firm_id"]]["move"].lower())} - _STOP
+                about_own = (ln["firm_id"] in named or OWN_MOVE.search(q)
+                             or own_words & set(re.findall(r"[a-z]{4,}", q.lower())))
+                if named <= {ln["firm_id"]} and about_own:
+                    ln["kind"], ln["reclassified"] = "side", "external line about the firm's own move"
         # side consequences of a firm's own move (roll-first): small, only for firms that made a roll move
         for ln in s["lines_llm"]:
             if ln["kind"] != "side":
