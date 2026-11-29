@@ -99,7 +99,7 @@ function renderSnippet(v) {
 
 /* The snippet's live round: the four steps, then the firms' decisions (left) beside the scenario that happened (right),
    a button for the other scenarios, and the price changes. All texts are shown in full. */
-const SNIP_STEPS = ['Firm decisions', 'Dungeon master LLM', 'Decision model', 'Prices and profits'];
+const SNIP_STEPS = ['Firm decisions', 'Dungeon master scenarios', 'Decision model', 'Optimize prices'];
 function renderSnipProgress(p, idle = false) {
   const el = $('#prog'); if (!el) return;
   const done = !idle && p?.complete, s0 = stepOf(p), st = idle ? -1 : done ? 4 : s0 === 0 ? 0 : s0 <= 4 ? 1 : 2;
