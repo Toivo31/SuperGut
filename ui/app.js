@@ -663,5 +663,10 @@ function render() {
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawMap, 120); });
 addEventListener('hashchange', () => { if (R.report && !R.report.live) { R.report = null; $('#overlay').innerHTML = ''; } render(); });
 render();
+// embed mode: tell the host page how tall the snippet is, so it can size the iframe without an inner scrollbar
+if (window.EMBED && window.parent !== window && 'ResizeObserver' in window) {
+  let lastH = 0;
+  new ResizeObserver(() => { const h = Math.ceil(document.documentElement.scrollHeight); if (h !== lastH) { lastH = h; window.parent.postMessage({type: 'supergut-sim-height', height: h}, '*'); } }).observe(document.getElementById('app'));
+}
 api('/api/models').then(m => { R.modelList = m; if (R.gmOpen) render(); }).catch(() => {});
 api('/api/setup').then(d => { R.setupDefaults ||= d; }).catch(() => {});

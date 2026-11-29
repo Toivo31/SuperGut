@@ -338,7 +338,7 @@ dialog::backdrop { background: #2021248a; }
 .sim-window { margin-top: 16px; }
 .story p { margin: 0 0 10px; line-height: 1.55; } .story p:last-child { margin-bottom: 0; }
 .sim-window .sim-tools { display: flex; gap: 8px; }
-.sim-window iframe { display: block; width: 100%; height: clamp(560px, 82vh, 980px); border: 0; background: var(--paper); }
+.sim-window iframe { display: block; width: 100%; height: 680px; border: 0; background: var(--paper); }
 .sim-window iframe:fullscreen { height: 100%; }
 </style>
 
@@ -877,6 +877,7 @@ function renderTimeline() {
     '<section class="panel sim-window"><header class="panel-head"><h3>Live simulation</h3><span class="sim-tools"><button class="button" type="button" id="simFull">Full screen</button></span></header>' +
     '<iframe id="simFrame" src="' + sim + '" title="Live market simulation" allow="fullscreen"></iframe></section>';
   const frame = main.querySelector('#simFrame');
+  addEventListener('message', e => { if (e.source === frame.contentWindow && e.data?.type === 'supergut-sim-height') frame.style.height = e.data.height + 'px'; });
   main.querySelector('#simFull').addEventListener('click', () => {
     const el = frame;
     (el.requestFullscreen || el.webkitRequestFullscreen || (() => window.open('/sim', '_blank'))).call(el);
