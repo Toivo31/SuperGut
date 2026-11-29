@@ -100,6 +100,10 @@ function renderSnippet(v) {
 
 /* The snippet's live round: the four steps, then the firms' decisions (left) beside the scenario that happened (right),
    a button for the other scenarios, and the price changes. All texts are shown in full. */
+function vireonFx(sc) {   // the changes a scenario makes for Vireon (its own rows and outside events), folded
+  const mine = (sc.rows || []).filter(x => x.firm === 'F1' || x.kind === 'outside');
+  return '<details class="fold"><summary>Effects for Vireon</summary>' + (mine.length ? rowsHtml(mine) : '<p class="muted">Nothing changes for Vireon in this scenario.</p>') + '</details>';
+}
 const SNIP_STEPS = ['Firm decisions', 'Dungeon master scenarios', 'Decision model', 'Optimize prices'];
 function renderSnipProgress(p, idle = false) {
   const el = $('#prog'); if (!el) return;
@@ -120,17 +124,17 @@ function renderSnipProgress(p, idle = false) {
   // right: the scenario that happened, with Vireon's effects in a dropdown
   let story;
   if (L) {
-    const pick = L.scenarios[L.selected] || {}, mine = (pick.rows || []).filter(x => x.firm === 'F1' || x.kind === 'outside');
+    const pick = L.scenarios[L.selected] || {};
     const evs = (L.events || []).map(e => typeof e === 'string' ? e : e.headline || e.title || e.narration || '').filter(Boolean);
     story = '<div class="snpick"><h3>' + esc(pick.title || 'The month') + '</h3><p>' + esc(pick.impact || '') + '</p>' +
       (evs.length ? '<p class="muted">Outside event: ' + evs.map(esc).join(' ') + '</p>' : '') +
-      '<details class="fold"><summary>Effects for Vireon</summary>' + (mine.length ? rowsHtml(mine) : '<p class="muted">Nothing changes for Vireon in this scenario.</p>') + '</details></div>';
+      vireonFx(pick) + '</div>';
   } else story = '<p class="wait">' + (st >= 1 ? 'The dungeon master is writing what happens' : 'Waiting for the decisions') + '<i>.</i><i>.</i><i>.</i></p>';
   let alts = '', prices = '';
   if (L) {
     const others = L.scenarios.map((sc, i) => [sc, i]).filter(([, i]) => i !== L.selected).sort((a, b) => b[0].probability - a[0].probability);
     if (others.length) alts = '<button type="button" class="btn snaltbtn" id="snAlt" aria-expanded="' + !!R.snAlt + '">' + (R.snAlt ? 'Hide' : 'Show') + ' alternative scenarios (' + others.length + ')</button>' +
-      (R.snAlt ? '<div class="snalts">' + others.map(([sc]) => '<div class="snalt"><div class="snpt"><h3>' + esc(sc.title) + '</h3><span class="snodds">' + Math.round(100 * (sc.probability || 0)) + '% odds</span></div><p>' + esc(sc.impact || '') + '</p></div>').join('') + '</div>' : '');
+      (R.snAlt ? '<div class="snalts">' + others.map(([sc]) => '<div class="snalt"><div class="snpt"><h3>' + esc(sc.title) + '</h3><span class="snodds">' + Math.round(100 * (sc.probability || 0)) + '% odds</span></div><p>' + esc(sc.impact || '') + '</p>' + vireonFx(sc) + '</div>').join('') + '</div>' : '');
     const mx = Math.max(...FIRMS.map((f, i) => L.after[i][0]));
     prices = '<h3 class="snh">Prices in the market</h3><div class="snprices">' + FIRMS.map((f, i) => { const a = L.before[i][0], b = L.after[i][0], d = b - a;
       return '<div class="snpr' + (f === 'F1' ? ' you' : '') + '"><span>' + (f === 'F1' ? 'Vireon' : FIRM_NAME[f]) + '</span><span class="bar"><i style="width:' + Math.round(100 * b / mx) + '%"></i></span><span class="num">' + fmt(b, 3) + '</span>' +
