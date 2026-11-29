@@ -44,8 +44,8 @@ const VARS = {
     what: 'Monthly fixed cost, paid whatever the sales.',
     fed: 'Plant size and organisation moves.',
     moves: 'Overhead cuts, new offices, bigger plants.'},
-  wildcard: { about: 'Wildcard is one-off money with a named cause, such as a settlement or a grant. It comes from events in the stories or from game-master shocks, never from a move aimed at it, and it is capped at about a quarter of monthly revenue.',name: 'Wildcard', kind: 'input', hue: 'money', ic: 'wild', icon: 'bolt', unit: '€M', d: 2,
-    what: 'One-off money from a named cause (a settlement, a grant). Capped at about a quarter of monthly revenue.',
+  wildcard: { about: 'Wildcard is one-off money with a named cause, such as a settlement or a grant. It comes from events in the stories or from game-master shocks, never from a move aimed at it, and it is capped at twelve months of revenue. Steady service income and interest on cash are booked separately as other income.',name: 'Wildcard', kind: 'input', hue: 'money', ic: 'wild', icon: 'bolt', unit: '€M', d: 2,
+    what: 'One-off money from a named cause (a settlement, a grant). Capped at twelve months of revenue.',
     fed: 'Narrated side effects and manual shocks.',
     moves: 'No move targets it directly.'},
   // ---- derived ----

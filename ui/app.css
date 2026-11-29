@@ -444,7 +444,7 @@ td .arr{color:var(--faint);margin:0 2px} td small.up{color:var(--good)} td small
 .snprices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .sncolm{display:grid;gap:6px;align-content:start} .sncolm h4{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--muted)}
 .snpr{display:grid;grid-template-columns:52px minmax(30px,1fr) auto 44px;gap:8px;align-items:center;font-size:13px}
-.snpr .bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden} .snpr .bar i{display:block;height:100%;background:var(--muted)} .snpr.you .bar i{background:var(--accent)} .snpr .bar i.neg{background:var(--risk)}
+.snpr .bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden} .snpr .bar i{display:block;height:100%;background:var(--muted)} .snpr.you .bar i{background:var(--accent)}
 .snpr small{font-size:11px;color:var(--muted);text-align:right} .snpr small.up{color:var(--good,#2e7d4f)} .snpr small.dn{color:var(--risk)}
 @media (max-width:820px){.sntwo{grid-template-columns:1fr} .snprices{grid-template-columns:1fr}}
 @media (max-width:820px){.snorders{grid-template-columns:1fr}}

@@ -53,7 +53,7 @@ flowchart LR
   CAP --> NASH
   E --> NASH
   NASH --> P[prices, shares, quantities, utilisation]
-  P --> PROF[profit = gross - fixed + wildcard]
+  P --> PROF[profit = gross - fixed + other income + wildcard]
   FC --> PROF
   W --> PROF
   PROF --> CASH
@@ -102,7 +102,7 @@ Market-wide variables are one record per market, whatever `firm_id` a shock name
 | `capacity` | Output per month at normal cost, in units | 32.84 (q0 = 19.70 at 60% use) | Capacity stock | Cost curve near full use | Investment (1-month lag); DM-funded; supply disruption (−10 to 40%, temporary); manual shock |
 | `market_access` | Share of buyers who can buy from the firm, 0 to 1 | 0.9 | Customer base (elasticity 0.3), capped at 1 | Demand weight | Customer base; DM-funded (k = EUR 60M log rule, 3-month lag); scenario; manual shock |
 | `fixed_cost` | Monthly overhead, EUR M | 11.87 | Set to give a 10% operating margin | Profit only, not prices | Scenario or DM effect (12-month lag); manual shock |
-| `wildcard` | Money with no other home, EUR M per month | Service income about 7.2 + interest | Customer base, cash, interest rate, one-offs | Profit only | Named one-offs, capped at 0.25 months of revenue (about EUR 7.2M); manual shock |
+| `wildcard` | One-off money with a named cause, EUR M | 0 | One-offs only (since 2026-11-29; service income about 7.2 and interest on cash are booked as `other_income` in profit) | Profit only | Named one-offs, capped at 12 months of revenue (about EUR 345M); manual shock |
 
 Multiplicative effects on one input in one round are clipped together to 0.5× to 2×. With the DM on, an outside (unfunded) scenario line moves one input by at most 10%.
 

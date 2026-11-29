@@ -66,6 +66,8 @@ function renderHud() {
   if ($('#theme')) $('#theme').onchange = e => { document.documentElement.dataset.theme = e.target.value; try { localStorage.setItem(THEME_KEY, e.target.value); } catch {} render(); };
 }
 
+/* Model texts call the player's firm F1 or Firm 1; players read it as VIREON. */
+const vir = t => String(t ?? '').replace(/\b(?:F|Firm )1\b/g, 'VIREON');
 /* ---------- Snippet (?embed=1): Vireon's figures, a move box and the live round ---------- */
 const SNIP_BUDGET = 10;   // every move in the snippet spends €10M; the full sim lets the player choose
 function renderSnippet(v) {
@@ -81,7 +83,9 @@ function renderSnippet(v) {
   v.innerHTML = '<div class="snip">' +
     '<aside class="side l"><div class="ribbon">Vireon’s stocks</div><div class="ssts">' + stocks + '</div>' +
       '<div class="ribbon">Vireon’s inputs</div><div class="dials">' + dials + '</div>' +
-      '<div class="ribbon">One-off this month</div><div class="ssts"><div class="sst c-' + VARS.wildcard.hue + '" data-tip="v:wildcard">' + glyph('wildcard', true) + '<span class="n">' + VARS.wildcard.name + ', paid into cash once</span><span class="v">' + (F?.x.wildcard == null ? '—' : fmt(F.x.wildcard, VARS.wildcard.d)) + '</span></div></div></aside>' +
+      '<div class="ribbon">Other money this month</div><div class="ssts">' +
+        '<div class="sst c-money">' + glyph('cash', true) + '<span class="n">Service income and interest</span><span class="v">' + (F?.profit?.other_income == null ? '—' : fmt(F.profit.other_income, 2)) + '</span></div>' +
+        '<div class="sst c-' + VARS.wildcard.hue + '" data-tip="v:wildcard">' + glyph('wildcard', true) + '<span class="n">One-off payments (wildcard)</span><span class="v">' + (F?.x.wildcard == null ? '—' : fmt(F.x.wildcard, VARS.wildcard.d)) + '</span></div></div></aside>' +
     '<section class="snmain"><header class="snhead"><b>Month ' + (R.busy ? S.log.length + 1 : month()) + '</b><span class="snlinks">' + (S.log.length && !R.busy ? '<button type="button" id="snNew">Start over</button>' : '') + '<a href="/sim" target="_blank" rel="noopener">Open full sim ↗</a></span></header>' +
       '<form class="snorders" id="orders" autocomplete="off"><div class="sheet"><label for="move">What should Vireon do this month?</label>' +
         '<textarea id="move" maxlength="1000" placeholder="For example: open two distributors in Germany and train their sales teams.">' + esc(S.draft) + '</textarea></div>' +
@@ -119,22 +123,22 @@ function renderSnipProgress(p, idle = false) {
   if (idle) { el.innerHTML = steps + '<p class="muted">Write a move and press Run month. The steps fill in as they finish, which takes about 40 seconds.</p>'; return; }
   // left: one bubble per firm, stacked, appearing as each decision comes in
   const bubbles = FIRMS.map(f => { const m = moves[f] || (L ? {text: L.firms[f].move || L.dm?.[f]?.paraphrase} : null);
-    return m ? '<div class="snbub' + (f === 'F1' ? ' you' : '') + '"><b>' + (f === 'F1' ? 'Vireon' : FIRM_NAME[f]) + '</b><p>' + esc(m.text || 'Holds course this month.') + '</p></div>' : ''; }).join('') ||
+    return m ? '<div class="snbub' + (f === 'F1' ? ' you' : '') + '"><b>' + (f === 'F1' ? 'VIREON' : FIRM_NAME[f]) + '</b><p>' + esc(vir(m.text || 'Holds course this month.')) + '</p></div>' : ''; }).join('') ||
     '<p class="wait">The firms are deciding<i>.</i><i>.</i><i>.</i></p>';
   // right: the scenario that happened, with Vireon's effects in a dropdown
   let story;
   if (L) {
     const pick = L.scenarios[L.selected] || {};
     const evs = (L.events || []).map(e => typeof e === 'string' ? e : e.headline || e.title || e.narration || '').filter(Boolean);
-    story = '<div class="snpick"><h3>' + esc(pick.title || 'The month') + '</h3><p>' + esc(pick.impact || '') + '</p>' +
-      (evs.length ? '<p class="muted">Outside event: ' + evs.map(esc).join(' ') + '</p>' : '') +
+    story = '<div class="snpick"><h3>' + esc(vir(pick.title || 'The month')) + '</h3><p>' + esc(vir(pick.impact || '')) + '</p>' +
+      (evs.length ? '<p class="muted">Outside event: ' + evs.map(e => esc(vir(e))).join(' ') + '</p>' : '') +
       vireonFx(pick) + '</div>';
   } else story = '<p class="wait">' + (st >= 1 ? 'The dungeon master is writing what happens' : 'Waiting for the decisions') + '<i>.</i><i>.</i><i>.</i></p>';
   let alts = '', prices = '';
   if (L) {
     const others = L.scenarios.map((sc, i) => [sc, i]).filter(([, i]) => i !== L.selected).sort((a, b) => b[0].probability - a[0].probability);
     if (others.length) alts = '<button type="button" class="btn snaltbtn" id="snAlt" aria-expanded="' + !!R.snAlt + '">' + (R.snAlt ? 'Hide' : 'Show') + ' alternative scenarios (' + others.length + ')</button>' +
-      (R.snAlt ? '<div class="snalts">' + others.map(([sc]) => '<div class="snalt"><div class="snpt"><h3>' + esc(sc.title) + '</h3><span class="snodds">' + Math.round(100 * (sc.probability || 0)) + '% odds</span></div><p>' + esc(sc.impact || '') + '</p>' + vireonFx(sc) + '</div>').join('') + '</div>' : '');
+      (R.snAlt ? '<div class="snalts">' + others.map(([sc]) => '<div class="snalt"><div class="snpt"><h3>' + esc(vir(sc.title)) + '</h3><span class="snodds">' + Math.round(100 * (sc.probability || 0)) + '% odds</span></div><p>' + esc(vir(sc.impact || '')) + '</p>' + vireonFx(sc) + '</div>').join('') + '</div>' : '');
     // three small bar columns side by side: price, profit and market share, each with its change from last month
     const P = S.log[S.log.length - 2];
     const col = (title, get, d, unit) => { const vals = FIRMS.map((f, i) => get(f, i)), mx = Math.max(...vals.map(v => Math.abs(v[1]))) || 1;
@@ -365,8 +369,8 @@ function rowsHtml(rows) {
     const tier = list.find(x => x.tier)?.tier, name = FIRM_NAME[f] ? (f === 'F1' ? 'Vireon (you)' : FIRM_NAME[f]) : f;
     return '<div class="chgf"><header>' + (FIRM_NAME[f] && f !== 'F1' ? '<span class="ln ' + f + '"></span>' : '') + '<b>' + esc(name) + '</b>' + (tier ? tierTag(tier) : '') + '</header>' +
       list.map(x => { const k = varForWhat(x.what) || 'wildcard', why = [x.reason, x.funding ? String(x.funding).replace(/^€/, 'It delivered €') : '', x.causedBy ? 'Caused by ' + x.causedBy : ''].filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' ');
-        return '<div class="chgr">' + glyph(k, true) + '<span class="cw">' + esc(String(x.what).replace(/: /g, ', ')) + '</span><span class="cv num ' + colClass(k) + '">' + esc(x.change) + (x.clipped ? ' <small class="risk">capped</small>' : '') + '</span><span class="cwhen">' + esc(when(x.when)) + '</span>' +
-          (why ? '<span class="cwhy">' + esc(why) + '</span>' : '') + '</div>'; }).join('') + '</div>'; }).join('') + '</div>';
+        return '<div class="chgr">' + glyph(k, true) + '<span class="cw">' + esc(vir(String(x.what).replace(/: /g, ', '))) + '</span><span class="cv num ' + colClass(k) + '">' + esc(x.change) + (x.clipped ? ' <small class="risk">capped</small>' : '') + '</span><span class="cwhen">' + esc(when(x.when)) + '</span>' +
+          (why ? '<span class="cwhy">' + esc(vir(why)) + '</span>' : '') + '</div>'; }).join('') + '</div>'; }).join('') + '</div>';
 }
 function repScenarios(L) {
   const by = L.warning ? 'fallback' : 'jev', pick = L.scenarios[L.selected] || {}, idx = S.log.indexOf(L);
@@ -483,7 +487,7 @@ function gmDrawer() {
     '<label class="field" id="shDurWrap"><span>Months (blank = permanent)</span><input id="shDur" type="number" min="1" step="1" style="width:7em"></label></div>' +
     '<label class="field"><span>Headline (shown to the firm AIs)</span><input id="shHead" maxlength="200" placeholder="e.g. US raises tariffs by 10 points"></label>' +
     '<div class="row"><button class="btn" id="shRandom" type="button">Fill in a random shock</button><span style="flex:1"></span><button class="btn" id="shClose" type="button">Cancel</button><button class="btn primary" id="shQueue" type="button">Add shock for month ' + m + '</button></div>' +
-    '<small id="shStatus">Firm-input shocks are permanent; market shocks can last a set number of months. One-off money needs a headline and is capped at a quarter of monthly revenue.</small></div>';
+    '<small id="shStatus">Firm-input shocks are permanent; market shocks can last a set number of months. One-off money needs a headline and is capped at twelve months of revenue.</small></div>';
   const rivalsN = ['F2', 'F3'].filter(f => S.queued[f]).length;
   const tabs = [['moves', 'Rival moves', rivalsN], ['shocks', 'Shocks', S.shocks.length], ['auto', 'Auto-run', R.auto ? '▶' : (S.queued.F1 ? 1 : 0)], ['engine', 'Engine & status', 0]];
   let body = '';
