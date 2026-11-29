@@ -158,13 +158,13 @@ Every run writes its full resolved configuration to `export/config.json`, with t
 | `dm.lags_rounds.customer_base` | `1` | spec ranges, lower ends; capacity/appeal = engine |
 | `dm.max_reasks` | `1` | How often the narrator is asked again when the coverage rules fail, before the template fill |
 | `dm.external_targets` | `["marginal_cost", "appeal", "capacity", "market_access", ...` | Inputs an outside (unfunded) scenario line may move |
-| `dm.external_max_pct` | `10` | Cap on an outside line under `external_rule: free` |
+| `dm.external_max_pct` | `30` | Cap on an outside line under `external_rule: free` (tripled 2026-11-29, was 10) |
 | `dm.external_rule` | `"collision"` | Invented outside hits: `collision` keeps them only for firms whose moves chase the same input this month, on that input; `pool_only` drops them all; `free` is the old rule (any firm, up to `external_max_pct`) |
-| `dm.collision_max_pct` | `5` | Cap per line under `collision` |
+| `dm.collision_max_pct` | `15` | Cap per line under `collision` (tripled 2026-11-29, was 5) |
 | `dm.outcome_source` | `"scenarios"` | `scenarios`: the DC shapes the scenario mix (tier 1). `d20` (set in `dm_dynamics.json`): code rolls each move first and the narrator writes what follows. The third value asks the decision model's `roll_outcomes(request)` and falls back to d20 |
 | `dm.side_downside` | `true` | Roll first: a firm's own move can also have a small bad side effect |
-| `dm.side_cost_max_pct` | `5` | Cap on that bad side effect, in % |
-| `dm.serendipity_max_pct` | `2` | Cap on a lucky side gain from a firm's own move, in % |
+| `dm.side_cost_max_pct` | `15` | Cap on that bad side effect, in % (tripled 2026-11-29, was 5) |
+| `dm.serendipity_max_pct` | `6` | Cap on a lucky side gain from a firm's own move, in % (tripled 2026-11-29, was 2) |
 | `dm.recent_external_rounds` | `2` | Outside event types used in this many recent rounds are discouraged, for variety |
 | `dm.decision_model_when_uniform` | `"prior"` | With the DM on, a `uniform` decision model or fallback is replaced by this. `prior` uses code priors; with the rater on the request carries no priors, so it picks uniformly |
 | `dm.odds_model` | `"d20"` | `d20` (the default since 2026-11-28: D&D check, DC ladder, d20 + modifier, degrees of success; `sim/rulebook.py`, numbers in `dm_params.json`) or `logistic` (the Slice 1 bands) |

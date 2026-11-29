@@ -116,7 +116,7 @@ All additive: a 0.1 model keeps working if it ignores them. `schema_version` is 
 | `scenarios[].tags` | Outcome tag per roll move in this scenario |
 | `scenarios[].code_prior` *(rater off only)* | Code probability of the scenario, matching each move's band odds across the set; sums to 1. With the rater off, start from this |
 | `scenarios[].cause`, `driver`, `event_type`, `mechanism` | Narrator fields. `driver` is `moves`, `rival_reaction`, `outside_event` or `none` (the quiet scenario) |
-| `scenarios[].lines` | Effect lines: funded lines (`kind: funded`, `tag`, `share`, `eur_m` actually delivered, `pct_equiv`, `lag_months`), side lines for a firm's own move and external lines (`size_pct`, `effect_class`: `serendipity` at most +2%, `side_cost` at most -5%, `interaction` at most 5%) |
+| `scenarios[].lines` | Effect lines: funded lines (`kind: funded`, `tag`, `share`, `eur_m` actually delivered, `pct_equiv`, `lag_months`), side lines for a firm's own move and external lines (`size_pct`, `effect_class`: `serendipity` at most +6%, `side_cost` at most -15%, `interaction` at most 15%) |
 | `scenarios[].tail` | `negative`, `positive` or `none`. At least one non-quiet scenario is a tail event; the label changes no numbers |
 | `scenarios[].effects[]` | As in 0.1, plus two targets: `dm_funded` (EUR M of list value turned into stock or input changes by the engine) and `dm_cash` (the budget, plus any overrun, paid next month) |
 | `scenarios[].overrun[f]` | In `success_with_cost`: drawn overrun multiplier and extra EUR M |

@@ -104,7 +104,7 @@ Market-wide variables are one record per market, whatever `firm_id` a shock name
 | `fixed_cost` | Monthly overhead, EUR M | 11.87 | Set to give a 10% operating margin | Profit only, not prices | Scenario or DM effect (12-month lag); manual shock |
 | `wildcard` | One-off money with a named cause, EUR M | 0 | One-offs only (since 2026-11-29; service income about 7.2 and interest on cash are booked as `other_income` in profit) | Profit only | Named one-offs, capped at 12 months of revenue (about EUR 345M); manual shock |
 
-Multiplicative effects on one input in one round are clipped together to 0.5× to 2×. With the DM on, unfunded scenario lines are small: a lucky side consequence of a firm's own move at most +2%, a bad one at most −5%, and a hit from another firm's colliding move at most 5% (10% only under `dm.external_rule: free`).
+Multiplicative effects on one input in one round are clipped together to 0.5× to 2×. With the DM on, unfunded scenario lines are small: a lucky side consequence of a firm's own move at most +6%, a bad one at most −15%, and a hit from another firm's colliding move at most 15% (30% under `dm.external_rule: free`).
 
 ## 4. Stocks (per firm)
 
@@ -167,7 +167,7 @@ Labels: S sourced, S-dir sourced direction only, U unverified lead, D design val
 
 | Source | Exogenous | x inputs | Stocks | Money |
 | --- | --- | --- | --- | --- |
-| Firm move → DM → chosen scenario | No (outside lines cannot target exogenous variables) | Funded lines (lagged), side lines (+2% / −5%) and collision lines (5%) | Through funded capacity, appeal or cost, and customer base | The budget is paid next month |
+| Firm move → DM → chosen scenario | No (outside lines cannot target exogenous variables) | Funded lines (lagged), side lines (+6% / −15%) and collision lines (15%) | Through funded capacity, appeal or cost, and customer base | The budget is paid next month |
 | Legacy flow (DM off) → evaluator → chosen scenario | Yes (all exogenous targets) | Yes, clipped to 0.5× to 2× | `invest_*`, `customer_base` | Wildcard |
 | Event pool | Tariff (all firms, or one firm via an AD duty) | Capacity and cost (disruption) | No | No |
 | Manual shock (`ctl.py shock`, `POST /shocks`) | `tariff_pct`, `input_cost_index`, `fx_usd_per_eur`, `interest_rate_pct_yr`, `growth_pct_yr`, `expenditure`; unlimited; optional duration | Labelled firm-input shocks, permanent | No | Wildcard (keeps its cap) |

@@ -88,7 +88,7 @@ CALM runs as an HTTP service on an Apple Silicon Mac. A bridge class turns the s
    ```bash
    python run.py --mock --rounds 3 --decision python:examples.decision_model.project_calm:ProjectCALM
    ```
-4. Check it (next section). The current CALM release (`broad-step400`) takes at most 1,536 tokens, and the bridge trims the state to fit (it rounds numbers and drops the per-firm profit breakdown). CALM is not trained on market outcomes, so treat its odds as experimental.
+4. Check it (next section). The current CALM release (`broad-step400`) takes at most 1,536 tokens, and the bridge trims the state to fit: it rounds numbers, drops the per-firm profit breakdown, and if the input is still too long it retries with leaner versions of the state before falling back to equal odds. CALM is not trained on market outcomes, so treat its odds as experimental.
 
 ### Option D: off
 
