@@ -38,7 +38,7 @@ class MockCALM:
     """Mimics mac_inference/server.py: POST /predict -> {"probabilities": [[...]], "bundle_id": ...};
     400 {"error": ...} on a bad payload or an input over the token limit (the real service rejects, never truncates)."""
 
-    def __init__(self, max_tokens=2048, bundle_id="mock-base-30m", fail=False):
+    def __init__(self, max_tokens=1536, bundle_id="mock-base-30m", fail=False):
         self.max_tokens, self.bundle_id, self.fail = max_tokens, bundle_id, fail
         self.requests, self.answers = [], []
         outer = self
@@ -114,7 +114,7 @@ def context_tokens(request_file):
     return int(len(ctx) / CHARS_PER_TOKEN)
 
 
-def check_run(run_dir, token_limit=2048):
+def check_run(run_dir, token_limit=1536):
     """Read runs/<id>/export/rounds.json. Returns (ok, report lines, per-round rows)."""
     path = os.path.join(run_dir, "export", "rounds.json")
     if not os.path.exists(path):
@@ -165,7 +165,7 @@ def main(argv=None):
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--dm", action="store_true", help="also switch the DM on")
     ap.add_argument("--out", default=os.path.join("runs", "_calm_check"))
-    ap.add_argument("--token-limit", type=int, default=2048, help="2048 base-30m head, 8192 ANLI preview")
+    ap.add_argument("--token-limit", type=int, default=1536, help="the CALM bundle's input limit (1536 for broad-step400)")
     a = ap.parse_args(argv)
 
     if a.run:

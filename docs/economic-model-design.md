@@ -1,6 +1,6 @@
 # Economic model design: choices, assumptions and literature
 
-Snapshot of the live doc (https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP), 2026-11-28, updated for code-side pricing and the dungeon master.
+This repo file is the current version; the online doc (https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP) is an older snapshot. Checked against the code on 2026-11-29.
 
 ## Brief
 
@@ -123,10 +123,10 @@ cash(t+1) = cash(t) + gross profit(t) - fixed cost(t) + service income(t) + inte
 
 ## Strategy layer economics
 
-Each month, every firm proposes one free-text move, LLMs imagine 3 to 6 joint outcomes for next month, the decision model gives each a probability, and one outcome is sampled and applied. Two flows exist:
+Each month, every firm proposes one free-text move, LLMs imagine a few joint outcomes for next month (4 in the live setup), the decision model gives each a probability, and one outcome is sampled and applied. Two flows exist:
 
-- **Legacy flow (the default today):** a game-master LLM writes the outcomes and an evaluator LLM maps each onto x, the stocks, one-off money or exogenous variables, including the size of every effect.
-- **Dungeon-master (DM) flow (`dm.enabled`):** the firm also gives a budget, the LLMs narrate and classify, and code prices the effects (below). Slice 1 is built on branch `dm-slice1` and is off by default until its pull request merges. Build spec: [dm-spec.md](dm-spec.md).
+- **Legacy flow (only with `dm.enabled: false`):** a game-master LLM writes the outcomes and an evaluator LLM maps each onto x, the stocks, one-off money or exogenous variables, including the size of every effect.
+- **Dungeon-master (DM) flow (`dm.enabled`, the default since 2026-11-28):** the firm also gives a budget, the LLMs narrate and classify, and code prices the effects (below). In the live setup (`configs/dm_dynamics.json`) a rater LLM sets each move's difficulty and code rolls a d20 for each move before the stories are written, so the scenarios differ only in consequences. How it works now: [dm-overview.md](dm-overview.md); original build spec: [dm-spec.md](dm-spec.md).
 
 - **Why scenarios rather than applying moves directly:** a move's result depends on rivals' moves, on execution and on outside events. Several discrete futures with probabilities is how scenario planning represents that, and it gives the decision model a clear job: weighting outcomes.
 - **Sample or expected value:** sampling one scenario keeps outcomes discrete and lets runs diverge, as real histories do. The expected value (EV) smooths everything into an average and suits continuous effects only. Sampling is the default.
@@ -137,10 +137,10 @@ Each month, every firm proposes one free-text move, LLMs imagine 3 to 6 joint ou
 **Pricing moves: code owns odds, money and effect sizes (DM flow).** In the legacy flow the evaluator LLM states investment amounts and multipliers, and only the cash gate checks them; the live runs showed it hands out free appeal and capacity gains. The DM applies one rule instead: price the effects, not the moves. Moves stay open-ended; the reasoning and literature are in [research/Pricing strategic moves and stocks.md](research/Pricing%20strategic%20moves%20and%20stocks.md).
 
 1. **Firm:** a free-text move, a budget in EUR M and a rationale. Code parses the budget ("50k" is 0.05), caps it at cash, and treats a budget under EUR 0.5M or holding course as a no-roll move that always succeeds.
-2. **Narrator LLM:** 3 to 6 scenarios, each with an outcome tag per move (success, success with extra cost, partial, failure) and no money amounts. A code die check requires a shortfall scenario for every move that needs a roll, a scenario driven by something no firm chose, and a quiet scenario. After one re-ask, code templates fill any gap.
-3. **Mapper LLM:** which inputs each scenario changes, with sizes from a fixed scale (1, 2, 5, 10 or 20%), each line marked funded (paid by the move) or external (a named outsider, under the wildcard rules).
-4. **Code:** the funded sizes in the success scenarios are the move's aim. Coverage = budget ÷ list cost of the aim. The band odds come from one score, z = ln(min(coverage, 4)) + stock modifiers − difficulty + logistic noise, cut into four bands. Funded effects are resized to what the money buys: the full allotment in a success, the same plus an overrun drawn from project data in a success with extra cost, half in a partial, and 10% of the budget in a failure. Code then turns the odds into a prior per scenario and runs ledger checks.
-5. **Decision model:** returns probabilities and may start from the code prior; one scenario is sampled.
+2. **Narrator LLM:** 4 scenarios in the live setup (3 to 6 otherwise), each with an outcome tag per move (success, success with extra cost, partial, failure) and no money amounts. A code die check requires a scenario driven by something no firm chose, a quiet scenario and a tail event, plus (without roll first) a shortfall scenario for every move that needs a roll. With roll first, every scenario carries each move's rolled tag. After one re-ask, code templates fill any gap.
+3. **Mapper LLM:** which inputs each scenario changes, with sizes from a fixed scale (1, 2, 5, 10 or 20%), each line marked funded (paid by the move), side (a small consequence of the firm's own move: at most +6% if lucky, -15% if bad) or external (another firm's move, kept only for firms whose moves collide on that input, at most 15%).
+4. **Code:** the funded sizes in the success scenarios are the move's aim. Coverage = budget ÷ list cost of the aim. The band odds come from the d20 check (d20 + modifier against the rater's DC; the older logistic score z = ln(min(coverage, 4)) + stock modifiers − difficulty is still available). Funded effects are resized to what the money buys: the full allotment in a success, the same plus an overrun drawn from project data in a success with extra cost, half in a partial, and 10% of the budget in a failure. Code then turns the odds into a prior per scenario and runs ledger checks.
+5. **Decision model:** returns probabilities; one scenario is sampled. With the rater on it gets no code prior, and with roll first the move outcomes are already fixed, so it weighs the consequences.
 
 **List prices** are taken from the engine's own stock laws wherever one exists, so the rulebook and the engine cannot disagree; the rest are set parameters.
 
@@ -186,10 +186,10 @@ The base state is 3 identical firms, each a copy of Vireon's equipment business,
 | Starting cash | 3 months of revenue | **set parameter** | |
 | Interest rate | 3%/yr | **set parameter** | |
 | Discount rate | 8%/yr | **set parameter** | Tuomas, arbitrary start |
-| Wildcard cap | 0.25 months of revenue | **set parameter** | keeps one-off money small |
+| Wildcard cap | 12 months of revenue (about EUR 345M) | **set parameter** | Tuomas, 2026-11-29 (was 0.25 months); every wildcard still needs a named cause |
 | Preview horizon | 120 months | **set parameter** | covers capacity payback and the start of R&D payback |
 | DM list prices for cost, fixed cost, customer base, access | EUR 4.1M, 2.45M, 3.2M per 1%; access k = EUR 60M | **set parameter** | midpoints of the DM spec ranges; capacity and R&D prices are derived, not set |
-| DM odds | band cuts -1 / 0 / +1, 1 logit per difficulty step, coverage counted up to 4x | **set parameter** | DM spec section 10; to be fitted to base rates |
+| DM odds | d20 check: DC 10 to 30, modifier +4 plus 5 points per logit of the stock score (the default); the older logistic curve has band cuts -1 / 0 / +1 and 1 logit per difficulty step; coverage counted up to 4x | **set parameter** | `sim/data/dm_params.json` and DM spec section 10; to be fitted to base rates |
 | DM outcomes | partial delivers 50%, failure keeps 10% of the budget as value | **set parameter** | DM spec section 10 |
 
 ## Limitations

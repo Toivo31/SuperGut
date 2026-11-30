@@ -1,17 +1,18 @@
 # Market simulation backend
 
-Full spec: https://claude.ai/artifact/R9659x9Dg4MdTChtArkGLg (decision-model interface first).
-Economics (model choices, x_i rationale, literature, set parameters): https://claude.ai/artifact/XdY3n4ZesSUwHTUaRt5nMP
+Full spec: [docs/technical-spec.md](../docs/technical-spec.md). Economics (model choices, x_i rationale, literature, set parameters): [docs/economic-model-design.md](../docs/economic-model-design.md). The online copies of both are older snapshots.
 
-Monthly loop: Nash prices (code) -> profits -> stocks -> firm LLM moves -> scenario LLM -> effect LLM
--> decision model probabilities -> apply one sampled scenario (or EV) -> next month.
+Monthly loop: Nash prices (code) -> profits -> stocks -> outside-event draw -> firm LLM moves -> rater LLM (DC)
+-> d20 roll per move (code) -> narrator LLM (4 scenarios) -> mapper LLM -> code prices the effects
+-> decision model probabilities -> apply one sampled scenario (or EV) -> next month. How the DM works:
+[docs/dm-overview.md](../docs/dm-overview.md). With `dm.enabled: false` the older scenario LLM -> effect LLM flow runs.
 
 ```
 pip install -r requirements.txt
-python run.py --rounds 3          # live, OpenRouter mistral-nemo (~$0.0003 per round)
+python run.py --rounds 3          # live, OpenRouter, Claude Haiku 5.5 by default (~$0.002 per round)
 python run.py --mock --rounds 3   # no network, no cost
 python -m pytest tests            # about 155 tests, no LLM calls (add -n auto to run in parallel)
-python run.py --mock --rounds 3 --config configs/dm_dynamics.json   # the live DM setup: rater, d20, event pool
+python run.py --mock --rounds 3 --config configs/dm_dynamics.json   # the live DM setup: roll first, 4 scenarios
 python sanity_checks.py           # print the single-shock table and tariff pass-through
 python tools/render_llm_log.py runs/<run_id>   # readable log of every LLM call
 python calibrate.py --data-dir <vireon-data>   # optional: strategy-off calibration (docs/calibration.md)
@@ -50,13 +51,13 @@ python run.py --mock --dm --rounds 12 --control                      # pause any
 python ctl.py runs/<id> pause | status | view | list | resume
 python ctl.py runs/<id> move F1 "Open a US assembly line" --budget 20
 python ctl.py runs/<id> shock tariff_pct set 15 --firm F1 --headline "US duty on EU separators"
-python serve.py --port 8765                                          # HTTP API for a UI
+python serve.py --port 8770                                          # HTTP API for a UI (8765 is CALM's port)
 ```
 
 The DM is on by default (since 2026-11-28; `--no-dm` for the legacy flow), so human moves are priced like LLM moves. `--pause-mode exit` saves and exits at a round end (exit code 3); continue with `run.py --resume runs/<id>`.
 
 ## Outputs
 
-No UI: each run writes `runs/<run_id>/` with config.json (key redacted), round_NNN.json, decision_round_NNN_request.json, llm_calls_round_NNN.json (full prompts and replies) and summary.json. A real 3-round example is in `examples/live_3rounds/`.
+The main UI is `market_server.py` at the repo root ([docs/market-dashboard.md](../docs/market-dashboard.md)). Each run writes `runs/<run_id>/` with config.json (key redacted), round_NNN.json, decision_round_NNN_request.json, llm_calls_round_NNN.json (full prompts and replies) and summary.json. A real 3-round example is in `examples/live_3rounds/`.
 
 **For the demo / visuals:** each run also writes `runs/<run_id>/export/`, a versioned set of tidy files (manifest.json, timeseries.csv/.json, markets, decisions by firm and round, scenarios with probabilities and the chosen one, applied effects, all LLM calls). It is refreshed after every round, and `runs/index.json` lists all runs. Field-by-field spec: [docs/output-protocol.md](../docs/output-protocol.md). Rebuild for an old run: `python tools/export_run.py runs/<run_id>`.

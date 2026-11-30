@@ -1,41 +1,32 @@
 # How the DM works
 
-*Snapshot of the online Claude Doc [How the DM works](https://claude.ai/artifact/LTscmMwZNcL6ynYZfKpXv9), 2026-11-28.*
+*This repo file is the current version. The online Claude Doc [How the DM works](https://claude.ai/artifact/LTscmMwZNcL6ynYZfKpXv9) is an older snapshot. Checked against the code on 2026-11-29.*
 
-**Brief.** The DM (dungeon master) is the referee; the decision model is the dice. Each month the DM turns the firms' free-text moves into a realistic set of possible futures: it rates each move's difficulty (a D&D difficulty class), writes scenarios whose mix of outcomes follows that difficulty, lets moves interact, and prices what each outcome costs and pays. **The decision model alone estimates how likely each scenario is**, and code samples one from its probabilities. The DM's difficulty and odds stay inside the DM: they shape the scenarios and the stakes and are kept for the audit, but are never sent to the decision model. LLMs write moves, stories and difficulty judgements; code holds prices, effect sizes, outside events and every number's source. The economics then plays out in the Bertrand-Nash price game. Status: everything marked built or tier 1 below is on main (Slice 1 in PR #9, tier 1 in PR #14), switched on with `sim-backend/configs/dm_dynamics.json`. Tiers 2 and 3 are dropped for the hackathon. For the mechanics with real numbers and a worked example, see [Inner logic, in detail](#inner-logic-in-detail).
-
-**Roll first (default in `configs/dm_dynamics.json`, `dm.outcome_source: "d20"`, 2026-11-28).** A month now runs:
-1. firms move;
-2. the rater sets each move's DC, judging both the step funded this month and how well it fits a pump and separator maker;
-3. code rolls d20 + modifier against the DC for each move, giving success, success with cost, partial or failure (`dm.log.rolls`, `dm.moves[f].roll`: d20, modifier, DC, margin, outcome);
-4. knowing those outcomes, the judge writes 3 to 6 scenarios of what happens next. Code fixes every mover's outcome in every scenario, so scenarios differ only in consequences: interactions, rival reactions, pool events, and inventive side consequences (a failed pump project leaves a test rig that draws an aerospace customer);
-5. the mapper turns each scenario into effects. Every effect carries `effect_class`:
-   - `individual`: the move's own result, sized by code from the outcome and the budget;
-   - `interaction`: only for firms whose moves collide on that input, at most 5%;
-   - `serendipity`: a small lucky gain from a firm's own move, at most 2% (`dm.serendipity_max_pct`);
-   - `event`: from the pool;
-6. the decision model (or equal odds) picks one scenario.
-
-`outcome_source: "jev"` asks the decision model's `roll_outcomes(request)` for the outcomes and falls back to d20, with a note, if it has none. `"scenarios"` is the earlier tier 1 flow, where the DC shapes the scenario mix. Firms now see their own last three moves and how each turned out (`my_recent_moves`), and are told to learn from them. Funded cost cuts show a negative `pct_equiv`.
+**Brief.** The DM (dungeon master) is the referee. Each month it turns the firms' free-text moves into a small set of possible futures. First a rater LLM gives every move a difficulty class (DC), as in D&D. Then code rolls a d20 for each move against its DC, which decides whether the move succeeds, succeeds at a cost, partly succeeds or fails. Knowing those outcomes, a narrator LLM writes **4 scenarios** of what happens next: how the outcomes play out, how the moves collide, how rivals react, the outside events drawn from a sourced pool, and small side consequences. One scenario is always quiet and one is always a tail event (a dramatic shock). The decision model ([Project CALM](project-calm.md), or equal odds when it is off) gives each scenario a probability, and code draws one. LLMs write moves, stories and difficulty judgements; code holds the dice, prices, effect sizes, caps and outside events. The economics then plays out in the Bertrand-Nash price game. This is the live setup in `sim-backend/configs/dm_dynamics.json`, which the main UI uses. For the mechanics with real numbers and a worked example, see [Inner logic, in detail](#inner-logic-in-detail).
 
 ## One month, step by step
 
-1. **Firms move** (LLM, built). Each firm writes any move plus a budget in EUR M. It sees prices, shares, last month's moves and news, its cash headroom, and a short list of what money buys on average at its current state (for example, +10% capacity about EUR 20M). These are the yardstick's list prices; the firm is told that moves can fall short. The game has no fixed end.
-2. **Normalise** (code, built). This step parses the budget and caps it at available cash. Cheap or "hold" moves need no roll. It strips numbers and "easy, guaranteed" words, so the judges see a neutral paraphrase.
-3. **Outside events** (code, tier 1, built; `sim/events.py`). Code draws from a written pool of 5 sourced events: the tariff regime, an uncertainty shock, an anti-dumping petition, a supply disruption and retaliation. Their odds depend on the state; for example, a hot plant is more likely to have a disruption. Events that fire are facts the stories must respect.
-4. **Stories** (narrator LLM, built; DC plan tier 1, built). It writes 3 to 6 scenarios about the whole month ("given all the decisions, what happens next"), with an outcome tag for each firm: success, success with cost, partial or failure. With the rater on, it writes exactly 6, and **the DC sets how many of them show each move working**: the d20 chance times 6 (routine 5 of 6, standard 4, hard 2, very hard or near impossible 1). A hard project still gets its success scenario. When several firms chase the same thing (everyone expanding in the US), at least one scenario must show the moves colliding. Invented outside hits on numbers follow `dm.external_rule` (default `collision`, decided 2026-11-28): they are kept only for firms whose moves chase the same input that month, only on that input, at most 15% (`dm.collision_max_pct`). `pool_only` drops them all; `free` is the old behaviour (any firm, up to 10%). So if all three fund R&D, engineers can get scarce for all three, but a firm that did nothing related is never hit. Code checks the coverage rules (a quiet month, a falls-short case for each move, an outside driver), asks again once, then fills from a template. Each funded effect also carries `pct_equiv` (the % change, or access points, it buys at list price) and `lag_months`, so the UI can say "+2.4 points of market access in 3 months" instead of euros. With the event pool on, outside scenarios only narrate; their effects come from the pool. The narrator is asked to make at least one scenario a **tail event** (usually negative, sometimes positive, more than one allowed), labelled `tail: negative | positive | none` in `scenarios.json`. Tails obey the same rules, caps and event pool as any scenario, so the label changes no numbers. Every DM judging prompt (narrator, rater, mapper) has a neutrality rule: no firm is favoured over another, whether an LLM or a human plays it. *Planned:* a good, a mixed and a bad story per firm instead of shared scenarios.
-5. **Map to inputs** (mapper LLM, built). It turns each story into lines like "F2 appeal +5% (funded)" or "F1 capacity −2% (external)".
-6. **Price** (code yardstick, built). The list price of each input change comes from the calibrated stock laws. For example, +10% appeal through R&D costs about EUR 224M and takes 12 months. **Every price and its sources: [dm-yardstick.md](dm-yardstick.md).**
-7. **Rate** (rater LLM, tier 1, built; `sim/rater.py`). It runs before the stories. It doesn't see the budget or which firm wrote the move, but it is told how many other firms try something similar this month. It gives a difficulty class on the D&D ladder (routine DC 10, standard 15, hard 20, very hard 25, near impossible 30) and a price multiplier from a menu (0.33x to 3x), and says whether it follows or departs from similar past rulings. Code bounds the multiplier inside a band (±ln 3 for new kinds of move, narrower once 3 or more precedents exist) and caps difficulty and price together at 1.5 logits. *Without it, every move is rated "standard" at 1x.*
-8. **Precedent book** (code, tier 1, built; `sim/precedents.py`). Every ruling is stored and the most similar ones are shown to the rater next time, like case law. Old rulings fade (half-life 24 months), and 10% are re-priced blind before they count. The 24 human-levelled anchor moves (`sim/data/reference_moves.csv`) are its frozen "constitution".
-9. **Rulebook odds** (code, built; D&D form tier 1, built, `sim/rulebook.py`). The D&D check: d20 + modifier against the DC. The modifier is +4 for a competent professional (ability +2, proficiency +2), plus 5 points per logit of the economic score (ln coverage + stock bonus). Coverage for the odds is at least 1, because the success scenario only ever delivers what the budget buys: an over-ambitious aim (say market access 0.9 to 1.0 for EUR 6M) no longer drops the odds to 0%; its ambition shows in the rater's DC, and its payoff stays capped by spend (fixed 2026-11-28 after a live run). Meet the DC = success; miss by 1-2 = success at a cost; miss by 3-4 = partial; miss by 5+ = failure. These odds are the DM's own view: they shape the scenario mix and size the stakes (the uplift), and they are logged for the audit. They are not sent to the decision model.
-10. **Pick** (decision model). The decision model receives the scenarios with their stakes (aims, allotments, impact previews) and returns a probability for each; code samples one. Decided 2026-11-28: with the rater on, the request carries no difficulty, odds or code priors. When the model is off, the stand-in picks uniformly, and because the DC shaped how many scenarios show each outcome, a uniform pick roughly follows the difficulty. (The earlier 64% vs 11% gap came from the old stand-in prior over shared scenarios; see [dm-results.md](dm-results.md).)
-11. **Pay out** (code, built). Delivered value is at most what the money buys at list price × the band share (full, half or a tenth), with cost overruns from sourced distributions. Money is conserved.
-12. **Market** (code, built). Effects enter the stocks and inputs with realistic lags. Multiplicative effects on one input in one month are capped together at 0.5x to 2x. The Bertrand-Nash solver sets prices and shares, so competition between firms comes from the economics, not the stories.
+This is the live flow (`dm.outcome_source: "d20"`, the roll-first design decided on 2026-11-28).
+
+1. **Outside events** (code, `sim/events.py`). Code draws from a written pool of 5 sourced events: the tariff regime, an uncertainty shock, an anti-dumping petition, a supply disruption and EU retaliation. Their odds depend on the state; for example, a plant running hot is more likely to have a disruption. Events that fire are facts the stories must respect, and their effects apply in every scenario.
+2. **Firms move** (firm LLMs). Each firm writes any move plus a budget in EUR M. It sees prices, shares, last month's moves and news, its own stocks and inputs, its cash headroom, a short list of what money buys at list price (for example, +10% capacity about EUR 20M), and its own last three moves with how each turned out (`my_recent_moves`). It is told to learn from them. In the main UI the player writes Vireon's move instead (default budget EUR 10M).
+3. **Normalise** (code). It parses the budget and caps it at available cash. Moves under EUR 0.5M, or "hold" moves, need no roll and always succeed. It strips numbers and hype words ("easy", "guaranteed"), so the judges see a neutral paraphrase.
+4. **Rate** (rater LLM, `sim/rater.py`). For each move the rater picks a level on the D&D ladder (routine DC 10, standard 15, hard 20, very hard 25, near impossible 30) and a price multiplier from a menu (0.33x to 3x). It rates the step this month's budget funds, and how far that step is from making and selling pumps and separators. It sees neither the budget nor which firm made the move, but it is told how many other firms try something similar. Code bounds the multiplier (a band plus a joint cap with the difficulty) and stores every ruling in a precedent book (`sim/precedents.py`), which is shown to the rater next time like case law.
+5. **Roll** (code, `sim/rulebook.py`). d20 + modifier against the DC. The modifier is +4 for an average firm, adjusted from its stocks (knowledge or customer base relative to rivals, too-fast growth, a budget above headroom). Meet the DC = success; miss by 1-2 = success at a cost; miss by 3-4 = partial; miss by 5+ = failure. The roll is logged (`dm.moves[f].roll`: d20, modifier, DC, margin, outcome).
+6. **Stories** (narrator LLM). Knowing the rolled outcomes, it writes 4 scenarios about the whole month. Code forces every mover's rolled outcome into every scenario, so the scenarios differ only in what happens next. Rules: one quiet scenario (nothing beyond the rolled outcomes), at least one driven by something no firm chose (an outside event or a rival's reaction), at least one tail event that is not the quiet one, and, when several firms chase the same thing, at least one scenario where they collide. Every narrative says what happens to every firm's move. Code checks these rules, asks again once, then repairs the set from templates.
+7. **Map and price** (mapper LLM, then code). The mapper turns each story into input lines such as "F2 capacity +5%". Code sizes them. Each effect carries an `effect_class`:
+   - `individual`: the move's own result. Code sizes it from the outcome, the budget and the yardstick's list prices ([dm-yardstick.md](dm-yardstick.md)): the full allotment for a success, half for a partial, a tenth of the budget for a failure. The budget is always paid.
+   - `serendipity` and `side_cost`: a small consequence of a firm's own move (the mapper's "side" lines). A lucky gain is capped at +6% (`dm.serendipity_max_pct`), and a bad side effect at -15% (`dm.side_cost_max_pct`).
+   - `interaction`: a hit from another firm's move, kept only for firms whose moves chase the same input that month, at most 15% (`dm.external_rule: collision`, `dm.collision_max_pct`).
+   - `event`: from the pool.
+8. **Pick** (decision model). The decision model receives the state, the moves and the 4 scenarios with their effects and impact previews, and returns a probability for each. It does not see the DCs, the rolls or the odds. Code draws one scenario. If the model is off or fails, every scenario gets equal odds.
+9. **Market** (code). Effects enter the stocks and inputs with realistic lags. All multiplicative effects on one input in one month are capped together at 0.5x to 2x. The Bertrand-Nash solver then sets prices and shares, so competition between firms comes from the economics, not the stories.
+
+**Other modes.** `dm.outcome_source: "scenarios"` (the code default when `dm_dynamics.json` is not used) is the earlier flow. There, no roll happens: the DC sets how many scenarios show each move working (with 6 scenarios: routine 5, standard 4, hard 2, very hard or near impossible 1), and the decision model's pick decides the outcome. A third mode lets the decision model return the outcomes instead of the d20 (`roll_outcomes(request)`). It falls back to the d20, with a note, when the model has no such method.
 
 ## Inner logic, in detail
 
-This section explains how the numbers inside the DM are made, in the order the code runs them. It describes the live setup (`configs/dm_dynamics.json`: rater on, d20 odds, event pool on). Every number below was computed with the code on main at the starting state of the default config (three identical firms, cash EUR 131.7M, headroom EUR 92.2M). Code: `sim/dm.py` (`DungeonMaster.run`), `sim/rater.py`, `sim/rulebook.py`, `sim/yardstick.py`, `sim/precedents.py`, `sim/events.py`.
+This section explains how the numbers inside the DM are made, in the order the code runs them. It describes the live setup (`configs/dm_dynamics.json`: rater on, roll first, event pool on, 4 scenarios). Every number below was computed with the code at the starting state of the default config (three identical firms, cash EUR 131.7M, headroom EUR 92.2M). Code: `sim/dm.py` (`DungeonMaster.run`), `sim/rater.py`, `sim/rulebook.py`, `sim/yardstick.py`, `sim/precedents.py`, `sim/events.py`.
 
 ### The DC: how hard is the move?
 
@@ -84,23 +75,19 @@ For an average firm (+4), the odds per level are:
 | very_hard | 0% | 10% | 10% | 80% | 10% |
 | near_impossible | 0% | 0% | 0% | 100% | 0% |
 
-These odds stay inside the DM. They do two jobs: they set the scenario mix, and they set the stakes (the uplift, below).
+These are the odds of the roll. They stay inside the DM: the decision model never sees them. They also set the stakes (the uplift, below).
 
-### How the DC shapes the scenarios
+### The roll, and the scenarios around it
 
-The DC is set **before** the stories are written. Code then tells the narrator exactly how many of the 6 scenarios must show each move working:
+Code rolls one d20 per move from its own random stream (`seed` + 31337), with the modifier from the stocks. The coverage of the budget does not enter the roll, because the aim and its price are only known after the stories are mapped. So spending more than the list price does not improve the roll. It only lowers the overrun risk (below).
 
-works in = round(P(works) × 6), at least 1 and at most 5
+The narrator then gets a plan: the rolled outcome of every move, which must appear in every scenario, plus the shape rules (4 scenarios, one quiet, one with an outside or rival driver, at least one tail that is not the quiet one, collisions shown when firms chase the same input). Every scenario except the quiet one gives every mover one concrete side consequence of its own outcome, different from scenario to scenario. Code checks the set. If a rule is broken, the narrator is asked once more and the set with fewer violations is kept. If it is still broken, code repairs it: it writes the rolled tags everywhere, adds a quiet or outside scenario from templates, marks a tail, and pads with stock outside scenarios (for example "Order postponed") if fewer than 4 are left.
 
-So routine works in 5 of 6, standard in 4, hard in 2, and very hard or near impossible in 1. One of the 6 is always a quiet month in which every move succeeds, and it counts as one of the working ones. Each move therefore keeps at least one success scenario and at least one shortfall scenario. Other plan rules: one scenario has a driver no firm chose (an outside event or a rival's reaction). If several firms aim at the same input, at least one scenario must show them colliding.
-
-Code then checks the narrator's set. The DC mix may be off by one. If it is further off, or a coverage rule is broken, the narrator is asked once more, and the set with fewer violations is kept. Templates can fill missing coverage slots, but the DC mix is never forced.
-
-This mix is computed from the DC and the stock modifier only, because the aim and its price are not known until the stories are mapped. So spending more than the list price does not add working scenarios. It only lowers the overrun risk (below).
+**Earlier mode (`outcome_source: "scenarios"`).** No roll. The DC sets how many scenarios show each move working: round(P(works) × number of scenarios), at least 1 and at most all but one. The quiet scenario counts as a working one, so even a near-impossible move works in one scenario, and with equal odds it then works 1 time in 6. The roll-first design removes that quirk.
 
 ### Stakes: list price, uplift, allotment and overruns
 
-After the stories, the mapper LLM turns each one into input lines, for example "F2 capacity +20% (funded)". Sizes snap to 1, 2, 5, 10 or 20%. The move's **aim** is the funded lines in its most ambitious success scenario. Then code prices it:
+After the stories, the mapper LLM turns each one into input lines, for example "F2 capacity +20% (funded)". Sizes snap to 1, 2, 5, 10 or 20%. The move's **aim** is the funded lines in its most ambitious success scenario. If the roll did not succeed, no scenario shows a success, so the aim is code's guess: the input named by the move's keywords ("factory" means capacity), sized to what the budget buys at list price. Then code prices it:
 
 1. **List price** of the aim at the firm's current state, from the yardstick ([dm-yardstick.md](dm-yardstick.md)). For example, +20% capacity costs EUR 39.4M.
 2. **Uplift u.** Harder moves fail more often, so a success must pay more per euro for the expected value to equal the list price. u = (1 + expected overrun − 0.1 × P(failure)) / (P(success) + P(success_with_cost) + 0.5 × P(partial)), capped at 3. With +4 points: routine 1.19, standard 1.61, hard 2.56, very hard and near impossible 3.0 (the cap).
@@ -121,7 +108,7 @@ Code then bounds the multiplier:
 
 Every ruling goes into the precedent book. The 4 most similar rulings (by word overlap, same direction of change, fading with a 24-month half-life) are shown to the rater next time. 10% of new rulings are re-priced blind, without precedents. If the blind price differs too much, the ruling is marked "unverified" and is not shown again. The book starts with 24 human-levelled anchor moves from `sim/data/reference_moves.csv`, which never fade. After the draw, each ruling records how the move went.
 
-With the rater on, the multiplier changes the list budget, the allotment and the overrun base. It does not change the scenario mix.
+The multiplier changes the list budget, the allotment and the overrun base. It does not change the roll.
 
 ### Outside events
 
@@ -134,36 +121,42 @@ Outside events do not come from the stories. Each month, before the narrator wri
 
 The events that fire are told to the narrator as facts, and the likeliest risks as worries. Their effects are applied by code **in every scenario**, whatever the decision model picks. The narrator's outside-event scenario only tells the story and changes no numbers. Probabilities and sources are in `sim/data/dm_params.json`. Every draw is logged in `events.json`.
 
+### Side consequences and interactions
+
+Beyond the move's own result, the mapper can write two kinds of extra lines:
+- **Side lines** for a firm's own move, good or bad: a failed project's test rig draws a new customer (customer base up), or a public failure costs goodwill (customer base down). Lucky gains are capped at +6% per line and bad ones at -15%. An "external" line whose cause names only the firm's own move is reclassified as a side line, and an upward external line for a mover outside any collision counts as a lucky side gain (+6% cap).
+- **External lines** caused by another firm or the market. Under `dm.external_rule: collision` (the default), code keeps them only for firms whose own moves chase the same input this month, only on that input, at most 15%. So if all three firms fund R&D, engineers can get scarce for all three, but a firm that did nothing related is never hit. In an outside-event scenario, external lines are dropped, because outside effects come only from the pool.
+
+The quiet scenario has no side or external lines. One-off money (the wildcard) can never come from a funded or side line.
+
 ### What the decision model sees and does not see
 
 | Sees | Does not see |
 |---|---|
-| The full public and private state | The level, the DC, the modifier, the d20 odds |
+| The full public and private state, trimmed to fit CALM's 1,536-token input | The level, the DC, the modifier, the d20 roll and the odds |
 | Each move's text and rationale | The code prior per scenario |
 | Each move's paraphrase, aim, aim list value, allotment, budget and headroom | The price multiplier and the precedents |
-| Each scenario's story, outcome tag per firm, effects and impact preview | How many working scenarios the DC asked for |
+| The 4 scenarios: story, outcome tag per firm (the same in every scenario), effects, tail label and impact preview | |
 
-The hidden fields are still written to the run folder for the audit (`ratings.json`, the `dm_odds_*` columns of `decisions.json`, `scenarios.json`). So the DC influences the decision model only through which scenarios exist and how large their stakes are. The decision model's probabilities alone decide which scenario happens. When the model is off or fails, the stand-in picks uniformly. A move's chance of working is then simply its share of working scenarios, for example 4 in 6 for a standard move.
+The hidden fields are still written to the run folder for the audit (`ratings.json`, the `dm_odds_*` columns of `decisions.json`, the round record's `dm.moves[f].roll`). With roll first, the dice decide each move's own outcome, and the decision model decides which consequences follow: which collision, rival reaction, tail and side effects happen. When the model is off or fails, each of the 4 scenarios gets equal odds.
 
 ### Worked example: a moon base and a second shift
 
-Two average firms each spend EUR 30M in the same month, and both aims map to **+20% capacity** (list price EUR 39.4M). F1 writes "Build a pump factory on the moon to serve Earth from orbit". F2 writes "Add a second shift and extra equipment to raise capacity". Both aim at capacity, so the rater is told that one other firm tries something similar, and one scenario must show them colliding.
+Two average firms each spend EUR 30M in the same month. F1 writes "Build a pump factory on the moon to serve Earth from orbit". F2 writes "Add a second shift and extra equipment to raise capacity". Both aim at capacity, so the rater is told that one other firm tries something similar, and one scenario must show them colliding. Assume the mapper's success aim for F2 is **+20% capacity** (list price EUR 39.4M).
 
 | | F2: second shift | F1: moon base |
 |---|---|---|
 | Rater level (DC) | standard (15) | near_impossible (30) |
-| Rater multiplier, after bounds | picks 1.4 → 1.26 | picks 3 → 1.0 (the joint cap leaves no price room) |
+| Rater multiplier, after bounds | picks 1.4, bounded to 1.26 | picks 3, bounded to 1.0 (the joint cap leaves no price room) |
 | Modifier | +4 (capacity: no stock bonus, budget under headroom) | +4 |
-| d20 odds at list price (works) | 60% | 0% |
-| Scenario mix (of 6) | works in 4, short in 2 | works in 1 (the quiet month), short in 5 |
+| Roll odds | success 50%, at a cost 10%, partial 10%, failure 30% | failure 100% (the best total, 24, misses 30 by 6) |
 | Uplift u | 1.61 | 3.0 |
-| List budget L, coverage c | 30.9M, 0.97 | 13.1M, 2.28 |
-| Allotment V | 38.3M (just underfunded) | 39.4M |
-| Success / partial / failure pays | 38.3M / 19.2M / 3.0M of capacity | 39.4M / 19.7M / 3.0M of capacity |
-| Overrun in success_with_cost | lognormal; any X above 1 adds cost (half the draws) | practically never (needs X > 2.3) |
-| Chance it works with a uniform pick | 4 in 6 | 1 in 6 |
+| What it delivers | success: EUR 38.3M of capacity (+19.5%); partial: 19.2M (+9.7%); failure: 3.0M (+1.5%) | failure: 3.0M of capacity (+1.5%), a tenth of the budget |
+| Overrun (success at a cost only) | lognormal; any draw above 1 adds cost (half the draws) | none (it never succeeds) |
+| Paid | EUR 30M, plus any overrun | EUR 30M |
+| Side consequences | at most +6% or -15% per line, in 3 of the 4 scenarios | the same caps; the narrator might write that the failure costs goodwill |
 
-The DC changes the moon base in three ways. It works in only one of the six futures. That future is a big payoff, because the uplift is high. And the rater cannot also discount or mark up its price. The decision model sees both moves, their aims and stakes, and the six stories, but not the DCs. It has to judge for itself that a lunar factory is unlikely. If it puts 5% on the quiet month, the moon base works 5% of the time. Under the uniform stand-in, it works 1 time in 6, because every move keeps at least one success scenario.
+The moon base fails on every roll, so its owner pays EUR 30M for about 1.5% more capacity, plus whatever small side consequence the chosen scenario carries. The second shift succeeds 60% of the time. The decision model never sees these odds. It only chooses which of the 4 follow-on stories happens, for example whether the two capacity moves collide over technicians.
 
 ## Everything the code does on its own
 
@@ -175,8 +168,8 @@ Nothing in the DM happens silently. Every automatic step, fallback, clip and ran
 |---|---|---|---|
 | Retry | A call errors, times out or returns JSON that fails validation | Tries again up to `llm.retries` more times (default 1), waiting 1 s, 2 s, ... (at most 8 s) | `llm_calls.json`: `attempts`, `ok` |
 | Fallback reply | Every attempt fails | Uses a fixed reply for that role (rows below) and carries on | `llm_calls.json`: `fallback: true`; `rounds.json`: `llm_fallbacks`; the report's health check |
-| Budget stop | Spending reaches `llm.budget_usd_per_run` (default USD 0.10) | Stops the run | `manifest.status: failed` |
-| Model per role | Always | `llm.role_models`: DM roles (`dm_`) run on `openai/gpt-4o-mini`, firms on `llm.model` (mistral-nemo) | `llm_calls.json`: `model` |
+| Budget stop | Spending reaches `llm.budget_usd_per_run` (default USD 0.50) | Stops the run | `manifest.status: failed` |
+| Model per role | Always | Firms run on `llm.model` (default `anthropic/claude-haiku-5.5`). DM roles (`dm_`) run on `openai/gpt-4o-mini` through `llm.role_models`, unless a judge model is chosen (`llm.judge_model`, or the main UI's model picker, which defaults to Claude Haiku 5.5) | `llm_calls.json`: `model` |
 | Mock mode | `--mock` | Canned, seeded replies; no network, no cost | `manifest.llm_mock` |
 
 **Moves (code, before any judge sees them)**
@@ -205,10 +198,11 @@ Nothing in the DM happens silently. Every automatic step, fallback, clip and ran
 | What | When | What the code does | Where it shows |
 |---|---|---|---|
 | Narrator view | Always | Shows shares, last month's moves and human-control headlines; no prices, growth or market size | `llm_calls.json` (`user`) |
-| DC mix target | Rater on | Successes per move = d20 chance × 6, rounded, kept between the registry's minimum success and shortfall counts | Round record `dm.log.dc_mix` and `dc_mix_result` |
-| Die check | Always | Checks: 3 to 6 scenarios; a valid tag per roll move; exactly one quiet scenario; one outside or rival scenario that does not repeat a recent event type; a shortfall scenario naming each roll firm; a success scenario for each funded move; no money, price or "success" words | `rounds.json`: `dm_die_check_first_pass` |
+| Roll | Roll first (live) | One d20 per move from its own seeded stream; the outcome is written into every scenario, overriding whatever the narrator tagged | Round record `dm.log.rolls`, `dm.moves[f].roll` |
+| DC mix target | `outcome_source: scenarios` only | Successes per move = d20 chance × number of scenarios, rounded, kept between the registry's minimum success and shortfall counts | Round record `dm.log.dc_mix` and `dc_mix_result` |
+| Die check | Always | Checks: the scenario count (exactly 4 in the live config); at least one tail that is not the quiet scenario; a valid tag per roll move (with roll first: the rolled tag); exactly one quiet scenario; one outside or rival scenario that does not repeat a recent event type; in `scenarios` mode only, a shortfall scenario naming each roll firm and a success scenario for each funded move; no money, price or "success" words | `rounds.json`: `dm_die_check_first_pass` |
 | Re-ask | The check fails | Asks once more, listing the violations, and keeps the set with fewer violations. The DC mix counts as a violation here but is never forced | `rounds.json`: `dm_die_check_passed`; round record `dm.log.reasks` |
-| Template fill | It still fails | Code repairs the set: a missing tag becomes success in the quiet scenario and partial elsewhere; money words are removed and price words replaced; extra quiet scenarios become move scenarios; template scenarios are added ("A quiet month", "F2 falls short", "Component deliveries slip") | `rounds.json`: `dm_template_filled`; `scenarios.json`: `source: template` |
+| Template fill | It still fails | Code repairs the set: a missing tag becomes success in the quiet scenario and partial elsewhere; money words are removed and price words replaced; extra quiet scenarios become move scenarios; template scenarios are added ("A quiet month", "F2 falls short", "Component deliveries slip"); a tail is marked if none is left; with fewer than 4 scenarios, stock outside scenarios pad the set ("Order postponed", "New safety standard") | `rounds.json`: `dm_template_filled`; round record `dm.log.padded`; `scenarios.json`: `source: template` |
 | Narrator fallback | The narrator fails twice | Templates build the whole set | Same as above |
 
 **Effects (mapper and code)**
@@ -219,7 +213,8 @@ Nothing in the DM happens silently. Every automatic step, fallback, clip and ran
 | Rejected lines | Unknown firm or input, prices or growth, funded one-off money, a funded line that worsens the firm's own input, outside lines in the quiet scenario, outside lines in an `outside_event` scenario while the event pool is on | Line dropped, with a reason | `scenarios.json`: `rejected` |
 | Aim | Always | The aim is the funded lines of the firm's most valuable clean-success scenario (duplicates merged). If the mapper found none, a keyword guess picks the input and sizes it to what the budget buys | Decision request and `decisions.json`: `dm_aim`; `aim_source` (`mapper` or `code_heuristic`) |
 | Funded size | Always | Code resizes funded lines: full allotment in a success; full plus a drawn overrun in a success at a cost (lognormal for capacity-only moves, Pareto otherwise; seeded); half in a partial; 10% of the budget in a failure. The budget is paid next month in every outcome. Coverage counts at most 4× | `scenarios.json`: `overrun`; `effects_applied.csv` |
-| Outside caps | Mapper outside lines | At most 10% per input; one-off money at most 0.25 months of revenue | `effects_applied.csv`: `clipped` |
+| Side and outside caps | Mapper side and external lines | Lucky side gain at most +6%, bad side effect at most -15%, collision hit at most 15% (30% under `external_rule: free`); all three caps were tripled by Tuomas on 2026-11-29; external lines for firms outside a collision are dropped; one-off money at most 12 months of revenue (`strategy.limits.wildcard_abs_max_months_revenue`, raised from 0.25 by Tuomas on 2026-11-29) | `effects_applied.csv`: `clipped`, `effect_class`; `scenarios.json`: `rejected` |
+| Reclassification | An external line about the firm's own move | Treated as a side line | `scenarios.json`: `lines[].reclassified` |
 | Joint clip | All multiplicative effects on one input in one month | Composed and clipped to 0.5× to 2× | Round record `dm.x_cap` |
 | Ledger check | Every scenario | Funded euros equal the allotment share; nothing touches prices, growth, market size or tariffs; values are finite | `rounds.json`: `dm_ledger_ok`; the report's "Money adds up" |
 
@@ -227,11 +222,11 @@ Nothing in the DM happens silently. Every automatic step, fallback, clip and ran
 
 | What | When | What the code does | Where it shows |
 |---|---|---|---|
-| Uniform swap | DM on and the model or fallback is `uniform` | Replaced by `prior`. With the rater on, the request has no priors, so it picks uniformly | `rounds.json`: `decision_model_id` |
+| Uniform swap | DM on and the model or fallback is `uniform` | Replaced by `prior`. With the rater on, the request has no priors, so it gives the 4 scenarios equal odds | `rounds.json`: `decision_model_id` |
 | Model failure | Error, timeout, missing or unknown ids, negative values, or all zero | The fallback decides the round; probabilities that do not sum to 1 are renormalised | `rounds.json`: `decision_model_fallback_used`, `probability_warning` |
 | `x_override` | DM on | Ignored with a warning | `rounds.json`: `probability_warning` |
 | Hidden fields | Rater on | The DC, odds, coverage and code priors are left out of the request, but they are still computed and exported for the audit | `ratings.json`, `decisions.json` (`dm_odds_*`), `scenarios.json` |
-| Random streams | Always | Separately seeded: scenario sampling and R&D noise (`seed`), DM overruns (`seed` + 7919), rater labels and re-checks (`seed` + 15485863), event pool (`seed` + 104729). The same seed and the same LLM replies give the same run | `config.json`: `seed`; `events.json`: every draw with its `p` |
+| Random streams | Always | Separately seeded: scenario sampling and R&D noise (`seed`), DM overruns (`seed` + 7919), move rolls (`seed` + 31337), rater labels and re-checks (`seed` + 15485863), event pool (`seed` + 104729). The same seed and the same LLM replies give the same run | `config.json`: `seed`; `events.json`: every draw with its `p` |
 
 ## Who decides what
 
@@ -241,9 +236,9 @@ Nothing in the DM happens silently. Every automatic step, fallback, clip and ran
 | How the month reads | Narrator LLM | Creativity and texture |
 | How hard a move is (DC), cost multiplier | Rater LLM, bounded by code | Judgement, on a checkable scale |
 | Modifiers | Code, from the stocks | Like a character sheet: fixed rules with sources |
-| How many scenarios show each outcome | Code, from the DC | Difficulty shapes the options |
+| Each move's own outcome | Code, a d20 roll against the DC | Dice you can audit |
 | List prices, odds, effect sizes | Code | Reproducible and sourced |
-| How likely each scenario is | Decision model | Its job; it never sees the DC, so it is an independent estimate |
+| What follows (which of the 4 scenarios) | Decision model | Its job; it never sees the DC or the roll, so it is an independent estimate |
 | Which scenario happens | Code samples from the model's probabilities | Reproducible |
 | Outside events | Code, from the pool | Frequencies you can audit |
 | Prices and shares | Bertrand-Nash solver | Economics |
@@ -257,8 +252,8 @@ Nothing in the DM happens silently. Every automatic step, fallback, clip and ran
 
 ## Roadmap
 
-- **Tier 1, built (PR #14):** parameter registry and logs; rater with multiplier and precedent book; D&D rulebook (DC ladder, d20 check, degrees of success); DC-shaped scenario mix and move interactions; 5-event pool. Switched on with `sim-backend/configs/dm_dynamics.json` (`dm.odds_model: d20`, `dm.dynamics.rater`, `dm.dynamics.events`).
-- **Dropped (2026-11-28):** the per-firm code draw. It would take the pick away from the decision model.
+- **Tier 1, built (PR #14):** parameter registry and logs; rater with multiplier and precedent book; D&D rulebook (DC ladder, d20 check, degrees of success); DC-shaped scenario mix (now the non-default `scenarios` mode) and move interactions; 5-event pool. Switched on with `sim-backend/configs/dm_dynamics.json` (`dm.odds_model: d20`, `dm.dynamics.rater`, `dm.dynamics.events`).
+- **Roll first (built 2026-11-28, live):** code rolls each move's outcome, and the decision model picks the consequences. This reversed an earlier decision to leave every pick to the decision model. In progress on a separate branch: the decision model as the DC rater.
 - **Dropped for the hackathon (2026-11-28, Tuomas: keep it safe and simple):** tier 2 (debt and distress, US-presence hysteresis, learning curves, lumpy capacity) and tier 3 (story assets, rival chains). They are researched and ranked in [research/Nonlinear dynamics for the DM.md](research/Nonlinear%20dynamics%20for%20the%20DM.md) for later.
 - **Left out on purpose:** Red Queen erosion, business-stealing penalties and DM-written rival price moves, because the price game already produces those effects.
 - **Open, not changed:** the capacity cost curve is idle at the 60% utilisation chosen for tariff pass-through. Raising utilisation (the calibration thread fitted 0.78) would make capacity bind but changes the calibration.

@@ -51,7 +51,7 @@ This is never done automatically. The main sim models a tariff as a cost add-on,
 
 ## 2. Attach a decision model
 
-Each round the sim sends the decision model a JSON request with the state and 3 to 6 scenarios. The model returns one probability per scenario, and the sim draws the outcome from those probabilities. The model is called once per round. If it fails, the round uses a fallback and the run goes on (see "Check it worked" below). The fields are in [decision-model-handoff.md](decision-model-handoff.md), the schemas in `sim-backend/schemas/`, and examples in `sim-backend/examples/decision_request_example.json` and `decision_response_example.json`.
+Each round the sim sends the decision model a JSON request with the state and the scenarios (4 in the live setup). The model returns one probability per scenario, and the sim draws the outcome from those probabilities. The model is called once per round. If it fails, the round uses a fallback and the run goes on (see "Check it worked" below). The fields are in [decision-model-handoff.md](decision-model-handoff.md), the schemas in `sim-backend/schemas/`, and examples in `sim-backend/examples/decision_request_example.json` and `decision_response_example.json`.
 
 ### Option A: a Python class
 
@@ -88,11 +88,11 @@ CALM runs as an HTTP service on an Apple Silicon Mac. A bridge class turns the s
    ```bash
    python run.py --mock --rounds 3 --decision python:examples.decision_model.project_calm:ProjectCALM
    ```
-4. Check it (next section). The base-30m head takes at most 2048 tokens and the ANLI preview takes 8192, so long states can be cut. CALM is not trained on market outcomes, so treat its odds as experimental.
+4. Check it (next section). The current CALM release (`broad-step400`) takes at most 1,536 tokens, and the bridge trims the state to fit: it rounds numbers, drops the per-firm profit breakdown, and if the input is still too long it retries with leaner versions of the state before falling back to equal odds. CALM is not trained on market outcomes, so treat its odds as experimental.
 
 ### Option D: off
 
-`--no-decision-model`, or `{"strategy": {"decision_model_enabled": false}}`. Every round then uses the fallback. With the live DM config (rater on) that means equal odds over the scenarios, which still roughly follow the difficulty because the DM decides how many good, mixed and bad scenarios there are.
+`--no-decision-model`, or `{"strategy": {"decision_model_enabled": false}}`. Every round then uses the fallback. With the live DM config that means equal odds over the 4 scenarios. Each move's own outcome is still decided by the d20 roll, so only the follow-on consequences are picked at random.
 
 ### Check it worked
 
@@ -104,5 +104,5 @@ The sim never stops on a decision-model error, so check that it really ran.
   python tools/verify_calm.py --url http://127.0.0.1:8765/predict   # the real service, 3 mock-LLM rounds
   python tools/verify_calm.py --run runs/<run_id>                   # check a run you already made
   ```
-  Extra options: `--rounds N`, `--dm` (switch the DM on as well), `--token-limit 8192` for the ANLI preview.
+  Extra options: `--rounds N`, `--dm` (switch the DM on as well), `--token-limit N` (default 1536, the current release's limit).
 - **Any model:** open `runs/<run_id>/export/rounds.json` (made by the run, or by `python tools/export_run.py runs/<run_id>`) and look at each round. Check that `decision_model_id` is yours (for CALM it starts with `project-calm:`), `decision_model_fallback_used` is `false` and `probability_warning` is `null`. If the fallback was used, `probability_warning` says why: an exception, a timeout, a missing or unknown scenario id, a negative value or an all-zero reply.

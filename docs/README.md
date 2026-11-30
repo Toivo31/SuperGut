@@ -15,10 +15,11 @@ How the simulation works: what state it has, the monthly loop, and why each mode
 
 ## For the UI builder
 
-Read `demo-live-hookup.md` first. The other two are the full reference for the export files and the API.
+The main UI is the legacy demo page `MarketSimulation.html`, served by `market_server.py`: read `market-dashboard.md`. To build another UI on the backend's control API, read `demo-live-hookup.md`; the other two are the full reference for the export files and the API.
 
 | Document | What it answers | Online master |
 | --- | --- | --- |
+| [market-dashboard.md](market-dashboard.md) | **The main UI:** how to start `market_server.py`, the pages (Market round with the live snippet, Market model, Stories, Case study), the abandoned war-room view at `/sim`, endpoints, model choice and inference caching | repo only |
 | [demo-live-hookup.md](demo-live-hookup.md) | For the demo builder: start a live run from the UI, pause it, enter a firm's move or a shock, and draw the export | (repo only) |
 | [output-protocol.md](output-protocol.md) | For the demo builder: the run output folder (`runs/<run_id>/export/`), every file and field, units, timing, suggested visuals | [Simulation output protocol](https://claude.ai/artifact/8ZwjuQ2tv8f6EQb9fyvKAZ) |
 | [control-protocol.md](control-protocol.md) | Human controls, built: pause a run, write a firm's move by hand, inject exogenous shocks, and the HTTP API a UI uses (`serve.py`, `ctl.py`). Section 13 lists what differs from the design | [Simulation control protocol](https://claude.ai/artifact/Lsmhfw4pRh5h37iVoAiWbn) |
@@ -28,20 +29,19 @@ Read `demo-live-hookup.md` first. The other two are the full reference for the e
 | Document | What it answers | Online master |
 | --- | --- | --- |
 | [decision-model-handoff.md](decision-model-handoff.md) | For the decision-model builder: exact inputs and outputs, how to plug in (Python class, HTTP, off), errors and fallback | [Decision model handoff](https://claude.ai/artifact/Qpt5sgNf7jfPBr1dF5LTQf) |
-| [project-calm.md](project-calm.md) | Project CALM, the experimental learned scorer (30M head on a Qwen3-8B encoder): weights, MLX inference on Apple Silicon (`mac_inference/`), the opt-in simulation bridge. Scores are uncalibrated for market outcomes | Repo only |
+| [project-calm.md](project-calm.md) | Project CALM, the decision model (30M head on a Qwen3-8B encoder): weights, MLX inference on Apple Silicon (`mac_inference/`), the 1,536-token input limit, the opt-in simulation bridge. Scores are uncalibrated for market outcomes. Inference optimisation results: [project-calm-optimization.json](project-calm-optimization.json) | Repo only |
 | [strategic_decision_simulation.pdf](strategic_decision_simulation.pdf) ([LaTeX source](strategic_decision_simulation.tex)) | Half-page note on the learned transition scorer: the scoring interface and the causal-scenario data pipeline. Proposal; no trained scorer or measured results yet | PDF in repo only |
 
 ## The dungeon master (DM)
 
-`dm-overview.md` describes the DM as built. The spec and the Slice 1 results are kept because the tests and pass criteria cite them.
+`dm-overview.md` describes the DM as it runs now (roll first, 4 scenarios). The spec and the Slice 1 results are kept because the tests and pass criteria cite them.
 
 | Document | What it answers | Online master |
 | --- | --- | --- |
-| [dm-overview.md](dm-overview.md) | **Start here for the DM:** its parts, one month step by step, who decides what, how to audit it, what is built and planned | [How the DM works](https://claude.ai/artifact/LTscmMwZNcL6ynYZfKpXv9) |
+| [dm-overview.md](dm-overview.md) | **Start here for the DM:** one month step by step, the inner logic with a worked example (DC, d20 roll, stakes, side effects), everything code does on its own, who decides what, how to audit it | [How the DM works](https://claude.ai/artifact/LTscmMwZNcL6ynYZfKpXv9) |
 | [dm-yardstick.md](dm-yardstick.md) | Where every list price comes from: formula, numbers, sources and the weakest link per input | repo only |
 | [dm-spec.md](dm-spec.md) | *Historical build spec.* The dungeon-master spec: code-priced moves, die checks, odds, money conservation, pass criteria. Slice 1 and tier 1 are built; where they differ, dm-overview.md is current | [Dungeon master spec](https://claude.ai/artifact/DGtCyyN8zwHTcBjqfksXTg) |
 | [dm-results.md](dm-results.md) | *Historical.* Slice 1 results against the 12 pass criteria and the 50-round live run (historical: before the rater and the d20 rulebook) | repo only |
-| [market-dashboard.md](market-dashboard.md) | Run the interactive browser dashboard (MarketSimulation.html) on the local simulator, with the DM on | repo only |
 
 ## Reference and tools
 
@@ -63,6 +63,7 @@ Read `demo-live-hookup.md` first. The other two are the full reference for the e
 | [testing/shock-tests.md](testing/shock-tests.md) | 8 shocks with predictions committed before running, results, and the re-check of the misses |
 | [testing/llm-run-review.md](testing/llm-run-review.md) | *Historical, legacy flow before the DM.* First live LLM runs (mistral-nemo, then Sonnet): what went into and out of each call, problems found, prompt tuning plan ([online](https://claude.ai/artifact/TYREm4uCsZoKa6udvJkn2R)) |
 | [testing/audit-2026-11-28.md](testing/audit-2026-11-28.md) | Audit of specs against each other and against the code: what was stale, the 9 bugs found by cross-module tests, run-time profile |
+| [testing/docs-audit-2026-11-29.md](testing/docs-audit-2026-11-29.md) | Docs sweep against the code on the main line: what was out of date (roll-first DM, 4 scenarios, caps, models, CALM limit, main UI), what was fixed, and what is still open |
 
 Example runs with full LLM call logs are in [`sim-backend/examples/`](../sim-backend/examples/). The test suite runs on GitHub for every pull request ([workflow](../.github/workflows/tests.yml)).
 
