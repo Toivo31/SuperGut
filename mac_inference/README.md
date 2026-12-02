@@ -6,8 +6,10 @@ real decoder token after final RMSNorm, and never computes vocabulary logits or
 generates text. Python 3.11+ and an Apple Silicon Mac are the serving target.
 The defaults target a **24 GB M4 Air**.
 
-The public release pointer currently selects `broad-step400`, a paired LoRA/head
-bundle using `C|CQA` with a 1536-token limit. The original portable package also
+The public release pointer selects `broad-step1293`, the completed run’s best
+development LoRA/head bundle using `C|CQA` with a 1536-token limit.
+Exact parameters, revision and checksums are recorded in
+[the release record](../docs/project-calm-release.json). The original portable package also
 contains the pretrained `base-30m` head, from the verified
 `midtrain-1m-hardneg/step-1000000/width-688.safetensors` checkpoint.
 Runtime serving needs no private HF token once a bundle is local. `fetch-public`
